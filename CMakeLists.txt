@@ -502,19 +502,23 @@ if(UNIX)
 endif()
 
 # ----------------------------------------------------------------------------
-# Install Rules (used when ENABLE_NO_INSTALL=OFF)
+# Install Rules (works for both system /usr and user ~/.local prefixes)
 # ----------------------------------------------------------------------------
-if(NOT ENABLE_NO_INSTALL)
-    install(TARGETS crawlband RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
-    install(DIRECTORY lib/edit lib/pref
-        DESTINATION "${CMAKE_INSTALL_SYSCONFDIR}/${CRAWLBAND_PACKAGE}"
-        PATTERN "Makefile" EXCLUDE
-        PATTERN "delete.me" EXCLUDE
+install(TARGETS crawlband RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(DIRECTORY lib/
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/${CRAWLBAND_PACKAGE}/lib"
+    PATTERN "Makefile" EXCLUDE
+    PATTERN "delete.me" EXCLUDE
+)
+if(UNIX AND NOT APPLE)
+    install(FILES share/crawlband.desktop
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
     )
-    install(DIRECTORY lib/file lib/help lib/info lib/xtra
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/${CRAWLBAND_PACKAGE}"
-        PATTERN "Makefile" EXCLUDE
-        PATTERN "delete.me" EXCLUDE
+    install(FILES share/crawlband.svg
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
+    )
+    install(FILES COPYING
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/${CRAWLBAND_PACKAGE}"
     )
 endif()
 

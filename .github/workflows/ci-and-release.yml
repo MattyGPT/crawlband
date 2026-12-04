@@ -131,6 +131,7 @@ jobs:
           mkdir -p "${stage}"
           cp build/crawlband "${stage}/crawlband"
           cp -a lib "${stage}/lib"
+          cp -a share "${stage}/share"
           cp README.md COPYING "${stage}/"
           cat > "${stage}/play-crawlband.sh" << 'EOF'
           #!/usr/bin/env bash
@@ -144,6 +145,69 @@ jobs:
         with:
           name: crawlband-linux-x86_64-${{ env.RELEASE_TAG }}
           path: dist/*.tar.gz
+
+  package-arch:
+    name: Package Arch Linux (.pkg.tar.zst)
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: [validate-data, build-linux-gcc, build-linux-clang-asan]
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            base-devel cmake ninja pkgconf \
+            sdl2 sdl2_ttf libpng ncurses zstd
+      - name: Build & package crawlband-bin .pkg.tar.zst
+        run: |
+          PKGVER="${RELEASE_TAG#v}"
+          PKGVER="${PKGVER//-/.}"
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_SDL2=ON \
+            -DENABLE_GCU=ON \
+            -DENABLE_NO_INSTALL=ON
+          cmake --build build --parallel
+          useradd -m builder
+          work="/tmp/arch-pkg"
+          rm -rf "${work}" dist
+          mkdir -p "${work}" dist
+          cat > "${work}/PKGBUILD" << EOF
+          pkgname=crawlband-bin
+          pkgver=${PKGVER}
+          pkgrel=1
+          pkgdesc="Modern desktop Angband variant uniting FrogComposband with DCSS 0.35 ergonomics and 32x32 CC0 tiles"
+          arch=('x86_64')
+          url="https://crawlband.org"
+          license=('GPL-2.0-or-later' 'CC0-1.0' 'OFL-1.1')
+          depends=('sdl2' 'sdl2_ttf' 'libpng' 'ncurses' 'hicolor-icon-theme')
+          provides=('crawlband')
+          conflicts=('crawlband' 'crawlband-git')
+          options=('!debug')
+
+          package() {
+              cd "${GITHUB_WORKSPACE}"
+              install -Dm755 build/crawlband "\${pkgdir}/usr/bin/crawlband"
+              install -dm755 "\${pkgdir}/usr/share/crawlband/lib"
+              cp -a lib/* "\${pkgdir}/usr/share/crawlband/lib/"
+              chmod -R a+rX "\${pkgdir}/usr/share/crawlband/lib"
+              install -Dm644 share/crawlband.desktop "\${pkgdir}/usr/share/applications/crawlband.desktop"
+              install -Dm644 share/crawlband.svg "\${pkgdir}/usr/share/icons/hicolor/scalable/apps/crawlband.svg"
+              install -Dm644 COPYING "\${pkgdir}/usr/share/licenses/\${pkgname}/COPYING"
+              install -Dm644 lib/xtra/dcss32/LICENSE-CC0.txt "\${pkgdir}/usr/share/licenses/\${pkgname}/LICENSE-CC0.txt"
+              install -Dm644 lib/xtra/font/LICENSE-FONT.txt "\${pkgdir}/usr/share/licenses/\${pkgname}/LICENSE-FONT.txt"
+          }
+          EOF
+          chown -R builder:builder "${work}"
+          su - builder -c "cd ${work} && makepkg -f --nodeps"
+          cp "${work}"/crawlband-bin-*.pkg.tar.zst dist/
+          ls -lh dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crawlband-arch-x86_64-${{ env.RELEASE_TAG }}
+          path: dist/*.pkg.tar.zst
 
   package-windows:
     name: Package Windows x64 Portable Zip
@@ -248,9 +312,10 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
-    needs: [package-linux, package-windows, package-macos]
+    needs: [package-linux, package-arch, package-windows, package-macos]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download packaged archives
         uses: actions/download-artifact@v4
         with:
@@ -260,3 +325,32 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/release/*
+      - name: Publish crawlband-bin to AUR (when AUR_SSH_PRIVATE_KEY is configured)
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          AUR_USERNAME: ${{ secrets.AUR_USERNAME }}
+          AUR_EMAIL: ${{ secrets.AUR_EMAIL }}
+        run: |
+          if [ -z "${AUR_SSH_PRIVATE_KEY:-}" ]; then
+            echo "AUR_SSH_PRIVATE_KEY not configured; skipping AUR publish (see deploy/AUR.md)."
+            exit 0
+          fi
+          PKGVER="${RELEASE_TAG#v}"
+          TARBALL="dist/release/crawlband-${RELEASE_TAG}-linux-x86_64.tar.gz"
+          SHA256="$(sha256sum "${TARBALL}" | awk '{print $1}')"
+          mkdir -p ~/.ssh
+          printf '%s\n' "${AUR_SSH_PRIVATE_KEY}" > ~/.ssh/id_aur
+          chmod 600 ~/.ssh/id_aur
+          ssh-keyscan -t ed25519 aur.archlinux.org >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_aur -o IdentitiesOnly=yes"
+          git clone ssh://aur@aur.archlinux.org/crawlband-bin.git /tmp/aur-repo
+          sed -e "s|@PKGVER@|${PKGVER}|g" -e "s|@SHA256@|${SHA256}|g" packaging/aur/PKGBUILD.in > /tmp/aur-repo/PKGBUILD
+          sed -e "s|@PKGVER@|${PKGVER}|g" -e "s|@SHA256@|${SHA256}|g" packaging/aur/.SRCINFO.in > /tmp/aur-repo/.SRCINFO
+          cd /tmp/aur-repo
+          git config user.name "${AUR_USERNAME:-CrawlBand Release Bot}"
+          git config user.email "${AUR_EMAIL:-release@crawlband.org}"
+          git add PKGBUILD .SRCINFO
+          if ! git diff --cached --quiet; then
+            git commit -m "Release v${PKGVER}"
+            git push origin master
+          fi

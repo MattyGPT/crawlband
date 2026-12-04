@@ -2010,6 +2010,12 @@ errr init_sdl2(int argc, char **argv)
     sdl2.r_split2 = 0.68f;
 
     SDL_SetMainReady();
+    /* Match share/crawlband.desktop StartupWMClass & Hyprland/Wayland app_id */
+#ifdef SDL_HINT_APP_NAME
+    SDL_SetHint(SDL_HINT_APP_NAME, "crawlband");
+#endif
+    SDL_SetHint("SDL_VIDEO_WAYLAND_APP_ID", "crawlband");
+    SDL_SetHint("SDL_VIDEO_X11_WMCLASS", "crawlband");
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
     {
         fprintf(stderr, "CrawlBand: SDL2 video init failed (%s); trying other frontends.\n", SDL_GetError());

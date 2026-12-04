@@ -1,0 +1,28 @@
+# Maintainer: CrawlBand Contributors <https://github.com/MattyGPT/crawlband>
+pkgname=crawlband-bin
+pkgver=@PKGVER@
+pkgrel=1
+pkgdesc="Modern desktop Angband variant uniting FrogComposband with DCSS 0.35 ergonomics and 32x32 CC0 tiles"
+arch=('x86_64')
+url="https://crawlband.org"
+license=('GPL-2.0-or-later' 'CC0-1.0' 'OFL-1.1')
+depends=('sdl2' 'sdl2_ttf' 'libpng' 'ncurses' 'hicolor-icon-theme')
+provides=('crawlband')
+conflicts=('crawlband' 'crawlband-git')
+source=("https://github.com/MattyGPT/crawlband/releases/download/v${pkgver}/crawlband-v${pkgver}-linux-x86_64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+    cd "${srcdir}/crawlband-v${pkgver}-linux-x86_64"
+
+    install -Dm755 crawlband "${pkgdir}/usr/bin/crawlband"
+    install -dm755 "${pkgdir}/usr/share/crawlband/lib"
+    cp -a lib/* "${pkgdir}/usr/share/crawlband/lib/"
+    chmod -R a+rX "${pkgdir}/usr/share/crawlband/lib"
+
+    install -Dm644 share/crawlband.desktop "${pkgdir}/usr/share/applications/crawlband.desktop"
+    install -Dm644 share/crawlband.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/crawlband.svg"
+    install -Dm644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+    install -Dm644 lib/xtra/dcss32/LICENSE-CC0.txt "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-CC0.txt"
+    install -Dm644 lib/xtra/font/LICENSE-FONT.txt "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-FONT.txt"
+}

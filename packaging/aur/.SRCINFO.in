@@ -1,0 +1,21 @@
+pkgbase = crawlband-bin
+	pkgdesc = Modern desktop Angband variant uniting FrogComposband with DCSS 0.35 ergonomics and 32x32 CC0 tiles
+	pkgver = @PKGVER@
+	pkgrel = 1
+	url = https://crawlband.org
+	arch = x86_64
+	license = GPL-2.0-or-later
+	license = CC0-1.0
+	license = OFL-1.1
+	depends = sdl2
+	depends = sdl2_ttf
+	depends = libpng
+	depends = ncurses
+	depends = hicolor-icon-theme
+	provides = crawlband
+	conflicts = crawlband
+	conflicts = crawlband-git
+	source = https://github.com/MattyGPT/crawlband/releases/download/v@PKGVER@/crawlband-v@PKGVER@-linux-x86_64.tar.gz
+	sha256sums = @SHA256@
+
+pkgname = crawlband-bin

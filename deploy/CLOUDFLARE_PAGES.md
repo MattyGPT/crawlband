@@ -1,8 +1,16 @@
-# Deploying crawlband.org on Cloudflare Pages
+# Deploying crawlband.org on Cloudflare (Workers Static Assets or Pages)
 
 `crawlband.org` is a zero-build-step static site under `site/` with auto-generated catalog data (`site/data/*.json`), bundled CC0 32x32 tile atlases (`site/assets/tiles/`), and pre-rendered offscreen screenshots (`site/assets/screenshots/`).
 
-## Option A: Cloudflare Pages Dashboard (5-Minute Setup)
+## Option A: Cloudflare Workers Static Assets (`wrangler.jsonc`, Zero-Config)
+
+The repository root includes `wrangler.jsonc` configured for Cloudflare Workers Static Assets (`assets.directory = "./site"`, honoring `site/_headers` and `site/_redirects` natively):
+
+1. Open **Cloudflare Dashboard -> Workers & Pages -> Create -> Import a repository** and select **`MattyGPT/crawlband`**.
+2. Leave build command blank (or run `python3 scripts/build_catalog.py`), and click **Deploy** -- Cloudflare reads `wrangler.jsonc` automatically.
+3. Under **Settings -> Domains & Routes**, add **`crawlband.org`** and **`www.crawlband.org`**.
+
+## Option B: Cloudflare Pages Dashboard (5-Minute Setup)
 
 1. Open **Cloudflare Dashboard -> Workers & Pages -> Create -> Pages -> Connect to Git**.
 2. Select the repository **`MattyGPT/crawlband`**.

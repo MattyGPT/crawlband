@@ -10,6 +10,10 @@
 
 #include "angband.h"
 
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
+
 
 /*
  * Some machines have a "main()" function in their "main-xxx.c" file,
@@ -100,6 +104,67 @@ static bool sdl2_display_available(void)
  * to leave enough space for the path separator, directory, and
  * filenames.
  */
+static bool main_lib_dir_valid(cptr dir)
+{
+	char edit_dir[1024];
+	char probe[1024];
+	FILE *fp;
+
+	if (!dir || !dir[0]) return FALSE;
+	path_build(edit_dir, sizeof(edit_dir), dir, "edit");
+	path_build(probe, sizeof(probe), edit_dir, "r_info.txt");
+	fp = fopen(probe, "rb");
+	if (!fp) return FALSE;
+	fclose(fp);
+	return TRUE;
+}
+
+static bool main_get_exe_dir(char *buf, size_t max)
+{
+	char exe[1024];
+	char *slash;
+	bool got = FALSE;
+
+	exe[0] = '\0';
+
+#if defined(__linux__)
+	{
+		ssize_t n = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
+		if (n > 0)
+		{
+			exe[n] = '\0';
+			got = TRUE;
+		}
+	}
+#elif defined(__APPLE__)
+	{
+		uint32_t sz = (uint32_t)sizeof(exe);
+		if (_NSGetExecutablePath(exe, &sz) == 0)
+			got = TRUE;
+	}
+#endif
+
+	if (!got && argv0 && argv0[0])
+	{
+		my_strcpy(exe, argv0, sizeof(exe));
+		got = TRUE;
+	}
+	if (!got) return FALSE;
+
+	slash = strrchr(exe, '/');
+#if defined(_WIN32)
+	{
+		char *bslash = strrchr(exe, '\\');
+		if (bslash && (!slash || bslash > slash)) slash = bslash;
+	}
+#endif
+	if (!slash) return FALSE;
+	*slash = '\0';
+	if (!exe[0]) my_strcpy(buf, "/", max);
+	else my_strcpy(buf, exe, max);
+	return TRUE;
+}
+
 static void init_stuff(void)
 {
 	char configpath[512];
@@ -119,6 +184,83 @@ static void init_stuff(void)
 	my_strcpy(configpath, DEFAULT_CONFIG_PATH, sizeof(configpath));
 	my_strcpy(libpath, DEFAULT_LIB_PATH, sizeof(libpath));
 	my_strcpy(datapath, DEFAULT_DATA_PATH, sizeof(datapath));
+
+	/* Portable / installed executable-relative lib/ discovery */
+	if (!main_lib_dir_valid(libpath))
+	{
+		char exe_dir[512];
+		char cand[1024];
+		bool found = FALSE;
+
+		if (main_get_exe_dir(exe_dir, sizeof(exe_dir)))
+		{
+			static cptr rels[] =
+			{
+				"lib",
+				"../share/crawlband/lib",
+				"../Resources/lib",
+				"../lib",
+				NULL
+			};
+			int i;
+
+			for (i = 0; rels[i]; i++)
+			{
+				path_build(cand, sizeof(cand), exe_dir, rels[i]);
+				if (main_lib_dir_valid(cand))
+				{
+					my_strcpy(configpath, cand, sizeof(configpath));
+					my_strcpy(libpath, cand, sizeof(libpath));
+					my_strcpy(datapath, cand, sizeof(datapath));
+					found = TRUE;
+					break;
+				}
+			}
+		}
+
+		if (!found)
+		{
+			static cptr sys_dirs[] =
+			{
+				"/usr/share/crawlband/lib",
+				"/usr/local/share/crawlband/lib",
+				NULL
+			};
+			int i;
+
+			for (i = 0; sys_dirs[i]; i++)
+			{
+				if (main_lib_dir_valid(sys_dirs[i]))
+				{
+					my_strcpy(configpath, sys_dirs[i], sizeof(configpath));
+					my_strcpy(libpath, sys_dirs[i], sizeof(libpath));
+					my_strcpy(datapath, sys_dirs[i], sizeof(datapath));
+					break;
+				}
+			}
+		}
+	}
+
+#if !defined(_WIN32) && !defined(PRIVATE_USER_PATH)
+	/* If resolved lib/ is read-only (e.g. /usr/share/crawlband/lib), store user
+	 * saves, scores, and SDL2 layout safely in XDG_DATA_HOME/crawlband. */
+	if (access(datapath, W_OK) != 0)
+	{
+		cptr xdg = getenv("XDG_DATA_HOME");
+		cptr home = getenv("HOME");
+
+		if (xdg && xdg[0])
+		{
+			path_build(datapath, sizeof(datapath), xdg, "crawlband");
+		}
+		else if (home && home[0])
+		{
+			char local_share[512];
+			path_build(local_share, sizeof(local_share), home, ".local/share");
+			path_build(datapath, sizeof(datapath), local_share, "crawlband");
+		}
+	}
+#endif
 
 	/* Make sure they're terminated */
 	configpath[511] = '\0';

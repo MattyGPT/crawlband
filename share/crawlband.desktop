@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CrawlBand
+GenericName=Roguelike RPG
+Comment=Modern desktop Angband variant with DCSS 0.35 ergonomics and 32x32 CC0 tiles
+Exec=crawlband -msdl2
+Icon=crawlband
+Terminal=false
+Categories=Game;RolePlaying;
+Keywords=roguelike;angband;dcss;frogcomposband;dungeon;rpg;
+StartupWMClass=crawlband
+StartupNotify=true
