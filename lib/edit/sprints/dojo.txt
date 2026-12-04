@@ -1,0 +1,242 @@
+# CrawlBand Micro-Game 7: Beam & Bowling (10-Room Tactical Puzzle Dojo)
+# Interactive Tactics Dojo showcasing Wind-Up Beams, Knockback-Bowling,
+# Dynamic Ice/Obsidian Bridges, Bunker Shields, Slot Suppression & Venom Shred!
+S:ID:dojo
+S:NAME:Beam and Bowling
+S:CATEGORY:Micro-Game
+S:TAGLINE:10 handcrafted tactical puzzle chambers with curated room starter kits
+S:DURATION:15-20 min
+S:DIFFICULTY:Starter
+S:MODE:STAGES
+S:XP_MULT:400
+S:GOLD_MULT:200
+S:START_LEVEL:25
+S:START_GOLD:500
+S:BASE_DEPTH:35
+S:SHOP_TIER:3
+S:ALLOW_RECALL:0
+S:ALLOW_TELEPORT_LEVEL:0
+S:RACE_FILTER:ALL
+S:DRAFT_MODE:0
+S:MUTAGEN_SHRINE:0
+S:ALLOW_ENDLESS:0
+S:VAULT_SEAL:0
+S:WIN_CONDITION:CLEAR_STAGES:10
+S:DESC:Master CrawlBand's signature tactical mechanics across 10 curated combat puzzles!
+S:DESC:Dodge Wind-Up Beams, chain Knockback-Bowling kills, freeze moats, erect Bunker walls, and shred immunity.
+S:STARTER_ITEM:70:8:5:0
+S:STARTER_ITEM:75:37:3:0
+
+S:STAGE:1:28:Wind-Up Beam Basics
+S:STAGE_ITEM:70:8:4:0
+S:STAGE_ITEM:75:29:2:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:l:FLOOR:MON(1395, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#........#.........#.........#........#
+M:#.....................................#
+M:#..@..........................l....>..#
+M:#.....................................#
+M:#........#.........#.........#........#
+M:#.....................................#
+M:#.............................l.......#
+M:#........#.........#.........#........#
+M:#######################################
+
+S:STAGE:2:38:Crossfire Sanctuary
+S:STAGE_ITEM:75:37:2:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:l:FLOOR:MON(1395, NO_SLEEP | NO_GROUP)
+L:e:FLOOR:MON(1396, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#.....................................#
+M:#.....##.........##.........##....l...#
+M:#.....##.........##.........##........#
+M:#..@...............................>..#
+M:#...........................e.........#
+M:#.....##.........##.........##........#
+M:#.....##.........##.........##....l...#
+M:#.....................................#
+M:#######################################
+
+S:STAGE:3:25:Bowling Alley I
+S:STAGE_ITEM:21:8:1:0
+S:STAGE_ITEM:75:32:2:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:o:FLOOR:MON(149, NO_SLEEP | NO_GROUP)
+L:T:FLOOR:MON(401, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#######################################
+M:#######################################
+M:#..@..o.o.o.o.o.o..T...............>..#
+M:#######################################
+M:#######################################
+M:#######################################
+M:#######################################
+M:#######################################
+M:#######################################
+
+S:STAGE:4:35:Bowling Alley II Heavy Strike
+S:STAGE_ITEM:21:15:1:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:b:FLOOR:MON(1188, NO_SLEEP | NO_GROUP)
+L:c:FLOOR:MON(1402, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#######################################
+M:#..@...b.b.b.b..c.....................#
+M:###.###############################.###
+M:#.....................................#
+M:###.###############################.###
+M:#......b.b.b.b..c..................>..#
+M:#######################################
+M:#######################################
+M:#######################################
+
+S:STAGE:5:30:Frozen Crossing
+S:STAGE_ITEM:75:60:2:0
+S:STAGE_ITEM:70:8:4:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:W:DEEP_WATER
+L:w:FLOOR:OBJ(WAND_BALL_COLD)
+L:t:FLOOR:MON(1399, NO_SLEEP | NO_GROUP)
+L:m:FLOOR:MON(1401, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#............WWWWWWWWW................#
+M:#............WWWWWWWWW.......t........#
+M:#....w.......WWWWWWWWW................#
+M:#..@.........WWWWWWWWW.......m.....>..#
+M:#............WWWWWWWWW................#
+M:#............WWWWWWWWW.......t........#
+M:#............WWWWWWWWW................#
+M:#............WWWWWWWWW................#
+M:#######################################
+
+S:STAGE:6:42:Obsidian Causeway
+S:STAGE_ITEM:75:60:2:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:L:DEEP_LAVA
+L:w:FLOOR:OBJ(WAND_BALL_WATER)
+L:g:FLOOR:MON(906, NO_SLEEP | NO_GROUP)
+L:D:FLOOR:MON(644, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#............LLLLLLLLL................#
+M:#............LLLLLLLLL.......g........#
+M:#....w.......LLLLLLLLL................#
+M:#..@.........LLLLLLLLL.......D.....>..#
+M:#............LLLLLLLLL................#
+M:#............LLLLLLLLL.......g........#
+M:#............LLLLLLLLL................#
+M:#............LLLLLLLLL................#
+M:#######################################
+
+S:STAGE:7:45:Bunker Barricade
+S:STAGE_ITEM:34:5:1:276
+S:STAGE_ITEM:75:37:2:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:u:FLOOR:MON(609, NO_SLEEP | NO_GROUP)
+L:c:FLOOR:MON(1402, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#.....................................#
+M:#.......................u.............#
+M:#.....................................#
+M:#..@....................c..........>..#
+M:#.....................................#
+M:#.......................u.............#
+M:#.....................................#
+M:#.....................................#
+M:#######################################
+
+S:STAGE:8:55:Slot Suppression Survival
+S:STAGE_ITEM:75:37:2:0
+S:STAGE_ITEM:70:9:2:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:q:FLOOR:MON(1398, NO_SLEEP | NO_GROUP)
+L:n:FLOOR:MON(1397, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#.....................................#
+M:#......##.............##..............#
+M:#......##.............##......n.......#
+M:#..@..........................q....>..#
+M:#......##.............##......n.......#
+M:#......##.............##..............#
+M:#.....................................#
+M:#.....................................#
+M:#######################################
+
+S:STAGE:9:48:Venom Shred Trial
+S:STAGE_ITEM:21:21:1:272
+S:STAGE_ITEM:75:60:2:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:v:FLOOR:MON(1400, NO_SLEEP | NO_GROUP)
+L:m:FLOOR:MON(464, NO_SLEEP | NO_GROUP)
+L:C:FLOOR:MON(558, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#.....................................#
+M:#.....................................#
+M:#.......................m.............#
+M:#..@....................C..........>..#
+M:#.......................v.............#
+M:#.....................................#
+M:#.....................................#
+M:#.....................................#
+M:#######################################
+
+S:STAGE:10:65:Grandmaster Final Exam
+S:STAGE_ITEM:75:38:2:0
+S:STAGE_ITEM:75:29:2:0
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:l:FLOOR:MON(1395, NO_SLEEP | NO_GROUP)
+L:e:FLOOR:MON(1396, NO_SLEEP | NO_GROUP)
+L:q:FLOOR:MON(1398, NO_SLEEP | NO_GROUP)
+L:c:FLOOR:MON(1402, NO_SLEEP | NO_GROUP)
+L:F:FLOOR:MON(1403, NO_SLEEP | NO_GROUP)
+M:#######################################
+M:#.....................................#
+M:#......##.............##......l.......#
+M:#.............................e.......#
+M:#..@..............c...........F....>..#
+M:#.............................q.......#
+M:#......##.............##..............#
+M:#.....................................#
+M:#.....................................#
+M:#######################################

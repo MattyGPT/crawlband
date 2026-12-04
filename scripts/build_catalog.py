@@ -85,6 +85,17 @@ CLASS_SPRITE_KEYS = {
     "Monster": "mon/dragons_fire_dragon",
 }
 
+SPRINT_SPRITE_KEYS = {
+    "pits": "mon/abyss_herald_of_the_abyss",
+    "linesprint": "item/weapon_urand_dark_maul",
+    "draft": "item/armour_urand_crown_of_vainglory",
+    "pocket": "mon/player_jormungandr",
+    "predator": "mon/dragons_fire_dragon",
+    "vaults": "item/armour_urand_forgewarden",
+    "dojo": "mon/abyss_abyssal_acolyte",
+    "ziggurat": "item/misc_zigfig",
+}
+
 TVAL_WEAPON_CAT = {
     23: "Blades",
     21: "Blunt & Hafted",
@@ -1062,6 +1073,62 @@ def main():
     races, classes = parse_builds(repo_root, tile_maps)
     builds_payload = {"races": races, "classes": classes}
 
+    # Sprints & Micro-Games (lib/edit/sprints/)
+    sprints = []
+    sprints_dir = os.path.join(edit_dir, "sprints")
+    sprints_index = os.path.join(sprints_dir, "index.txt")
+    if os.path.isfile(sprints_index):
+        with open(sprints_index, "r", encoding="ascii") as sf:
+            slugs = [l.strip() for l in sf if l.strip() and not l.strip().startswith("#")]
+        for sl in slugs:
+            sp_path = os.path.join(sprints_dir, sl + ".txt")
+            if not os.path.isfile(sp_path):
+                continue
+            hdr = {}
+            desc_lines = []
+            with open(sp_path, "r", encoding="ascii") as spf:
+                for raw in spf:
+                    l = raw.strip()
+                    if not l or l.startswith("#") or not l.startswith("S:"):
+                        continue
+                    parts = l.split(":")
+                    k = parts[1] if len(parts) > 1 else ""
+                    v = ":".join(parts[2:]) if len(parts) > 2 else ""
+                    if k == "DESC":
+                        desc_lines.append(v)
+                    elif k not in ("STARTER_ITEM", "STAGE_ITEM", "WAVE", "FLOOR", "STAGE", "WING_GUARDIAN"):
+                        hdr[k] = v
+            wc = hdr.get("WIN_CONDITION", "")
+            win_summary = wc
+            if wc.startswith("KILL_BOSS:"):
+                bid = int(wc.split(":", 1)[1])
+                bname = r_by_id.get(bid, f"Boss #{bid}")
+                win_summary = f"Slay {bname}"
+            elif wc.startswith("CLEAR_WAVES:"):
+                n = wc.split(":", 1)[1]
+                win_summary = f"Clear all {n} waves"
+            elif wc.startswith("CLEAR_STAGES:"):
+                n = wc.split(":", 1)[1]
+                win_summary = f"Clear all {n} stages"
+            skey = SPRINT_SPRITE_KEYS.get(sl, "item/misc_zigfig")
+            sprints.append({
+                "slug": sl,
+                "name": hdr.get("NAME", sl),
+                "category": hdr.get("CATEGORY", "Sprint"),
+                "tagline": hdr.get("TAGLINE", ""),
+                "duration": hdr.get("DURATION", "15-25 min"),
+                "difficulty": hdr.get("DIFFICULTY", "Standard"),
+                "mode": hdr.get("MODE", "MAP"),
+                "xp_mult": int(hdr.get("XP_MULT", "500")),
+                "gold_mult": int(hdr.get("GOLD_MULT", "300")),
+                "start_level": int(hdr.get("START_LEVEL", "1")),
+                "race_filter": hdr.get("RACE_FILTER", "ALL"),
+                "win_summary": win_summary,
+                "desc": desc_lines,
+                "play_url": f"play.html?sprint={sl}",
+                "sprite": sprite_by_key(tile_maps, skey),
+            })
+
     # Summary
     std_races = sum(1 for r in races if r["group"] == "Standard")
     mon_races = sum(1 for r in races if r["group"] == "Monster")
@@ -1083,6 +1150,7 @@ def main():
             "standard_races": std_races,
             "monster_races": mon_races,
             "classes": len(classes),
+            "sprints": len(sprints),
             "tiles": tile_maps["index_count"],
         },
     }
@@ -1096,6 +1164,7 @@ def main():
         ("monsters.json", monsters),
         ("dungeons.json", dungeons),
         ("builds.json", builds_payload),
+        ("sprints.json", sprints),
         ("summary.json", summary),
     ]
     total_bytes = 0

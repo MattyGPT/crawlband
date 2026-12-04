@@ -1,0 +1,73 @@
+# CrawlBand Sprint 8: The Infinite Ziggurat (12-Floor Escalating Wave Climb + Endless)
+# 12 themed compact floors/waves of iconic CrawlBand monsters + optional post-win Endless Mode!
+S:ID:ziggurat
+S:NAME:The Infinite Ziggurat
+S:CATEGORY:Sprint
+S:TAGLINE:12 themed escalating wave floors with optional post-win Endless Mode
+S:DURATION:20-35 min
+S:DIFFICULTY:Hard
+S:MODE:WAVES
+S:XP_MULT:650
+S:GOLD_MULT:350
+S:START_LEVEL:10
+S:START_GOLD:1000
+S:BASE_DEPTH:40
+S:SHOP_TIER:4
+S:ALLOW_RECALL:0
+S:ALLOW_TELEPORT_LEVEL:0
+S:RACE_FILTER:ALL
+S:DRAFT_MODE:0
+S:MUTAGEN_SHRINE:0
+S:ALLOW_ENDLESS:1
+S:VAULT_SEAL:0
+S:WIN_CONDITION:CLEAR_WAVES:12
+S:DESC:Climb 12 themed floors of escalating monster packs from Orcs to Pantheon Gods.
+S:DESC:Conquer Floor 12 to win -- then push into Endless Mode to test how deep your build survives!
+S:STARTER_ITEM:70:8:4:0
+S:STARTER_ITEM:75:37:2:0
+S:STARTER_ITEM:75:29:2:0
+S:WAVE:1:18:Orcish Horde:285,1188,1190,149,162
+S:WAVE:2:26:Arachnid Brood:481,234,275,331,1399
+S:WAVE:3:34:Troll Stampede:431,401,454,538,621
+S:WAVE:4:42:Undead Legion:755,518,520,577,607
+S:WAVE:5:48:Construct Forge:1403,1402,558,464,530
+S:WAVE:6:55:Rift Incursion:1395,1395,1396,1397,1400
+S:WAVE:7:62:Chromatic Flight:697,644,601,617,675
+S:WAVE:8:68:Abyssal Gate:730,609,1130,1155,940
+S:WAVE:9:75:Void Dominion:1404,1398,1396,1395,1397
+S:WAVE:10:82:Lords of Shadow:825,804,818,771
+S:WAVE:11:88:Pantheon of War:1100,1349,1098,1096
+S:WAVE:12:95:Apex of the Ziggurat:856,857,853,855
+
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:V:SHALLOW_WATER
+L:K:SHALLOW_LAVA
+L:3:WEAPON_SMITHS
+L:5:ALCHEMY_SHOP
+L:6:MAGIC_SHOP
+L:7:BLACK_MARKET
+
+M:###############################################
+M:#..3.......................................5..#
+M:#.............................................#
+M:#....VV...............................KK......#
+M:#....VV.......##.............##.......KK......#
+M:#.............##.............##...............#
+M:#.............................................#
+M:#.............................................#
+M:#...................##.##.....................#
+M:#.............................................#
+M:#......................@......................#
+M:#.............................................#
+M:#...................##.##.....................#
+M:#.............................................#
+M:#.............................................#
+M:#.............##.............##...............#
+M:#....KK.......##.............##.......VV......#
+M:#....KK...............................VV......#
+M:#.............................................#
+M:#..6.......................................7..#
+M:###############################################

@@ -1,0 +1,69 @@
+# CrawlBand Micro-Game 3: The Crucible Draft (Pick-1-of-3 Roguelite Boss Rush)
+# 10 escalating boss waves in a compact tactical arena with interactive Draft Pedestals.
+S:ID:draft
+S:NAME:The Crucible Draft
+S:CATEGORY:Micro-Game
+S:TAGLINE:10-wave roguelite boss rush with pick-1-of-3 Draft Pedestals
+S:DURATION:12-20 min
+S:DIFFICULTY:Standard
+S:MODE:WAVES
+S:XP_MULT:700
+S:GOLD_MULT:300
+S:START_LEVEL:12
+S:START_GOLD:800
+S:BASE_DEPTH:35
+S:SHOP_TIER:4
+S:ALLOW_RECALL:0
+S:ALLOW_TELEPORT_LEVEL:0
+S:RACE_FILTER:ALL
+S:DRAFT_MODE:1
+S:MUTAGEN_SHRINE:0
+S:ALLOW_ENDLESS:0
+S:VAULT_SEAL:0
+S:WIN_CONDITION:CLEAR_WAVES:10
+S:DESC:Zero filler, pure buildcraft! Start at Level 12 in a tactical colosseum.
+S:DESC:After every boss wave, pick 1 of 3 tailored Draft Pedestals (the other two dissolve).
+S:STARTER_ITEM:70:8:4:0
+S:STARTER_ITEM:75:37:2:0
+S:STARTER_ITEM:75:29:2:0
+S:WAVE:1:15:Outlaw Ambush:138,140,149,149
+S:WAVE:2:24:Venom and Acid:1399,1399,234,275
+S:WAVE:3:30:Uruk Warband:373,1401,1188,1190
+S:WAVE:4:36:Webs of Cirith Ungol:481,1400,331,331
+S:WAVE:5:44:Rift Vanguard:1395,1395,1397,1402
+S:WAVE:6:52:Wyrmfire:697,644,601
+S:WAVE:7:58:Iron Foundry:1403,1402,558,1396
+S:WAVE:8:68:Court of Shadows:771,1398,755,518
+S:WAVE:9:78:Heralds of the Rift:1404,1396,1395,1398
+S:WAVE:10:90:Crown of the Crucible:856,839,940
+
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:V:SHALLOW_WATER
+L:K:SHALLOW_LAVA
+L:5:ALCHEMY_SHOP
+L:6:MAGIC_SHOP
+L:7:BLACK_MARKET
+
+M:###########################################
+M:#........5...........7...........6........#
+M:#.........................................#
+M:#...VV...............................KK...#
+M:#...VV......##...............##......KK...#
+M:#...........##...............##...........#
+M:#.........................................#
+M:#.........................................#
+M:#.................##.##...................#
+M:#.........................................#
+M:#....................@....................#
+M:#.........................................#
+M:#.................##.##...................#
+M:#.........................................#
+M:#.........................................#
+M:#...........##...............##...........#
+M:#...KK......##...............##......VV...#
+M:#...KK...............................VV...#
+M:#.........................................#
+M:###########################################

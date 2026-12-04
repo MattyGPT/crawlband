@@ -1,0 +1,68 @@
+# CrawlBand Micro-Game 4: Pocket Band (10-Floor Speedrun Tower + Hub Town)
+# The full Angband arc compressed into 10 compact floors (DL 10..100) + Hub Town.
+S:ID:pocket
+S:NAME:Pocket Band
+S:CATEGORY:Micro-Game
+S:TAGLINE:Complete Angband arc compressed into 10 compact floors + Hub Town
+S:DURATION:25-35 min
+S:DIFFICULTY:Standard
+S:MODE:TOWER
+S:XP_MULT:600
+S:GOLD_MULT:400
+S:START_LEVEL:1
+S:START_GOLD:800
+S:BASE_DEPTH:10
+S:SHOP_TIER:4
+S:ALLOW_RECALL:1
+S:ALLOW_TELEPORT_LEVEL:0
+S:RACE_FILTER:ALL
+S:DRAFT_MODE:0
+S:MUTAGEN_SHRINE:0
+S:ALLOW_ENDLESS:0
+S:VAULT_SEAL:0
+S:WIN_CONDITION:KILL_BOSS:862
+S:DESC:Experience Level 1 to Level 50 endgame in one lunch break!
+S:DESC:Descend 10 escalating floors (DL 10-100) with Recall to Hub Town, Oberon on DL 90, and Serpent on DL 100.
+S:STARTER_ITEM:70:11:3:0
+S:STARTER_ITEM:70:8:3:0
+S:STARTER_ITEM:75:36:2:0
+S:FLOOR:1:10:140:Goblin Warrens
+S:FLOOR:2:20:350:Uruk Depths
+S:FLOOR:3:30:481:Spider Chasm
+S:FLOOR:4:40:616:Hydra Sanctum
+S:FLOOR:5:50:697:Dragon Vaults
+S:FLOOR:6:60:1403:The Iron Foundry
+S:FLOOR:7:70:795:Chromatic Abyss
+S:FLOOR:8:80:1404:The Astral Rift
+S:FLOOR:9:90:860:Throne of Amber
+S:FLOOR:10:100:862:Heart of Chaos
+
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:T:TREE
+L:1:GENERAL_STORE
+L:2:ARMOURY
+L:3:WEAPON_SMITHS
+L:4:TEMPLE
+L:5:ALCHEMY_SHOP
+L:6:MAGIC_SHOP
+L:7:BLACK_MARKET
+L:8:HOME
+L:9:BOOKSTORE
+
+M:#########################################
+M:#..T.................................T..#
+M:#.....1.....2.....3.....4.....5.........#
+M:#.......................................#
+M:#.......................................#
+M:#.......................................#
+M:#...............@....>..................#
+M:#.......................................#
+M:#.......................................#
+M:#.......................................#
+M:#........6.....7.....8.....9............#
+M:#..T.................................T..#
+M:#########################################

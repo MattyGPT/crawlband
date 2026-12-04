@@ -1,0 +1,10 @@
+# CrawlBand v1.2.0 Sprints & Micro-Games Index (pure ASCII)
+# Listed in strict UI display order.
+pits
+linesprint
+draft
+pocket
+predator
+vaults
+dojo
+ziggurat

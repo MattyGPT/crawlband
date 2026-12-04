@@ -1,0 +1,111 @@
+# CrawlBand Micro-Game 6: The Four Vaults (Artifact Set Heist)
+# 4 elemental wings guarding CrawlBand's 4 M4 Artifact Sets (398..410).
+# Completing ANY Set OR slaying 2 Wing Guardians unseals the Central Crown Vault (=)!
+S:ID:vaults
+S:NAME:The Four Vaults
+S:CATEGORY:Micro-Game
+S:TAGLINE:4-wing Artifact Set heist guarding CrawlBand's 4 M4 Artifact Sets
+S:DURATION:20-30 min
+S:DIFFICULTY:Standard
+S:MODE:MAP
+S:XP_MULT:550
+S:GOLD_MULT:350
+S:START_LEVEL:10
+S:START_GOLD:800
+S:BASE_DEPTH:45
+S:SHOP_TIER:4
+S:ALLOW_RECALL:0
+S:ALLOW_TELEPORT_LEVEL:0
+S:RACE_FILTER:ALL
+S:DRAFT_MODE:0
+S:MUTAGEN_SHRINE:0
+S:ALLOW_ENDLESS:0
+S:VAULT_SEAL:1
+S:WIN_CONDITION:KILL_BOSS:858
+S:WING_GUARDIAN:1403
+S:WING_GUARDIAN:771
+S:WING_GUARDIAN:1349
+S:WING_GUARDIAN:755
+S:DESC:Raid 4 elemental wings to assemble Golem Mech-Panoply, Archmage's Regalia, Olympian Aegis, or Shadowstalker's Kit.
+S:DESC:Equip a full Artifact Set OR slay 2 Wing Guardians to shatter the Central Crown Seal and face Sauron!
+S:STARTER_ITEM:70:8:4:0
+S:STARTER_ITEM:75:37:2:0
+S:STARTER_ITEM:75:29:1:0
+
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:=:PERMANENT_GLASS_WALL
+L:G:GLASS_WALL
+L:.:FLOOR
+L:@:FLOOR
+L:+:CLOSED_DOOR
+L:V:SHALLOW_WATER
+L:K:SHALLOW_LAVA
+L:2:ARMOURY
+L:3:WEAPON_SMITHS
+L:5:ALCHEMY_SHOP
+L:6:MAGIC_SHOP
+L:7:BLACK_MARKET
+L:!:FLOOR:OBJ(potion of *healing*, NUMBER=2)
+L:$:FLOOR:OBJ(potion of speed, NUMBER=2)
+# M4 Artifact Sets (398..410)
+# Set 1: Golem Mech-Panoply (NW Iron Foundry)
+L:a:FLOOR:ART(398)
+L:b:FLOOR:ART(399)
+L:c:FLOOR:ART(400)
+L:d:FLOOR:ART(401)
+# Set 2: Archmage's Regalia (NE Astral Observatory)
+L:e:FLOOR:ART(402)
+L:f:FLOOR:ART(403)
+L:g:FLOOR:ART(404)
+# Set 3: Olympian Aegis (SW Storm Spire)
+L:h:FLOOR:ART(405)
+L:i:FLOOR:ART(406)
+L:j:FLOOR:ART(407)
+# Set 4: Shadowstalker's Kit (SE Umbral Catacomb)
+L:k:FLOOR:ART(408)
+L:l:FLOOR:ART(409)
+L:m:FLOOR:ART(410)
+# Wing Guardians & Escorts
+L:F:FLOOR:MON(1403, NO_SLEEP | NO_GROUP)
+L:C:FLOOR:MON(1402, NO_SLEEP | NO_GROUP)
+L:M:FLOOR:MON(464, NO_SLEEP | NO_GROUP)
+L:S:FLOOR:MON(771, NO_SLEEP | NO_GROUP)
+L:R:FLOOR:MON(1395, NO_SLEEP | NO_GROUP)
+L:A:FLOOR:MON(1396, NO_SLEEP | NO_GROUP)
+L:N:FLOOR:MON(1397, NO_SLEEP | NO_GROUP)
+L:T:FLOOR:MON(1349, NO_SLEEP | NO_GROUP)
+L:D:FLOOR:MON(601, NO_SLEEP | NO_GROUP)
+L:H:FLOOR:MON(1401, NO_SLEEP | NO_GROUP)
+L:W:FLOOR:MON(755, NO_SLEEP | NO_GROUP)
+L:L:FLOOR:MON(518, NO_SLEEP | NO_GROUP)
+L:B:FLOOR:MON(1400, NO_SLEEP | NO_GROUP)
+L:Q:FLOOR:MON(1398, NO_SLEEP | NO_GROUP)
+# Central Crown Vault Boss
+L:Z:FLOOR:MON(858, NO_SLEEP | NO_GROUP)
+
+M:#########################################################################
+M:#..a...b...K...K.......#.......................#.......e...f...g........#
+M:#..........K...K.......#.......................#........................#
+M:#....C.......F.....M...#.......................#...R.......S.......A....#
+M:#......................#.......................#........................#
+M:#..c...d.......C.......+.......................+.......N.......R........#
+M:#......................#.......................#........................#
+M:##########GGG+GGG#######.......=========.......#######GGG+GGG############
+M:#..............................=.......=................................#
+M:#..............................=.!.Z.$.=................................#
+M:#..............................=.......=................................#
+M:#..............................=.Q...Q.=................................#
+M:#..............................=.......=................................#
+M:##########GGG+GGG#######.......=========.......#######GGG+GGG############
+M:#......................#.......................#........................#
+M:#..h...i.......H.......+.......................+.......B.......L........#
+M:#......................#.......................#........................#
+M:#....D.......T.....H...#.......................#...L.......W.......Q....#
+M:#..........V...V.......#.......................#........................#
+M:#..j.......V...V.......#.......................#.......k...l...m........#
+M:########################...........+...........##########################
+M:#.......................................................................#
+M:#................2.....3.....5.....@.....6.....7........................#
+M:#.......................................................................#
+M:#########################################################################

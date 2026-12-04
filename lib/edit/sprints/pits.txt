@@ -1,0 +1,120 @@
+# CrawlBand Sprint 1: Crucible of Pits (100% original clean-room layout)
+# Central Sanctum shop hub + 14 escalating glass-walled chambers + Apex Boss Vault.
+S:ID:pits
+S:NAME:Crucible of Pits
+S:CATEGORY:Sprint
+S:TAGLINE:Central shop hub + 14 escalating sealed encounter chambers
+S:DURATION:20-35 min
+S:DIFFICULTY:Standard
+S:MODE:MAP
+S:XP_MULT:500
+S:GOLD_MULT:350
+S:START_LEVEL:1
+S:START_GOLD:600
+S:BASE_DEPTH:25
+S:SHOP_TIER:3
+S:ALLOW_RECALL:0
+S:ALLOW_TELEPORT_LEVEL:0
+S:RACE_FILTER:ALL
+S:DRAFT_MODE:0
+S:MUTAGEN_SHRINE:0
+S:ALLOW_ENDLESS:0
+S:VAULT_SEAL:0
+S:WIN_CONDITION:KILL_BOSS:1404
+S:DESC:Start in a stocked central Sanctum surrounded by 14 glass-walled encounter pits.
+S:DESC:Scout each chamber, pick your progression order, shop up, and slay the Apex Rift Warden!
+S:STARTER_ITEM:70:8:3:0
+S:STARTER_ITEM:75:36:2:0
+
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:G:GLASS_WALL
+L:.:FLOOR
+L:@:FLOOR
+L:+:CLOSED_DOOR
+L:d:LOCKED_DOOR_1
+L:g:CLOSED_GLASS_DOOR
+L:V:SHALLOW_WATER
+L:1:GENERAL_STORE
+L:2:ARMOURY
+L:3:WEAPON_SMITHS
+L:4:TEMPLE
+L:5:ALCHEMY_SHOP
+L:6:MAGIC_SHOP
+L:7:BLACK_MARKET
+L:8:HOME
+L:9:BOOKSTORE
+# Loot legends
+L:$:FLOOR:OBJ(*, DEPTH+10)
+L:!:FLOOR:OBJ(potion of healing, NUMBER=2)
+L:?:FLOOR:OBJ(scroll of acquirement)
+L:*:FLOOR:OBJ(*, DEPTH+20):EGO(*)
+L:w:FLOOR:OBJ(wizardstaff):EGO(270)
+L:a:FLOOR:OBJ(wizardstaff):EGO(274)
+L:b:FLOOR:OBJ(large metal shield):EGO(276)
+L:r:FLOOR:OBJ(*, DEPTH+35):ART(*)
+# Tier I monsters (DL 3-15)
+L:k:FLOOR:MON(29, NO_SLEEP | NO_GROUP)
+L:K:FLOOR:MON(63, NO_SLEEP | NO_GROUP)
+L:o:FLOOR:MON(126, NO_SLEEP | NO_GROUP)
+L:O:FLOOR:MON(140, NO_SLEEP | NO_GROUP)
+L:s:FLOOR:MON(175, NO_SLEEP | NO_GROUP)
+L:S:FLOOR:MON(234, NO_SLEEP | NO_GROUP)
+L:h:FLOOR:MON(137, NO_SLEEP | NO_GROUP)
+L:H:FLOOR:MON(138, NO_SLEEP | NO_GROUP)
+# Tier II monsters (DL 20-38)
+L:t:FLOOR:MON(1399, NO_SLEEP | NO_GROUP)
+L:v:FLOOR:MON(1400, NO_SLEEP | NO_GROUP)
+L:T:FLOOR:MON(401, NO_SLEEP | NO_GROUP)
+L:U:FLOOR:MON(431, NO_SLEEP | NO_GROUP)
+L:y:SHALLOW_WATER:MON(440, NO_SLEEP | NO_GROUP)
+L:Y:SHALLOW_WATER:MON(614, NO_SLEEP | NO_GROUP)
+L:m:FLOOR:MON(1401, NO_SLEEP | NO_GROUP)
+L:M:FLOOR:MON(367, NO_SLEEP | NO_GROUP)
+# Tier III monsters (DL 40-65)
+L:l:FLOOR:MON(1395, NO_SLEEP | NO_GROUP)
+L:n:FLOOR:MON(1397, NO_SLEEP | NO_GROUP)
+L:e:FLOOR:MON(1396, NO_SLEEP | NO_GROUP)
+L:E:FLOOR:MON(771, NO_SLEEP | NO_GROUP)
+L:c:FLOOR:MON(1402, NO_SLEEP | NO_GROUP)
+L:C:FLOOR:MON(1403, NO_SLEEP | NO_GROUP)
+L:u:FLOOR:MON(518, NO_SLEEP | NO_GROUP)
+L:W:FLOOR:MON(755, NO_SLEEP | NO_GROUP)
+# Tier IV & Final Boss (DL 70-85)
+L:D:FLOOR:MON(644, NO_SLEEP | NO_GROUP)
+L:X:FLOOR:MON(697, NO_SLEEP | NO_GROUP)
+L:q:FLOOR:MON(1398, NO_SLEEP | NO_GROUP)
+L:B:FLOOR:MON(940, NO_SLEEP | NO_GROUP)
+L:Z:FLOOR:MON(1404, NO_SLEEP | NO_GROUP)
+
+M:#######################################################################
+M:#..r...D...X...D..#..*...l....Z....l...*..#..!...q...B...q...?........#
+M:#.................#.......................#...........................#
+M:#....D.....*......#......!.........!......#.....B.......*.............#
+M:######GGG+GGG######GGGGGGGGGGgdgGGGGGGGGGG#########GGG+GGG#############
+M:#.....................................................................#
+M:####GGG+GGG######GGG+GGG#########GGG+GGG######GGG+GGG##################
+M:#..l...n...w..#..e...E...a..#..c...C...*..#..u...W...*................#
+M:#.............#.............#.............#...........................#
+M:#....n...*....#....e...$....#....c...b....#....u...$..................#
+M:######GGG+GGG######GGG+GGG#########GGG+GGG######GGG+GGG################
+M:#.....................................................................#
+M:#.#####GGG+GGG######.........................######GGG+GGG###########.#
+M:#.#..T...U...*..#..#.1...2...3...4...5...6..#..#..V..y..Y..y..V..*..#.#
+M:#.#.............#..#........................#..#..V..V..V..V..V.....#.#
+M:#.#....T...$....+..#......7....@....8.......#..+..V..y..!...V..V....#.#
+M:#.#.............#..#........................#..#..V..V..V..V..V.....#.#
+M:#.#..T...*...$..#..#...........9............#..#..V..y..$..V..V.....#.#
+M:#.###############..#........................#..####################.#.#
+M:#.....................................................................#
+M:#.######GGG+GGG########...................########GGG+GGG###########..#
+M:#.#..t...v...t...*...#.....................#...m...M...m...b.......#..#
+M:#.#..................#.....................#.......................#..#
+M:#.#.....t....$.......+.....................+......m....*...........#..#
+M:#.####################.....................#########################..#
+M:#.....................................................................#
+M:####GGG+GGG######GGG+GGG######GGG+GGG######GGG+GGG#####################
+M:#..k...K...$..#..o...O...*..#..s...S...*..#..h...H...$................#
+M:#.............#.............#.............#...........................#
+M:#....k...k....#....o...o....#....s...s....#....$...!..................#
+M:#######################################################################

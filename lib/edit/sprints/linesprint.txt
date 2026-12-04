@@ -1,0 +1,92 @@
+# CrawlBand Sprint 2: The Iron Corridor (LineSprint archetype, 100% original)
+# A 1-tile-wide relentless serpentine gauntlet with tactical sidestep alcoves & 5 milestone shops.
+S:ID:linesprint
+S:NAME:The Iron Corridor
+S:CATEGORY:Sprint
+S:TAGLINE:1-tile-wide linear gauntlet with sidestep alcoves and milestone shops
+S:DURATION:15-25 min
+S:DIFFICULTY:Hard
+S:MODE:MAP
+S:XP_MULT:600
+S:GOLD_MULT:300
+S:START_LEVEL:3
+S:START_GOLD:400
+S:BASE_DEPTH:30
+S:SHOP_TIER:3
+S:ALLOW_RECALL:0
+S:ALLOW_TELEPORT_LEVEL:0
+S:RACE_FILTER:ALL
+S:DRAFT_MODE:0
+S:MUTAGEN_SHRINE:0
+S:ALLOW_ENDLESS:0
+S:VAULT_SEAL:0
+S:WIN_CONDITION:KILL_BOSS:825
+S:DESC:No room to kite! Push down a 1-tile-wide iron pipe packed with escalating foes.
+S:DESC:Duck into side pockets to dodge Wind-Up Beams, bowl foes down the pipe, and slay the Witch-King!
+S:STARTER_ITEM:70:8:3:0
+S:STARTER_ITEM:75:36:3:0
+S:STARTER_ITEM:75:29:1:0
+
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:+:CLOSED_DOOR
+L:d:LOCKED_DOOR_1
+L:1:GENERAL_STORE
+L:3:WEAPON_SMITHS
+L:5:ALCHEMY_SHOP
+L:6:MAGIC_SHOP
+L:7:BLACK_MARKET
+L:$:FLOOR:OBJ(*, DEPTH+10)
+L:*:FLOOR:OBJ(*, DEPTH+20):EGO(*)
+L:!:FLOOR:OBJ(potion of healing, NUMBER=2)
+L:b:FLOOR:OBJ(large metal shield):EGO(276)
+L:w:FLOOR:OBJ(wizardstaff):EGO(271)
+# Lane 1 (DL 3-25)
+L:k:FLOOR:MON(30, NO_SLEEP | NO_GROUP)
+L:o:FLOOR:MON(149, NO_SLEEP | NO_GROUP)
+L:O:FLOOR:MON(140, NO_SLEEP | NO_GROUP)
+L:s:FLOOR:MON(175, NO_SLEEP | NO_GROUP)
+L:t:FLOOR:MON(1399, NO_SLEEP | NO_GROUP)
+L:m:FLOOR:MON(1401, NO_SLEEP | NO_GROUP)
+L:u:FLOOR:MON(350, NO_SLEEP | NO_GROUP)
+L:T:FLOOR:MON(401, NO_SLEEP | NO_GROUP)
+# Lane 2 (DL 28-55)
+L:A:FLOOR:MON(373, NO_SLEEP | NO_GROUP)
+L:l:FLOOR:MON(1395, NO_SLEEP | NO_GROUP)
+L:v:FLOOR:MON(1400, NO_SLEEP | NO_GROUP)
+L:n:FLOOR:MON(1397, NO_SLEEP | NO_GROUP)
+L:c:FLOOR:MON(1402, NO_SLEEP | NO_GROUP)
+L:S:FLOOR:MON(481, NO_SLEEP | NO_GROUP)
+L:y:FLOOR:MON(614, NO_SLEEP | NO_GROUP)
+# Lane 3 (DL 55-80)
+L:e:FLOOR:MON(1396, NO_SLEEP | NO_GROUP)
+L:D:FLOOR:MON(601, NO_SLEEP | NO_GROUP)
+L:R:FLOOR:MON(644, NO_SLEEP | NO_GROUP)
+L:q:FLOOR:MON(1398, NO_SLEEP | NO_GROUP)
+L:B:FLOOR:MON(940, NO_SLEEP | NO_GROUP)
+L:Z:FLOOR:MON(825, NO_SLEEP | NO_GROUP)
+
+M:#######################################################################################################
+M:###################...########################...######################################################
+M:###################.1.########################.5.######################################################
+M:###################.+.########################.+.######################################################
+M:#@.k..k..o..o..O..+...+.s..s..t..$..m..t..*..+...+.u..T..T..$..+..T..m..*..+..........................#
+M:#######.############.#######.##################.###########.#########.###############################.#
+M:#######.############.#######.##################.###########.#########.###############################.#
+M:#####################################################################################################.#
+M:########################...#######################################...################################.#
+M:########################.6.#######################################.3.################################.#
+M:########################.+.#######################################.+.################################.#
+M:#..*..y..S..+..c..c..$..+...+.n..v..v..b..+..l..$..l..+..A..c..*..+...+.l..w..l..+..T..A..$...........#
+M:#.#####.#########.############.##############.#####.###############.######.##########################.#
+M:#.#####.#########.############.##############.#####.###############.######.############################
+M:#.#####################################################################################################
+M:#.##################################################...################################################
+M:#.##################################################.7.################################################
+M:#.##################################################.+.################################################
+M:#..+..e..$..e..+..D..*..R..+..e..q..$..+..B..*..!...+...+.q..B..*..d..q..Z..!.........................#
+M:######.########.###########.###########.#################.#############################################
+M:######.########.###########.###########.#################.#############################################
+M:#######################################################################################################

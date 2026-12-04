@@ -1,0 +1,185 @@
+# CrawlBand Micro-Game 5: Apex Predator (Monster Evolution Gauntlet)
+# Exclusively for CrawlBand's 27 playable Monster Races: 8x XP + 6 themed arenas + Mutagen Shrines!
+S:ID:predator
+S:NAME:Apex Predator
+S:CATEGORY:Micro-Game
+S:TAGLINE:8x XP Monster Race evolution gauntlet across 6 themed arenas + Mutagen Shrines
+S:DURATION:15-25 min
+S:DIFFICULTY:Exotic
+S:MODE:STAGES
+S:XP_MULT:800
+S:GOLD_MULT:300
+S:START_LEVEL:5
+S:START_GOLD:500
+S:BASE_DEPTH:25
+S:SHOP_TIER:3
+S:ALLOW_RECALL:0
+S:ALLOW_TELEPORT_LEVEL:0
+S:RACE_FILTER:MONSTER_ONLY
+S:DRAFT_MODE:0
+S:MUTAGEN_SHRINE:1
+S:ALLOW_ENDLESS:0
+S:VAULT_SEAL:0
+S:WIN_CONDITION:CLEAR_STAGES:6
+S:DESC:Play any of CrawlBand's 27 Monster Races (Dragon, Beholder, Ring, Mimic, Vampire, Hydra...).
+S:DESC:Evolve rapidly at 8x XP across 6 predator arenas with Mutagen Shrines between every stage!
+S:STARTER_ITEM:70:8:4:0
+S:STARTER_ITEM:75:37:2:0
+
+S:STAGE:1:14:Fetid Swamp
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:~:SWAMP
+L:V:SHALLOW_WATER
+L:T:TREE
+L:s:SWAMP:MON(175, NO_SLEEP | NO_GROUP)
+L:h:SHALLOW_WATER:MON(301, NO_SLEEP | NO_GROUP)
+L:t:FLOOR:MON(1399, NO_SLEEP | NO_GROUP)
+L:G:FLOOR:MON(215, NO_SLEEP | NO_GROUP)
+L:$:FLOOR:OBJ(*, DEPTH+10):EGO(*)
+M:#########################################
+M:#..T..~~~.......VVV.......~~~..T........#
+M:#.....~s~.......VhV.......~s~...........#
+M:#...............VVV.....................#
+M:#........t...................t..........#
+M:#..~~~.........................~~~......#
+M:#..~~~............G............~~~......#
+M:#.................$.....................#
+M:#..@..............>.....................#
+M:#.......................................#
+M:#..T.....VVV...............VVV.....T....#
+M:#........VhV.......s.......VhV..........#
+M:#########################################
+
+S:STAGE:2:30:Sunken Crypt
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:w:FLOOR:MON(416, NO_SLEEP | NO_GROUP)
+L:v:FLOOR:MON(432, NO_SLEEP | NO_GROUP)
+L:l:FLOOR:MON(518, NO_SLEEP | NO_GROUP)
+L:S:FLOOR:MON(481, NO_SLEEP | NO_GROUP)
+L:!:FLOOR:OBJ(potion of healing, NUMBER=2)
+L:*:FLOOR:OBJ(*, DEPTH+15):EGO(*)
+M:#########################################
+M:#..w....##.....................##....w..#
+M:#.......##.....................##.......#
+M:#................v...v..................#
+M:#......###.....................###......#
+M:#.......................................#
+M:#..........l.......S.......l............#
+M:#..................*....................#
+M:#..@...............>...............!....#
+M:#.......................................#
+M:#......###.....................###......#
+M:#.......##.....................##.......#
+M:#########################################
+
+S:STAGE:3:45:Golem Foundry
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:K:SHALLOW_LAVA
+L:i:FLOOR:MON(367, NO_SLEEP | NO_GROUP)
+L:m:FLOOR:MON(464, NO_SLEEP | NO_GROUP)
+L:c:FLOOR:MON(1402, NO_SLEEP | NO_GROUP)
+L:F:FLOOR:MON(1403, NO_SLEEP | NO_GROUP)
+L:*:FLOOR:OBJ(*, DEPTH+20):EGO(*)
+M:#########################################
+M:#..KKK...........................KKK....#
+M:#..K.K......i.............i......K.K....#
+M:#..KKK...........................KKK....#
+M:#.............##.....##.................#
+M:#........c........F........c............#
+M:#.................*.....................#
+M:#.............##.....##.................#
+M:#..@..............>.....................#
+M:#.......................................#
+M:#..KKK......m.............m......KKK....#
+M:#..KKK...........................KKK....#
+M:#########################################
+
+S:STAGE:4:60:Volcanic Caldera
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:L:DEEP_LAVA
+L:K:SHALLOW_LAVA
+L:r:FLOOR:MON(644, NO_SLEEP | NO_GROUP)
+L:I:FLOOR:MON(710, NO_SLEEP | NO_GROUP)
+L:G:FLOOR:MON(715, NO_SLEEP | NO_GROUP)
+L:S:FLOOR:MON(697, NO_SLEEP | NO_GROUP)
+L:!:FLOOR:OBJ(potion of healing, NUMBER=2)
+M:#########################################
+M:#..LLL...........................LLL....#
+M:#..LKK......r.............r......KKL....#
+M:#..KK.............................KK....#
+M:#.................I.....................#
+M:#...........G...........S...............#
+M:#.................!.....................#
+M:#.......................................#
+M:#..@..............>.....................#
+M:#.......................................#
+M:#..KK.............................KK....#
+M:#..LLL...........................LLL....#
+M:#########################################
+
+S:STAGE:5:76:Void Rift
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:G:GLASS_WALL
+L:.:FLOOR
+L:@:FLOOR
+L:>:DOWN_STAIR
+L:C:DARK_PIT
+L:l:FLOOR:MON(1395, NO_SLEEP | NO_GROUP)
+L:e:FLOOR:MON(1396, NO_SLEEP | NO_GROUP)
+L:q:FLOOR:MON(1398, NO_SLEEP | NO_GROUP)
+L:Z:FLOOR:MON(1404, NO_SLEEP | NO_GROUP)
+L:*:FLOOR:OBJ(*, DEPTH+30):ART(*)
+M:#########################################
+M:#..CC....GG...............GG....CC......#
+M:#..CC....l.................l....CC......#
+M:#.......................................#
+M:#...........e.........q.................#
+M:#.................Z.....................#
+M:#.................*.....................#
+M:#.......................................#
+M:#..@..............>.....................#
+M:#.......................................#
+M:#..CC....GG...............GG....CC......#
+M:#..CC...........................CC......#
+M:#########################################
+
+S:STAGE:6:90:Summit of Olympus
+T:QUEST:NORMAL:NO_ROTATE
+L:#:PERMANENT
+L:.:ICE_FLOOR
+L:@:ICE_FLOOR
+L:>:DOWN_STAIR
+L:A:ICE_FLOOR:MON(1100, NO_SLEEP | NO_GROUP)
+L:T:ICE_FLOOR:MON(1349, NO_SLEEP | NO_GROUP)
+L:Z:ICE_FLOOR:MON(1096, NO_SLEEP | NO_GROUP)
+L:!:ICE_FLOOR:OBJ(potion of *healing*, NUMBER=2)
+M:#########################################
+M:#.......................................#
+M:#.....##.........................##.....#
+M:#.....##............Z............##.....#
+M:#.......................................#
+M:#............A.............T............#
+M:#.......................................#
+M:#...................!...................#
+M:#..@................>...................#
+M:#.......................................#
+M:#.....##.........................##.....#
+M:#.......................................#
+M:#########################################

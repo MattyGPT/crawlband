@@ -1600,6 +1600,7 @@ def check_dcss32_tiles(repo, data):
         (("site", "data", "armor.json"), None),
         (("site", "data", "artifacts.json"), ("items",)),
         (("site", "data", "monsters.json"), None),
+        (("site", "data", "sprints.json"), None),
     )
     for rel_json, list_keys in catalog_checks:
         if not repo.exists(*rel_json):
@@ -1638,6 +1639,280 @@ def check_dcss32_tiles(repo, data):
 
 
 # --------------------------------------------------------------------------- #
+# Check 8: Sprints & Micro-Games (lib/edit/sprints/*.txt)
+# --------------------------------------------------------------------------- #
+
+SPRINT_SLUG_RE = re.compile(r"^[a-z0-9_-]{1,24}$")
+SPRINT_REQUIRED_KEYS = (
+    "ID", "NAME", "CATEGORY", "TAGLINE", "DURATION", "DIFFICULTY", "MODE",
+    "XP_MULT", "GOLD_MULT", "START_LEVEL", "START_GOLD", "BASE_DEPTH",
+    "SHOP_TIER", "ALLOW_RECALL", "ALLOW_TELEPORT_LEVEL", "RACE_FILTER",
+    "DRAFT_MODE", "MUTAGEN_SHRINE", "ALLOW_ENDLESS", "VAULT_SEAL",
+    "WIN_CONDITION",
+)
+
+
+def check_sprints(repo, data, resolver):
+    c = Check(8, "Sprints & Micro-Games (lib/edit/sprints/)")
+    sdir = repo.path("lib", "edit", "sprints")
+    idx_rel = ("lib", "edit", "sprints", "index.txt")
+    if not repo.exists(*idx_rel):
+        c.fail("lib/edit/sprints/index.txt is missing")
+        return c
+
+    # Pure ASCII check on index.txt
+    idx_raw = open(repo.path(*idx_rel), "rb").read()
+    if any(b > 127 for b in idx_raw):
+        c.fail("lib/edit/sprints/index.txt contains non-ASCII bytes")
+
+    slugs = []
+    seen_slugs = set()
+    for no, l in data_lines(repo.lines(*idx_rel)):
+        sl = l.strip()
+        if not SPRINT_SLUG_RE.match(sl):
+            c.fail("lib/edit/sprints/index.txt:%d: invalid sprint slug %r" % (no, sl))
+            continue
+        if sl in seen_slugs:
+            c.fail("lib/edit/sprints/index.txt:%d: duplicate sprint slug %r" % (no, sl))
+            continue
+        seen_slugs.add(sl)
+        slugs.append(sl)
+
+    if not slugs:
+        c.fail("lib/edit/sprints/index.txt lists 0 sprints")
+        return c
+
+    disk_txts = sorted(
+        fn[:-4] for fn in os.listdir(sdir)
+        if fn.endswith(".txt") and fn != "index.txt"
+    )
+    for extra in sorted(set(disk_txts) - seen_slugs):
+        c.warn("lib/edit/sprints/%s.txt is not listed in index.txt" % extra)
+
+    feat_names = {f["name"] for f in data.f.values() if f.get("name")}
+    total_maps = 0
+    total_waves = 0
+    total_floors = 0
+    total_stages = 0
+
+    for sl in slugs:
+        rel = ("lib", "edit", "sprints", sl + ".txt")
+        where_file = "lib/edit/sprints/%s.txt" % sl
+        if not repo.exists(*rel):
+            c.fail("%s is missing (listed in index.txt)" % where_file)
+            continue
+        raw = open(repo.path(*rel), "rb").read()
+        if any(b > 127 for b in raw):
+            c.fail("%s contains non-ASCII bytes" % where_file)
+
+        hdr = {}
+        waves = []
+        floors = []
+        stages = []
+        wing_guardians = []
+        blocks = []          # list of (stage_num, T_line, L_defs, M_rows)
+        cur_t = None
+        cur_l = {}
+        cur_m = []
+        cur_stage = 0
+
+        def flush_block():
+            nonlocal cur_t, cur_l, cur_m
+            if cur_t is not None or cur_m:
+                blocks.append((cur_stage, cur_t, cur_l, cur_m))
+            cur_t = None
+            cur_l = {}
+            cur_m = []
+
+        for no, l in data_lines(repo.lines(*rel)):
+            if l.startswith("S:"):
+                parts = l.split(":")
+                key = parts[1] if len(parts) > 1 else ""
+                val = ":".join(parts[2:]) if len(parts) > 2 else ""
+                if key == "DESC":
+                    continue
+                elif key in ("STARTER_ITEM", "STAGE_ITEM"):
+                    if len(parts) != 6:
+                        c.fail("%s:%d: %s expects 4 colon-separated ints (tval:sval:qty:ego)" % (where_file, no, key))
+                        continue
+                    tv, sv, qty, ego = [to_int(x) for x in parts[2:6]]
+                    if None in (tv, sv, qty, ego):
+                        c.fail("%s:%d: %s has non-integer field in %r" % (where_file, no, key, l))
+                    else:
+                        if (tv, sv) not in data.k_by_ts:
+                            c.fail("%s:%d: %s unknown object kind (%d, %d)" % (where_file, no, key, tv, sv))
+                        if qty < 1:
+                            c.fail("%s:%d: %s qty must be >= 1" % (where_file, no, key))
+                        if ego != 0 and ego not in data.e:
+                            c.fail("%s:%d: %s unknown ego id %d" % (where_file, no, key, ego))
+                elif key == "WAVE":
+                    if len(parts) < 6:
+                        c.fail("%s:%d: S:WAVE expects num:depth:title:r_idx_csv" % (where_file, no))
+                        continue
+                    wnum, wdep = to_int(parts[2]), to_int(parts[3])
+                    wtitle = parts[4]
+                    wmons = [x.strip() for x in parts[5].split(",") if x.strip()]
+                    if wnum is None or wdep is None or not wtitle or not wmons:
+                        c.fail("%s:%d: malformed S:WAVE line %r" % (where_file, no, l))
+                        continue
+                    for ms in wmons:
+                        rid = to_int(ms)
+                        if rid is None or rid not in data.r or rid == 0:
+                            c.fail("%s:%d: S:WAVE:%d unknown monster id %r" % (where_file, no, wnum, ms))
+                    waves.append((wnum, wdep, wtitle, wmons))
+                elif key == "FLOOR":
+                    if len(parts) < 6:
+                        c.fail("%s:%d: S:FLOOR expects num:depth:boss_r_idx:title" % (where_file, no))
+                        continue
+                    fnum, fdep, fboss = to_int(parts[2]), to_int(parts[3]), to_int(parts[4])
+                    if None in (fnum, fdep, fboss):
+                        c.fail("%s:%d: malformed S:FLOOR line %r" % (where_file, no, l))
+                        continue
+                    if fboss != 0 and (fboss not in data.r):
+                        c.fail("%s:%d: S:FLOOR:%d unknown boss monster id %d" % (where_file, no, fnum, fboss))
+                    floors.append((fnum, fdep, fboss))
+                elif key == "STAGE":
+                    flush_block()
+                    if len(parts) < 5:
+                        c.fail("%s:%d: S:STAGE expects num:depth:title" % (where_file, no))
+                        continue
+                    snum, sdep = to_int(parts[2]), to_int(parts[3])
+                    if snum is None or sdep is None:
+                        c.fail("%s:%d: malformed S:STAGE line %r" % (where_file, no, l))
+                        continue
+                    cur_stage = snum
+                    stages.append((snum, sdep))
+                elif key == "WING_GUARDIAN":
+                    rid = to_int(val)
+                    if rid is None or rid not in data.r or rid == 0:
+                        c.fail("%s:%d: S:WING_GUARDIAN unknown monster id %r" % (where_file, no, val))
+                    else:
+                        wing_guardians.append(rid)
+                else:
+                    hdr[key] = val
+            elif l.startswith("T:"):
+                if cur_m:
+                    flush_block()
+                cur_t = (no, l)
+            elif l.startswith("L:") and len(l) >= 4 and l[3] == ":":
+                glyph = l[2]
+                spec = l[4:]
+                cur_l[glyph] = (no, spec)
+                # Validate L: components (feature, MON, ART, EGO)
+                for seg in spec.split(":"):
+                    seg = seg.strip()
+                    if not seg:
+                        continue
+                    if seg.startswith("MON(") and seg.endswith(")"):
+                        inner = seg[4:-1]
+                        margs = [a.strip() for a in inner.split(",")]
+                        if not (1 <= len(margs) <= 2):
+                            c.fail("%s:%d: MON() must have 1 or 2 comma-separated args: %r" % (where_file, no, seg))
+                        elif resolver.monster(margs[0]) is None:
+                            c.fail("%s:%d: unknown MON(%s)" % (where_file, no, margs[0]))
+                    elif seg.startswith("ART(") and seg.endswith(")"):
+                        arg = seg[4:-1].strip()
+                        if arg != "*" and resolver.artifact(arg) is None:
+                            c.fail("%s:%d: unknown ART(%s)" % (where_file, no, arg))
+                    elif seg.startswith("EGO(") and seg.endswith(")"):
+                        arg = seg[4:-1].strip()
+                        if arg.isdigit() and int(arg) not in data.e:
+                            c.fail("%s:%d: unknown EGO(%s)" % (where_file, no, arg))
+                    elif seg.startswith(("OBJ(", "TRAP(", "SECRET(")):
+                        pass
+                    else:
+                        fname = seg.split("(", 1)[0].strip()
+                        if fname not in feat_names:
+                            c.fail("%s:%d: unknown terrain feature %r in %r" % (where_file, no, fname, l))
+            elif l.startswith("M:"):
+                cur_m.append((no, l[2:]))
+        flush_block()
+
+        # Header checks
+        for rk in SPRINT_REQUIRED_KEYS:
+            if rk not in hdr or not hdr[rk]:
+                c.fail("%s: missing required S:%s header" % (where_file, rk))
+        if hdr.get("ID") and hdr["ID"] != sl:
+            c.fail("%s: S:ID:%s does not match slug %r" % (where_file, hdr["ID"], sl))
+        mode = hdr.get("MODE", "")
+        if mode not in ("MAP", "WAVES", "TOWER", "STAGES"):
+            c.fail("%s: invalid S:MODE:%r" % (where_file, mode))
+        if hdr.get("CATEGORY") not in ("Sprint", "Micro-Game"):
+            c.fail("%s: invalid S:CATEGORY:%r" % (where_file, hdr.get("CATEGORY")))
+        if hdr.get("DIFFICULTY") not in ("Starter", "Standard", "Hard", "Exotic"):
+            c.fail("%s: invalid S:DIFFICULTY:%r" % (where_file, hdr.get("DIFFICULTY")))
+        if hdr.get("RACE_FILTER") not in ("ALL", "MONSTER_ONLY", "STANDARD_ONLY"):
+            c.fail("%s: invalid S:RACE_FILTER:%r" % (where_file, hdr.get("RACE_FILTER")))
+
+        for ikey, lo, hi in (
+            ("XP_MULT", 100, 5000), ("GOLD_MULT", 100, 5000),
+            ("START_LEVEL", 1, 50), ("START_GOLD", 0, 100000),
+            ("BASE_DEPTH", 1, 100), ("SHOP_TIER", 0, 5),
+            ("ALLOW_RECALL", 0, 1), ("ALLOW_TELEPORT_LEVEL", 0, 1),
+            ("DRAFT_MODE", 0, 1), ("MUTAGEN_SHRINE", 0, 1),
+            ("ALLOW_ENDLESS", 0, 1), ("VAULT_SEAL", 0, 1),
+        ):
+            v = to_int(hdr.get(ikey, ""))
+            if v is None or not (lo <= v <= hi):
+                c.fail("%s: S:%s=%r out of range [%d..%d]" % (where_file, ikey, hdr.get(ikey), lo, hi))
+
+        # Win condition check
+        wc = hdr.get("WIN_CONDITION", "")
+        wparts = wc.split(":")
+        if len(wparts) != 2 or wparts[0] not in ("KILL_BOSS", "CLEAR_WAVES", "CLEAR_STAGES"):
+            c.fail("%s: invalid S:WIN_CONDITION:%r" % (where_file, wc))
+        else:
+            wkind, wval = wparts[0], to_int(wparts[1])
+            if wval is None or wval <= 0:
+                c.fail("%s: invalid numeric arg in S:WIN_CONDITION:%r" % (where_file, wc))
+            elif wkind == "KILL_BOSS" and wval not in data.r:
+                c.fail("%s: S:WIN_CONDITION boss monster %d not in r_info.txt" % (where_file, wval))
+            elif wkind == "CLEAR_WAVES" and len(waves) != wval:
+                c.fail("%s: WIN_CONDITION CLEAR_WAVES:%d but found %d S:WAVE lines" % (where_file, wval, len(waves)))
+            elif wkind == "CLEAR_STAGES" and len(stages) != wval:
+                c.fail("%s: WIN_CONDITION CLEAR_STAGES:%d but found %d S:STAGE blocks" % (where_file, wval, len(stages)))
+
+        if hdr.get("VAULT_SEAL") == "1" and not wing_guardians:
+            c.fail("%s: S:VAULT_SEAL:1 requires at least one S:WING_GUARDIAN" % where_file)
+        if mode == "TOWER" and not floors:
+            c.fail("%s: S:MODE:TOWER requires S:FLOOR definitions" % where_file)
+        if mode == "STAGES" and len(blocks) != len(stages):
+            c.fail("%s: S:MODE:STAGES has %d S:STAGE headers vs %d map blocks" % (where_file, len(stages), len(blocks)))
+        if not blocks:
+            c.fail("%s: no T:/L:/M: map blocks found" % where_file)
+
+        # Map block validation
+        for st_num, t_info, l_defs, m_rows in blocks:
+            total_maps += 1
+            if t_info is None or t_info[1] != "T:QUEST:NORMAL:NO_ROTATE":
+                c.fail("%s (stage %d): map block must start with T:QUEST:NORMAL:NO_ROTATE" % (where_file, st_num))
+            if not m_rows:
+                c.fail("%s (stage %d): empty M: map block" % (where_file, st_num))
+                continue
+            h = len(m_rows)
+            widths = {len(r) for _, r in m_rows}
+            w = max(widths)
+            if len(widths) != 1:
+                c.fail("%s (stage %d): non-rectangular M: rows (widths=%s)" % (where_file, st_num, sorted(widths)))
+            if h > 66 or w > 198:
+                c.fail("%s (stage %d): map %dx%d exceeds CrawlBand 66x198 limit" % (where_file, st_num, h, w))
+            used = set("".join(r for _, r in m_rows))
+            if "@" not in used:
+                c.fail("%s (stage %d): map is missing '@' player start" % (where_file, st_num))
+            undef = sorted(used - set(l_defs))
+            if undef:
+                c.fail("%s (stage %d): map uses undefined legend glyphs %r" % (where_file, st_num, undef))
+
+        total_waves += len(waves)
+        total_floors += len(floors)
+        total_stages += len(stages)
+
+    c.stat("sprints=%d  maps=%d  waves=%d  tower_floors=%d  stages=%d"
+           % (len(slugs), total_maps, total_waves, total_floors, total_stages))
+    return c
+
+
+# --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
 
@@ -1666,6 +1941,7 @@ def main(argv=None):
         check_pref(repo, data),
         check_crawlband_invariants(repo, data),
         check_dcss32_tiles(repo, data),
+        check_sprints(repo, data, resolver),
     ]
 
     limit = None if args.verbose else 8
