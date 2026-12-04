@@ -2292,8 +2292,8 @@ errr Term_resize(int w, int h)
 
     int wid, hgt;
 
-    byte *hold_x1;
-    byte *hold_x2;
+    u16b *hold_x1;
+    u16b *hold_x2;
 
     term_win *hold_old;
     term_win *hold_scr;
@@ -2337,8 +2337,8 @@ errr Term_resize(int w, int h)
     hold_tmp = Term->tmp;
 
     /* Create new scanners */
-    C_MAKE(Term->x1, h, byte);
-    C_MAKE(Term->x2, h, byte);
+    C_MAKE(Term->x1, h, u16b);
+    C_MAKE(Term->x2, h, u16b);
 
     /* Create new window */
     MAKE(Term->old, term_win);
@@ -2385,8 +2385,8 @@ errr Term_resize(int w, int h)
     }
 
     /* Free some arrays */
-    C_KILL(hold_x1, Term->hgt, byte);
-    C_KILL(hold_x2, Term->hgt, byte);
+    C_KILL(hold_x1, Term->hgt, u16b);
+    C_KILL(hold_x2, Term->hgt, u16b);
 
     /* Nuke */
     term_win_nuke(hold_old, Term->wid, Term->hgt);
@@ -2565,8 +2565,8 @@ errr term_nuke(term *t)
     }
 
     /* Free some arrays */
-    C_KILL(t->x1, h, byte);
-    C_KILL(t->x2, h, byte);
+    C_KILL(t->x1, h, u16b);
+    C_KILL(t->x2, h, u16b);
 
     /* Free the input queue */
     C_KILL(t->key_queue, t->key_size, char);
@@ -2609,8 +2609,8 @@ errr term_init(term *t, int w, int h, int k)
     t->hgt = h;
 
     /* Allocate change arrays */
-    C_MAKE(t->x1, h, byte);
-    C_MAKE(t->x2, h, byte);
+    C_MAKE(t->x1, h, u16b);
+    C_MAKE(t->x2, h, u16b);
 
 
     /* Allocate "displayed" */

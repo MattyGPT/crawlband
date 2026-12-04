@@ -1,29 +1,38 @@
 /* File: main-sdl2.c */
 
 /*
- * CrawlBand SDL2 desktop client -- Milestone 0 skeleton.
+ * CrawlBand SDL2 Desktop Client -- Milestone 1 (HiDPI 5-Pane Docked Workstation)
  *
  * Copyright (c) 2026 CrawlBand contributors.
  *
  * This file may be redistributed under the terms of the GNU General Public
  * License, version 2 or (at your option) any later version.
  *
- * Scope of this milestone:
- *   - One resizable, HiDPI-aware SDL2 window driven by an SDL_Renderer.
- *   - Anti-aliased TTF text via SDL2_ttf, using a pre-rendered glyph atlas
- *     (Latin-1, white on transparent) tinted per attr with
- *     SDL_SetTextureColorMod, drawn into a persistent render-target texture
- *     so z-term's partial updates (Term_fresh) are cheap.
- *   - angband_term[0] with text/wipe/cursor/xtra/nuke hooks, keyboard input,
- *     basic live resize, and save-on-close at the command prompt.
- *
- * Deliberately NOT here yet (later milestones): multiple docked panes,
- * PNG tiles (pict_hook), mouse input, a pref-sdl2.prf macro-trigger keymap,
- * font zoom, and layout persistence.
+ * Architecture:
+ *   - Single resizable, HiDPI-aware SDL2 window sized cleanly to 85% of the
+ *     usable desktop bounds on first launch (persisted in sdl2-layout.ini).
+ *   - GPU-accelerated SDL_Renderer with a pre-baked SDL2_ttf blended glyph
+ *     atlas tinted per 32-color angband_color_table entry via
+ *     SDL_SetTextureColorMod, drawn into per-pane persistent target textures.
+ *   - Seamless dual-mode framing:
+ *       * Pre-dungeon (title splash, load menu, character birth): centers
+ *         Term 0 in a sleek framed stage across the full window (no squished
+ *         upper-left corner and no empty subwindow void).
+ *       * In-dungeon (character_dungeon): fills 100% of the window with a
+ *         5-pane docked workstation:
+ *           Term 0 -- Main Viewport (left-top, ~70% W x ~78% H)
+ *           Term 1 -- Monster List  (right-top)
+ *           Term 2 -- Object List   (right-mid)
+ *           Term 3 -- Equipment     (right-bottom)
+ *           Term 4 -- Message Log   (bottom-left)
+ *   - Auto-configures default window_flag[1..4] if all four are unset so all
+ *     panes populate live out of the box while preserving custom '=' setups.
+ *   - Live Ctrl+/Ctrl-/Ctrl+0 font zoom, F11 borderless fullscreen, draggable
+ *     pane splitters with resize cursors, dynamic window resize reflow, and
+ *     periodic signals_handle_pending() polling during SDL_WaitEventTimeout.
  *
  * Environment overrides:
- *   CRAWLBAND_FONT=/path/to/mono.ttf   CRAWLBAND_FONT_SIZE=16 (points)
- *   CRAWLBAND_COLS=100                 CRAWLBAND_ROWS=36
+ *   CRAWLBAND_FONT=/path/to/mono.ttf   CRAWLBAND_FONT_SIZE=20 (logical pt)
  */
 
 #include "angband.h"
@@ -33,58 +42,132 @@
 #include <SDL.h>
 #include <SDL_ttf.h>
 
-#define SDL2_DEFAULT_COLS   100
-#define SDL2_DEFAULT_ROWS   36
-#define SDL2_MIN_COLS       80
-#define SDL2_MIN_ROWS       24
-#define SDL2_DEFAULT_PTSIZE 16
-#define SDL2_KEYQ_SIZE      1024
+#define SDL2_NUM_PANES       5
+#define SDL2_KEYQ_SIZE       1024
+#define SDL2_MIN_PT          10
+#define SDL2_MAX_PT          40
+#define SDL2_MIN_WIN_W       960
+#define SDL2_MIN_WIN_H       640
 
-/* Glyph atlas: code points 32..255 laid out 16 per row (14 rows) */
-#define SDL2_GLYPH_FIRST    32
-#define SDL2_GLYPH_COUNT    224
-#define SDL2_ATLAS_COLS     16
+/* Glyph atlas: Latin-1 code points 32..255 laid out 16 per row (14 rows) */
+#define SDL2_GLYPH_FIRST     32
+#define SDL2_GLYPH_COUNT     224
+#define SDL2_ATLAS_COLS      16
 
-typedef struct sdl2_term_data sdl2_term_data;
+/* Splitter IDs */
+#define SPLIT_NONE           0
+#define SPLIT_MAIN_V         1  /* Vertical divider: left col vs right dock */
+#define SPLIT_MAIN_H         2  /* Horizontal divider: Term 0 vs Term 4 (Messages) */
+#define SPLIT_RIGHT_1        3  /* Horizontal divider: Term 1 vs Term 2 */
+#define SPLIT_RIGHT_2        4  /* Horizontal divider: Term 2 vs Term 3 */
 
-struct sdl2_term_data
+typedef struct sdl2_pane sdl2_pane;
+typedef struct sdl2_state sdl2_state;
+
+struct sdl2_pane
 {
     term t;
+    int idx;
+    bool active;
 
-    SDL_Window *window;
-    SDL_Renderer *renderer;
-    SDL_Texture *screen;    /* persistent target: cols*cw x rows*ch */
-    SDL_Texture *glyphs;    /* glyph atlas */
-    TTF_Font *font;
+    SDL_Texture *screen;     /* persistent target: cols*cw x rows*ch */
+    SDL_Texture *title_tex;  /* cached chrome title texture */
+    int title_w, title_h;
+    char cached_title[64];
+    SDL_Rect frame_rect;     /* full pane area in drawable pixels (header + body) */
+    SDL_Rect header_rect;    /* pane title strip in drawable pixels */
+    SDL_Rect body_rect;      /* cell content area in drawable pixels */
 
-    int cw, ch;             /* cell size in physical (drawable) pixels */
-    int cols, rows;         /* current grid size */
-    float scale;            /* drawable pixels per window coordinate */
+    int cols;
+    int rows;
 };
 
-static sdl2_term_data data0;
+struct sdl2_state
+{
+    SDL_Window *window;
+    SDL_Renderer *renderer;
+    SDL_Texture *glyphs;
+    SDL_Texture *hint_tex;
+    int hint_w, hint_h;
+    int cached_hint_pt;
+    TTF_Font *font;
+    TTF_Font *chrome_font;
 
-static char sdl2_font_path[1024];
+    SDL_Cursor *cur_arrow;
+    SDL_Cursor *cur_we;
+    SDL_Cursor *cur_ns;
+
+    sdl2_pane panes[SDL2_NUM_PANES];
+    int active_pane_count;
+
+    char font_path[1024];
+    int default_pt;          /* DPI-aware auto default point size */
+    int logical_pt;          /* current logical point size */
+    int cw, ch;              /* cell size in physical (drawable) pixels */
+    int header_h;            /* header strip height in physical pixels */
+    int divider_px;          /* splitter thickness in physical pixels */
+    float scale;             /* drawable pixels per logical window coord */
+
+    /* Saved / live logical window geometry */
+    int win_w;
+    int win_h;
+    bool maximized;
+    bool fullscreen;
+
+    /* Docked workstation split ratios (0.0..1.0) */
+    float split_x;           /* left column width fraction (default 0.70) */
+    float split_y;           /* main viewport height fraction (default 0.78) */
+    float r_split1;          /* Term 1 bottom fraction of right dock (0.36) */
+    float r_split2;          /* Term 2 bottom fraction of right dock (0.68) */
+
+    /* Splitter drag / hover state (in drawable pixel space) */
+    int hover_split;
+    int drag_split;
+    SDL_Rect split_rects[5]; /* drawable rects for SPLIT_MAIN_V..SPLIT_RIGHT_2 */
+
+    /* Mode & re-entrancy guards */
+    bool docked_mode;        /* TRUE when showing 5-pane dungeon workstation */
+    bool subwindows_inited;  /* TRUE after checking default window_flag[1..4] */
+    bool in_reflow;
+    bool layout_dirty;
+};
+
+static sdl2_state sdl2;
 
 
-/*** Small helpers ***/
+/*** Forward declarations ***/
+
+static void sdl2_reflow_layout(bool trigger_game_redraw);
+static void sdl2_present_all(void);
+static void sdl2_save_layout(void);
+
+
+/*** Small Helpers ***/
+
+static int sdl2_clamp_int(int v, int lo, int hi)
+{
+    if (v < lo) return lo;
+    if (v > hi) return hi;
+    return v;
+}
+
+static float sdl2_clamp_float(float v, float lo, float hi)
+{
+    if (v < lo) return lo;
+    if (v > hi) return hi;
+    return v;
+}
 
 static int sdl2_env_int(cptr name, int def, int lo, int hi)
 {
     cptr s = getenv(name);
-    int v;
-
     if (!s || !s[0]) return def;
-    v = atoi(s);
-    if (v < lo) v = lo;
-    if (v > hi) v = hi;
-    return v;
+    return sdl2_clamp_int(atoi(s), lo, hi);
 }
 
 static bool sdl2_file_readable(cptr path)
 {
     FILE *fp;
-
     if (!path || !path[0]) return FALSE;
     fp = fopen(path, "rb");
     if (!fp) return FALSE;
@@ -92,15 +175,12 @@ static bool sdl2_file_readable(cptr path)
     return TRUE;
 }
 
-/*
- * Find a monospace TTF: $CRAWLBAND_FONT, then a bundled
- * lib/xtra/font/crawlband-mono.ttf, then common system locations, then
- * (on Unix) a fontconfig query.
- */
 static bool sdl2_find_font(char *buf, size_t max)
 {
     static cptr candidates[] =
     {
+        "/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf",
+        "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf",
         "/usr/share/fonts/TTF/DejaVuSansMono.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
         "/usr/share/fonts/dejavu/DejaVuSansMono.ttf",
@@ -108,8 +188,6 @@ static bool sdl2_find_font(char *buf, size_t max)
         "/usr/share/fonts/liberation/LiberationMono-Regular.ttf",
         "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
         "/usr/share/fonts/liberation-mono/LiberationMono-Regular.ttf",
-        "/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf",
-        "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf",
         "/usr/share/fonts/Adwaita/AdwaitaMono-Regular.ttf",
         "/usr/share/fonts/noto/NotoSansMono-Regular.ttf",
         "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf",
@@ -153,7 +231,6 @@ static bool sdl2_find_font(char *buf, size_t max)
 #if !defined(_WIN32)
     {
         FILE *fp = popen("fc-match -f '%{file}' 'monospace:style=Regular' 2>/dev/null", "r");
-
         if (fp)
         {
             char line[1024];
@@ -162,8 +239,8 @@ static bool sdl2_find_font(char *buf, size_t max)
             if (fgets(line, sizeof(line), fp))
             {
                 size_t len = strlen(line);
-
-                while (len && (line[len - 1] == '\n' || line[len - 1] == '\r')) line[--len] = '\0';
+                while (len && (line[len - 1] == '\n' || line[len - 1] == '\r'))
+                    line[--len] = '\0';
                 if (sdl2_file_readable(line))
                 {
                     my_strcpy(buf, line, max);
@@ -179,128 +256,720 @@ static bool sdl2_find_font(char *buf, size_t max)
     return FALSE;
 }
 
-
-/*** Rendering ***/
-
-static void sdl2_set_color(sdl2_term_data *td, byte a)
+static cptr sdl2_pane_title(int idx)
 {
-    SDL_SetRenderDrawColor(td->renderer, angband_color_table[a][1],
-        angband_color_table[a][2], angband_color_table[a][3], 255);
+    u32b wf;
+
+    if (idx == 0)
+        return sdl2.docked_mode ? "CrawlBand" : "CrawlBand -- Desktop Edition";
+
+    wf = window_flag[idx];
+    if (wf & PW_MONSTER_LIST) return "Monsters";
+    if (wf & PW_OBJECT_LIST)  return "Objects";
+    if (wf & PW_EQUIP)        return "Equipment";
+    if (wf & PW_INVEN)        return "Inventory";
+    if (wf & PW_MESSAGE)      return "Messages";
+    if (wf & PW_MONSTER)      return "Monster Recall";
+    if (wf & PW_OBJECT)       return "Object Recall";
+    if (wf & PW_SPELL)        return "Spells";
+    if (wf & PW_OVERHEAD)     return "Overhead Map";
+    if (wf & PW_DUNGEON)      return "Dungeon View";
+
+    switch (idx)
+    {
+    case 1: return "Monsters";
+    case 2: return "Objects";
+    case 3: return "Equipment";
+    case 4: return "Messages";
+    default: return "Window";
+    }
 }
 
-static void sdl2_fill_cells(sdl2_term_data *td, int x, int y, int w, int h)
-{
-    SDL_Rect r;
 
-    r.x = x * td->cw;
-    r.y = y * td->ch;
-    r.w = w * td->cw;
-    r.h = h * td->ch;
-    SDL_SetRenderTarget(td->renderer, td->screen);
-    SDL_SetRenderDrawColor(td->renderer, 0, 0, 0, 255);
-    SDL_RenderFillRect(td->renderer, &r);
+/*** Layout Persistence (ANGBAND_DIR_USER/sdl2-layout.ini) ***/
+
+static bool sdl2_layout_path(char *buf, size_t max)
+{
+    if (!ANGBAND_DIR_USER || !ANGBAND_DIR_USER[0]) return FALSE;
+    path_build(buf, max, ANGBAND_DIR_USER, "sdl2-layout.ini");
+    return TRUE;
 }
 
-static void sdl2_present(sdl2_term_data *td)
+static void sdl2_load_layout(void)
 {
-    SDL_Rect dst;
+    char path[1024];
+    char line[256];
+    FILE *fp;
 
-    dst.x = 0;
-    dst.y = 0;
-    dst.w = td->cols * td->cw;
-    dst.h = td->rows * td->ch;
+    if (arg_test) return;
+    if (!sdl2_layout_path(path, sizeof(path))) return;
 
-    SDL_SetRenderTarget(td->renderer, NULL);
-    SDL_SetRenderDrawColor(td->renderer, 0, 0, 0, 255);
-    SDL_RenderClear(td->renderer);
-    SDL_RenderCopy(td->renderer, td->screen, NULL, &dst);
-    SDL_RenderPresent(td->renderer);
-    SDL_SetRenderTarget(td->renderer, td->screen);
+    fp = fopen(path, "r");
+    if (!fp) return;
+
+    while (fgets(line, sizeof(line), fp))
+    {
+        char *eq = strchr(line, '=');
+        char *key = line;
+        char *val;
+
+        if (!eq || line[0] == '#' || line[0] == ';') continue;
+        *eq = '\0';
+        val = eq + 1;
+
+        if (streq(key, "win_w"))
+            sdl2.win_w = sdl2_clamp_int(atoi(val), SDL2_MIN_WIN_W, 7680);
+        else if (streq(key, "win_h"))
+            sdl2.win_h = sdl2_clamp_int(atoi(val), SDL2_MIN_WIN_H, 4320);
+        else if (streq(key, "maximized"))
+            sdl2.maximized = atoi(val) ? TRUE : FALSE;
+        else if (streq(key, "fullscreen"))
+            sdl2.fullscreen = atoi(val) ? TRUE : FALSE;
+        else if (streq(key, "font_size"))
+            sdl2.logical_pt = sdl2_clamp_int(atoi(val), SDL2_MIN_PT, SDL2_MAX_PT);
+        else if (streq(key, "split_x"))
+            sdl2.split_x = sdl2_clamp_float((float)atof(val), 0.45f, 0.85f);
+        else if (streq(key, "split_y"))
+            sdl2.split_y = sdl2_clamp_float((float)atof(val), 0.55f, 0.90f);
+        else if (streq(key, "r_split1"))
+            sdl2.r_split1 = sdl2_clamp_float((float)atof(val), 0.15f, 0.70f);
+        else if (streq(key, "r_split2"))
+            sdl2.r_split2 = sdl2_clamp_float((float)atof(val), 0.30f, 0.85f);
+    }
+
+    if (sdl2.r_split2 < sdl2.r_split1 + 0.15f)
+        sdl2.r_split2 = sdl2_clamp_float(sdl2.r_split1 + 0.25f, 0.40f, 0.85f);
+
+    fclose(fp);
 }
 
-/* Measure the font and (re)build the glyph atlas texture */
-static bool sdl2_build_glyphs(sdl2_term_data *td)
+static void sdl2_save_layout(void)
+{
+    char path[1024];
+    FILE *fp;
+    Uint32 flags;
+
+    if (arg_test) return;
+    if (!sdl2_layout_path(path, sizeof(path))) return;
+
+    if (sdl2.window)
+    {
+        flags = SDL_GetWindowFlags(sdl2.window);
+        sdl2.fullscreen = (flags & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_FULLSCREEN_DESKTOP)) ? TRUE : FALSE;
+        sdl2.maximized = (flags & SDL_WINDOW_MAXIMIZED) ? TRUE : FALSE;
+        if (!sdl2.fullscreen && !sdl2.maximized)
+            SDL_GetWindowSize(sdl2.window, &sdl2.win_w, &sdl2.win_h);
+    }
+
+    fp = fopen(path, "w");
+    if (!fp) return;
+
+    fprintf(fp, "# CrawlBand SDL2 workstation layout\n");
+    fprintf(fp, "win_w=%d\n", sdl2.win_w);
+    fprintf(fp, "win_h=%d\n", sdl2.win_h);
+    fprintf(fp, "maximized=%d\n", sdl2.maximized ? 1 : 0);
+    fprintf(fp, "fullscreen=%d\n", sdl2.fullscreen ? 1 : 0);
+    fprintf(fp, "font_size=%d\n", sdl2.logical_pt);
+    fprintf(fp, "split_x=%.4f\n", sdl2.split_x);
+    fprintf(fp, "split_y=%.4f\n", sdl2.split_y);
+    fprintf(fp, "r_split1=%.4f\n", sdl2.r_split1);
+    fprintf(fp, "r_split2=%.4f\n", sdl2.r_split2);
+    fclose(fp);
+    sdl2.layout_dirty = FALSE;
+}
+
+
+/*** Fonts & Glyph Atlas ***/
+
+static bool sdl2_load_fonts_and_atlas(void)
 {
     SDL_Color white = { 255, 255, 255, 255 };
     SDL_Surface *atlas;
+    int ww = 0, wh = 0, ow = 0, oh = 0;
+    int px_size, chrome_px;
     int minx, maxx, miny, maxy, advance;
     int rows = (SDL2_GLYPH_COUNT + SDL2_ATLAS_COLS - 1) / SDL2_ATLAS_COLS;
     int i;
 
-    if (TTF_GlyphMetrics(td->font, 'M', &minx, &maxx, &miny, &maxy, &advance) != 0)
+    SDL_GetWindowSize(sdl2.window, &ww, &wh);
+    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ww <= 0) ow = ww;
+    sdl2.scale = (ww > 0 && ow > 0) ? (float)ow / (float)ww : 1.0f;
+    if (sdl2.scale < 1.0f) sdl2.scale = 1.0f;
+
+    px_size = MAX(8, (int)(sdl2.logical_pt * sdl2.scale + 0.5f));
+    chrome_px = MAX(10, (int)(sdl2_clamp_int((int)(sdl2.logical_pt * 0.72f), 11, 16) * sdl2.scale + 0.5f));
+
+    if (sdl2.font) { TTF_CloseFont(sdl2.font); sdl2.font = NULL; }
+    if (sdl2.chrome_font) { TTF_CloseFont(sdl2.chrome_font); sdl2.chrome_font = NULL; }
+
+    sdl2.font = TTF_OpenFont(sdl2.font_path, px_size);
+    if (!sdl2.font) return FALSE;
+    TTF_SetFontHinting(sdl2.font, TTF_HINTING_LIGHT);
+
+    sdl2.chrome_font = TTF_OpenFont(sdl2.font_path, chrome_px);
+    if (sdl2.chrome_font)
+        TTF_SetFontHinting(sdl2.chrome_font, TTF_HINTING_LIGHT);
+
+    if (TTF_GlyphMetrics(sdl2.font, 'M', &minx, &maxx, &miny, &maxy, &advance) != 0)
         return FALSE;
 
-    td->cw = MAX(1, advance);
-    td->ch = MAX(1, TTF_FontHeight(td->font));
+    sdl2.cw = MAX(1, advance);
+    sdl2.ch = MAX(1, TTF_FontHeight(sdl2.font));
+    sdl2.divider_px = MAX(2, (int)(2.0f * sdl2.scale + 0.5f));
+    sdl2.header_h = sdl2.chrome_font
+        ? (TTF_FontHeight(sdl2.chrome_font) + MAX(6, (int)(6.0f * sdl2.scale + 0.5f)))
+        : MAX(18, (int)(20.0f * sdl2.scale + 0.5f));
 
-    atlas = SDL_CreateRGBSurfaceWithFormat(0, SDL2_ATLAS_COLS * td->cw,
-        rows * td->ch, 32, SDL_PIXELFORMAT_RGBA32);
+    atlas = SDL_CreateRGBSurfaceWithFormat(0, SDL2_ATLAS_COLS * sdl2.cw,
+        rows * sdl2.ch, 32, SDL_PIXELFORMAT_RGBA32);
     if (!atlas) return FALSE;
     SDL_FillRect(atlas, NULL, SDL_MapRGBA(atlas->format, 0, 0, 0, 0));
 
     for (i = 0; i < SDL2_GLYPH_COUNT; i++)
     {
-        Uint16 cp = (Uint16)(SDL2_GLYPH_FIRST + i); /* Latin-1 == Unicode here */
+        Uint16 cp = (Uint16)(SDL2_GLYPH_FIRST + i);
         SDL_Surface *g;
         SDL_Rect src, dst;
 
         if (cp == 127 || (cp >= 128 && cp < 160)) continue;
-        if (!TTF_GlyphIsProvided(td->font, cp)) continue;
+        if (!TTF_GlyphIsProvided(sdl2.font, cp)) continue;
 
-        g = TTF_RenderGlyph_Blended(td->font, cp, white);
+        g = TTF_RenderGlyph_Blended(sdl2.font, cp, white);
         if (!g) continue;
 
         src.x = 0;
         src.y = 0;
-        src.w = MIN(g->w, td->cw);
-        src.h = MIN(g->h, td->ch);
-        dst.x = (i % SDL2_ATLAS_COLS) * td->cw;
-        dst.y = (i / SDL2_ATLAS_COLS) * td->ch;
+        src.w = MIN(g->w, sdl2.cw);
+        src.h = MIN(g->h, sdl2.ch);
+        dst.x = (i % SDL2_ATLAS_COLS) * sdl2.cw;
+        dst.y = (i / SDL2_ATLAS_COLS) * sdl2.ch;
         dst.w = src.w;
         dst.h = src.h;
 
-        /* Copy RGBA straight through (no blending into the clear atlas) */
         SDL_SetSurfaceBlendMode(g, SDL_BLENDMODE_NONE);
         SDL_BlitSurface(g, &src, atlas, &dst);
         SDL_FreeSurface(g);
     }
 
-    if (td->glyphs) SDL_DestroyTexture(td->glyphs);
-    td->glyphs = SDL_CreateTextureFromSurface(td->renderer, atlas);
+    if (sdl2.glyphs) SDL_DestroyTexture(sdl2.glyphs);
+    sdl2.glyphs = SDL_CreateTextureFromSurface(sdl2.renderer, atlas);
     SDL_FreeSurface(atlas);
-    if (!td->glyphs) return FALSE;
-    SDL_SetTextureBlendMode(td->glyphs, SDL_BLENDMODE_BLEND);
+    if (!sdl2.glyphs) return FALSE;
+    SDL_SetTextureBlendMode(sdl2.glyphs, SDL_BLENDMODE_BLEND);
+
+    /* Invalidate cached chrome textures so they re-rasterize at new DPI/pt */
+    if (sdl2.hint_tex) { SDL_DestroyTexture(sdl2.hint_tex); sdl2.hint_tex = NULL; }
+    sdl2.cached_hint_pt = 0;
+    for (i = 0; i < SDL2_NUM_PANES; i++)
+    {
+        if (sdl2.panes[i].title_tex)
+        {
+            SDL_DestroyTexture(sdl2.panes[i].title_tex);
+            sdl2.panes[i].title_tex = NULL;
+        }
+        sdl2.panes[i].cached_title[0] = '\0';
+    }
     return TRUE;
 }
 
-/* (Re)create the persistent screen texture for a cols x rows grid */
-static bool sdl2_create_screen(sdl2_term_data *td, int cols, int rows)
+
+/*** Pane Target Textures & Rendering ***/
+
+static bool sdl2_create_pane_screen(sdl2_pane *p, int cols, int rows)
 {
-    SDL_Texture *tex = SDL_CreateTexture(td->renderer, SDL_PIXELFORMAT_RGBA8888,
-        SDL_TEXTUREACCESS_TARGET, cols * td->cw, rows * td->ch);
+    SDL_Texture *tex;
+    int tex_w, tex_h;
 
+    cols = sdl2_clamp_int(cols, 1, TERM_MAX_DIM);
+    rows = sdl2_clamp_int(rows, 1, TERM_MAX_DIM);
+    tex_w = MAX(1, cols * sdl2.cw);
+    tex_h = MAX(1, rows * sdl2.ch);
+
+    tex = SDL_CreateTexture(sdl2.renderer, SDL_PIXELFORMAT_RGBA8888,
+        SDL_TEXTUREACCESS_TARGET, tex_w, tex_h);
     if (!tex) return FALSE;
-    if (td->screen) SDL_DestroyTexture(td->screen);
-    td->screen = tex;
-    td->cols = cols;
-    td->rows = rows;
 
-    SDL_SetRenderTarget(td->renderer, td->screen);
-    SDL_SetRenderDrawColor(td->renderer, 0, 0, 0, 255);
-    SDL_RenderClear(td->renderer);
+    if (p->screen) SDL_DestroyTexture(p->screen);
+    p->screen = tex;
+    p->cols = cols;
+    p->rows = rows;
+
+    SDL_SetRenderTarget(sdl2.renderer, p->screen);
+    SDL_SetRenderDrawColor(sdl2.renderer, 0, 0, 0, 255);
+    SDL_RenderClear(sdl2.renderer);
+    SDL_SetRenderTarget(sdl2.renderer, NULL);
     return TRUE;
 }
 
+static void sdl2_fill_cells(sdl2_pane *p, int x, int y, int w, int h)
+{
+    SDL_Rect r;
 
-/*** z-term hooks ***/
+    if (!p->screen) return;
+    r.x = x * sdl2.cw;
+    r.y = y * sdl2.ch;
+    r.w = w * sdl2.cw;
+    r.h = h * sdl2.ch;
+
+    SDL_SetRenderTarget(sdl2.renderer, p->screen);
+    SDL_SetRenderDrawColor(sdl2.renderer, 0, 0, 0, 255);
+    SDL_RenderFillRect(sdl2.renderer, &r);
+}
+
+static SDL_Texture *sdl2_make_chrome_tex(cptr text, SDL_Color col, int *out_w, int *out_h)
+{
+    SDL_Surface *surf;
+    SDL_Texture *tex;
+
+    if (!sdl2.chrome_font || !text || !text[0]) return NULL;
+    surf = TTF_RenderUTF8_Blended(sdl2.chrome_font, text, col);
+    if (!surf) return NULL;
+
+    tex = SDL_CreateTextureFromSurface(sdl2.renderer, surf);
+    if (tex)
+    {
+        *out_w = surf->w;
+        *out_h = surf->h;
+    }
+    SDL_FreeSurface(surf);
+    return tex;
+}
+
+static void sdl2_draw_pane(sdl2_pane *p)
+{
+    SDL_Rect dst;
+    int pad = MAX(6, (int)(7.0f * sdl2.scale + 0.5f));
+
+    /* Pane body background */
+    SDL_SetRenderDrawColor(sdl2.renderer, 0, 0, 0, 255);
+    SDL_RenderFillRect(sdl2.renderer, &p->body_rect);
+
+    /* Pane header bar */
+    SDL_SetRenderDrawColor(sdl2.renderer, 20, 25, 35, 255);
+    SDL_RenderFillRect(sdl2.renderer, &p->header_rect);
+
+    /* Subtle 1px bottom line under header */
+    SDL_SetRenderDrawColor(sdl2.renderer, 42, 51, 68, 255);
+    SDL_RenderDrawLine(sdl2.renderer,
+        p->header_rect.x,
+        p->header_rect.y + p->header_rect.h - 1,
+        p->header_rect.x + p->header_rect.w - 1,
+        p->header_rect.y + p->header_rect.h - 1);
+
+    /* Cached header title label (zero per-frame allocations) */
+    if (sdl2.chrome_font)
+    {
+        cptr title = sdl2_pane_title(p->idx);
+        int text_y = p->header_rect.y + MAX(1, (p->header_rect.h - TTF_FontHeight(sdl2.chrome_font)) / 2);
+        int max_w = p->header_rect.w - 2 * pad;
+
+        if (!p->title_tex || !streq(p->cached_title, title))
+        {
+            SDL_Color title_col;
+            title_col.r = (p->idx == 0) ? 222 : 160;
+            title_col.g = (p->idx == 0) ? 232 : 178;
+            title_col.b = (p->idx == 0) ? 248 : 204;
+            title_col.a = 255;
+
+            if (p->title_tex) SDL_DestroyTexture(p->title_tex);
+            p->title_tex = sdl2_make_chrome_tex(title, title_col, &p->title_w, &p->title_h);
+            my_strcpy(p->cached_title, title, sizeof(p->cached_title));
+        }
+
+        if (p->title_tex && max_w > 0)
+        {
+            SDL_Rect src, tdst;
+            src.x = 0;
+            src.y = 0;
+            src.w = MIN(p->title_w, max_w);
+            src.h = p->title_h;
+            tdst.x = p->header_rect.x + pad;
+            tdst.y = text_y;
+            tdst.w = src.w;
+            tdst.h = src.h;
+            SDL_RenderCopy(sdl2.renderer, p->title_tex, &src, &tdst);
+        }
+
+        /* Right-aligned compact shortcut/zoom badge on Term 0 */
+        if (p->idx == 0)
+        {
+            if (!sdl2.hint_tex || sdl2.cached_hint_pt != sdl2.logical_pt)
+            {
+                char hint[96];
+                SDL_Color hint_col = { 112, 128, 152, 255 };
+
+                strnfmt(hint, sizeof(hint), "%dpt  Ctrl+/- Zoom  F11 Fullscreen", sdl2.logical_pt);
+                if (sdl2.hint_tex) SDL_DestroyTexture(sdl2.hint_tex);
+                sdl2.hint_tex = sdl2_make_chrome_tex(hint, hint_col, &sdl2.hint_w, &sdl2.hint_h);
+                sdl2.cached_hint_pt = sdl2.logical_pt;
+            }
+            if (sdl2.hint_tex && sdl2.hint_w + p->title_w + 3 * pad < p->header_rect.w)
+            {
+                SDL_Rect hdst;
+                hdst.x = p->header_rect.x + p->header_rect.w - sdl2.hint_w - pad;
+                hdst.y = text_y;
+                hdst.w = sdl2.hint_w;
+                hdst.h = sdl2.hint_h;
+                SDL_RenderCopy(sdl2.renderer, sdl2.hint_tex, NULL, &hdst);
+            }
+        }
+    }
+
+    /* Blit pane cell texture crisp 1:1 into body_rect */
+    if (p->screen)
+    {
+        dst.x = p->body_rect.x;
+        dst.y = p->body_rect.y;
+        dst.w = MIN(p->body_rect.w, p->cols * sdl2.cw);
+        dst.h = MIN(p->body_rect.h, p->rows * sdl2.ch);
+        SDL_RenderCopy(sdl2.renderer, p->screen, NULL, &dst);
+    }
+}
+
+static void sdl2_present_all(void)
+{
+    int i;
+
+    if (!sdl2.renderer) return;
+
+    SDL_SetRenderTarget(sdl2.renderer, NULL);
+    /* Deep charcoal backdrop */
+    SDL_SetRenderDrawColor(sdl2.renderer, 11, 14, 20, 255);
+    SDL_RenderClear(sdl2.renderer);
+
+    if (sdl2.docked_mode)
+    {
+        for (i = 0; i < SDL2_NUM_PANES; i++)
+            sdl2_draw_pane(&sdl2.panes[i]);
+
+        /* Draw splitters / dividers */
+        for (i = SPLIT_MAIN_V; i <= SPLIT_RIGHT_2; i++)
+        {
+            if (sdl2.drag_split == i)
+                SDL_SetRenderDrawColor(sdl2.renderer, 96, 156, 232, 255);
+            else if (sdl2.hover_split == i)
+                SDL_SetRenderDrawColor(sdl2.renderer, 74, 124, 190, 255);
+            else
+                SDL_SetRenderDrawColor(sdl2.renderer, 42, 51, 68, 255);
+
+            SDL_RenderFillRect(sdl2.renderer, &sdl2.split_rects[i]);
+        }
+    }
+    else
+    {
+        /* Pre-dungeon centered framed stage for Term 0 */
+        SDL_Rect border = sdl2.panes[0].frame_rect;
+
+        sdl2_draw_pane(&sdl2.panes[0]);
+
+        border.x -= 1;
+        border.y -= 1;
+        border.w += 2;
+        border.h += 2;
+        SDL_SetRenderDrawColor(sdl2.renderer, 52, 64, 86, 255);
+        SDL_RenderDrawRect(sdl2.renderer, &border);
+    }
+
+    SDL_RenderPresent(sdl2.renderer);
+}
+
+
+/*** Layout Computation & Reflow ***/
+
+static void sdl2_set_pane_rects(sdl2_pane *p, int x, int y, int w, int h)
+{
+    int hh = MIN(sdl2.header_h, MAX(0, h - sdl2.ch));
+
+    p->frame_rect.x = x;
+    p->frame_rect.y = y;
+    p->frame_rect.w = MAX(1, w);
+    p->frame_rect.h = MAX(1, h);
+
+    p->header_rect.x = x;
+    p->header_rect.y = y;
+    p->header_rect.w = MAX(1, w);
+    p->header_rect.h = hh;
+
+    p->body_rect.x = x;
+    p->body_rect.y = y + hh;
+    p->body_rect.w = MAX(1, w);
+    p->body_rect.h = MAX(1, h - hh);
+}
+
+static void sdl2_ensure_default_subwindows(void)
+{
+    if (sdl2.subwindows_inited) return;
+    if (!character_dungeon) return;
+
+    sdl2.subwindows_inited = TRUE;
+
+    /* Populate live out-of-the-box workstation only if user has no custom subwindows */
+    if (!window_flag[1] && !window_flag[2] && !window_flag[3] && !window_flag[4])
+    {
+        window_flag[1] = PW_MONSTER_LIST;
+        window_flag[2] = PW_OBJECT_LIST;
+        window_flag[3] = PW_EQUIP;
+        window_flag[4] = PW_MESSAGE;
+        p_ptr->window |= (PW_MONSTER_LIST | PW_OBJECT_LIST | PW_EQUIP | PW_MESSAGE);
+    }
+}
+
+static void sdl2_reflow_layout(bool trigger_game_redraw)
+{
+    int ow = 0, oh = 0;
+    int div = sdl2.divider_px;
+    int i;
+    term *old_term = Term;
+    bool any_resized = FALSE;
+
+    if (sdl2.in_reflow || !sdl2.renderer) return;
+    sdl2.in_reflow = TRUE;
+
+    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ow <= 0 || oh <= 0)
+    {
+        sdl2.in_reflow = FALSE;
+        return;
+    }
+
+    if (sdl2.docked_mode)
+    {
+        int min_left_w = MIN(ow - div - 16 * sdl2.cw, MAX(80 * sdl2.cw, ow / 2));
+        int max_left_w = MAX(min_left_w, ow - div - 22 * sdl2.cw);
+        int left_w = sdl2_clamp_int((int)(ow * sdl2.split_x + 0.5f), min_left_w, max_left_w);
+        int right_x = left_w + div;
+        int right_w = MAX(1, ow - right_x);
+
+        int min_top_h = sdl2.header_h + 24 * sdl2.ch;
+        int max_top_h = MAX(min_top_h, oh - div - (sdl2.header_h + 4 * sdl2.ch));
+        int top_h = sdl2_clamp_int((int)(oh * sdl2.split_y + 0.5f), min_top_h, max_top_h);
+        int bot_y = top_h + div;
+        int bot_h = MAX(1, oh - bot_y);
+
+        int min_rh = sdl2.header_h + 4 * sdl2.ch;
+        int r1_h = sdl2_clamp_int((int)(oh * sdl2.r_split1 + 0.5f), min_rh, MAX(min_rh, oh - 2 * div - 2 * min_rh));
+        int r2_y = r1_h + div;
+        int r2_end = sdl2_clamp_int((int)(oh * sdl2.r_split2 + 0.5f), r2_y + min_rh, MAX(r2_y + min_rh, oh - div - min_rh));
+        int r2_h = MAX(1, r2_end - r2_y);
+        int r3_y = r2_end + div;
+        int r3_h = MAX(1, oh - r3_y);
+
+        /* Record splitter rects for rendering and mouse hit-testing */
+        sdl2.split_rects[SPLIT_MAIN_V].x = left_w;
+        sdl2.split_rects[SPLIT_MAIN_V].y = 0;
+        sdl2.split_rects[SPLIT_MAIN_V].w = div;
+        sdl2.split_rects[SPLIT_MAIN_V].h = oh;
+
+        sdl2.split_rects[SPLIT_MAIN_H].x = 0;
+        sdl2.split_rects[SPLIT_MAIN_H].y = top_h;
+        sdl2.split_rects[SPLIT_MAIN_H].w = left_w;
+        sdl2.split_rects[SPLIT_MAIN_H].h = div;
+
+        sdl2.split_rects[SPLIT_RIGHT_1].x = right_x;
+        sdl2.split_rects[SPLIT_RIGHT_1].y = r1_h;
+        sdl2.split_rects[SPLIT_RIGHT_1].w = right_w;
+        sdl2.split_rects[SPLIT_RIGHT_1].h = div;
+
+        sdl2.split_rects[SPLIT_RIGHT_2].x = right_x;
+        sdl2.split_rects[SPLIT_RIGHT_2].y = r2_end;
+        sdl2.split_rects[SPLIT_RIGHT_2].w = right_w;
+        sdl2.split_rects[SPLIT_RIGHT_2].h = div;
+
+        sdl2_set_pane_rects(&sdl2.panes[0], 0, 0, left_w, top_h);
+        sdl2_set_pane_rects(&sdl2.panes[1], right_x, 0, right_w, r1_h);
+        sdl2_set_pane_rects(&sdl2.panes[2], right_x, r2_y, right_w, r2_h);
+        sdl2_set_pane_rects(&sdl2.panes[3], right_x, r3_y, right_w, r3_h);
+        sdl2_set_pane_rects(&sdl2.panes[4], 0, bot_y, left_w, bot_h);
+    }
+    else
+    {
+        /* Pre-dungeon centered stage: generous centered frame for splash & birth */
+        int full_cols = MAX(80, ow / sdl2.cw);
+        int full_rows = MAX(24, (oh - sdl2.header_h) / sdl2.ch);
+        int stage_cols = sdl2_clamp_int(full_cols, 80, 96);
+        int stage_rows = sdl2_clamp_int(full_rows, 24, 42);
+        int frame_w = MIN(ow, stage_cols * sdl2.cw);
+        int frame_h = MIN(oh, stage_rows * sdl2.ch + sdl2.header_h);
+        int fx = MAX(0, (ow - frame_w) / 2);
+        int fy = MAX(0, (oh - frame_h) / 2);
+
+        for (i = SPLIT_MAIN_V; i <= SPLIT_RIGHT_2; i++)
+        {
+            sdl2.split_rects[i].x = 0;
+            sdl2.split_rects[i].y = 0;
+            sdl2.split_rects[i].w = 0;
+            sdl2.split_rects[i].h = 0;
+        }
+
+        sdl2_set_pane_rects(&sdl2.panes[0], fx, fy, frame_w, frame_h);
+        /* Keep hidden panes valid with small textures so Term pointers stay live */
+        for (i = 1; i < SDL2_NUM_PANES; i++)
+            sdl2_set_pane_rects(&sdl2.panes[i], 0, 0, 40 * sdl2.cw, sdl2.header_h + 12 * sdl2.ch);
+    }
+
+    for (i = 0; i < SDL2_NUM_PANES; i++)
+    {
+        sdl2_pane *p = &sdl2.panes[i];
+        int cols = sdl2_clamp_int(p->body_rect.w / sdl2.cw, (i == 0) ? 80 : 10, TERM_MAX_DIM);
+        int rows = sdl2_clamp_int(p->body_rect.h / sdl2.ch, (i == 0) ? 24 : 3, TERM_MAX_DIM);
+
+        if (!p->screen || cols != p->cols || rows != p->rows)
+        {
+            if (sdl2_create_pane_screen(p, cols, rows) && p->active)
+            {
+                Term_activate(&p->t);
+                Term_resize(cols, rows);
+                Term_redraw();
+                any_resized = TRUE;
+            }
+        }
+    }
+
+    if (old_term) Term_activate(old_term);
+    sdl2.in_reflow = FALSE;
+
+    if (trigger_game_redraw && character_dungeon && any_resized)
+    {
+        do_cmd_redraw();
+        p_ptr->window |= (PW_MONSTER_LIST | PW_OBJECT_LIST | PW_EQUIP | PW_INVEN | PW_MESSAGE);
+        window_stuff();
+    }
+
+    sdl2_present_all();
+}
+
+static void sdl2_check_mode_transition(void)
+{
+    bool want_docked = character_dungeon ? TRUE : FALSE;
+
+    if (want_docked)
+        sdl2_ensure_default_subwindows();
+    else
+        sdl2.subwindows_inited = FALSE;
+
+    if (want_docked != sdl2.docked_mode)
+    {
+        sdl2.docked_mode = want_docked;
+        sdl2_reflow_layout(want_docked);
+    }
+}
+
+static void sdl2_change_font_size(int new_pt)
+{
+    int i;
+    term *old_term = Term;
+
+    new_pt = sdl2_clamp_int(new_pt, SDL2_MIN_PT, SDL2_MAX_PT);
+    if (new_pt == sdl2.logical_pt) return;
+
+    sdl2.logical_pt = new_pt;
+    if (!sdl2_load_fonts_and_atlas()) return;
+
+    /* Force texture rebuild on all panes at the new cell pitch */
+    for (i = 0; i < SDL2_NUM_PANES; i++)
+    {
+        if (sdl2.panes[i].screen)
+        {
+            SDL_DestroyTexture(sdl2.panes[i].screen);
+            sdl2.panes[i].screen = NULL;
+        }
+    }
+
+    sdl2_reflow_layout(TRUE);
+    if (old_term) Term_activate(old_term);
+    sdl2_save_layout();
+}
+
+static void sdl2_toggle_fullscreen(void)
+{
+    Uint32 flags = SDL_GetWindowFlags(sdl2.window);
+    bool is_fs = (flags & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_FULLSCREEN_DESKTOP)) ? TRUE : FALSE;
+
+    if (is_fs)
+    {
+        SDL_SetWindowFullscreen(sdl2.window, 0);
+        sdl2.fullscreen = FALSE;
+    }
+    else
+    {
+        SDL_SetWindowFullscreen(sdl2.window, SDL_WINDOW_FULLSCREEN_DESKTOP);
+        sdl2.fullscreen = TRUE;
+    }
+    sdl2_reflow_layout(TRUE);
+    sdl2_save_layout();
+}
+
+
+/*** Mouse Splitter Dragging ***/
+
+static int sdl2_hit_test_splitter(int mx_px, int my_px)
+{
+    int pad = MAX(5, (int)(5.0f * sdl2.scale + 0.5f));
+    int i;
+
+    if (!sdl2.docked_mode) return SPLIT_NONE;
+
+    for (i = SPLIT_MAIN_V; i <= SPLIT_RIGHT_2; i++)
+    {
+        SDL_Rect r = sdl2.split_rects[i];
+        if (r.w <= 0 || r.h <= 0) continue;
+        if (mx_px >= r.x - pad && mx_px <= r.x + r.w + pad &&
+            my_px >= r.y - pad && my_px <= r.y + r.h + pad)
+        {
+            return i;
+        }
+    }
+    return SPLIT_NONE;
+}
+
+static void sdl2_update_cursor(int split_id)
+{
+    if (split_id == SPLIT_MAIN_V && sdl2.cur_we)
+        SDL_SetCursor(sdl2.cur_we);
+    else if ((split_id == SPLIT_MAIN_H || split_id == SPLIT_RIGHT_1 || split_id == SPLIT_RIGHT_2) && sdl2.cur_ns)
+        SDL_SetCursor(sdl2.cur_ns);
+    else if (sdl2.cur_arrow)
+        SDL_SetCursor(sdl2.cur_arrow);
+}
+
+static void sdl2_apply_splitter_drag(int mx_px, int my_px)
+{
+    int ow = 0, oh = 0;
+
+    if (sdl2.drag_split == SPLIT_NONE) return;
+    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ow <= 0 || oh <= 0) return;
+
+    switch (sdl2.drag_split)
+    {
+    case SPLIT_MAIN_V:
+        sdl2.split_x = sdl2_clamp_float((float)mx_px / (float)ow, 0.45f, 0.85f);
+        break;
+    case SPLIT_MAIN_H:
+        sdl2.split_y = sdl2_clamp_float((float)my_px / (float)oh, 0.55f, 0.90f);
+        break;
+    case SPLIT_RIGHT_1:
+        sdl2.r_split1 = sdl2_clamp_float((float)my_px / (float)oh, 0.15f, sdl2.r_split2 - 0.15f);
+        break;
+    case SPLIT_RIGHT_2:
+        sdl2.r_split2 = sdl2_clamp_float((float)my_px / (float)oh, sdl2.r_split1 + 0.15f, 0.85f);
+        break;
+    }
+
+    sdl2.layout_dirty = TRUE;
+    sdl2_reflow_layout(TRUE);
+}
+
+
+/*** z-term Hooks ***/
 
 static errr Term_text_sdl2(int x, int y, int n, byte a, cptr s)
 {
-    sdl2_term_data *td = (sdl2_term_data*)(Term->data);
+    sdl2_pane *p = (sdl2_pane *)(Term->data);
     int i;
 
-    sdl2_fill_cells(td, x, y, n, 1);
-    SDL_SetTextureColorMod(td->glyphs, angband_color_table[a][1],
+    if (!p || !p->screen || !sdl2.glyphs) return 0;
+
+    sdl2_fill_cells(p, x, y, n, 1);
+    SDL_SetTextureColorMod(sdl2.glyphs, angband_color_table[a][1],
         angband_color_table[a][2], angband_color_table[a][3]);
 
     for (i = 0; i < n && s[i]; i++)
@@ -311,37 +980,44 @@ static errr Term_text_sdl2(int x, int y, int n, byte a, cptr s)
 
         if (idx < 0 || idx >= SDL2_GLYPH_COUNT || c == ' ') continue;
 
-        src.x = (idx % SDL2_ATLAS_COLS) * td->cw;
-        src.y = (idx / SDL2_ATLAS_COLS) * td->ch;
-        src.w = td->cw;
-        src.h = td->ch;
-        dst.x = (x + i) * td->cw;
-        dst.y = y * td->ch;
-        dst.w = td->cw;
-        dst.h = td->ch;
-        SDL_RenderCopy(td->renderer, td->glyphs, &src, &dst);
+        src.x = (idx % SDL2_ATLAS_COLS) * sdl2.cw;
+        src.y = (idx / SDL2_ATLAS_COLS) * sdl2.ch;
+        src.w = sdl2.cw;
+        src.h = sdl2.ch;
+        dst.x = (x + i) * sdl2.cw;
+        dst.y = y * sdl2.ch;
+        dst.w = sdl2.cw;
+        dst.h = sdl2.ch;
+        SDL_RenderCopy(sdl2.renderer, sdl2.glyphs, &src, &dst);
     }
     return 0;
 }
 
 static errr Term_wipe_sdl2(int x, int y, int n)
 {
-    sdl2_fill_cells((sdl2_term_data*)(Term->data), x, y, n, 1);
+    sdl2_pane *p = (sdl2_pane *)(Term->data);
+    if (!p) return 0;
+    sdl2_fill_cells(p, x, y, n, 1);
     return 0;
 }
 
 static errr sdl2_draw_cursor(int x, int y, int w)
 {
-    sdl2_term_data *td = (sdl2_term_data*)(Term->data);
+    sdl2_pane *p = (sdl2_pane *)(Term->data);
     SDL_Rect r;
 
-    r.x = x * td->cw;
-    r.y = y * td->ch;
-    r.w = w * td->cw;
-    r.h = td->ch;
-    SDL_SetRenderTarget(td->renderer, td->screen);
-    sdl2_set_color(td, TERM_YELLOW);
-    SDL_RenderDrawRect(td->renderer, &r);
+    if (!p || !p->screen) return 0;
+    r.x = x * sdl2.cw;
+    r.y = y * sdl2.ch;
+    r.w = w * sdl2.cw;
+    r.h = sdl2.ch;
+
+    SDL_SetRenderTarget(sdl2.renderer, p->screen);
+    SDL_SetRenderDrawColor(sdl2.renderer,
+        angband_color_table[TERM_YELLOW][1],
+        angband_color_table[TERM_YELLOW][2],
+        angband_color_table[TERM_YELLOW][3], 255);
+    SDL_RenderDrawRect(sdl2.renderer, &r);
     return 0;
 }
 
@@ -355,35 +1031,38 @@ static errr Term_bigcurs_sdl2(int x, int y)
     return sdl2_draw_cursor(x, y, 2);
 }
 
-/* Handle a resize of the drawable area: recompute the grid */
-static void sdl2_handle_resize(sdl2_term_data *td)
-{
-    int ow, oh, cols, rows;
-    term *old = Term;
-
-    if (SDL_GetRendererOutputSize(td->renderer, &ow, &oh) != 0) return;
-
-    cols = MAX(SDL2_MIN_COLS, MIN(TERM_MAX_DIM, ow / td->cw));
-    rows = MAX(SDL2_MIN_ROWS, MIN(TERM_MAX_DIM, oh / td->ch));
-
-    if (cols != td->cols || rows != td->rows)
-    {
-        if (!sdl2_create_screen(td, cols, rows)) return;
-        Term_activate(&td->t);
-        Term_resize(cols, rows);
-        Term_redraw();
-        Term_activate(old);
-    }
-    sdl2_present(td);
-}
-
-/* Map a non-text key press to the classic keyset characters */
 static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
 {
     SDL_Keycode sym = key->keysym.sym;
     Uint16 mod = key->keysym.mod;
+    bool ctrl = (mod & KMOD_CTRL) ? TRUE : FALSE;
     bool numlock = (mod & KMOD_NUM) ? TRUE : FALSE;
     int ch = 0;
+
+    /* Global desktop workstation shortcuts */
+    if (sym == SDLK_F11)
+    {
+        sdl2_toggle_fullscreen();
+        return;
+    }
+    if (ctrl)
+    {
+        if (sym == SDLK_EQUALS || sym == SDLK_PLUS || sym == SDLK_KP_PLUS)
+        {
+            sdl2_change_font_size(sdl2.logical_pt + 1);
+            return;
+        }
+        if (sym == SDLK_MINUS || sym == SDLK_KP_MINUS)
+        {
+            sdl2_change_font_size(sdl2.logical_pt - 1);
+            return;
+        }
+        if (sym == SDLK_0 || sym == SDLK_KP_0)
+        {
+            sdl2_change_font_size(sdl2.default_pt);
+            return;
+        }
+    }
 
     switch (sym)
     {
@@ -393,7 +1072,6 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
     case SDLK_TAB:       ch = '\t'; break;
     case SDLK_DELETE:    ch = 0x7F; break;
 
-    /* Cursor block -> direction digits (pref-sdl2.prf triggers come in M1) */
     case SDLK_UP:       ch = '8'; break;
     case SDLK_DOWN:     ch = '2'; break;
     case SDLK_LEFT:     ch = '4'; break;
@@ -403,8 +1081,6 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
     case SDLK_PAGEUP:   ch = '9'; break;
     case SDLK_PAGEDOWN: ch = '3'; break;
 
-    /* Keypad with NumLock off produces no text event; with it on,
-     * SDL_TEXTINPUT delivers the digit instead. */
     case SDLK_KP_1: if (!numlock) ch = '1'; break;
     case SDLK_KP_2: if (!numlock) ch = '2'; break;
     case SDLK_KP_3: if (!numlock) ch = '3'; break;
@@ -417,8 +1093,7 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
     case SDLK_KP_0: if (!numlock) ch = '0'; break;
 
     default:
-        /* Ctrl+letter does not generate SDL_TEXTINPUT */
-        if ((mod & KMOD_CTRL) && sym >= SDLK_a && sym <= SDLK_z)
+        if (ctrl && sym >= SDLK_a && sym <= SDLK_z)
             ch = KTRL((int)sym);
         break;
     }
@@ -426,24 +1101,24 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
     if (ch) Term_keypress(ch);
 }
 
-static void sdl2_handle_event(sdl2_term_data *td, const SDL_Event *ev)
+static void sdl2_handle_event(const SDL_Event *ev)
 {
     switch (ev->type)
     {
     case SDL_QUIT:
-        /* Mirror main-win.c: only save+quit from a safe point */
         if (!character_generated)
         {
+            sdl2_save_layout();
             quit(NULL);
         }
         else if (inkey_flag)
         {
+            sdl2_save_layout();
             do_cmd_save_game(FALSE);
             quit(NULL);
         }
         else
         {
-            /* Mid-prompt: refuse rather than risk an inconsistent save */
             Term_xtra(TERM_XTRA_NOISE, 0);
         }
         break;
@@ -451,12 +1126,10 @@ static void sdl2_handle_event(sdl2_term_data *td, const SDL_Event *ev)
     case SDL_TEXTINPUT:
     {
         cptr s = ev->text.text;
-
+        if (SDL_GetModState() & KMOD_CTRL) break;
         for (; *s; s++)
         {
             byte c = (byte)*s;
-
-            /* ASCII only for now; UTF-8 input arrives with the u32 cell work */
             if (c >= 32 && c < 127) Term_keypress(c);
         }
         break;
@@ -466,14 +1139,92 @@ static void sdl2_handle_event(sdl2_term_data *td, const SDL_Event *ev)
         sdl2_handle_keydown(&ev->key);
         break;
 
+    case SDL_MOUSEMOTION:
+    {
+        int mx = (int)(ev->motion.x * sdl2.scale + 0.5f);
+        int my = (int)(ev->motion.y * sdl2.scale + 0.5f);
+
+        if (sdl2.drag_split != SPLIT_NONE)
+        {
+            sdl2_apply_splitter_drag(mx, my);
+        }
+        else
+        {
+            int hit = sdl2_hit_test_splitter(mx, my);
+            if (hit != sdl2.hover_split)
+            {
+                sdl2.hover_split = hit;
+                sdl2_update_cursor(hit);
+                sdl2_present_all();
+            }
+        }
+        break;
+    }
+
+    case SDL_MOUSEBUTTONDOWN:
+        if (ev->button.button == SDL_BUTTON_LEFT)
+        {
+            int mx = (int)(ev->button.x * sdl2.scale + 0.5f);
+            int my = (int)(ev->button.y * sdl2.scale + 0.5f);
+            int hit = sdl2_hit_test_splitter(mx, my);
+
+            if (hit != SPLIT_NONE)
+            {
+                sdl2.drag_split = hit;
+                sdl2.hover_split = hit;
+                sdl2_update_cursor(hit);
+                sdl2_present_all();
+            }
+        }
+        break;
+
+    case SDL_MOUSEBUTTONUP:
+        if (ev->button.button == SDL_BUTTON_LEFT && sdl2.drag_split != SPLIT_NONE)
+        {
+            sdl2.drag_split = SPLIT_NONE;
+            sdl2_update_cursor(sdl2.hover_split);
+            if (sdl2.layout_dirty) sdl2_save_layout();
+            sdl2_present_all();
+        }
+        break;
+
     case SDL_WINDOWEVENT:
         switch (ev->window.event)
         {
         case SDL_WINDOWEVENT_SIZE_CHANGED:
-            sdl2_handle_resize(td);
+        case SDL_WINDOWEVENT_RESIZED:
+        case SDL_WINDOWEVENT_MAXIMIZED:
+        case SDL_WINDOWEVENT_RESTORED:
+        {
+            int ww = 0, wh = 0, ow = 0, oh = 0;
+            float new_scale;
+
+            SDL_GetWindowSize(sdl2.window, &ww, &wh);
+            if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ww <= 0) ow = ww;
+            new_scale = (ww > 0 && ow > 0) ? (float)ow / (float)ww : 1.0f;
+            if (new_scale < 1.0f) new_scale = 1.0f;
+
+            /* Rebuild crisp glyph atlas if moved across displays with different DPI */
+            if (new_scale - sdl2.scale > 0.05f || sdl2.scale - new_scale > 0.05f)
+            {
+                int i;
+                sdl2_load_fonts_and_atlas();
+                for (i = 0; i < SDL2_NUM_PANES; i++)
+                {
+                    if (sdl2.panes[i].screen)
+                    {
+                        SDL_DestroyTexture(sdl2.panes[i].screen);
+                        sdl2.panes[i].screen = NULL;
+                    }
+                }
+            }
+
+            sdl2_reflow_layout(TRUE);
+            sdl2.layout_dirty = TRUE;
             break;
+        }
         case SDL_WINDOWEVENT_EXPOSED:
-            sdl2_present(td);
+            sdl2_present_all();
             break;
         }
         break;
@@ -481,41 +1232,54 @@ static void sdl2_handle_event(sdl2_term_data *td, const SDL_Event *ev)
     case SDL_RENDER_TARGETS_RESET:
     case SDL_RENDER_DEVICE_RESET:
     {
-        term *old = Term;
+        int i;
+        term *old_term = Term;
 
-        /* Target contents were lost: rebuild and repaint everything */
-        sdl2_build_glyphs(td);
-        sdl2_create_screen(td, td->cols, td->rows);
-        Term_activate(&td->t);
-        Term_redraw();
-        Term_activate(old);
-        sdl2_present(td);
+        sdl2_load_fonts_and_atlas();
+        for (i = 0; i < SDL2_NUM_PANES; i++)
+        {
+            if (sdl2.panes[i].screen)
+            {
+                SDL_DestroyTexture(sdl2.panes[i].screen);
+                sdl2.panes[i].screen = NULL;
+            }
+        }
+        sdl2_reflow_layout(TRUE);
+        if (old_term) Term_activate(old_term);
         break;
     }
     }
 }
 
-/* Process one event; return 0 if one was handled, 1 if none was pending */
 static errr sdl2_check_event(bool wait)
 {
     SDL_Event ev;
 
+    sdl2_check_mode_transition();
+    signals_handle_pending();
+
     if (wait)
     {
-        if (!SDL_WaitEvent(&ev)) return 1;
-    }
-    else
-    {
-        if (!SDL_PollEvent(&ev)) return 1;
+        for (;;)
+        {
+            if (SDL_WaitEventTimeout(&ev, 100))
+            {
+                sdl2_handle_event(&ev);
+                return 0;
+            }
+            signals_handle_pending();
+            sdl2_check_mode_transition();
+        }
     }
 
-    sdl2_handle_event(&data0, &ev);
+    if (!SDL_PollEvent(&ev)) return 1;
+    sdl2_handle_event(&ev);
     return 0;
 }
 
 static errr Term_xtra_sdl2(int n, int v)
 {
-    sdl2_term_data *td = (sdl2_term_data*)(Term->data);
+    sdl2_pane *p = (sdl2_pane *)(Term->data);
 
     switch (n)
     {
@@ -527,24 +1291,42 @@ static errr Term_xtra_sdl2(int n, int v)
         return 0;
 
     case TERM_XTRA_CLEAR:
-        sdl2_fill_cells(td, 0, 0, td->cols, td->rows);
+        if (p) sdl2_fill_cells(p, 0, 0, p->cols, p->rows);
         return 0;
 
     case TERM_XTRA_FRESH:
-        sdl2_present(td);
+        sdl2_present_all();
         return 0;
 
     case TERM_XTRA_DELAY:
         if (v > 0)
         {
-            sdl2_present(td);
+            sdl2_present_all();
             SDL_Delay((Uint32)v);
         }
         return 0;
 
+    case TERM_XTRA_REACT:
+    {
+        int i;
+        term *old_term = Term;
+
+        /* Repaint all panes on color palette / option updates */
+        for (i = 0; i < SDL2_NUM_PANES; i++)
+        {
+            if (sdl2.panes[i].active)
+            {
+                Term_activate(&sdl2.panes[i].t);
+                Term_redraw();
+            }
+        }
+        if (old_term) Term_activate(old_term);
+        sdl2_present_all();
+        return 0;
+    }
+
     case TERM_XTRA_SHAPE:
     case TERM_XTRA_NOISE:
-    case TERM_XTRA_REACT:
     case TERM_XTRA_LEVEL:
     case TERM_XTRA_ALIVE:
         return 0;
@@ -553,54 +1335,67 @@ static errr Term_xtra_sdl2(int n, int v)
     return 1;
 }
 
+static void sdl2_shutdown_shared(void)
+{
+    if (sdl2.cur_arrow) { SDL_FreeCursor(sdl2.cur_arrow); sdl2.cur_arrow = NULL; }
+    if (sdl2.cur_we)    { SDL_FreeCursor(sdl2.cur_we);    sdl2.cur_we = NULL; }
+    if (sdl2.cur_ns)    { SDL_FreeCursor(sdl2.cur_ns);    sdl2.cur_ns = NULL; }
+    if (sdl2.hint_tex)  { SDL_DestroyTexture(sdl2.hint_tex); sdl2.hint_tex = NULL; }
+    if (sdl2.glyphs)    { SDL_DestroyTexture(sdl2.glyphs); sdl2.glyphs = NULL; }
+    if (sdl2.chrome_font) { TTF_CloseFont(sdl2.chrome_font); sdl2.chrome_font = NULL; }
+    if (sdl2.font)      { TTF_CloseFont(sdl2.font);       sdl2.font = NULL; }
+    if (sdl2.renderer)  { SDL_DestroyRenderer(sdl2.renderer); sdl2.renderer = NULL; }
+    if (sdl2.window)    { SDL_DestroyWindow(sdl2.window); sdl2.window = NULL; }
+    if (TTF_WasInit()) TTF_Quit();
+    SDL_Quit();
+}
+
 static void Term_nuke_sdl2(term *t)
 {
-    sdl2_term_data *td = (sdl2_term_data*)(t->data);
+    sdl2_pane *p = (sdl2_pane *)(t->data);
 
-    if (!td) return;
-    if (td->glyphs) SDL_DestroyTexture(td->glyphs);
-    if (td->screen) SDL_DestroyTexture(td->screen);
-    if (td->font) TTF_CloseFont(td->font);
-    if (td->renderer) SDL_DestroyRenderer(td->renderer);
-    if (td->window) SDL_DestroyWindow(td->window);
-    td->glyphs = NULL;
-    td->screen = NULL;
-    td->font = NULL;
-    td->renderer = NULL;
-    td->window = NULL;
-    TTF_Quit();
-    SDL_Quit();
+    if (!p) return;
+    if (p->screen)
+    {
+        SDL_DestroyTexture(p->screen);
+        p->screen = NULL;
+    }
+    if (p->title_tex)
+    {
+        SDL_DestroyTexture(p->title_tex);
+        p->title_tex = NULL;
+    }
+    p->active = FALSE;
+    t->data = NULL;
+
+    if (sdl2.active_pane_count > 0)
+        sdl2.active_pane_count--;
+
+    if (sdl2.active_pane_count == 0)
+    {
+        sdl2_save_layout();
+        sdl2_shutdown_shared();
+    }
 }
 
 
 /*** Initialisation ***/
 
-static void sdl2_fail_cleanup(sdl2_term_data *td)
-{
-    if (td->glyphs) SDL_DestroyTexture(td->glyphs);
-    if (td->screen) SDL_DestroyTexture(td->screen);
-    if (td->font) TTF_CloseFont(td->font);
-    if (td->renderer) SDL_DestroyRenderer(td->renderer);
-    if (td->window) SDL_DestroyWindow(td->window);
-    (void)WIPE(td, sdl2_term_data);
-    if (TTF_WasInit()) TTF_Quit();
-    SDL_Quit();
-}
-
 errr init_sdl2(int argc, char **argv)
 {
-    sdl2_term_data *td = &data0;
-    term *t = &td->t;
-    int want_cols = sdl2_env_int("CRAWLBAND_COLS", SDL2_DEFAULT_COLS, SDL2_MIN_COLS, TERM_MAX_DIM);
-    int want_rows = sdl2_env_int("CRAWLBAND_ROWS", SDL2_DEFAULT_ROWS, SDL2_MIN_ROWS, TERM_MAX_DIM);
-    int ptsize = sdl2_env_int("CRAWLBAND_FONT_SIZE", SDL2_DEFAULT_PTSIZE, 6, 96);
-    int ww, wh, ow, oh;
+    SDL_Rect usable;
+    Uint32 win_flags;
     char title[128];
+    int i;
 
     (void)argc;
     (void)argv;
 
-    (void)WIPE(td, sdl2_term_data);
+    (void)WIPE(&sdl2, sdl2_state);
+    sdl2.split_x = 0.70f;
+    sdl2.split_y = 0.78f;
+    sdl2.r_split1 = 0.36f;
+    sdl2.r_split2 = 0.68f;
 
     SDL_SetMainReady();
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
@@ -614,85 +1409,107 @@ errr init_sdl2(int argc, char **argv)
         SDL_Quit();
         return -1;
     }
-    if (!sdl2_find_font(sdl2_font_path, sizeof(sdl2_font_path)))
+    if (!sdl2_find_font(sdl2.font_path, sizeof(sdl2.font_path)))
     {
         fprintf(stderr, "CrawlBand: no monospace TTF font found; set CRAWLBAND_FONT=/path/to/font.ttf\n");
-        sdl2_fail_cleanup(td);
+        sdl2_shutdown_shared();
         return -1;
     }
+
+    /* Generous default size: 85% of usable desktop bounds */
+    if (SDL_GetDisplayUsableBounds(0, &usable) != 0 || usable.w < 640 || usable.h < 480)
+    {
+        usable.x = 0;
+        usable.y = 0;
+        usable.w = 1440;
+        usable.h = 900;
+    }
+
+    sdl2.win_w = sdl2_clamp_int((int)(usable.w * 0.85f), SDL2_MIN_WIN_W, usable.w);
+    sdl2.win_h = sdl2_clamp_int((int)(usable.h * 0.85f), SDL2_MIN_WIN_H, usable.h);
+    sdl2.default_pt = sdl2_clamp_int(usable.h / 46, 16, 24);
+    sdl2.logical_pt = sdl2.default_pt;
+
+    /* Load saved user preferences (if any), then honor explicit env override */
+    sdl2_load_layout();
+    sdl2.logical_pt = sdl2_env_int("CRAWLBAND_FONT_SIZE", sdl2.logical_pt, SDL2_MIN_PT, SDL2_MAX_PT);
 
     strnfmt(title, sizeof(title), "%s %d.%d.%s", VERSION_NAME, VER_MAJOR, VER_MINOR, VER_PATCH);
 
-    td->window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        800, 600, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_HIDDEN);
-    if (!td->window)
+    win_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
+    if (sdl2.maximized && !sdl2.fullscreen)
+        win_flags |= SDL_WINDOW_MAXIMIZED;
+    if (sdl2.fullscreen)
+        win_flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+
+    sdl2.window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+        sdl2.win_w, sdl2.win_h, win_flags);
+    if (!sdl2.window)
     {
         fprintf(stderr, "CrawlBand: SDL_CreateWindow failed (%s).\n", SDL_GetError());
-        sdl2_fail_cleanup(td);
+        sdl2_shutdown_shared();
         return -1;
     }
 
-    td->renderer = SDL_CreateRenderer(td->window, -1,
+    SDL_SetWindowMinimumSize(sdl2.window, SDL2_MIN_WIN_W, SDL2_MIN_WIN_H);
+
+    sdl2.renderer = SDL_CreateRenderer(sdl2.window, -1,
         SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_TARGETTEXTURE);
-    if (!td->renderer)
-        td->renderer = SDL_CreateRenderer(td->window, -1, SDL_RENDERER_SOFTWARE | SDL_RENDERER_TARGETTEXTURE);
-    if (!td->renderer)
+    if (!sdl2.renderer)
+        sdl2.renderer = SDL_CreateRenderer(sdl2.window, -1, SDL_RENDERER_SOFTWARE | SDL_RENDERER_TARGETTEXTURE);
+    if (!sdl2.renderer)
     {
         fprintf(stderr, "CrawlBand: SDL_CreateRenderer failed (%s).\n", SDL_GetError());
-        sdl2_fail_cleanup(td);
+        sdl2_shutdown_shared();
         return -1;
     }
 
-    /* HiDPI: rasterise the font at drawable-pixel resolution */
-    SDL_GetWindowSize(td->window, &ww, &wh);
-    if (SDL_GetRendererOutputSize(td->renderer, &ow, &oh) != 0 || ww <= 0) ow = ww;
-    td->scale = (ww > 0 && ow > 0) ? (float)ow / (float)ww : 1.0f;
-    if (td->scale < 1.0f) td->scale = 1.0f;
+    sdl2.cur_arrow = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_ARROW);
+    sdl2.cur_we = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_SIZEWE);
+    sdl2.cur_ns = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_SIZENS);
 
-    td->font = TTF_OpenFont(sdl2_font_path, (int)(ptsize * td->scale + 0.5f));
-    if (!td->font)
+    if (!sdl2_load_fonts_and_atlas())
     {
-        fprintf(stderr, "CrawlBand: cannot open font '%s' (%s).\n", sdl2_font_path, TTF_GetError());
-        sdl2_fail_cleanup(td);
+        fprintf(stderr, "CrawlBand: cannot open/rasterize font '%s' (%s).\n", sdl2.font_path, TTF_GetError());
+        sdl2_shutdown_shared();
         return -1;
     }
-    TTF_SetFontHinting(td->font, TTF_HINTING_LIGHT);
 
-    if (!sdl2_build_glyphs(td) || !sdl2_create_screen(td, want_cols, want_rows))
+    /* Initialize all 5 docked angband_term[] panes */
+    sdl2.docked_mode = FALSE;
+    sdl2.active_pane_count = 0;
+
+    for (i = 0; i < SDL2_NUM_PANES; i++)
     {
-        fprintf(stderr, "CrawlBand: SDL2 texture setup failed (%s).\n", SDL_GetError());
-        sdl2_fail_cleanup(td);
-        return -1;
+        sdl2_pane *p = &sdl2.panes[i];
+        term *t = &p->t;
+        int init_cols = (i == 0) ? 80 : 40;
+        int init_rows = (i == 0) ? 24 : 12;
+
+        p->idx = i;
+        p->active = TRUE;
+        sdl2.active_pane_count++;
+
+        term_init(t, init_cols, init_rows, (i == 0) ? SDL2_KEYQ_SIZE : 16);
+        t->soft_cursor = TRUE;
+        t->attr_blank = TERM_WHITE;
+        t->char_blank = ' ';
+        t->text_hook = Term_text_sdl2;
+        t->wipe_hook = Term_wipe_sdl2;
+        t->curs_hook = Term_curs_sdl2;
+        t->bigcurs_hook = Term_bigcurs_sdl2;
+        t->xtra_hook = Term_xtra_sdl2;
+        t->nuke_hook = Term_nuke_sdl2;
+        t->data = p;
+
+        angband_term[i] = t;
     }
 
-    /* Size the window (in window coordinates) to fit the grid exactly */
-    SDL_SetWindowMinimumSize(td->window,
-        (int)(SDL2_MIN_COLS * td->cw / td->scale + 0.5f),
-        (int)(SDL2_MIN_ROWS * td->ch / td->scale + 0.5f));
-    SDL_SetWindowSize(td->window,
-        (int)(want_cols * td->cw / td->scale + 0.5f),
-        (int)(want_rows * td->ch / td->scale + 0.5f));
-    SDL_SetWindowPosition(td->window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-    SDL_ShowWindow(td->window);
+    Term_activate(&sdl2.panes[0].t);
     SDL_StartTextInput();
 
-    /* Hook up angband_term[0] */
-    term_init(t, td->cols, td->rows, SDL2_KEYQ_SIZE);
-    t->soft_cursor = TRUE;
-    t->attr_blank = TERM_WHITE;
-    t->char_blank = ' ';
-    t->text_hook = Term_text_sdl2;
-    t->wipe_hook = Term_wipe_sdl2;
-    t->curs_hook = Term_curs_sdl2;
-    t->bigcurs_hook = Term_bigcurs_sdl2;
-    t->xtra_hook = Term_xtra_sdl2;
-    t->nuke_hook = Term_nuke_sdl2;
-    t->data = td;
-
-    Term_activate(t);
-    angband_term[0] = t;
-
-    sdl2_present(td);
+    /* Compute initial layout and create pane textures */
+    sdl2_reflow_layout(FALSE);
     return 0;
 }
 

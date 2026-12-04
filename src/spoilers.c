@@ -393,10 +393,13 @@ static void _races_help(FILE* fp)
 
 struct _name_desc_s { string_ptr name; string_ptr desc; };
 typedef struct _name_desc_s _name_desc_t, *_name_desc_ptr;
-static int _compare_name_desc(const _name_desc_ptr left, const _name_desc_ptr right) {
+static int _compare_name_desc(const void *left_v, const void *right_v) {
+    const _name_desc_t *left = (const _name_desc_t *)left_v;
+    const _name_desc_t *right = (const _name_desc_t *)right_v;
     return string_compare(left->name, right->name);
 }
-static void _name_desc_free(_name_desc_ptr p) {
+static void _name_desc_free(void *vp) {
+    _name_desc_ptr p = (_name_desc_ptr)vp;
     string_free(p->name);
     string_free(p->desc);
     free(p);
@@ -472,7 +475,7 @@ static void _demigods_help(FILE* fp)
     fputs("\n</style>\n", fp);
 
     {
-        vec_ptr vec = vec_alloc((vec_free_f)_name_desc_free);
+        vec_ptr vec = vec_alloc(_name_desc_free);
 
         fputs("<topic:Powers><style:heading>Table 4 - Demigod Special Powers</style>\n\n", fp);
         fputs("All demigods have access to special powers. When they reach level 20, they may choose "
@@ -496,7 +499,7 @@ static void _demigods_help(FILE* fp)
             }
         }
 
-        vec_sort(vec, (vec_cmp_f)_compare_name_desc);
+        vec_sort(vec, _compare_name_desc);
 
         for (i = 0; i < vec_length(vec); i++)
         {
@@ -511,7 +514,7 @@ static void _demigods_help(FILE* fp)
     fputs("\n", fp);
 
     {
-        vec_ptr vec = vec_alloc((vec_free_f)_name_desc_free);
+        vec_ptr vec = vec_alloc(_name_desc_free);
 
         fputs("<topic:Weaknesses><style:heading>Table 5 - Human Weaknesses</style>\n\n", fp);
         fputs("Normal humans receive one demigod talent, but they also acquire a special human weakness on reaching level 35. "
@@ -609,7 +612,7 @@ static void _draconians_help(FILE* fp)
     fputs("\n</style>\n", fp);
 
     {
-        vec_ptr vec = vec_alloc((vec_free_f)_name_desc_free);
+        vec_ptr vec = vec_alloc(_name_desc_free);
 
         fputs("<topic:Powers><style:heading>Table 4 - Draconian Special Powers</style>\n\n", fp);
         fputs("All draconians have access to special powers. When they reach level 35, they may choose "
@@ -633,7 +636,7 @@ static void _draconians_help(FILE* fp)
             }
         }
 
-        vec_sort(vec, (vec_cmp_f)_compare_name_desc);
+        vec_sort(vec, _compare_name_desc);
 
         for (i = 0; i < vec_length(vec); i++)
         {

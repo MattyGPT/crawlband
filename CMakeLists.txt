@@ -277,6 +277,7 @@ set(CRAWLBAND_CORE_SOURCES
     src/cmd6.c
     src/combat.c
     src/corny.c
+    src/crawlband_ux.c
     src/demigod.c
     src/devicemaster.c
     src/devices.c

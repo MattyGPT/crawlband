@@ -35,7 +35,7 @@ typedef struct term_win term_win;
 struct term_win
 {
     bool cu, cv;
-    byte cx, cy;
+    u16b cx, cy;
 
     byte **a;
     char **c;
@@ -154,10 +154,9 @@ struct term_win
 
 typedef struct term term;
 
-/* Maximum supported window dimension: term size fields are byte-sized, so
- * keep requested sizes under 256 with a little headroom for off-by-one cursor
- * positions and sentinel values. */
-#define TERM_MAX_DIM 250
+/* Maximum supported window dimension: term size fields are u16b-sized, so
+ * 1024 easily supports 4K/8K ultrawide displays while bounding allocations. */
+#define TERM_MAX_DIM 1024
 
 struct term
 {
@@ -192,14 +191,14 @@ struct term
     u16b key_xtra;
     u16b key_size;
 
-    byte wid;
-    byte hgt;
+    u16b wid;
+    u16b hgt;
 
-    byte y1;
-    byte y2;
+    u16b y1;
+    u16b y2;
 
-    byte *x1;
-    byte *x2;
+    u16b *x1;
+    u16b *x2;
 
     term_win *old;
     term_win *scr;
