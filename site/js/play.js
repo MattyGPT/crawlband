@@ -12,6 +12,7 @@
 (function () {
   'use strict';
 
+  const ASSET_VER = '1.1.0';
   const PERSIST_ROOT = '/persist';
   const PERSIST_SUBDIRS = ['user', 'save', 'apex', 'bone', 'data', 'script'];
 
@@ -503,7 +504,7 @@
         canvas: els.canvas,
         arguments: ['-msdl2'],
         locateFile(path) {
-          return '/wasm/' + path;
+          return '/wasm/' + path + '?v=' + ASSET_VER;
         },
         preRun: [
           function (M) {

@@ -10,6 +10,7 @@
 (function () {
   'use strict';
 
+  const ASSET_VER = '1.1.0';
   const SPOILER_KEY = 'crawlband_spoilers_revealed';
   const PAGE_SIZE = 48;
 
@@ -118,7 +119,8 @@
 
   async function fetchJsonCached(key, url) {
     if (state.cache.has(key)) return state.cache.get(key);
-    const res = await fetch(url);
+    const sep = url.indexOf('?') === -1 ? '?v=' : '&v=';
+    const res = await fetch(url + sep + ASSET_VER);
     if (!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + url);
     const data = await res.json();
     state.cache.set(key, data);

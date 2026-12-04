@@ -10,13 +10,14 @@
 (function () {
   'use strict';
 
+  const ASSET_VER = '1.1.0';
   const ATLAS_PATHS = [
-    'assets/tiles/atlas_dngn.png',
-    'assets/tiles/atlas_mon.png',
-    'assets/tiles/atlas_item.png',
-    'assets/tiles/atlas_player.png',
-    'assets/tiles/atlas_misc.png',
-    'assets/tiles/atlas_custom.png'
+    'assets/tiles/atlas_dngn.png?v=' + ASSET_VER,
+    'assets/tiles/atlas_mon.png?v=' + ASSET_VER,
+    'assets/tiles/atlas_item.png?v=' + ASSET_VER,
+    'assets/tiles/atlas_player.png?v=' + ASSET_VER,
+    'assets/tiles/atlas_misc.png?v=' + ASSET_VER,
+    'assets/tiles/atlas_custom.png?v=' + ASSET_VER
   ];
 
   const atlasPromises = new Map();
@@ -199,7 +200,7 @@
     const targets = document.querySelectorAll('[data-stat], [data-version]');
     if (targets.length === 0) return;
     try {
-      const res = await fetch('data/summary.json');
+      const res = await fetch('data/summary.json?v=' + ASSET_VER);
       if (!res.ok) return;
       const summary = await res.json();
       document.querySelectorAll('[data-version]').forEach((el) => {
