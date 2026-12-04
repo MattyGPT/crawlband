@@ -807,9 +807,10 @@ static bool _kind_is_utility(int k_idx)
         case SV_SCROLL_DETECT_MONSTERS:
             return TRUE;
         case SV_SCROLL_IDENTIFY:
+            return (easy_id && !auto_id_gear) ? FALSE : TRUE;
         case SV_SCROLL_STAR_IDENTIFY:
         case SV_SCROLL_UNDERSTANDING:
-			return easy_id ? FALSE : TRUE;
+            return easy_id ? FALSE : TRUE;
         }
         break;
 

@@ -405,9 +405,14 @@ bool alert_poison;   /* Alert on high poisoning */
 
 byte coffee_break;   /* Coffee-break mode */
 bool easy_id;        /* Easy Identify */
+bool auto_id_gear = TRUE; /* Automatically identify weapons, armor, jewelry, and devices */
 bool easy_lore;      /* Easy Monster Lore */
 bool empty_lore;     /* Always start with empty item lore */
 bool easy_damage;    /* Access wizard info about damage and monster health */
+bool classic_hunger = FALSE;           /* Enable classic generic hunger/starvation clocks */
+bool classic_item_destruction = FALSE; /* Enable classic random elemental inventory destruction */
+bool classic_parody_content = TRUE;    /* Enable classic parody/meme quests and flavor */
+bool pet_no_friendly_fire = TRUE;      /* Prevent player spells/projectiles from harming friendly pets */
 bool allow_spoilers;
 bool power_tele;     /* Use old-style, non-fuzzy telepathy */
 bool smart_learn;    /* Monsters learn from their mistakes (*) */

@@ -2256,6 +2256,9 @@ void do_cmd_pet(void)
     }
 #endif /* ALLOW_REPEAT */
 
+    /* BcadrenCrawl QoL: issuing pet orders costs 0 turns (mounting/dismounting still sets energy_use) */
+    energy_use = 0;
+
     switch (powers[i])
     {
         case PET_DISMISS: /* Dismiss pets */

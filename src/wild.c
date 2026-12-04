@@ -29,6 +29,160 @@ monster_hook_type wilderness_mon_hook = NULL;
 bool no_encounters_hack = FALSE;
 bool locate_entrance_hack = FALSE;
 
+static void _mark_dungeon_discovered(int dun_idx, bool quiet)
+{
+    if (dun_idx <= 0 || dun_idx >= max_d_idx) return;
+    if (!d_info[dun_idx].name) return;
+    if (d_info[dun_idx].flags1 & DF1_RANDOM) return;
+    if (!p_ptr->total_winner && (d_info[dun_idx].flags1 & DF1_WINNER)) return;
+
+    if (!(dungeon_flags[dun_idx] & DUNGEON_DISCOVERED))
+    {
+        dungeon_flags[dun_idx] |= DUNGEON_DISCOVERED;
+        if (!quiet && character_dungeon)
+        {
+            msg_format("<color:B>You have discovered %s (L%d-L%d) - fast-travel unlocked!</color>",
+                d_name + d_info[dun_idx].name,
+                d_info[dun_idx].mindepth,
+                d_info[dun_idx].maxdepth);
+        }
+    }
+}
+
+bool wild_fast_travel_to(bool is_town, int idx)
+{
+    int x, y;
+    int tx = -1, ty = -1;
+    int i;
+
+    if (no_wilderness)
+    {
+        msg_print("Fast-travel is unavailable without a wilderness.");
+        return FALSE;
+    }
+    if (dun_level > 0)
+    {
+        msg_print("You can only fast-travel from the surface or a town.");
+        return FALSE;
+    }
+    if (p_ptr->inside_arena || p_ptr->inside_battle || quest_id_current())
+    {
+        msg_print("You cannot fast-travel from here.");
+        return FALSE;
+    }
+    if (p_ptr->confused || p_ptr->paralyzed || p_ptr->afraid)
+    {
+        msg_print("You are in no condition to travel!");
+        return FALSE;
+    }
+
+    /* Block fast-travel if an awake hostile monster is currently in LOS */
+    if (!p_ptr->wild_mode)
+    {
+        for (i = 1; i < m_max; i++)
+        {
+            monster_type *m_ptr = &m_list[i];
+            if (!m_ptr->r_idx) continue;
+            if (!is_hostile(m_ptr)) continue;
+            if (MON_CSLEEP(m_ptr)) continue;
+            if (!m_ptr->ml) continue;
+            if (los(py, px, m_ptr->fy, m_ptr->fx))
+            {
+                msg_print("You cannot fast-travel while hostile enemies are in sight!");
+                return FALSE;
+            }
+        }
+    }
+
+    if (is_town)
+    {
+        if (idx < TOWN_MIN || idx > TOWN_MAX_STD) return FALSE;
+        if (!town_visited(idx) && !p_ptr->wizard)
+        {
+            msg_print("You have not visited that town yet.");
+            return FALSE;
+        }
+        if (idx == p_ptr->town_num && !p_ptr->wild_mode)
+        {
+            msg_print("You are already in that town.");
+            return FALSE;
+        }
+        for (y = 0; y < max_wild_y; y++)
+        {
+            for (x = 0; x < max_wild_x; x++)
+            {
+                if (wilderness[y][x].town == idx)
+                {
+                    tx = x;
+                    ty = y;
+                }
+            }
+        }
+    }
+    else
+    {
+        if (idx <= 0 || idx >= max_d_idx || !d_info[idx].name) return FALSE;
+        if (d_info[idx].flags1 & DF1_RANDOM)
+        {
+            msg_print("You cannot fast-travel to transient wilderness dungeons.");
+            return FALSE;
+        }
+        if (dungeon_flags[idx] & DUNGEON_NO_ENTRANCE)
+        {
+            msg_format("The entrance to %s has collapsed.", d_name + d_info[idx].name);
+            return FALSE;
+        }
+        if (!p_ptr->total_winner && (d_info[idx].flags1 & DF1_WINNER))
+        {
+            msg_print("You cannot travel there yet.");
+            return FALSE;
+        }
+        if (!(dungeon_flags[idx] & DUNGEON_DISCOVERED) && max_dlv[idx] <= 0 && !p_ptr->wizard)
+        {
+            msg_print("You have not discovered that dungeon yet.");
+            return FALSE;
+        }
+        for (y = 0; y < max_wild_y; y++)
+        {
+            for (x = 0; x < max_wild_x; x++)
+            {
+                if (wilderness[y][x].entrance == idx)
+                {
+                    tx = x;
+                    ty = y;
+                }
+            }
+        }
+    }
+
+    if (tx < 0 || ty < 0)
+    {
+        msg_print("That destination could not be found on the world map.");
+        return FALSE;
+    }
+
+    if (p_ptr->wild_mode)
+        p_ptr->wild_mode = FALSE;
+
+    p_ptr->wilderness_x = tx;
+    p_ptr->wilderness_y = ty;
+    p_ptr->wilderness_dx = 0;
+    p_ptr->wilderness_dy = 0;
+    no_encounters_hack = TRUE;
+    if (is_town)
+    {
+        p_ptr->teleport_town = TRUE;
+        p_ptr->leaving_dungeon = 0;
+    }
+    else
+    {
+        p_ptr->teleport_town = FALSE;
+        p_ptr->leaving_dungeon = idx;
+    }
+    p_ptr->leaving = TRUE;
+    return TRUE;
+}
+
 /* Scratch buffer for wilderness terrain creation */
 s16b *_cave[MAX_HGT];
 
@@ -490,6 +644,8 @@ void wilderness_move_player(int old_x, int old_y)
         travel_wilderness_scroll(travel.x - dx*WILD_SCROLL_CX, travel.y - dy*WILD_SCROLL_CY);
 
     if (do_disturb) disturb(0, 0);
+    if (wilderness[p_ptr->wilderness_y][p_ptr->wilderness_x].entrance > 0)
+        _mark_dungeon_discovered(wilderness[p_ptr->wilderness_y][p_ptr->wilderness_x].entrance, FALSE);
     p_ptr->redraw |= PR_BASIC; /* In case the user left/entered a town ... */
     handle_stuff();  /* Is this necessary?? */
 
@@ -1329,6 +1485,7 @@ static void _generate_entrance(int x, int y, int dx, int dy)
     {
         cave[y2][x2].feat = feat_entrance;
         cave[y2][x2].special = dun_idx;
+        _mark_dungeon_discovered(dun_idx, FALSE);
 
         if ( !(dungeon_flags[dun_idx] & DUNGEON_NO_GUARDIAN)
           && d_info[dun_idx].initial_guardian )
@@ -1636,6 +1793,8 @@ void wilderness_gen(void)
         Rand_quick = FALSE;
     }
     locate_entrance_hack = FALSE;
+    if (wilderness[p_ptr->wilderness_y][p_ptr->wilderness_x].entrance > 0)
+        _mark_dungeon_discovered(wilderness[p_ptr->wilderness_y][p_ptr->wilderness_x].entrance, TRUE);
 }
 
 

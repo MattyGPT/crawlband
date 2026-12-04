@@ -449,21 +449,38 @@ void create_food_spell(int cmd, variant *res)
     switch (cmd)
     {
     case SPELL_NAME:
-        var_set_string(res, "Create Food");
+        var_set_string(res, classic_hunger ? "Create Food" : (p_ptr->prace == RACE_HOBBIT ? "Second Breakfast" : "Vitalize"));
         break;
     case SPELL_DESC:
-        if (p_ptr->prace == RACE_HOBBIT)
-            var_set_string(res, "It's time for second breakfast!  Cook up a tasty meal.");
+        if (classic_hunger)
+        {
+            if (p_ptr->prace == RACE_HOBBIT)
+                var_set_string(res, "It's time for second breakfast!  Cook up a tasty meal.");
+            else
+                var_set_string(res, "Create a ration of tasty food.");
+        }
         else
-            var_set_string(res, "Create a ration of tasty food.");
+            var_set_string(res, "Refresh body and spirit, restoring a little health, mana, and regeneration.");
         break;
     case SPELL_CAST:
     {
-        object_type forge;
+        if (classic_hunger)
+        {
+            object_type forge;
 
-        object_prep(&forge, lookup_kind(TV_FOOD, SV_FOOD_RATION));
-        drop_near(&forge, -1, py, px);
-        object_origins(&forge, ORIGIN_ACQUIRE);
+            object_prep(&forge, lookup_kind(TV_FOOD, SV_FOOD_RATION));
+            drop_near(&forge, -1, py, px);
+            object_origins(&forge, ORIGIN_ACQUIRE);
+        }
+        else
+        {
+            msg_print("You feel refreshed and revitalized.");
+            hp_player(damroll(3, 8));
+            sp_player(15);
+            set_poisoned(0, TRUE);
+            set_tim_regen(40 + randint1(40), FALSE);
+            if (py_uses_hunger()) set_food(PY_FOOD_MAX - 1);
+        }
 
         var_set_bool(res, TRUE);
         break;

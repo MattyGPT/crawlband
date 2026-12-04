@@ -392,6 +392,35 @@ int gf_affect_p(int who, int type, int dam, int flags)
         }
     }
 
+    /* CrawlBand Warding: -10% elemental damage taken while tim_inven_prot/inven_prot is active */
+    if (!classic_item_destruction && dam > 0 && (p_ptr->tim_inven_prot || p_ptr->tim_inven_prot2 || p_ptr->inven_prot))
+    {
+        switch (type)
+        {
+        case GF_ACID:
+        case GF_FIRE:
+        case GF_COLD:
+        case GF_ELEC:
+        case GF_POIS:
+        case GF_PLASMA:
+        case GF_ICE:
+        case GF_WATER:
+        case GF_LITE:
+        case GF_DARK:
+        case GF_SOUND:
+        case GF_SHARDS:
+        case GF_NETHER:
+        case GF_NEXUS:
+        case GF_CHAOS:
+        case GF_DISENCHANT:
+        case GF_NUKE:
+        case GF_STORM:
+        case GF_TIME:
+            dam = MAX(1, dam * 9 / 10);
+            break;
+        }
+    }
+
     /* Analyze the damage */
     switch (type)
     {
@@ -1540,6 +1569,37 @@ bool gf_affect_m(int who, mon_ptr mon, int type, int dam, int flags)
             break;
         default:
             return FALSE;
+        }
+    }
+
+    /* BcadrenCrawl QoL: prevent player spells/projectiles from harming friendly pets */
+    if (pet_no_friendly_fire && is_pet(mon) && (who == PROJECT_WHO_PLAYER || who == GF_WHO_PLAYER))
+    {
+        switch (type)
+        {
+        case GF_OLD_HEAL:
+        case GF_OLD_SPEED:
+        case GF_STAR_HEAL:
+        case GF_CRUSADE:
+        case GF_GAIN_EXP:
+        case GF_UNHOLY_WORD:
+        case GF_PHOTO:
+        case GF_AWAY_ALL:
+        case GF_AWAY_EVIL:
+        case GF_AWAY_UNDEAD:
+        case GF_CONTROL_LIVING:
+        case GF_CONTROL_UNDEAD:
+        case GF_CONTROL_ANIMAL:
+        case GF_CONTROL_DEMON:
+        case GF_CONTROL_PACT_MONSTER:
+        case GF_CHARM:
+        case GF_CHARM_RING_BEARER:
+        case GF_GENOCIDE:
+            break;
+        default:
+            if (dam > 0 || !touch)
+                return FALSE;
+            break;
         }
     }
 

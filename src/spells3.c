@@ -1099,6 +1099,11 @@ bool apply_disenchant(int mode)
         {
             return TRUE;
         }
+        if (!classic_item_destruction && (p_ptr->tim_inven_prot || p_ptr->tim_inven_prot2 || p_ptr->inven_prot))
+        {
+            msg_print("Your warding shield blocks the disenchantment!");
+            return TRUE;
+        }
         if (object_is_artifact(o_ptr) && (randint0(100) < 71))
         {
             msg_format("Your %s resists disenchantment!", o_name);
@@ -4282,6 +4287,7 @@ void inven_damage(int who, inven_func typ, int p1, int which)
     int    p2 = 100;
     bool   varoita = FALSE;
 
+    if (!classic_item_destruction) return;
     if (p_ptr->is_dead) return;
     if (CHECK_MULTISHADOW()) return;
     if (p_ptr->inside_arena) return;
@@ -4352,6 +4358,10 @@ int minus_ac(void)
         if (demigod_is_(DEMIGOD_HEPHAESTUS))
         {
             obj_learn_flag(o_ptr, OF_IGNORE_ACID);
+            return TRUE;
+        }
+        if (!classic_item_destruction && (p_ptr->tim_inven_prot || p_ptr->tim_inven_prot2 || p_ptr->inven_prot))
+        {
             return TRUE;
         }
         if (have_flag(flgs, OF_IGNORE_ACID))

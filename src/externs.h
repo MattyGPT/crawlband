@@ -445,9 +445,14 @@ extern bool alert_poison;       /* Alert on poisoning */
 
 extern byte coffee_break;   /* Coffeebreak mode */
 extern bool easy_id;        /* Easy Identify */
+extern bool auto_id_gear;   /* Automatically identify weapons, armor, jewelry, and devices on pickup/wield */
 extern bool easy_lore;      /* Easy Monster Lore */
 extern bool empty_lore;     /* Always start with empty item lore */
 extern bool easy_damage;    /* Peek into damage and monster health */
+extern bool classic_hunger; /* Enable classic generic hunger/starvation clocks */
+extern bool classic_item_destruction; /* Enable classic random elemental inventory destruction */
+extern bool classic_parody_content;   /* Enable classic parody/meme quests and flavor */
+extern bool pet_no_friendly_fire;     /* Prevent player spells/projectiles from harming friendly pets */
 extern bool allow_spoilers;
 extern bool power_tele;     /* Use old-style, non-fuzzy telepathy */
 extern bool smart_learn;    /* Monsters learn from their mistakes (*) */
@@ -772,6 +777,7 @@ extern s16b *max_dlv;
 */
 #define DUNGEON_NO_ENTRANCE 0x0001  /* Wilderness Entrance has collapsed (stair scummer?) */
 #define DUNGEON_NO_GUARDIAN 0x0002  /* Wilderness Entrance Guardian has been slain */
+#define DUNGEON_DISCOVERED  0x0004  /* Wilderness Entrance has been discovered (fast-travel unlocked) */
 extern u32b *dungeon_flags;
 
 extern s16b feat_wall_outer;
@@ -1057,6 +1063,10 @@ extern void do_cmd_read_scroll(void);
 extern void do_cmd_aim_wand(void);
 extern void do_cmd_use_staff(void);
 extern void do_cmd_zap_rod(void);
+extern void do_cmd_evoke_device(void);
+extern bool py_uses_hunger(void);
+extern bool obj_is_auto_id_gear(obj_ptr obj);
+extern bool wild_fast_travel_to(bool is_town, int idx);
 extern void do_cmd_activate(void);
 extern void command_item_retry_clear(void);
 extern void do_cmd_rerate_aux(void);

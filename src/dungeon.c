@@ -11,6 +11,7 @@
 /* Purpose: Angband game engine */
 
 #include "angband.h"
+#include "crawlband_ux.h"
 #include <assert.h>
 
 #define TY_CURSE_CHANCE 200
@@ -1268,11 +1269,27 @@ bool mon_fast_mana_regen(void)
     }
 }
 
+static bool _py_is_vampire(void)
+{
+    return prace_is_(RACE_VAMPIRE)
+        || prace_is_(RACE_MON_VAMPIRE)
+        || prace_is_(MIMIC_VAMPIRE);
+}
+
+bool py_uses_hunger(void)
+{
+    return classic_hunger || _py_is_vampire();
+}
+
 int py_food_regen(void)
 {
+    if (!py_uses_hunger()) return PY_REGEN_NORMAL;
     if (p_ptr->food >= PY_FOOD_WEAK) return PY_REGEN_NORMAL;
     else
     {
+        /* Non-classic Vampires have a soft blood-thirst floor (never zero regen) */
+        if (_py_is_vampire() && !classic_hunger)
+            return PY_REGEN_WEAK;
         /* Lower regeneration */
         if (p_ptr->food < PY_FOOD_STARVE)
         {
@@ -3331,67 +3348,82 @@ static void process_world(void)
 
     if (!p_ptr->inside_battle)
     {
-        /* Digest quickly when gorged */
-        if (p_ptr->food >= PY_FOOD_MAX)
+        if (!py_uses_hunger())
         {
-            /* Digest a lot of food */
-            (void)set_food(p_ptr->food - 100);
+            /* CrawlBand: generic hunger clocks disabled; keep satiation pinned cleanly */
+            if (p_ptr->food != PY_FOOD_FULL - 1)
+                p_ptr->food = PY_FOOD_FULL - 1;
         }
-
-        /* Digest normally -- Every 50 game turns */
-        else if (!(game_turn % (TURNS_PER_TICK*5)))
+        else
         {
-            /* Basic digestion rate based on speed */
-            int digestion = SPEED_TO_ENERGY(p_ptr->pspeed);
-
-            /* Regeneration takes more food */
-            if (p_ptr->regen > 100)
-                digestion += 10*(p_ptr->regen-100)/100;
-            if (p_ptr->special_defense & (KAMAE_MASK | KATA_MASK))
-                digestion += 20;
-            if (p_ptr->cursed & OFC_FAST_DIGEST)
-                digestion += 30;
-
-            /* Slow digestion takes less food */
-            if (p_ptr->slow_digest)
-                digestion /= 2;
-
-            /* Temperance slows digestion */
-            digestion = digestion * (375 - virtue_current(VIRTUE_TEMPERANCE)) / 375;
-
-            /* Minimal digestion */
-            if (digestion < 1) digestion = 1;
-            /* Maximal digestion */
-            if (digestion > 100) digestion = 100;
-
-            /* Digest some food */
-            (void)set_food(p_ptr->food - digestion);
-        }
-
-
-        /* Getting Faint */
-        if ((p_ptr->food < PY_FOOD_FAINT))
-        {
-            /* Faint occasionally */
-            if (!p_ptr->paralyzed && (randint0(100) < 10))
+            /* Digest quickly when gorged */
+            if (p_ptr->food >= PY_FOOD_MAX)
             {
-                /* Message */
-                msg_print("You faint from the lack of food.");
-
-                disturb(1, 0);
-
-                /* Hack -- faint (bypass free action) */
-                (void)set_paralyzed(randint1(4), FALSE);
+                /* Digest a lot of food */
+                (void)set_food(p_ptr->food - 100);
             }
 
-            /* Starve to death (slowly) */
-            if (p_ptr->food < PY_FOOD_STARVE)
+            /* Digest normally -- Every 50 game turns */
+            else if (!(game_turn % (TURNS_PER_TICK*5)))
             {
-                /* Calculate damage */
-                int dam = (PY_FOOD_STARVE - p_ptr->food) / 10;
+                /* Basic digestion rate based on speed */
+                int digestion = SPEED_TO_ENERGY(p_ptr->pspeed);
+                int next_food;
 
-                /* Take damage */
-                if (!IS_INVULN()) take_hit(DAMAGE_LOSELIFE, dam, "starvation");
+                /* Regeneration takes more food */
+                if (p_ptr->regen > 100)
+                    digestion += 10*(p_ptr->regen-100)/100;
+                if (p_ptr->special_defense & (KAMAE_MASK | KATA_MASK))
+                    digestion += 20;
+                if (p_ptr->cursed & OFC_FAST_DIGEST)
+                    digestion += 30;
+
+                /* Slow digestion takes less food */
+                if (p_ptr->slow_digest)
+                    digestion /= 2;
+
+                /* Temperance slows digestion */
+                digestion = digestion * (375 - virtue_current(VIRTUE_TEMPERANCE)) / 375;
+
+                /* Minimal digestion */
+                if (digestion < 1) digestion = 1;
+                /* Maximal digestion */
+                if (digestion > 100) digestion = 100;
+
+                next_food = p_ptr->food - digestion;
+                /* Vampires without classic_hunger use Blood Thirst with a soft non-lethal floor */
+                if (_py_is_vampire() && !classic_hunger && next_food < PY_FOOD_WEAK)
+                    next_food = PY_FOOD_WEAK;
+
+                /* Digest some food */
+                (void)set_food(next_food);
+            }
+
+
+            /* Getting Faint (classic_hunger only; Vampires never faint-starve on empty floors) */
+            if (classic_hunger && (p_ptr->food < PY_FOOD_FAINT))
+            {
+                /* Faint occasionally */
+                if (!p_ptr->paralyzed && (randint0(100) < 10))
+                {
+                    /* Message */
+                    msg_print("You faint from the lack of food.");
+
+                    disturb(1, 0);
+
+                    /* Hack -- faint (bypass free action) */
+                    (void)set_paralyzed(randint1(4), FALSE);
+                }
+
+                /* Starve to death (slowly) */
+                if (p_ptr->food < PY_FOOD_STARVE)
+                {
+                    /* Calculate damage */
+                    int dam = (PY_FOOD_STARVE - p_ptr->food) / 10;
+
+                    /* Take damage */
+                    if (!IS_INVULN()) take_hit(DAMAGE_LOSELIFE, dam, "starvation");
+                }
             }
         }
     }
@@ -4263,6 +4295,21 @@ static void _dispatch_command(int old_now_turn)
                 else
                     do_cmd_use_staff();
             }
+            break;
+        }
+
+        /* Unified Evoke (Wands / Staves / Rods) */
+        case '\'':
+        {
+            if (!p_ptr->wild_mode)
+                do_cmd_evoke_device();
+            break;
+        }
+
+        /* World Fast-Travel Atlas */
+        case '|':
+        {
+            do_cmd_world_travel();
             break;
         }
 
@@ -5391,6 +5438,20 @@ static void process_player(void)
  */
 static void dungeon(bool load_game)
 {
+    int i;
+
+    /* Backfill DUNGEON_DISCOVERED for any dungeon previously entered (v7 saves) */
+    for (i = 1; i < max_d_idx; i++)
+    {
+        if (max_dlv[i] > 0 && !(d_info[i].flags1 & DF1_RANDOM))
+            dungeon_flags[i] |= DUNGEON_DISCOVERED;
+    }
+    if (dun_level > 0 && dungeon_type > 0 && dungeon_type < max_d_idx
+        && !(d_info[dungeon_type].flags1 & DF1_RANDOM))
+    {
+        dungeon_flags[dungeon_type] |= DUNGEON_DISCOVERED;
+    }
+
     /* Set the base level */
     if (dun_level)
         base_level = dun_level;
@@ -6571,7 +6632,7 @@ quick_restart_loop:
             else
             {
                 object_type forge;
-                if (!easy_id)
+                if (!easy_id || auto_id_gear)
                     py_birth_obj_aux(TV_SCROLL, SV_SCROLL_IDENTIFY, 12);
                 py_birth_obj_aux(TV_SCROLL, SV_SCROLL_STAR_DESTRUCTION, 10);
                 py_birth_obj_aux(TV_SCROLL, SV_SCROLL_REMOVE_CURSE, 1);

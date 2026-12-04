@@ -36,10 +36,39 @@ static void _take_photo_spell(int cmd, variant *res)
     }
 }
 
+static void _travel_guide_spell(int cmd, variant *res)
+{
+    if (!easy_id || !auto_id_gear)
+    {
+        identify_fully_spell(cmd, res);
+        return;
+    }
+    switch (cmd)
+    {
+    case SPELL_NAME:
+        var_set_string(res, "Travel Guide");
+        break;
+    case SPELL_DESC:
+        var_set_string(res, "Consult your illustrated guidebook: maps nearby terrain, detects treasures and monsters, and identifies your pack.");
+        break;
+    case SPELL_CAST:
+        map_area(DETECT_RAD_MAP);
+        detect_objects_normal(DETECT_RAD_DEFAULT);
+        detect_objects_magic(DETECT_RAD_DEFAULT);
+        detect_monsters_normal(DETECT_RAD_DEFAULT);
+        identify_pack();
+        var_set_bool(res, TRUE);
+        break;
+    default:
+        default_spell(cmd, res);
+        break;
+    }
+}
+
 static power_info _get_powers[] =
 {
     { A_NONE, { 1, 0, 0, _take_photo_spell}},
-    { A_INT, { 25, 20, 30, identify_fully_spell}},
+    { A_INT, { 25, 20, 30, _travel_guide_spell}},
     { -1, {-1, -1, -1, NULL}}
 };
 

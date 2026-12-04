@@ -546,6 +546,13 @@ void equip_wield_ui(void)
 
 void equip_wield(obj_ptr obj, slot_t slot)
 {
+    if (auto_id_gear && obj_is_auto_id_gear(obj) && !obj_is_identified_fully(obj))
+    {
+        if (easy_id)
+            obj_identify_fully(obj);
+        else
+            obj_identify(obj);
+    }
     _wield(obj, slot);
     if ((!obj) || (!obj->k_idx)) return;
     _wield_after(slot);

@@ -496,21 +496,50 @@ static void _identify_spell(int cmd, variant *res)
     switch (cmd)
     {
     case SPELL_NAME:
-        var_set_string(res, "Identify");
+        var_set_string(res, (easy_id && auto_id_gear) ? "Site Survey" : "Identify");
         break;
     case SPELL_DESC:
-        if (p_ptr->lev < 25)
+        if (easy_id && auto_id_gear)
+        {
+            if (p_ptr->lev < 25)
+                var_set_string(res, "Survey the ruins: detect all nearby treasure, objects, traps, doors, and stairs, and identify an unknown item.");
+            else
+                var_set_string(res, "Full archaeological survey: map the entire level, reveal all items and traps, and identify your pack.");
+        }
+        else if (p_ptr->lev < 25)
             var_set_string(res, "New Treasure!  You examine your new discovery.");
         else
             var_set_string(res, "New Treasure!  You examine your new discovery and learn its deepest truths.");
         break;
     case SPELL_SPOIL_DESC:
-        var_set_string(res, "Identifies an object. At L25, fully identifies an object.");
+        var_set_string(res, (easy_id && auto_id_gear)
+            ? "Detects objects/traps/doors/stairs and identifies items; at L25 maps the full level and identifies the pack."
+            : "Identifies an object. At L25, fully identifies an object.");
         break;
     case SPELL_CAST:
         {
             bool b = TRUE;
-            if (p_ptr->lev < 25)
+            if (easy_id && auto_id_gear)
+            {
+                if (p_ptr->lev < 25)
+                {
+                    detect_objects_normal(DETECT_RAD_DEFAULT);
+                    detect_objects_magic(DETECT_RAD_DEFAULT);
+                    detect_traps(DETECT_RAD_DEFAULT, TRUE);
+                    detect_doors(DETECT_RAD_DEFAULT);
+                    detect_stairs(DETECT_RAD_DEFAULT);
+                    identify_pack();
+                }
+                else
+                {
+                    wiz_lite(FALSE);
+                    detect_objects_normal(DETECT_RAD_ALL);
+                    detect_objects_magic(DETECT_RAD_ALL);
+                    detect_traps(DETECT_RAD_ALL, TRUE);
+                    identify_pack();
+                }
+            }
+            else if (p_ptr->lev < 25)
                 b = ident_spell(NULL);
             else
                 b = identify_fully(NULL);

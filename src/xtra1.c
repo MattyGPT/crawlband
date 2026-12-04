@@ -1975,6 +1975,21 @@ static void prt_fear(int row, int col)
 
 static void prt_food(int row, int col)
 {
+    if (!py_uses_hunger()) return;
+
+    if (!classic_hunger && (prace_is_(RACE_VAMPIRE) || prace_is_(RACE_MON_VAMPIRE) || prace_is_(MIMIC_VAMPIRE)))
+    {
+        if (p_ptr->food <= PY_FOOD_WEAK)
+            c_put_str(TERM_RED, "Parched", row, col);
+        else if (p_ptr->food < PY_FOOD_ALERT)
+            c_put_str(TERM_L_RED, "Thirsty", row, col);
+        else if (p_ptr->food < PY_FOOD_MAX)
+            c_put_str(TERM_RED, "Blood-Full", row, col);
+        else
+            c_put_str(TERM_L_RED, "Sated", row, col);
+        return;
+    }
+
     if (p_ptr->food < PY_FOOD_FAINT)
         c_put_str(TERM_RED, "Faint", row, col);
 
@@ -2098,7 +2113,7 @@ static void prt_effects(void)
         c_put_str(color, tmp, row, col + 6);
         row++;
     }
-    if (p_ptr->food >= PY_FOOD_FULL || p_ptr->food < PY_FOOD_ALERT)
+    if (py_uses_hunger() && (p_ptr->food >= PY_FOOD_FULL || p_ptr->food < PY_FOOD_ALERT))
         prt_food(row++, col);
     if (p_ptr->action == ACTION_QUICK_WALK)
         c_put_str(TERM_RED, "No SP Regen", row++, col);
@@ -2304,14 +2319,30 @@ static void prt_food_bar(int row, int col)
     int  pct;
     int  len;
     int  k_idx;
+    bool is_vamp_blood = !classic_hunger && (prace_is_(RACE_VAMPIRE) || prace_is_(RACE_MON_VAMPIRE) || prace_is_(MIMIC_VAMPIRE));
 
-    k_idx = lookup_kind(TV_FOOD, SV_FOOD_RATION);
-    Term_queue_bigchar(col, row, k_info[k_idx].x_attr, k_info[k_idx].x_char, 0, 0);
+    if (!py_uses_hunger()) return;
+
+    if (is_vamp_blood)
+    {
+        Term_queue_bigchar(col, row, TERM_RED, '!', 0, 0);
+    }
+    else
+    {
+        k_idx = lookup_kind(TV_FOOD, SV_FOOD_RATION);
+        Term_queue_bigchar(col, row, k_info[k_idx].x_attr, k_info[k_idx].x_char, 0, 0);
+    }
 
     pct = 100 * p_ptr->food / PY_FOOD_FULL;
     len = MIN(9, 1 + p_ptr->food * 9 / PY_FOOD_FULL);
 
-    if (pct >= 100) attr = TERM_L_GREEN;
+    if (is_vamp_blood)
+    {
+        if (pct >= 100) attr = TERM_L_RED;
+        else if (pct >= 30) attr = TERM_RED;
+        else attr = TERM_VIOLET;
+    }
+    else if (pct >= 100) attr = TERM_L_GREEN;
     else if (pct >= 50) attr = TERM_WHITE;
     else if (pct >= 30) attr = TERM_YELLOW;
     else if (pct >= 20) attr = TERM_ORANGE;
@@ -2594,7 +2625,7 @@ static void prt_health_bars(void)
             prt_hp_bar(row++, col);
         if (display_sp_bar && p_ptr->msp)
             prt_sp_bar(row++, col);
-        if (display_food_bar)
+        if (display_food_bar && py_uses_hunger())
             prt_food_bar(row++, col);
         if (display_upkeep_bar)
             prt_upkeep_bar(row++, col);
@@ -4577,9 +4608,9 @@ void calc_bonuses(void)
     p_ptr->align = friend_align;
     p_ptr->maul_of_vice = FALSE;
 
-    if ((easy_id) || (p_ptr->tim_understanding))
+    if ((easy_id && !auto_id_gear) || (p_ptr->tim_understanding))
         p_ptr->auto_id = TRUE;
-    else if ((p_ptr->lev >= 20) || (coffee_break))
+    else if ((p_ptr->lev >= 20) || (coffee_break) || (easy_id && auto_id_gear))
         p_ptr->auto_pseudo_id = TRUE;
 
     if (p_ptr->tim_sustain_str) p_ptr->sustain_str = TRUE;
@@ -4589,6 +4620,9 @@ void calc_bonuses(void)
     if (p_ptr->tim_sustain_con) p_ptr->sustain_con = TRUE;
     if (p_ptr->tim_sustain_chr) p_ptr->sustain_chr = TRUE;
     if (p_ptr->tim_hold_life) p_ptr->hold_life++;
+    if (p_ptr->tim_inven_prot) p_ptr->inven_prot = TRUE;
+    if (!classic_item_destruction && (p_ptr->tim_inven_prot || p_ptr->tim_inven_prot2 || p_ptr->inven_prot))
+        p_ptr->no_charge_drain = TRUE;
     if (p_ptr->special_attack & ATTACK_ACID)
     {
         add_flag(p_ptr->weapon_info[0].flags, OF_BRAND_ACID);
@@ -5004,6 +5038,15 @@ void calc_bonuses(void)
     if (p_ptr->tim_regen)
         p_ptr->regen += 100;
 
+    /* Repurpose Slow/Fast Digestion when generic hunger is off: Metabolic Efficiency */
+    if (!classic_hunger)
+    {
+        if (p_ptr->slow_digest)
+            p_ptr->regen += 25;
+        if (p_ptr->cursed & OFC_FAST_DIGEST)
+            p_ptr->regen = MAX(25, p_ptr->regen - 25);
+    }
+
     if (p_ptr->tim_levitation)
         p_ptr->levitation = TRUE;
 
@@ -5124,8 +5167,8 @@ void calc_bonuses(void)
     if (p_ptr->life != old_life)
         p_ptr->update |= PU_HP;
 
-    /* Bloating slows the player down (a little) */
-    if (p_ptr->food >= PY_FOOD_MAX) p_ptr->pspeed -= 10;
+    /* Bloating slows the player down (classic hunger mode only) */
+    if (classic_hunger && p_ptr->food >= PY_FOOD_MAX) p_ptr->pspeed -= 10;
 
     /* Barehanded Combat */
     for (i = 0; i < MAX_HANDS; i++)

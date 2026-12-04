@@ -1962,7 +1962,9 @@ static cptr _do_scroll(int sval, int mode)
         }
         break;
     case SV_SCROLL_INVEN_PROT:
-        if (desc) return "It creates a temporary protective shield around your inventory.";
+        if (desc) return classic_item_destruction
+            ? "It creates a temporary protective shield around your inventory."
+            : "It surrounds you with a protective ward (-10% elemental damage and immunity to acid corrosion, disenchantment, and charge drain).";
         if (cast)
         {
             if (set_tim_inven_prot2(p_ptr->tim_inven_prot2 + _scroll_power(25), FALSE)) device_noticed = TRUE;
@@ -2494,7 +2496,7 @@ static int _choose_random_p(effect_p p)
         if (!_effect_info[i].type) break;
         if (!_effect_info[i].rarity) continue;
         if (p && !p(_effect_info[i].type)) continue;
-        if (easy_id && (_effect_info[i].type == EFFECT_IDENTIFY || _effect_info[i].type == EFFECT_IDENTIFY_FULL)) continue;
+        if (easy_id && (_effect_info[i].type == EFFECT_IDENTIFY_FULL || (!auto_id_gear && _effect_info[i].type == EFFECT_IDENTIFY))) continue;
 
         tot += MAX(255 / _effect_info[i].rarity, 1);
     }
@@ -2507,7 +2509,7 @@ static int _choose_random_p(effect_p p)
         if (!_effect_info[i].type) break;
         if (!_effect_info[i].rarity) continue;
         if (p && !p(_effect_info[i].type)) continue;
-        if (easy_id && (_effect_info[i].type == EFFECT_IDENTIFY || _effect_info[i].type == EFFECT_IDENTIFY_FULL)) continue;
+        if (easy_id && (_effect_info[i].type == EFFECT_IDENTIFY_FULL || (!auto_id_gear && _effect_info[i].type == EFFECT_IDENTIFY))) continue;
 
         n -= MAX(255 / _effect_info[i].rarity, 1);
         if (n <= 0) return i;
@@ -2527,7 +2529,7 @@ static int _choose_random(int bias)
         if (!_effect_info[i].type) break;
         if (_effect_info[i].level < object_level / 3) continue;
         if (bias && !(_effect_info[i].bias & bias)) continue;
-        if (easy_id && (_effect_info[i].type == EFFECT_IDENTIFY || _effect_info[i].type == EFFECT_IDENTIFY_FULL)) continue;
+        if (easy_id && (_effect_info[i].type == EFFECT_IDENTIFY_FULL || (!auto_id_gear && _effect_info[i].type == EFFECT_IDENTIFY))) continue;
         if (!_effect_info[i].rarity) continue;
 
         tot += MAX(255 / _effect_info[i].rarity, 1);
@@ -2541,7 +2543,7 @@ static int _choose_random(int bias)
         if (!_effect_info[i].type) break;
         if (_effect_info[i].level < object_level / 3) continue;
         if (bias && !(_effect_info[i].bias & bias)) continue;
-        if (easy_id && (_effect_info[i].type == EFFECT_IDENTIFY || _effect_info[i].type == EFFECT_IDENTIFY_FULL)) continue;
+        if (easy_id && (_effect_info[i].type == EFFECT_IDENTIFY_FULL || (!auto_id_gear && _effect_info[i].type == EFFECT_IDENTIFY))) continue;
         if (!_effect_info[i].rarity) continue;
 
         n -= MAX(255 / _effect_info[i].rarity, 1);
@@ -2661,9 +2663,9 @@ device_effect_info_t rod_effect_table[] =
 {
     /*                            Lvl Cost Rarity  Max  Difficulty Flags */
     {EFFECT_PESTICIDE,              1,   7,     1,  30,    10,  0, 0},
-    {EFFECT_DETECT_TRAPS,           5,   9,     1,  30,    10,  0, 0},
-    {EFFECT_LITE_AREA,             10,  10,     1,  40,    10,  0, 0},
-    {EFFECT_DETECT_DOOR_STAIRS,    12,  10,     1,  40,    10,  0, 0},
+    {EFFECT_DETECT_TRAPS,           5,   9,     0,  30,    10,  0, 0}, /* Pruned exact Staff duplicate (save-compatible) */
+    {EFFECT_LITE_AREA,             10,  10,     0,  40,    10,  0, 0}, /* Pruned exact Staff duplicate (save-compatible) */
+    {EFFECT_DETECT_DOOR_STAIRS,    12,  10,     0,  40,    10,  0, 0}, /* Pruned exact Staff duplicate (save-compatible) */
     {EFFECT_DETECT_MONSTERS,       15,  10,     1,  40,    10,  0, 0},
     {EFFECT_BEAM_ELEC,             17,   8,     1,  50,    33,  0, 0},
     {EFFECT_BEAM_COLD,             19,   8,     1,  50,    33,  0, 0},
@@ -2676,14 +2678,14 @@ device_effect_info_t rod_effect_table[] =
     {EFFECT_BEAM_CHAOS,            32,  12,     2,  60,    33,  0, 0},
     {EFFECT_BEAM_SOUND,            32,  12,     2,  70,    33,  0, 0},
     {EFFECT_CLARITY,               35,  15,     3,  80,    33,  0, _DROP_GOOD},
-    {EFFECT_BALL_ELEC,             40,  13,     1,   0,    50, 10, 0},
-    {EFFECT_BALL_COLD,             40,  14,     1,   0,    50, 10, 0},
-    {EFFECT_BALL_FIRE,             42,  15,     1,   0,    50, 10, 0},
-    {EFFECT_BALL_ACID,             44,  16,     1,   0,    50, 10, 0},
+    {EFFECT_BALL_ELEC,             40,  13,     0,   0,    50, 10, 0}, /* Pruned exact Wand duplicate (save-compatible) */
+    {EFFECT_BALL_COLD,             40,  14,     0,   0,    50, 10, 0}, /* Pruned exact Wand duplicate (save-compatible) */
+    {EFFECT_BALL_FIRE,             42,  15,     0,   0,    50, 10, 0}, /* Pruned exact Wand duplicate (save-compatible) */
+    {EFFECT_BALL_ACID,             44,  16,     0,   0,    50, 10, 0}, /* Pruned exact Wand duplicate (save-compatible) */
     {EFFECT_BOLT_MANA,             45,  17,     2,   0,    50, 10, _DROP_GOOD},
     {EFFECT_BALL_NETHER,           45,  18,     1,   0,    50, 10, 0},
     {EFFECT_BALL_DISEN,            47,  19,     2,   0,    50, 10, _DROP_GOOD},
-    {EFFECT_ENLIGHTENMENT,         50,  33,     2,   0,    10,  0, _COMMON},
+    {EFFECT_ENLIGHTENMENT,         50,  33,     0,   0,    10,  0, _COMMON}, /* Pruned exact Staff duplicate (save-compatible) */
     {EFFECT_BALL_SOUND,            52,  22,     2,   0,    50, 10, _DROP_GOOD},
     {EFFECT_BEAM_DISINTEGRATE,     60,  37,     2,   0,    33,  0, _DROP_GOOD},
     {EFFECT_SPEED_HERO,            70,  40,     2,   0,    10,  0, _DROP_GOOD | _DROP_GREAT},
@@ -2851,7 +2853,7 @@ static void _device_pick_effect(object_type *o_ptr, device_effect_info_ptr table
         if ((mode & AM_GOOD) && !(entry->flags & _DROP_GOOD)) continue;
         if ((mode & AM_GREAT) && !(entry->flags & _DROP_GREAT)) continue;
         if ((mode & AM_STOCK_TOWN) && !(entry->flags & _STOCK_TOWN)) continue;
-		if (easy_id && (entry->type == EFFECT_IDENTIFY || entry->type == EFFECT_IDENTIFY_FULL)) continue;
+		if (easy_id && (entry->type == EFFECT_IDENTIFY_FULL || (!auto_id_gear && entry->type == EFFECT_IDENTIFY))) continue;
 
         entry->prob = 64 / rarity;
         tot += entry->prob;
@@ -3937,13 +3939,23 @@ cptr do_effect(effect_t *effect, int mode, int boost)
         }
         break;
     case EFFECT_SATISFY_HUNGER:
-        if (name) return "Satisfy Hunger";
-        if (desc) return "It fills your belly with nourishing victuals.";
+        if (name) return classic_hunger ? "Satisfy Hunger" : "Refresh";
+        if (desc) return classic_hunger
+            ? "It fills your belly with nourishing victuals."
+            : "It refreshes your body, restoring minor health, mana, and regeneration.";
         if (value) return format("%d", 500);
         if (color) return format("%d", TERM_L_GREEN);
         if (cast)
         {
-            if (set_food(PY_FOOD_MAX - 1)) device_noticed = TRUE;
+            if (py_uses_hunger() && set_food(PY_FOOD_MAX - 1))
+                device_noticed = TRUE;
+            if (!classic_hunger)
+            {
+                if (hp_player(damroll(2, 8))) device_noticed = TRUE;
+                sp_player(10);
+                if (set_poisoned(p_ptr->poisoned / 2, TRUE)) device_noticed = TRUE;
+                if (set_tim_regen(30 + randint1(30), FALSE)) device_noticed = TRUE;
+            }
         }
         break;
     case EFFECT_DESTROY_TRAP:

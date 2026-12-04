@@ -2374,7 +2374,20 @@ static bool inn_comm(int cmd)
             }
             else msg_print("The barkeep gives you some gruel and a beer.");
 
-            (void)set_food(PY_FOOD_MAX - 1);
+            if (py_uses_hunger())
+                (void)set_food(PY_FOOD_MAX - 1);
+            if (!classic_hunger)
+            {
+                p_ptr->chp = p_ptr->mhp;
+                p_ptr->chp_frac = 0;
+                p_ptr->csp = p_ptr->msp;
+                p_ptr->csp_frac = 0;
+                (void)set_poisoned(0, TRUE);
+                (void)set_cut(0, TRUE);
+                (void)set_stun(0, TRUE);
+                p_ptr->redraw |= (PR_HP | PR_MANA);
+                msg_print("You feel thoroughly refreshed.");
+            }
             break;
 
         case BACT_REST: /* Rest for the night */

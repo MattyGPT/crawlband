@@ -86,6 +86,13 @@ void pack_carry(obj_ptr obj)
 }
 void pack_carry_aux(obj_ptr obj)
 {
+    if (auto_id_gear && obj_is_auto_id_gear(obj) && !obj_is_identified_fully(obj))
+    {
+        if (easy_id)
+            obj_identify_fully(obj);
+        else
+            obj_identify(obj);
+    }
     if (obj->number)
         inv_combine_ex(_inv, obj);
     if (obj->number)

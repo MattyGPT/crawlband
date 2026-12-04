@@ -591,6 +591,12 @@ bool obj_is_identified_fully(object_type *o_ptr)
     return !_obj_flags_any(flgs);
 }
 
+bool obj_is_auto_id_gear(obj_ptr obj)
+{
+    if (!obj || !obj->k_idx) return FALSE;
+    return object_is_wearable(obj) || object_is_device(obj) || object_is_ammo(obj);
+}
+
 void obj_identify(object_type *o_ptr)
 {
     assert(o_ptr);

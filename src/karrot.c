@@ -721,10 +721,19 @@ void karrot_quest_finished(quest_ptr q, bool success)
                 }
                 if (one_in_(3))
                 {
-                    inven_damage(1, set_acid_destroy, 3, RES_NEXUS);
-                    inven_damage(1, set_cold_destroy, 3, RES_SHARDS);
-                    inven_damage(1, set_elec_destroy, 3, RES_CHAOS);
-                    inven_damage(1, set_fire_destroy, 3, RES_CHAOS);
+                    if (classic_item_destruction)
+                    {
+                        inven_damage(1, set_acid_destroy, 3, RES_NEXUS);
+                        inven_damage(1, set_cold_destroy, 3, RES_SHARDS);
+                        inven_damage(1, set_elec_destroy, 3, RES_CHAOS);
+                        inven_damage(1, set_fire_destroy, 3, RES_CHAOS);
+                    }
+                    else
+                    {
+                        msg_print("Karrot's capricious wrath rattles your bones!");
+                        take_hit(DAMAGE_NOESCAPE, MIN(p_ptr->lev * 3, p_ptr->mhp / 4), "the wrath of Karrot");
+                        do_dec_stat(randint0(MAX_STATS));
+                    }
                     punished = TRUE;
                 }
                 while (one_in_(3))

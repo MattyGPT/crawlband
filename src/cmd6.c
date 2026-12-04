@@ -380,7 +380,7 @@ static void do_cmd_eat_food_aux(obj_ptr obj)
                 if (mut_present(MUT_WAYBREAD_INTO))
                 {
                     msg_print("The waybread makes you vomit!");
-                    set_food(PY_FOOD_STARVE - 1);
+                    if (classic_hunger) set_food(PY_FOOD_STARVE - 1);
                     set_paralyzed(randint1(4), FALSE);
                     set_poisoned(0, TRUE);
                     ident = TRUE;
@@ -390,6 +390,11 @@ static void do_cmd_eat_food_aux(obj_ptr obj)
 
                 msg_print("That tastes good.");
                 set_poisoned(p_ptr->poisoned - MAX(100, p_ptr->poisoned / 5), TRUE);
+                if (!classic_hunger)
+                {
+                    set_blind(0, TRUE);
+                    set_confused(0, TRUE);
+                }
                 hp_player(damroll(4, 8));
                 ident = TRUE;
                 break;
@@ -427,7 +432,7 @@ static void do_cmd_eat_food_aux(obj_ptr obj)
     stats_on_use(obj, 1);
 
     /* The player is now aware of the object */
-    if (ident && !object_is_aware(obj))
+    if ((ident || easy_id) && !object_is_aware(obj))
     {
         object_aware(obj);
         stats_on_notice(obj, 1);
@@ -454,7 +459,8 @@ static void do_cmd_eat_food_aux(obj_ptr obj)
         if (obj->tval == TV_FLASK)
         {
             msg_print("You replenish yourself with the oil.");
-            set_food(p_ptr->food + 5000);
+            if (py_uses_hunger()) set_food(p_ptr->food + 5000);
+            else hp_player(damroll(3, 8));
         }
     }
     else if (prace_is_(RACE_MON_JELLY))
@@ -479,7 +485,14 @@ static void do_cmd_eat_food_aux(obj_ptr obj)
         }
 
         device_decrease_sp(obj, amt);
-        set_food(p_ptr->food + 5000);
+        if (py_uses_hunger())
+            set_food(p_ptr->food + 5000);
+        else
+        {
+            msg_print("You absorb the device's arcane charge!");
+            hp_player(damroll(2, 8));
+            sp_player(MAX(5, amt));
+        }
 
         obj_describe_charges(obj);
         p_ptr->window |= PW_INVEN;
@@ -498,7 +511,12 @@ static void do_cmd_eat_food_aux(obj_ptr obj)
         object_desc(o_name, obj, (OD_OMIT_PREFIX | OD_NAME_ONLY | OD_SINGULAR));
 
         msg_format("<color:%c>The %^s</color> is burnt to ashes. You absorb its vitality!", tval_to_attr_char(obj->tval), o_name);
-        set_food(PY_FOOD_MAX - 1);
+        if (py_uses_hunger()) set_food(PY_FOOD_MAX - 1);
+        else
+        {
+            hp_player(damroll(4, 8));
+            sp_player(10);
+        }
     }
     else if (prace_is_(RACE_SKELETON))
     {
@@ -515,6 +533,10 @@ static void do_cmd_eat_food_aux(obj_ptr obj)
         {
             msg_print("The food falls through your jaws and vanishes!");
         }
+    }
+    else if (!py_uses_hunger())
+    {
+        /* Generic hunger disabled: tactical food effects already ran above */
     }
     else if (!mortal_food_check())
     {
@@ -665,7 +687,7 @@ static void do_cmd_quaff_potion_aux(obj_ptr obj)
     }
 
     object_tried(obj);
-    if (device_noticed && !object_is_aware(obj))
+    if ((device_noticed || easy_id) && !object_is_aware(obj))
     {
         object_aware(obj);
         gain_exp((lev + (p_ptr->lev >> 1)) / p_ptr->lev);
@@ -674,7 +696,8 @@ static void do_cmd_quaff_potion_aux(obj_ptr obj)
 
     water_mana_action(FALSE, (obj->sval == SV_POTION_WATER) ? 20 : 10);
 
-    /* Potions can feed the player */
+    /* Potions can feed the player (only when hunger/blood is active) */
+    if (py_uses_hunger())
     switch (p_ptr->mimic_form)
     {
     case MIMIC_NONE:
@@ -959,7 +982,7 @@ static void do_cmd_read_scroll_aux(obj_ptr o_ptr)
     }
 
     object_tried(o_ptr);
-    if (device_noticed && !known)
+    if ((device_noticed || (easy_id && used_up)) && !known)
     {
         object_aware(o_ptr);
         gear_notice_id(o_ptr);
@@ -1378,6 +1401,58 @@ void do_cmd_zap_rod(void)
     do_cmd_device_aux(obj);
 }
 
+void do_cmd_evoke_device(void)
+{
+    obj_prompt_t prompt = {0};
+    obj_ptr obj = _item_retry_obj(command_cmd, object_is_device);
+
+    if (_item_retry.active && _item_retry.command == command_cmd && !obj)
+    {
+        _item_retry_abort();
+        return;
+    }
+
+    if (p_ptr->special_defense & (KATA_MUSOU | KATA_KOUKIJIN))
+        set_action(ACTION_NONE);
+
+    if (p_ptr->pclass == CLASS_MAGIC_EATER
+        && !pack_find_first(object_is_device)
+        && !floor_find_obj(py, px, TV_WAND, SV_ANY)
+        && !floor_find_obj(py, px, TV_STAFF, SV_ANY)
+        && !floor_find_obj(py, px, TV_ROD, SV_ANY))
+    {
+        magic_eater_cast(TV_WAND);
+        return;
+    }
+
+    if (!obj)
+    {
+        prompt.prompt = "Evoke which device (wand/staff/rod)?";
+        prompt.error = "You have no magical device to evoke.";
+        prompt.filter = object_is_device;
+        prompt.where[0] = INV_PACK;
+        prompt.where[1] = INV_FLOOR;
+        prompt.flags = INV_SHOW_FAIL_RATES;
+
+        obj_prompt(&prompt);
+        if (!prompt.obj)
+        {
+            _item_retry_abort();
+            return;
+        }
+        obj = prompt.obj;
+    }
+
+    if (p_ptr->inside_arena && !devicemaster_is_speciality(obj))
+    {
+        msg_print("The arena absorbs the energy of magical devices!");
+        msg_print(NULL);
+        _item_retry_abort();
+        return;
+    }
+
+    do_cmd_device_aux(obj);
+}
 
 /*
  * Hack -- activate the ring of power
