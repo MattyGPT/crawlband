@@ -682,7 +682,8 @@ static void _build_flags1(doc_ptr doc, _flagzilla_ptr flagzilla)
 {
     int i;
     _equippy_chars(doc, 14);
-    _equippy_heading(doc, "Resistances", 14);
+    _equippy_heading_aux(doc, "Resistances", 14);
+    doc_insert(doc, " <color:G>Red%</color>\n");
 
     for (i = RES_BEGIN; i < RES_END; i++)
         _build_res_flags(doc, i, flagzilla);
@@ -767,7 +768,7 @@ static void _build_flags2(doc_ptr doc, _flagzilla_ptr flagzilla)
     _display_known_count(doc, p_ptr->see_inv, OF_SEE_INVIS);
 
     _build_flags(doc, "Warning", OF_WARNING, OF_INVALID, flagzilla);
-    _build_flags(doc, "Slow Digest", OF_SLOW_DIGEST, OF_INVALID, flagzilla);
+    _build_flags(doc, classic_hunger ? "Slow Digest" : "Metab. Eff.", OF_SLOW_DIGEST, OF_INVALID, flagzilla);
 
     _build_flags_imp(doc, "Regenerate", OF_REGEN, OF_INVALID, flagzilla);
     doc_printf(doc, " %3d%%\n", p_ptr->regen);
@@ -2595,13 +2596,23 @@ static void _build_options(doc_ptr doc)
          doc_printf(doc, " Level Size:         %s\n", lv_size_options[small_level_type]);
 
     if (easy_damage)
-		doc_printf(doc, " Easy Damage Info:   On\n");
+        doc_printf(doc, " Easy Damage Info:   On\n");
 
-	if (easy_id)
-		doc_printf(doc, " Easy Identify:      On\n");
-	
-	if (easy_lore)
-		doc_printf(doc, " Easy Lore:          On\n");
+    if (easy_id)
+        doc_printf(doc, " Easy Identify:      On\n");
+    if (auto_id_gear)
+        doc_printf(doc, " Auto-ID Gear:       On\n");
+    if (classic_hunger)
+        doc_printf(doc, " Classic Hunger:     On\n");
+    if (classic_item_destruction)
+        doc_printf(doc, " Classic Pack Destr: On\n");
+    if (!classic_parody_content)
+        doc_printf(doc, " Classic Parody:     Off\n");
+    if (pet_no_friendly_fire)
+        doc_printf(doc, " Safe Pet Spells:    On\n");
+
+    if (easy_lore)
+        doc_printf(doc, " Easy Lore:          On\n");
 
     if (no_wilderness)
         doc_printf(doc, " Wilderness:         Off\n");
@@ -2865,12 +2876,51 @@ static cptr _character_dump_html_footer(void)
         "</script>\n";
 }
 
+static void _build_resist_summary(doc_ptr doc)
+{
+    int i;
+    static const struct { int res; cptr label; } _res_short[] = {
+        { RES_ACID,   "Acid" }, { RES_ELEC,   "Elec" }, { RES_FIRE,   "Fire" },
+        { RES_COLD,   "Cold" }, { RES_POIS,   "Pois" }, { RES_LITE,   "Lite" },
+        { RES_DARK,   "Dark" }, { RES_CONF,   "Conf" }, { RES_NETHER, "Neth" },
+        { RES_NEXUS,  "Nexu" }, { RES_SOUND,  "Snd " }, { RES_SHARDS, "Shrd" },
+        { RES_CHAOS,  "Chao" }, { RES_DISEN,  "Disn" }, { RES_TIME,   "Time" },
+        { RES_BLIND,  "Blnd" }, { RES_FEAR,   "Fear" },
+    };
+    int ct = sizeof(_res_short) / sizeof(_res_short[0]);
+
+    doc_insert(doc, "  <color:G>Resistances (Damage Reduction %)</color>\n");
+    for (i = 0; i < ct; i++)
+    {
+        int  res = _res_short[i].res;
+        int  pct = res_pct_known(res);
+        char c = 'D';
+
+        if (pct >= 100) c = 'v';
+        else if (pct < 0) c = 'r';
+        else if (pct > 0)
+        {
+            if (res_is_low(res))
+                c = (pct >= 65) ? 'G' : 'y';
+            else
+                c = (pct >= 40) ? 'G' : 'y';
+        }
+
+        if (i % 6 == 0)
+            doc_insert(doc, "  ");
+        doc_printf(doc, "%-4.4s:<color:%c>%3d%%</color>  ", _res_short[i].label, c, pct);
+        if (i % 6 == 5 || i == ct - 1)
+            doc_newline(doc);
+    }
+    doc_newline(doc);
+}
+
 void py_display_character_sheet(doc_ptr doc)
 {
     _add_html_header(doc);
     doc_change_html_footer(doc, _character_dump_html_footer());
 
-    doc_insert(doc, "<style:wide>  [FroxComposband <$:version> Character Dump]\n");
+    doc_insert(doc, "<style:wide>  [CrawlBand <$:version> Character Dump]\n");
     if (p_ptr->total_winner)
         doc_insert(doc, "              <color:B>***WINNER***</color>\n");
     else if (p_ptr->is_dead)
@@ -2880,6 +2930,8 @@ void py_display_character_sheet(doc_ptr doc)
     doc_newline(doc);
 
     _build_general(doc);
+    if (character_dungeon)
+        _build_resist_summary(doc);
     if (p_ptr->personality == PERS_SPLIT) split_dump(doc, 1);
     _build_equipment(doc);
     _build_melee(doc);

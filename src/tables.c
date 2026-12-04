@@ -2126,7 +2126,7 @@ option_type option_info[] =
     { &command_menu,                TRUE,  OPT_PAGE_INPUT, 2, 7,
     "command_menu",                 "Enable command selection menu" },
 
-    { &use_old_target,              FALSE, OPT_PAGE_INPUT, 0, 4,
+    { &use_old_target,              TRUE,  OPT_PAGE_INPUT, 0, 4,
     "use_old_target",               "Use old target by default" },
 
     { &auto_target,                 FALSE, OPT_PAGE_INPUT, 0, 15,
@@ -2185,7 +2185,7 @@ option_type option_info[] =
     "use_pack_slots",               "Retain backpack slot labels in other inventories" },
     /*** Map Screen Options ***/
 
-    { &center_player,               FALSE, OPT_PAGE_MAPSCREEN, 5, 11,
+    { &center_player,               TRUE,  OPT_PAGE_MAPSCREEN, 5, 11,
     "center_player",                "Center map on player while walking"},
 
     { &center_running,              TRUE,  OPT_PAGE_MAPSCREEN, 5, 12,
@@ -2230,7 +2230,7 @@ option_type option_info[] =
     { &hilite_player,               FALSE, OPT_PAGE_MAPSCREEN, 1, 27,
     "hilite_player",                "Hilite the player with the cursor" },
 
-    { &display_path,                FALSE, OPT_PAGE_MAPSCREEN, 2, 8,
+    { &display_path,                TRUE,  OPT_PAGE_MAPSCREEN, 2, 8,
     "display_path",                 "Display actual path before shooting" },
 
     { &square_delays,               FALSE, OPT_PAGE_MAPSCREEN, 5, 23,
@@ -2253,10 +2253,10 @@ option_type option_info[] =
     { &suppress_main_messages,      FALSE, OPT_PAGE_TEXT, 3, 2,
     "suppress_main_msgs",           "Suppress most ordinary messages in main view" },
 
-    { &display_hp_bar,              FALSE,  OPT_PAGE_TEXT, 1, 1,
+    { &display_hp_bar,              TRUE,   OPT_PAGE_TEXT, 1, 1,
     "display_hp_bar",               "Display player hp bar" },
 
-    { &display_sp_bar,              FALSE,  OPT_PAGE_TEXT, 1, 2,
+    { &display_sp_bar,              TRUE,   OPT_PAGE_TEXT, 1, 2,
     "display_sp_bar",               "Display player sp bar" },
 
     { &display_food_bar,            FALSE,  OPT_PAGE_TEXT, 1, 13,
@@ -2268,7 +2268,7 @@ option_type option_info[] =
     { &display_percentages,         FALSE, OPT_PAGE_TEXT, 7, 18,
     "display_percentages",          "Display percentages rather than star bars" },
 
-    { &decimal_stats,               FALSE,  OPT_PAGE_TEXT, 2, 25,
+    { &decimal_stats,               TRUE,   OPT_PAGE_TEXT, 2, 25,
     "decimal_stats",                "Display stats as decimals" },
 
     { &percentage_life,             TRUE,   OPT_PAGE_TEXT, 4, 2,
@@ -2292,7 +2292,7 @@ option_type option_info[] =
     { &mark_dragon,                 TRUE, OPT_PAGE_TEXT, 2, 4,
     "mark_dragon",                  "Extend use of '?' to random dragon resistances" },
 
-    { &exp_need,                    FALSE, OPT_PAGE_TEXT, 2, 12,
+    { &exp_need,                    TRUE,  OPT_PAGE_TEXT, 2, 12,
     "exp_need",                     "Show the experience needed for next level" },
 
     { &ignore_unview,               FALSE, OPT_PAGE_TEXT, 2, 13,
@@ -2316,13 +2316,13 @@ option_type option_info[] =
     { &easy_mimics,		        FALSE, OPT_PAGE_TEXT, 2, 27,
     "easy_mimics",                  "Use 'x' for monsters that look like things" },
 
-    { &display_skill_num,            FALSE,  OPT_PAGE_TEXT, 2, 22,
+    { &display_skill_num,            TRUE,   OPT_PAGE_TEXT, 2, 22,
     "display_skill_num",            "Display skills as numbers on character sheet" },
 
     { &reforge_details,              TRUE,  OPT_PAGE_TEXT, 2, 16,
     "reforge_details",              "Show statistics before proceeding with a reforge" },
 
-    { &show_damage_range,            FALSE, OPT_PAGE_TEXT, 4, 22,
+    { &show_damage_range,            TRUE,  OPT_PAGE_TEXT, 4, 22,
     "show_damage_range",            "Show non-melee damages as ranges in monster info" },
 
     { &show_damage_hp,               TRUE,  OPT_PAGE_TEXT, 3, 5,
@@ -2348,6 +2348,9 @@ option_type option_info[] =
 
     { &temp_file_policy_dummy,      FALSE, OPT_PAGE_GAMEPLAY, 2, 6,
     "temp_file_policy",             "Temporary file handling for stale floors" },
+
+    { &pet_no_friendly_fire,        TRUE,  OPT_PAGE_GAMEPLAY, 5, 20,
+    "pet_no_friendly_fire",         "Player spells do not harm friendly pets" },
 
 #ifdef ALLOW_WIZARD
     { &allow_debug_opts,            FALSE, OPT_PAGE_GAMEPLAY, 6, 11,
@@ -2386,7 +2389,7 @@ option_type option_info[] =
     { &prompt_on_failure,           FALSE, OPT_PAGE_DISTURBANCE, 0, 26,
     "prompt_on_failure",            "Give -more- prompts on device/spell failures" },
 
-    { &flush_disturb,               FALSE, OPT_PAGE_DISTURBANCE, 1, 21,
+    { &flush_disturb,               TRUE,  OPT_PAGE_DISTURBANCE, 1, 21,
     "flush_disturb",                "Flush input whenever disturbed" },
 
     { &disturb_move,                FALSE, OPT_PAGE_DISTURBANCE, 0, 20,
@@ -2448,14 +2451,26 @@ option_type option_info[] =
 //	{ &coffee_break,		FALSE, OPT_PAGE_BIRTH, 6, 3,
 //	"coffee_break",			"Coffee-break mode (accelerated game) (*)" },
 
-	{ &easy_id,			FALSE, OPT_PAGE_BIRTH, 6, 31,
-	"easy_id",			"Easy Identify (*)" },
-	
-	{ &easy_lore,			FALSE, OPT_PAGE_BIRTH, 6, 30,
-	"easy_lore",			"Easy Lore" },
+    { &easy_id,                     TRUE,  OPT_PAGE_BIRTH, 6, 31,
+    "easy_id",                      "Easy Identify" },
 
-	{ &easy_damage,			FALSE, OPT_PAGE_BIRTH, 6, 16,
-	"easy_damage",			"Easy monster health and damage information (*)" },
+    { &auto_id_gear,                TRUE,  OPT_PAGE_BIRTH, 5, 17,
+    "auto_id_gear",                 "Auto-identify equipment & devices on pickup/wield" },
+
+    { &easy_lore,                   TRUE,  OPT_PAGE_BIRTH, 6, 30,
+    "easy_lore",                    "Easy Lore" },
+
+    { &easy_damage,                 FALSE, OPT_PAGE_BIRTH, 6, 16,
+    "easy_damage",                  "Easy monster health and damage information" },
+
+    { &classic_hunger,              FALSE, OPT_PAGE_BIRTH, 5, 15,
+    "classic_hunger",               "Classic food/hunger clock (starvation & rations)" },
+
+    { &classic_item_destruction,    FALSE, OPT_PAGE_BIRTH, 5, 16,
+    "classic_item_destruction",     "Classic random elemental pack destruction" },
+
+    { &classic_parody_content,      TRUE,  OPT_PAGE_BIRTH, 5, 19,
+    "classic_parody_content",       "Enable classic parody quests & humor content" },
 
 	{ &allow_spoilers,		FALSE, OPT_PAGE_BIRTH, 6, 29,
 	"allow_spoilers",		"Allow spoilers" },
@@ -2569,13 +2584,13 @@ option_type option_info[] =
 
     /*** Easy Object Auto-Destroyer ***/
 
-    { &destroy_items,               FALSE, OPT_PAGE_AUTODESTROY, 7, 0,
+    { &destroy_items,               TRUE,  OPT_PAGE_AUTODESTROY, 7, 0,
     "destroy_items",                "Use easy auto-destroyer" },
 
     { &destroy_feeling,             FALSE, OPT_PAGE_AUTODESTROY, 7, 8,
     "destroy_feeling",              "Apply auto-destroy on sensing an item" },
 
-    { &destroy_identify,            FALSE, OPT_PAGE_AUTODESTROY, 7, 9,
+    { &destroy_identify,            TRUE,  OPT_PAGE_AUTODESTROY, 7, 9,
     "destroy_identify",             "Apply auto-destroy on identifying an item" },
 
     { &destroy_debug,               FALSE, OPT_PAGE_AUTODESTROY, 7, 10,
@@ -2625,7 +2640,7 @@ option_type option_info[] =
     { &show_discounts,              TRUE,  OPT_PAGE_LIST, 0, 12,
     "show_discounts",               "Show non-shop item discounts in selling games" },
 
-    { &show_power,                  FALSE, OPT_PAGE_LIST, 2, 14,
+    { &show_power,                  TRUE,  OPT_PAGE_LIST, 2, 14,
     "show_power",                   "Show device power in object listings (if known)" },
 
     { &show_item_graph,             TRUE,  OPT_PAGE_LIST, 2, 0,
@@ -2640,7 +2655,7 @@ option_type option_info[] =
     { &show_special_inventories,    FALSE, OPT_PAGE_LIST, 3, 7,
     "show_special_bags",            "Include special pack tabs in inventory lists" },
 
-    { &shops_mark_unseen,           FALSE, OPT_PAGE_LIST, 0, 31,
+    { &shops_mark_unseen,           TRUE,  OPT_PAGE_LIST, 0, 31,
     "shops_mark_unseen",            "Indicate unknown flavors in shop inventories" },
 
     { &black_curses,                TRUE,  OPT_PAGE_LIST, 4, 23,
@@ -2655,10 +2670,10 @@ option_type option_info[] =
     { &monlist_los,                 TRUE,   OPT_PAGE_LIST, 7, 13,
     "monlist_los",                  "Top list section for line-of-sight monsters" },
 
-    { &monlist_awake,               FALSE,  OPT_PAGE_LIST, 7, 14,
+    { &monlist_awake,               TRUE,   OPT_PAGE_LIST, 7, 14,
     "monlist_awake",                "Display awake monsters first in monster lists" },
 
-    { &monlist_distance,            FALSE,  OPT_PAGE_LIST, 7, 15,
+    { &monlist_distance,            TRUE,   OPT_PAGE_LIST, 7, 15,
     "monlist_distance",             "Sort monster lists by distance instead of level" },
 
     { &monlist_ungroup,             FALSE,  OPT_PAGE_LIST, 7, 16,

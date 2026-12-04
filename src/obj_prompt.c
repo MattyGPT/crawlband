@@ -1,4 +1,5 @@
 #include "angband.h"
+#include "crawlband_ux.h"
 
 #include <assert.h>
 
@@ -322,6 +323,126 @@ static void _sync_doc(doc_ptr doc)
     doc_sync_menu(doc);
 }
 
+static void _display_tiered_inv(inv_ptr inv, slot_t start, slot_t stop, obj_p p, doc_ptr doc, int flags)
+{
+    slot_t slot;
+    int    xtra = 0;
+    int    max = inv_max(inv);
+    u32b   mode = show_item_markers ? OD_ITEM_MARKERS : 0;
+
+    if (flags & (INV_SHOW_ACTIVATION | INV_SHOW_CRAFTED))
+    {
+        inv_display(inv, start, stop, p, doc, flags);
+        return;
+    }
+
+    if (!stop) stop = max;
+    if (stop > max) stop = max;
+
+    if (flags & INV_SHOW_FAIL_RATES)
+        xtra = 6;
+    else if (flags & INV_SHOW_VALUE)
+        xtra = 7;
+    else if (show_weights)
+        xtra = 9;
+
+    if (!(flags & (INV_NO_LABELS | INV_SHOW_SLOT)))
+        inv_calculate_labels(inv, start, stop, flags);
+
+    doc_insert(doc, "<style:table>");
+    for (slot = start; slot <= stop; slot++)
+    {
+        obj_ptr obj = inv_obj(inv, slot);
+
+        if (p && !p(obj)) continue;
+        if (inv_loc(inv) == INV_EQUIP && equip_is_empty_two_handed_slot(slot)) continue;
+
+        if (!obj)
+        {
+            if (flags & INV_SHOW_SLOT)
+                doc_printf(doc, " %d)", slot);
+            else if (!(flags & INV_NO_LABELS))
+                doc_printf(doc, " %c)", slot_label(slot - start + 1));
+            doc_insert(doc, " ");
+            if (show_item_graph)
+                doc_insert(doc, "  ");
+            if (inv_loc(inv) == INV_EQUIP && describe_slots)
+                doc_printf(doc, "%-10.10s: ", equip_describe_slot(slot));
+            doc_newline(doc);
+        }
+        else
+        {
+            char name[MAX_NLEN];
+            doc_style_t style = *doc_current_style(doc);
+            bool charging = ((flags & INV_SHOW_FAIL_RATES) && !obj_is_device(obj) && obj->timeout);
+            byte tier_attr = charging ? 0 : crawlband_obj_tier_attr(obj);
+
+            if (charging || tier_attr)
+                object_desc(name, obj, mode);
+            else
+                object_desc(name, obj, OD_COLOR_CODED | mode);
+
+            if (flags & INV_SHOW_SLOT)
+                doc_printf(doc, " %d)", slot);
+            else if (!(flags & INV_NO_LABELS))
+                doc_printf(doc, " %c)", inv_slot_label(inv, slot));
+            doc_insert(doc, " ");
+            if (show_item_graph)
+            {
+                doc_insert_char(doc, tier_attr ? tier_attr : object_attr(obj), object_char(obj));
+                doc_insert(doc, " ");
+            }
+            if (inv_loc(inv) == INV_EQUIP && describe_slots)
+                doc_printf(doc, "%-10.10s: ", equip_describe_slot(slot));
+            if (xtra)
+            {
+                style.right = doc_width(doc) - xtra;
+                doc_push_style(doc, &style);
+            }
+            if (charging)
+                doc_printf(doc, "<color:D>%s</color>", name);
+            else if (tier_attr)
+                doc_printf(doc, "<color:%c>%s</color>", attr_to_attr_char(tier_attr), name);
+            else
+                doc_printf(doc, "%s", name);
+            if (xtra)
+                doc_pop_style(doc);
+
+            if (flags & INV_SHOW_FAIL_RATES)
+            {
+                if (object_is_aware(obj)
+                  && (obj_is_identified_fully(obj) || (obj->known_xtra & OFL_DEVICE_FAIL)))
+                {
+                    int fail;
+                    if (obj_is_device(obj) || obj->tval == TV_SCROLL)
+                        fail = device_calc_fail_rate(obj);
+                    else
+                    {
+                        effect_t effect = obj_get_effect(obj);
+                        fail = effect_calc_fail_rate(&effect);
+                    }
+                    if (fail == 1000)
+                        doc_printf(doc, "<tab:%d> %3d%%", doc_width(doc) - xtra, fail/10);
+                    else
+                        doc_printf(doc, "<tab:%d> %2d.%d%%", doc_width(doc) - xtra, fail/10, fail%10);
+                }
+            }
+            else if (flags & INV_SHOW_VALUE)
+            {
+                int value = obj_value(obj);
+                doc_printf(doc, "<tab:%d> %5d", doc_width(doc) - xtra, value);
+            }
+            else if (show_weights)
+            {
+                int wgt = obj->weight * obj->number;
+                doc_printf(doc, "<tab:%d> %3d.%d lbs", doc_width(doc) - xtra, wgt/10, wgt%10);
+            }
+            doc_newline(doc);
+        }
+    }
+    doc_insert(doc, "</style>");
+}
+
 static void _display(obj_prompt_context_ptr context)
 {
     obj_prompt_tab_ptr tab;
@@ -353,7 +474,7 @@ static void _display(obj_prompt_context_ptr context)
     else if (!filter)
         filter = obj_exists; /* Hack: null filter only shows empty slots for INV_EQUIP */
 
-    inv_display(tab->inv, start, stop, filter, context->doc, context->prompt->flags);
+    _display_tiered_inv(tab->inv, start, stop, filter, context->doc, context->prompt->flags);
 
     if (tab->page_ct > 1)
     {

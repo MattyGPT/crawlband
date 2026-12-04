@@ -45,6 +45,14 @@ C:0:^K
 A:Q
 C:0:^C
 
+# CrawlBand World Fast-Travel Atlas (| works in all keysets; X is Original alias)
+A:|
+C:0:X
+
+# CrawlBand Unified Evoke Device (' works in all keysets; x is Original alias)
+A:'
+C:0:x
+
 ##### Roguelike Keyset Mappings #####
 
 # Repeat Last Command

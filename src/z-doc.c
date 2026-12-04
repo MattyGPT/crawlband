@@ -457,7 +457,7 @@ static bool _line_test_str(doc_char_ptr cell, int ncell, cptr what, int nwhat)
     {
         char c = cell->c ? cell->c : ' ';
         assert(i < ncell);
-        if (c != what[i]) break;
+        if (tolower((unsigned char)c) != tolower((unsigned char)what[i])) break;
     }
 
     if (i == nwhat)
@@ -1591,9 +1591,11 @@ static void _doc_write_text_file(doc_ptr doc, FILE *fp)
    }
 }
 
-static int _compare_links(doc_link_ptr left, doc_link_ptr right)
+static int _compare_links(const void *left, const void *right)
 {
-    return doc_pos_compare(left->location.start, right->location.start);
+    const doc_link_t *a = (const doc_link_t *)left;
+    const doc_link_t *b = (const doc_link_t *)right;
+    return doc_pos_compare(a->location.start, b->location.start);
 }
 
 static string_ptr _doc_bookmark_id(doc_bookmark_ptr mark)
@@ -1637,7 +1639,7 @@ vec_ptr doc_get_links(doc_ptr doc)
         vec_add(links, link);
     }
     int_map_iter_free(iter);
-    vec_sort(links, (vec_cmp_f)_compare_links);
+    vec_sort(links, _compare_links);
     return links;
 }
 

@@ -441,25 +441,24 @@ static int _welcome_ui(void)
         doc_clear(_doc);
 
         doc_insert(_doc,
-            "Welcome to <color:keyword>FroxComposband</color>, an updated version "
-            "of <color:keyword>FrogComposband</color>, a dungeon exploration "
-            "role-playing game. Your goal is to defeat the dreaded "
-            "<color:keyword>Serpent of Chaos</color>, but before you can face it, "
-            "you must battle many foes. Your first step is to create a character "
-            "for this quest. The following screens will guide you through this "
-            "process so that you may quickly begin playing. You can get general "
-            "help at any time by pressing <color:keypress>?</color>.\n\n"
+            "Welcome to <color:keyword>CrawlBand</color>, uniting <color:keyword>FrogComposband</color>'s "
+            "maximalist sandbox (7 towns, 43 dungeons, 74 races, 52 classes) with modern "
+            "<color:keyword>DCSS</color> ergonomics. Your goal is to defeat the dreaded "
+            "<color:keyword>Serpent of Chaos</color>. Press <color:keypress>?</color> for help, "
+            "<color:keypress>|</color> (or <color:keypress>X</color>) on the surface for Safe Fast-Travel, "
+            "and <color:keypress>'</color> (or <color:keypress>x</color>) to Evoke any wand, staff, or rod.\n\n"
         );
 
         doc_insert(_doc,
-            "First, you must decide what type of game to play. <color:keyword>Beginner Mode</color> "
-            "limits the options available, simplifying things for new players.\n\n "
+            "Choose a game mode. <color:keyword>Normal</color> features the full 7-town, 43-dungeon "
+            "wilderness with safe fast-travel; <color:keyword>Beginner</color> streamlines race/class "
+            "choices with a resilient Dwarf Warrior starter.\n\n"
         );
 
         doc_insert(_doc, "<color:G>Choose the Type of Game to Play</color>\n");
-        doc_insert(_doc, "  <color:y>b</color>) Beginner\n");
-        doc_insert(_doc, "  <color:y>n</color>) Normal\n");
-        doc_insert(_doc, "  <color:y>m</color>) Monster\n");
+        doc_insert(_doc, "  <color:y>n</color>) Normal (7 Towns / 43 Dungeons -- Recommended)\n");
+        doc_insert(_doc, "  <color:y>b</color>) Beginner (Curated Starter Races & Classes)\n");
+        doc_insert(_doc, "  <color:y>m</color>) Monster (Play as a Monster Race)\n");
         doc_newline(_doc);
         if (previous_char.quick_ok)
             doc_insert(_doc, "  <color:y>q</color>) Quick Start\n");
@@ -546,17 +545,17 @@ static void _set_mode(int mode)
     {
         if (first || game_mode != mode)
         {
-            p_ptr->prace = RACE_DUNADAN;
+            p_ptr->prace = RACE_DWARF;
             p_ptr->psubrace = 0;
             p_ptr->pclass = CLASS_WARRIOR;
             p_ptr->psubclass = 0;
             p_ptr->realm1 = REALM_NONE;
             p_ptr->realm2 = REALM_NONE;
             p_ptr->dragon_realm = DRAGON_REALM_NONE;
-            p_ptr->personality = PERS_NIMBLE;
+            p_ptr->personality = PERS_ORDINARY;
             _stats_init();
         }
-        coffee_break = SPEED_COFFEE;
+        coffee_break = SPEED_NORMAL;
     }
     else if (mode == GAME_MODE_NORMAL)
     {
@@ -671,7 +670,7 @@ static int _race_class_ui(void)
             if (p_ptr->realm1)
                 doc_insert(cols[0], "  <color:y>m</color>) Change Magic\n");
         }
-        if (game_mode != GAME_MODE_BEGINNER) doc_insert(cols[0], "  <color:y>g</color>) Change Game Speed\n");
+        doc_insert(cols[0], "  <color:y>g</color>) Change Game Speed\n");
 
         doc_insert(cols[1], "<color:y>    *</color>) Random Name\n");
         doc_insert(cols[1], "<color:y>    ?</color>) Help\n");
@@ -738,12 +737,10 @@ static int _race_class_ui(void)
             doc_display_help("birth.txt", "CharacterName");
             break;
         case 'g':
-            if (game_mode != GAME_MODE_BEGINNER)
-                _speed_ui();
+            _speed_ui();
             break;
         case 'G':
-            if (game_mode != GAME_MODE_BEGINNER)
-                doc_display_help("speed.txt", NULL);
+            doc_display_help("speed.txt", NULL);
             break;
         case 'r':
             if (game_mode == GAME_MODE_BEGINNER)
@@ -3432,10 +3429,8 @@ static void _birth_finalize(void)
     /* Other Initialization */
     if (game_mode == GAME_MODE_BEGINNER)
     {
-        coffee_break = SPEED_COFFEE;
         command_menu = TRUE;
         no_scrambling = TRUE;
-        show_rogue_keys = TRUE;
         thrall_mode = FALSE;
     }
 
@@ -3472,7 +3467,7 @@ static void _birth_finalize(void)
         else
         {
             Term_clear();
-            if (msg_prompt("The No Wilderness option is intended for coffee-break mode <color:v>only</color><color:w>. Normal game speed is balanced entirely around the presence of a</color> <color:G>wilderness</color> <color:w>and the</color> <color:B>many towns</color> and <color:B>dungeons</color> that come with it, while the no-wilderness option is balanced around the</color> <color:U>coffee-break</color> <color:w>and</color> <color:U>instant-coffee</color> <color:w>modes. Trying to combine Normal speed with the lack of a wilderness will make the game very <color:r>tedious</color> and <color:r>repetitive</color>, and you will miss out on much of what should make FroxComposband unique, enjoyable and engaging.\n\n</color><color:v>REALLY</color> <color:w>play with no wilderness?</color> <color:y>[y/n]</color>", "ny", PROMPT_DEFAULT) != 'y')
+            if (msg_prompt("The No Wilderness option is intended for coffee-break mode <color:v>only</color><color:w>. Normal game speed is balanced entirely around the presence of a</color> <color:G>wilderness</color> <color:w>and the</color> <color:B>many towns</color> and <color:B>dungeons</color> that come with it, while the no-wilderness option is balanced around the</color> <color:U>coffee-break</color> <color:w>and</color> <color:U>instant-coffee</color> <color:w>modes. Trying to combine Normal speed with the lack of a wilderness will make the game very <color:r>tedious</color> and <color:r>repetitive</color>, and you will miss out on much of what should make CrawlBand unique, enjoyable and engaging.\n\n</color><color:v>REALLY</color> <color:w>play with no wilderness?</color> <color:y>[y/n]</color>", "ny", PROMPT_DEFAULT) != 'y')
 //        else if (!get_check("REALLY? (The no-wilderness option is intended for coffee-break mode only.)"))
             {
                 no_wilderness = FALSE;

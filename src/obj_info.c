@@ -1,4 +1,5 @@
 #include "angband.h"
+#include "crawlband_ux.h"
 
 #include <stdlib.h>
 #include <assert.h>
@@ -93,6 +94,24 @@ static string_ptr _get_res_name(int res)
     );
 }
 
+static string_ptr _get_res_name_with_pct(int res)
+{
+    int pct = res_pct_known(res);
+    char pct_color = 'D';
+
+    if (pct >= 100) pct_color = 'v';
+    else if (pct < 0) pct_color = 'r';
+    else if (pct > 0) pct_color = 'G';
+
+    return string_alloc_format(
+        "<color:%c>%s</color> <color:%c>(%d%%)</color>",
+        attr_to_attr_char(res_color(res)),
+        res_name(res),
+        pct_color,
+        pct
+    );
+}
+
 static void _format_true_charge(char *buf, size_t buf_sz, int sp, int cost)
 {
     long hundredths;
@@ -113,14 +132,33 @@ static void _display_name(object_type *o_ptr, doc_ptr doc)
     char o_name[MAX_NLEN];
     char o_name2[MAX_NLEN];
     int leveys = MIN(72, doc->width);
+    byte tier_attr = crawlband_obj_tier_attr(o_ptr);
+    cptr tier_label = crawlband_obj_tier_label(o_ptr);
 
-    object_desc(o_name, o_ptr, OD_COLOR_CODED | OD_NAME_AND_ENCHANT | OD_NO_FLAVOR);
     object_desc(o_name2, o_ptr, OD_NAME_AND_ENCHANT | OD_NO_FLAVOR);
-    if ((int)strlen(o_name2) > leveys - 10)
+    if (tier_attr)
+    {
+        char tc = attr_to_attr_char(tier_attr);
+        if (tier_label)
+            strnfmt(o_name, sizeof(o_name), "<color:%c>%s</color> <color:%c>[%s]</color>", tc, o_name2, tc, tier_label);
+        else
+            strnfmt(o_name, sizeof(o_name), "<color:%c>%s</color>", tc, o_name2);
+    }
+    else
+    {
+        object_desc(o_name, o_ptr, OD_COLOR_CODED | OD_NAME_AND_ENCHANT | OD_NO_FLAVOR);
+    }
+
+    if ((int)strlen(o_name2) + (tier_label ? (int)strlen(tier_label) + 3 : 0) > leveys - 10)
     {
         doc_printf(doc, "%s\n", o_name);
     }
-    else doc_printf(doc, "%s%*c%2d.%d lbs\n", o_name, leveys - (strlen(o_name2) + 9), ' ', o_ptr->weight / 10, o_ptr->weight % 10);
+    else
+    {
+        int pad = leveys - ((int)strlen(o_name2) + (tier_label ? (int)strlen(tier_label) + 3 : 0) + 9);
+        if (pad < 1) pad = 1;
+        doc_printf(doc, "%s%*c%2d.%d lbs\n", o_name, pad, ' ', o_ptr->weight / 10, o_ptr->weight % 10);
+    }
 }
 
 static void _selita_paikka(char *paikka_text, byte paikka, byte taso, byte origin)
@@ -868,7 +906,7 @@ static void _display_resists(u32b flgs[OF_ARRAY_SIZE], doc_ptr doc)
     {
         int flg = res_get_object_immune_flag(i);
         if (flg != OF_INVALID && have_flag(flgs, flg))
-            vec_add(v, _get_res_name(i));
+            vec_add(v, _get_res_name_with_pct(i));
     }
     if (vec_length(v))
     {
@@ -887,7 +925,7 @@ static void _display_resists(u32b flgs[OF_ARRAY_SIZE], doc_ptr doc)
         if (flg_im != OF_INVALID && have_flag(flgs, flg_im)) continue;
         net = _calc_net_bonus(1, flgs, res_get_object_flag(i), res_get_object_vuln_flag(i));
         if (net > 0)
-            vec_add(v, _get_res_name(i));
+            vec_add(v, _get_res_name_with_pct(i));
     }
     if (vec_length(v))
     {
@@ -906,7 +944,7 @@ static void _display_resists(u32b flgs[OF_ARRAY_SIZE], doc_ptr doc)
         if (flg_im != OF_INVALID && have_flag(flgs, flg_im)) continue;
         net = _calc_net_bonus(1, flgs, res_get_object_flag(i), res_get_object_vuln_flag(i));
         if (net < 0)
-            vec_add(v, _get_res_name(i));
+            vec_add(v, _get_res_name_with_pct(i));
     }
     if (vec_length(v))
     {
@@ -940,7 +978,7 @@ static void _display_abilities(u32b flgs[OF_ARRAY_SIZE], doc_ptr doc)
     if (have_flag(flgs, OF_LEVITATION))
         vec_add(v, string_copy_s("<color:B>Levitation</color>"));
     if (have_flag(flgs, OF_SLOW_DIGEST))
-        vec_add(v, string_copy_s("<color:g>Slow Digestion</color>"));
+        vec_add(v, string_copy_s(classic_hunger ? "<color:g>Slow Digestion</color>" : "<color:g>Metabolic Efficiency (+25% HP/SP regen)</color>"));
     if (have_flag(flgs, OF_WARNING))
         vec_add(v, string_copy_s("<color:y>Warning</color>"));
     if (have_flag(flgs, OF_NO_MAGIC))
