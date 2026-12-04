@@ -6,8 +6,17 @@ Welcome to **CrawlBand**! Whether you are a longtime Angband/FrogComposband vete
 
 ## 1. Install, Build & Launch
 
-### Prebuilt Binaries
-Grab the latest Linux, Windows, or macOS release from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases), extract, and run `crawlband`.
+### Omarchy / Arch Linux
+- **One-line install & update *(no `sudo`, adds `Super + Space` app launcher icon)*:**
+  ```sh
+  curl -fsSL https://crawlband.org/install.sh | sh
+  ```
+  Once installed, hit **`Super + Space`**, type **CrawlBand**, and launch directly into the 5-pane HiDPI SDL2 workstation (or run `crawlband` from any terminal). Re-run the same command anytime to update.
+- **Native Arch package (`.pkg.tar.zst`):** Download from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest) and run `sudo pacman -U crawlband-bin-*.pkg.tar.zst`.
+- **AUR (`crawlband-bin`, automatic `omarchy-update`):** `omarchy-pkg-aur-add crawlband-bin` *(once published; see `deploy/AUR.md`)*.
+
+### Prebuilt Binaries (Linux, Windows, macOS)
+Grab the latest Linux tarball, Windows zip, or macOS bundle from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest), extract, and run `crawlband`.
 
 ### Building from Source (Linux / CMake)
 

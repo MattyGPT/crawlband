@@ -32,7 +32,28 @@
 
 ---
 
-## Quickstart (CMake — Recommended)
+## Install & Quickstart
+
+### Omarchy / Arch Linux
+
+- **One-line install & update *(recommended — no `sudo`, adds `Super + Space` app launcher icon)*:**
+  ```sh
+  curl -fsSL https://crawlband.org/install.sh | sh
+  ```
+  Installs into `~/.local/bin/crawlband`, `~/.local/share/crawlband/lib/`, and registers the desktop entry & vector icon so you can launch **CrawlBand** straight from Omarchy's `Super + Space` launcher (re-run anytime to update).
+- **Native Arch package (`.pkg.tar.zst`):** Download the latest `.pkg.tar.zst` from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest) and install with `pacman`:
+  ```sh
+  sudo pacman -U crawlband-bin-*.pkg.tar.zst
+  ```
+- **AUR (`crawlband-bin`, seamless `omarchy-update` / `yay -Syu`):**
+  ```sh
+  omarchy-pkg-aur-add crawlband-bin
+  ```
+  *(Once published to the AUR — see [`deploy/AUR.md`](deploy/AUR.md).)*
+
+---
+
+## Build from Source (CMake — Recommended)
 
 ### Dependencies (Linux)
 
