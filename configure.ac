@@ -1,5 +1,8 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT(FroxComposband, 7.3.pipari.2, http://ask.band/frox)
+dnl CrawlBand: descended from FroxComposband (Gliktch) and FrogComposband
+dnl (sulkasormi). CMakeLists.txt is the primary/flagship build (SDL2 desktop
+dnl client); this autotools build remains supported for curses/X11/MinGW.
+AC_INIT(CrawlBand, 7.3.pipari.2)
 AC_CONFIG_SRCDIR(src)
 
 AC_CANONICAL_HOST
@@ -8,7 +11,7 @@ AC_CANONICAL_TARGET
 BUILDSYS_INIT
 BUILDSYS_TOUCH_DEPS
 
-AC_SUBST(PACKAGE, froxcomposband)
+AC_SUBST(PACKAGE, crawlband)
 
 AC_CONFIG_HEADERS(src/autoconf.h)
 
@@ -181,7 +184,7 @@ AC_DEFINE_UNQUOTED([DEFAULT_CONFIG_PATH], "${configdir}", [Path to the game's co
 AC_DEFINE_UNQUOTED([DEFAULT_LIB_PATH], "${libdatadir}", [Path to the game's lib directory])
 AC_DEFINE_UNQUOTED([DEFAULT_DATA_PATH], "${vardatadir}", [Path to the game's variable data])
 
-NOINSTALL="$with_noinstall";             AC_SUBST(NOINSTALL)
+NOINSTALL="$with_no_install";            AC_SUBST(NOINSTALL)
 SETEGID="$with_setgid";                  AC_SUBST(SETEGID)
 PRIVATE_USER_PATHS="$with_private_dirs"; AC_SUBST(PRIVATE_USER_PATHS)
 
@@ -195,9 +198,13 @@ AC_ARG_ENABLE(x11,
     [enable_x11=$enableval],
     [enable_x11=yes])
 AC_ARG_ENABLE(sdl,
-    [AS_HELP_STRING([--enable-sdl],       [Enables SDL frontend (default: disabled)])],
+    [AS_HELP_STRING([--enable-sdl],       [Enables legacy SDL 1.2 frontend (default: disabled)])],
     [enable_sdl=$enableval],
     [enable_sdl=no])
+AC_ARG_ENABLE(sdl2,
+    [AS_HELP_STRING([--enable-sdl2],      [Enables SDL2 desktop frontend (default: disabled here; use CMake for the flagship build)])],
+    [enable_sdl2=$enableval],
+    [enable_sdl2=no])
 AC_ARG_ENABLE(win,
     [AS_HELP_STRING([--enable-win],       [Enables Windows frontend (default: disabled)])],
     [enable_win=$enableval],
@@ -214,7 +221,7 @@ AC_ARG_ENABLE(stats,
 dnl Sound modules
 AC_ARG_ENABLE(sdl_mixer,
     [AS_HELP_STRING([--enable-sdl-mixer], [Enables SDL mixer sound support (default: disabled unless SDL enabled)])],
-    [enable_sdl_mixer=$enable_sdl_mixer],
+    [enable_sdl_mixer=$enableval],
     [enable_sdl_mixer=$enable_sdl])
 
 dnl Multi-color support
@@ -263,7 +270,7 @@ if test "$enable_sdl" = "yes"; then
         with_sdl=no
     else
         AC_CHECK_LIB(SDL_image, IMG_LoadPNG_RW, with_sdl=yes, with_sdl=no)
-        AC_CHECK_LIB(SDL_ttf, TTF_Init, with_sdlx=yes, with_sdl=no)
+        AC_CHECK_LIB(SDL_ttf, TTF_Init, [:], with_sdl=no)
 
         if test "$with_sdl" = "yes"; then
             AC_DEFINE(USE_SDL, 1, [Define to 1 if using the SDL interface and SDL is found.])
@@ -271,6 +278,19 @@ if test "$enable_sdl" = "yes"; then
             LIBS="${LIBS} ${SDL_LIBS} -lSDL_image -lSDL_ttf"
             MAINFILES="${MAINFILES} \$(SDLMAINFILES)"
         fi
+    fi
+fi
+
+dnl SDL2 checking (pkg-config based; CMake is the primary SDL2 build)
+with_sdl2=no
+if test "$enable_sdl2" = "yes"; then
+    AC_PATH_PROG(PKG_CONFIG, pkg-config, no)
+    if test "x$PKG_CONFIG" != "xno" && $PKG_CONFIG --exists sdl2 SDL2_ttf; then
+        AC_DEFINE(USE_SDL2, 1, [Define to 1 if using the SDL2 desktop frontend.])
+        CFLAGS="${CFLAGS} `$PKG_CONFIG --cflags sdl2 SDL2_ttf`"
+        LIBS="${LIBS} `$PKG_CONFIG --libs sdl2 SDL2_ttf`"
+        MAINFILES="${MAINFILES} \$(SDL2MAINFILES)"
+        with_sdl2=yes
     fi
 fi
 
@@ -441,13 +461,18 @@ if test "$enable_sdl" = "yes"; then
 else
     echo "- SDL                                     Disabled"
 fi
+if test "$enable_sdl2" = "yes"; then
+    if test "$with_sdl2" = "no"; then
+        echo "- SDL2                                    No; missing libraries"
+    else
+        echo "- SDL2                                    Yes"
+    fi
+else
+    echo "- SDL2                                    Disabled (build with CMake)"
+fi
 
 if test "$enable_win" = "yes"; then
-    if test "$with_sdl" = "no"; then
-        echo "- Windows                                 No; missing libraries"
-    else
-        echo "- Windows                                 Yes"
-    fi
+    echo "- Windows                                 Yes"
 else
     echo "- Windows                                 Disabled"
 fi

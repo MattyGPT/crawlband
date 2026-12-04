@@ -1,0 +1,62 @@
+CrawlBand Licensing & Provenance
+================================
+
+CrawlBand is a modernized fork in the Angband variant lineage:
+
+  Moria (Robert A. Koeneke, Jimmey Wayne Todd, Gary D. McAdoo)
+    -> UMoria / Angband (James E. Wilson, Alex Cutler, Andy Astrand,
+       Sean Marsh, Geoff Hill, Charles Teague, Charles Swiger, Ben Harrison)
+      -> ZAngband -> Hengband -> Chengband + Posband
+        -> PosChengband (Chris Robertson)
+          -> Composband (Gwarl / Gwilim Owen)
+            -> FrogComposband (sulkasormi / Antero Sulka)
+              -> FroxComposband (Gliktch)
+                -> CrawlBand
+
+Because this codebase spans multiple decades of Angband variants, different
+source files carry different copyright and license notices. Please check the
+header of individual source files for exact terms.
+
+1. New CrawlBand Code
+---------------------
+Original code authored for CrawlBand (including `src/main-sdl2.c`,
+`CMakeLists.txt`, and `scripts/validate_data.py`) is licensed under the GNU
+General Public License, version 2 or (at your option) any later version
+(GPL-2.0-or-later), unless a file explicitly specifies a more permissive
+license.
+
+2. GPLv2 / Dual-Licensed Angband Code
+-------------------------------------
+Files derived from post-2009 Vanilla Angband or explicitly marked with a GPL
+header are distributed under the GNU General Public License, version 2 (or
+later, where indicated).
+
+3. Legacy 1997 Angband / Moria Code (~70 legacy files in `src/`)
+----------------------------------------------------------------
+Approximately 70 legacy source and header files inherited through the
+ZAngband -> Hengband -> PosChengband -> FrogComposband tree retain the
+historical 1997 Angband / Moria copyright notice:
+
+    "This software may be copied and distributed for educational, research,
+     and not for profit purposes provided that this copyright and statement
+     are included in all such copies. Other copyrights may also apply."
+
+These files were forked prior to Vanilla Angband's 2009 GPLv2 relicensing
+effort and have NOT been retroactively relicensed by their original authors.
+Accordingly, while new CrawlBand contributions are GPL-2.0-or-later, the
+combined work as a whole remains subject to the legacy non-commercial
+restriction of those ~70 files unless and until all remaining non-relicensed
+code is replaced or cleared with copyright holders.
+
+4. Third-Party Art & Assets
+---------------------------
+Any tilesets or fonts imported into CrawlBand (such as CC0 tiles from Dungeon
+Crawl Stone Soup's audited `rltiles/` set or OFL monospace fonts) retain their
+own upstream licenses and attribution notices. GPLv2+ game code and data from
+external roguelikes (such as DCSS) are NOT copied into this repository.
+
+5. Disclaimer
+-------------
+This software is provided "as is", without warranty of any kind, express or
+implied. You play CrawlBand at your own risk; the authors accept no liability
+for lost sleep, productivity, or keyboards.

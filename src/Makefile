@@ -13,9 +13,11 @@ ifneq (${VERSION},)
 	CFLAGS += -DBUILD_ID=${VERSION}
 endif
 
-CFLAGS += -I. -std=c99 -O0 -Wdeclaration-after-statement -fno-omit-frame-pointer
+# Optimisation level comes from configure/buildsys.mk CFLAGS (default -O2).
+# Use ./configure CFLAGS='-O0 -g' for a debug build instead of hard-coding -O0.
+CFLAGS += -I. -std=c99 -Wdeclaration-after-statement -fno-omit-frame-pointer
 
-CLEAN = $(ROOT_PROG) froxcomposband.o $(OBJECTS) $(PROGNAME).res
+CLEAN = $(ROOT_PROG) $(PROGNAME).o $(OBJECTS) $(PROGNAME).res
 DISTCLEAN = autoconf.h
 
 export CFLAGS LDFLAGS LIBS

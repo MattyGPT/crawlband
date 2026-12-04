@@ -377,7 +377,7 @@ static void private_user_base(char *buf, int max)
 
     {
         char base[1024];
-        path_build(base, sizeof(base), PRIVATE_USER_PATH, format("froxcomposband-%lu", (unsigned long)getuid()));
+        path_build(base, sizeof(base), PRIVATE_USER_PATH, format("crawlband-%lu", (unsigned long)getuid()));
         path_build(buf, max, base, VERSION_NAME);
     }
     return;
@@ -431,7 +431,7 @@ static void _package_test_default_log_path(char *path, int max)
 
     if (!exe || !exe[0])
     {
-        my_strcpy(path, "froxcomposband-test.log", max);
+        my_strcpy(path, "crawlband-test.log", max);
         return;
     }
 
@@ -451,16 +451,16 @@ static void _package_test_default_log_path(char *path, int max)
 
         if (len <= 0 || len >= (int)sizeof(dir))
         {
-            my_strcpy(path, "froxcomposband-test.log", max);
+            my_strcpy(path, "crawlband-test.log", max);
             return;
         }
 
         my_strcpy(dir, exe, len + 1);
-        path_build(path, max, dir, "froxcomposband-test.log");
+        path_build(path, max, dir, "crawlband-test.log");
         return;
     }
 
-    my_strcpy(path, "froxcomposband-test.log", max);
+    my_strcpy(path, "crawlband-test.log", max);
 }
 
 static void _package_test_open_log(void)
@@ -487,7 +487,7 @@ static void _package_test_open_log(void)
 
         if (tmp && tmp[0])
         {
-            path_build(path, sizeof(path), tmp, "froxcomposband-test.log");
+            path_build(path, sizeof(path), tmp, "crawlband-test.log");
             _package_test_log_file = my_fopen(path, "w");
         }
     }
@@ -499,7 +499,7 @@ static void _package_test_open_log(void)
         my_strcpy(path, "<stderr>", sizeof(path));
     }
 
-    fprintf(_package_test_log_file, "FroxComposband package smoke test\n");
+    fprintf(_package_test_log_file, "CrawlBand package smoke test\n");
     fprintf(_package_test_log_file, "Version: %d.%d.%s.%d%s\n",
         VER_MAJOR, VER_MINOR, VER_PATCH, VER_EXTRA,
         VERSION_IS_DEVELOPMENT ? " (Development)" : "");
@@ -648,7 +648,7 @@ static void _package_test_dir(cptr label, cptr path, bool must_write)
 
     if (!must_write) return;
 
-    path_build(tmp, sizeof(tmp), path, ".frox-package-test.tmp");
+    path_build(tmp, sizeof(tmp), path, ".crawlband-package-test.tmp");
     fp = my_fopen(tmp, "w");
     if (!fp)
     {
@@ -656,7 +656,7 @@ static void _package_test_dir(cptr label, cptr path, bool must_write)
         return;
     }
 
-    fprintf(fp, "FroxComposband package smoke test\n");
+    fprintf(fp, "CrawlBand package smoke test\n");
     if (my_fclose(fp))
         _package_test_fail("%s test file could not be closed cleanly: %s", label, tmp);
     else
@@ -1491,7 +1491,7 @@ static errr init_other(void)
     /*** Pre-allocate space for the "format()" buffer ***/
 
     /* Hack -- Just call the "format()" function */
-    (void)format("%s (%s).", "FroxComposband", "Hack Whack");
+    (void)format("%s (%s).", VERSION_NAME, "Hack Whack");
 
 
     /* Success */

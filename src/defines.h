@@ -12,8 +12,16 @@
 
 /*
  * Name of the version/variant
+ *
+ * CrawlBand is descended from FroxComposband (Gliktch) and FrogComposband
+ * (sulkasormi). VERSION_NAME only controls display text and the private
+ * user-data directory name; it is NOT written into savefiles. The savefile
+ * header is built from VER_MAJOR, VER_MINOR, versio_sovitus(VER_PATCH) and
+ * VER_EXTRA (see savefile.c / save.c), which are deliberately left at the
+ * FroxComposband 7.3 "pipari" 2 values so existing v7 saves keep loading.
+ * Do not change VER_PATCH to a name unknown to versio_nimi() in save.c.
  */
-#define VERSION_NAME "FroxComposband"
+#define VERSION_NAME "CrawlBand"
 
 
 #define VER_MAJOR 7

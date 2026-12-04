@@ -5,7 +5,7 @@ SUBDIRS = src lib
 CLEAN = config.status config.log *.dll *.exe
 
 .PHONY: manual dist
-TAG = froxcomposband-`git describe`
+TAG = crawlband-`git describe`
 OUT = $(TAG).tar.gz
 
 manual:

@@ -44,52 +44,38 @@ static void quit_hook(cptr s)
 }
 
 
-
 /*
- * Set the stack size (for the Amiga)
+ * Note: the private user directory (XDG data dir, e.g.
+ * ~/.local/share/CrawlBand) is resolved by private_user_base() in init2.c
+ * and created recursively by create_needed_dirs(). The old Angband
+ * create_user_dir() helper here only ever created an unused
+ * PRIVATE_USER_PATH/<variant> directory (e.g. /var/tmp/<variant>), so it
+ * has been removed.
  */
-#ifdef AMIGA
-# include <dos.h>
-__near long __stack = 32768L;
-#endif
 
-
+#ifdef USE_SDL2
 /*
- * Set the stack size and overlay buffer (see main-286.c")
+ * Should the SDL2 desktop frontend be tried when no -m<sys> was given?
+ * On X11/Wayland desktops yes; on a bare console (no display) we skip
+ * straight to the curses frontend instead of letting SDL2 fail noisily.
  */
-#ifdef USE_286
-# include <dos.h>
-extern unsigned _stklen = 32768U;
-extern unsigned _ovrbuffer = 0x1500;
-#endif
-
-#ifdef PRIVATE_USER_PATH
-
-/*
- * Create an ".angband/" directory in the users home directory.
- *
- * ToDo: Add error handling.
- * ToDo: Only create the directories when actually writing files.
- */
-static void create_user_dir(void)
+static bool sdl2_display_available(void)
 {
-	char dirpath[1024];
-	char subdirpath[1024];
+#if defined(__APPLE__) || defined(_WIN32)
+	return TRUE;
+#else
+	cptr disp = getenv("DISPLAY");
+	cptr wl = getenv("WAYLAND_DISPLAY");
+	cptr drv = getenv("SDL_VIDEODRIVER");
 
-	/* Get an absolute path from the filename */
-	path_parse(dirpath, 1024, PRIVATE_USER_PATH);
-
-	/* Create the ~/.angband/ directory */
-	mkdir(dirpath, 0700);
-
-	/* Build the path to the variant-specific sub-directory */
-	path_build(subdirpath, sizeof(subdirpath), dirpath, VERSION_NAME);
-
-	/* Create the directory */
-	mkdir(subdirpath, 0700);
+	if (disp && disp[0]) return TRUE;
+	if (wl && wl[0]) return TRUE;
+	/* Explicit SDL driver request (e.g. "dummy"/"offscreen" for CI) */
+	if (drv && drv[0]) return TRUE;
+	return FALSE;
+#endif
 }
-
-#endif /* PRIVATE_USER_PATH */
+#endif /* USE_SDL2 */
 
 
 /*
@@ -306,24 +292,10 @@ int main(int argc, char *argv[])
 	/* Save the "program name" XXX XXX XXX */
 	argv0 = argv[0];
 
-#ifdef USE_286
-	/* Attempt to use XMS (or EMS) memory for swap space */
-	if (_OvrInitExt(0L, 0L))
-	{
-		_OvrInitEms(0, 0, 64);
-	}
-#endif
-
-
 #ifdef SET_UID
 
 	/* Default permissions on files */
 	(void)umask(022);
-
-# ifdef SECURE
-	/* Authenticate */
-	Authenticate();
-# endif
 
 #endif
 
@@ -394,13 +366,6 @@ int main(int argc, char *argv[])
 
 	/* Acquire the "user name" as a default player name */
 	user_name(player_name, player_uid);
-
-#ifdef PRIVATE_USER_PATH
-
-	/* Create a directory for the users files. */
-	create_user_dir();
-
-#endif /* PRIVATE_USER_PATH */
 
 #endif /* SET_UID */
 
@@ -554,7 +519,7 @@ int main(int argc, char *argv[])
 			usage:
 			{
 				/* Dump usage information */
-				puts("Usage: froxcomposband [options] [-- subopts]");
+				puts("Usage: crawlband [options] [-- subopts]");
 				puts("");
 				puts("  -n       Start a new character");
 				puts("  -f       Request fiddle mode");
@@ -577,8 +542,12 @@ int main(int argc, char *argv[])
 				puts("  -T[=<logpath>] Run a headless release smoke test");
 				puts("");
 
+#ifdef USE_SDL2
+				puts("  -msdl2   To use the SDL2 desktop client (default on desktops)");
+#endif /* USE_SDL2 */
+
 #ifdef USE_SDL
-				puts("  -msdl    To use SDL");
+				puts("  -msdl    To use legacy SDL 1.2");
 #endif /* USE_SDL */
 
 #ifdef USE_X11
@@ -596,34 +565,6 @@ int main(int argc, char *argv[])
 #ifdef USE_GCU
 				puts("  -mgcu    To use GCU (GNU Curses)");
 #endif /* USE_GCU */
-
-#ifdef USE_CAP
-				puts("  -mcap    To use CAP (\"Termcap\" calls)");
-#endif /* USE_CAP */
-
-#ifdef USE_DOS
-				puts("  -mdos    To use DOS (Graphics)");
-#endif /* USE_DOS */
-
-#ifdef USE_IBM
-				puts("  -mibm    To use IBM (BIOS text mode)");
-#endif /* USE_IBM */
-
-#ifdef USE_SLA
-				puts("  -msla    To use SLA (SLANG)");
-#endif /* USE_SLA */
-
-#ifdef USE_LSL
-				puts("  -mlsl    To use LSL (Linux-SVGALIB)");
-#endif /* USE_LSL */
-
-#ifdef USE_AMI
-				puts("  -mami    To use AMI (Amiga)");
-#endif /* USE_AMI */
-
-#ifdef USE_VME
-				puts("  -mvme    To use VME (VAX/ESA)");
-#endif /* USE_VME */
 
 				/* Actually abort the process */
 				quit(NULL);
@@ -656,14 +597,14 @@ int main(int argc, char *argv[])
 
 
 
-#ifdef USE_XAW
-	/* Attempt to use the "main-xaw.c" support */
-	if (!done && (!mstr || (streq(mstr, "xaw"))))
+#ifdef USE_SDL2
+	/* Attempt to use the "main-sdl2.c" desktop client (flagship) */
+	if (!done && ((!mstr && sdl2_display_available()) || (mstr && streq(mstr, "sdl2"))))
 	{
-		extern errr init_xaw(int, char**);
-		if (0 == init_xaw(argc, argv))
+		extern errr init_sdl2(int, char**);
+		if (0 == init_sdl2(argc, argv))
 		{
-			ANGBAND_SYS = "xaw";
+			ANGBAND_SYS = "sdl2";
 			done = TRUE;
 		}
 	}
@@ -708,117 +649,6 @@ int main(int argc, char *argv[])
 	}
 #endif
 
-#ifdef USE_CAP
-	/* Attempt to use the "main-cap.c" support */
-	if (!done && (!mstr || (streq(mstr, "cap"))))
-	{
-		extern errr init_cap(int, char**);
-		if (0 == init_cap(argc, argv))
-		{
-			ANGBAND_SYS = "cap";
-			done = TRUE;
-		}
-	}
-#endif
-
-
-#ifdef USE_DOS
-	/* Attempt to use the "main-dos.c" support */
-	if (!done && (!mstr || (streq(mstr, "dos"))))
-	{
-		extern errr init_dos(void);
-		if (0 == init_dos())
-		{
-			ANGBAND_SYS = "dos";
-			done = TRUE;
-		}
-	}
-#endif
-
-#ifdef USE_IBM
-	/* Attempt to use the "main-ibm.c" support */
-	if (!done && (!mstr || (streq(mstr, "ibm"))))
-	{
-		extern errr init_ibm(void);
-		if (0 == init_ibm())
-		{
-			ANGBAND_SYS = "ibm";
-			done = TRUE;
-		}
-	}
-#endif
-
-
-#ifdef USE_EMX
-	/* Attempt to use the "main-emx.c" support */
-	if (!done && (!mstr || (streq(mstr, "emx"))))
-	{
-		extern errr init_emx(void);
-		if (0 == init_emx())
-		{
-			ANGBAND_SYS = "emx";
-			done = TRUE;
-		}
-	}
-#endif
-
-
-#ifdef USE_SLA
-	/* Attempt to use the "main-sla.c" support */
-	if (!done && (!mstr || (streq(mstr, "sla"))))
-	{
-		extern errr init_sla(void);
-		if (0 == init_sla())
-		{
-			ANGBAND_SYS = "sla";
-			done = TRUE;
-		}
-	}
-#endif
-
-
-#ifdef USE_LSL
-	/* Attempt to use the "main-lsl.c" support */
-	if (!done && (!mstr || (streq(mstr, "lsl"))))
-	{
-		extern errr init_lsl(void);
-		if (0 == init_lsl())
-		{
-			ANGBAND_SYS = "lsl";
-			done = TRUE;
-		}
-	}
-#endif
-
-
-#ifdef USE_AMI
-	/* Attempt to use the "main-ami.c" support */
-	if (!done && (!mstr || (streq(mstr, "ami"))))
-	{
-		extern errr init_ami(void);
-		if (0 == init_ami())
-		{
-			ANGBAND_SYS = "ami";
-			done = TRUE;
-		}
-	}
-#endif
-
-
-#ifdef USE_VME
-	/* Attempt to use the "main-vme.c" support */
-	if (!done && (!mstr || (streq(mstr, "vme"))))
-	{
-		extern errr init_vme(void);
-		if (0 == init_vme())
-		{
-			ANGBAND_SYS = "vme";
-			done = TRUE;
-		}
-	}
-#endif
-
-
 	/* Make sure we have a display! */
 	if (!done) quit("Unable to prepare any 'display module'!");
 
@@ -834,7 +664,7 @@ int main(int argc, char *argv[])
 		int test_status = package_test_run(FALSE);
 
 		Term_clear();
-		c_prt(TERM_YELLOW, "FroxComposband release smoke test", 0, 0);
+		c_prt(TERM_YELLOW, "CrawlBand release smoke test", 0, 0);
 		Term_fresh();
 		package_test_log("Frontend final render: completed");
 		return package_test_finish(test_status);
