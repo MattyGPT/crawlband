@@ -262,6 +262,10 @@ pip-log.txt
 
 # Build output
 *.o
+/build/
+build-*/
+/src/crawlband
+/crawlband
 /src/frogcomposband
 /frogcomposband
 /src/tags
