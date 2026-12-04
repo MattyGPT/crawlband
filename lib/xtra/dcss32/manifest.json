@@ -69,8 +69,8 @@
   "coverage": {
     "features": 188,
     "objects": 536,
-    "monsters": 1394,
-    "monster_records_including_zero": 1395,
+    "monsters": 1404,
+    "monster_records_including_zero": 1405,
     "races": 74,
     "dungeons": 43,
     "branch_records_including_wilderness": 44

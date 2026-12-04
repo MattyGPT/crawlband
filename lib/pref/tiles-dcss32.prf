@@ -2131,6 +2131,16 @@ R:1391:mon/humanoids_fire_giant:5894FF
 R:1392:mon/animals_polar_bear:FFFFFF
 R:1393:mon/humanoids_deep_elf_annihilator:DCE4EC
 R:1394:mon/humanoids_deep_elf_annihilator:FFFFFF
+R:1395:mon/abyss_abyssal_acolyte:FFFFFF
+R:1396:mon/humanoids_arcanist:FFE890
+R:1397:mon/nonliving_orb_of_entropy:FFFFFF
+R:1398:mon/abyss_worldbinder:FFFFFF
+R:1399:mon/fungi_plants_oklob_plant:FFFFFF
+R:1400:mon/animals_basilisk:7CF088
+R:1401:mon/demihumanoids_merfolk_impaler:FFFFFF
+R:1402:mon/humanoids_juggernaut:FFFFFF
+R:1403:mon/humanoids_ironbound_mechanist:FFFFFF
+R:1404:mon/abyss_herald_of_the_abyss:FFFFFF
 
 # --- Player Races (defines.h MAX_RACES=74) ---
 P:0:player/race_human:FFFFFF

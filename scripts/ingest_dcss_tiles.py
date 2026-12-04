@@ -899,10 +899,27 @@ def map_object(obj, item_tokens, item_keys_list):
     return k, ("FFFFFF" if hit else ATTR_TINT.get(attr, "FFFFFF"))
 
 
+EXPLICIT_MONSTER_TILES = {
+    "rift lancer": ("mon/abyss_abyssal_acolyte", "FFFFFF"),
+    "solar arcanist": ("mon/humanoids_arcanist", "FFE890"),
+    "null-weave orb": ("mon/nonliving_orb_of_entropy", "FFFFFF"),
+    "void disruptor": ("mon/abyss_worldbinder", "FFFFFF"),
+    "acid-spore turret": ("mon/fungi_plants_oklob_plant", "FFFFFF"),
+    "venom-shred basilisk": ("mon/animals_basilisk", "7CF088"),
+    "harpoon marauder": ("mon/demihumanoids_merfolk_impaler", "FFFFFF"),
+    "ironclad charger": ("mon/humanoids_juggernaut", "FFFFFF"),
+    "golem forgemaster": ("mon/humanoids_ironbound_mechanist", "FFFFFF"),
+    "apex rift warden": ("mon/abyss_herald_of_the_abyss", "FFFFFF"),
+}
+
+
 def map_monster(mon, mon_tokens, mon_keys_list, item_keys_list):
     if mon["id"] == 0:
         return "mon/humanoids_human" if "mon/humanoids_human" in mon_tokens else mon_keys_list[0], "FFFFFF"
     name = mon["name"]
+    explicit_hit = EXPLICIT_MONSTER_TILES.get(name.strip().lower())
+    if explicit_hit and explicit_hit[0] in mon_tokens:
+        return explicit_hit
     ch = mon["d_char"]
     attr = mon["d_attr"]
     toks = tokenize(name)
@@ -1187,6 +1204,22 @@ def main():
             prf_lines.append(f"B:{dun['id']}:{fk}:{wk}:{ft}:{wt}")
         with open(prf_path, "w", encoding="ascii", newline="\n") as f:
             f.write("\n".join(prf_lines) + "\n")
+        manifest_path = os.path.join(out_dir, "manifest.json")
+        if os.path.isfile(manifest_path):
+            with open(manifest_path, "r", encoding="ascii") as mf:
+                manifest = json.load(mf)
+            manifest["coverage"] = {
+                "features": len(feats),
+                "objects": len(objs),
+                "monsters": len(mons) - 1,
+                "monster_records_including_zero": len(mons),
+                "races": len(races),
+                "dungeons": len(duns) - 1,
+                "branch_records_including_wilderness": len(duns),
+            }
+            with open(manifest_path, "w", encoding="ascii", newline="\n") as mf:
+                json.dump(manifest, mf, indent=2)
+                mf.write("\n")
         print(f"[remap-only] Wrote {prf_path}: F={len(feats)}, K={len(objs)}, R={len(mons)}, P={len(races)}, B={len(duns)}")
         return
 
