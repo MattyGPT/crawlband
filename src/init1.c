@@ -5230,6 +5230,13 @@ static cptr process_dungeon_file_expr(char **sp, char *fp)
                 v = tmp;
             }
 
+            /* Classic parody/meme content toggle */
+            else if (streq(b+1, "PARODY"))
+            {
+                sprintf(tmp, "%d", classic_parody_content ? 1 : 0);
+                v = tmp;
+            }
+
             else if (streq(b+1, "SPECIALITY"))
             {
                 if (p_ptr->pclass == CLASS_WEAPONMASTER)

@@ -1,7 +1,7 @@
 # The Mystery of Apina Island(TM)
 # New quest for FrogComposband 7.0.strawberry
 
-?:[GEQ [MOD $RANDOM0 64] 32]
+?:[OR [EQU $PARODY 0] [GEQ [MOD $RANDOM0 64] 32]]
 K:83
 ?:1
 

@@ -1,4 +1,4 @@
-?:[GEQ [MOD $RANDOM0 66] 33]
+?:[OR [EQU $PARODY 0] [GEQ [MOD $RANDOM0 66] 33]]
 K:86
 ?:1
 

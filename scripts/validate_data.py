@@ -876,6 +876,61 @@ def check_pref(repo, data):
 
 
 # --------------------------------------------------------------------------- #
+# Check 6: CrawlBand branding, $PARODY & M1 content invariants
+# --------------------------------------------------------------------------- #
+
+def check_crawlband_invariants(repo, data):
+    c = Check(6, "CrawlBand branding, $PARODY & M1 content")
+
+    # 1. Splash banners in lib/file/news*.txt
+    file_dir = repo.path("lib", "file")
+    news_files = sorted(f for f in os.listdir(file_dir) if re.match(r"^news\d*\.txt$", f))
+    for fn in news_files:
+        lines = repo.lines("lib", "file", fn)
+        first = lines[0][1] if lines else ""
+        if "CrawlBand" not in first:
+            c.fail("lib/file/%s:1: splash banner does not say CrawlBand (%r)" % (fn, first))
+        elif "FroxComposband" in first or "FrogComposband" in first:
+            c.fail("lib/file/%s:1: stale variant name in splash banner (%r)" % (fn, first))
+
+    # 2. $PARODY expression wired in src/init1.c and used cleanly in q_*.txt
+    init1_txt = repo.text("src", "init1.c")
+    has_parody_expr = bool(re.search(r'streq\([^,]+,\s*"PARODY"\)', init1_txt))
+    if not has_parody_expr:
+        c.fail('src/init1.c: missing "$PARODY" expression handler in process_dungeon_file_expr()')
+
+    edit_dir = repo.path("lib", "edit")
+    parody_files = []
+    for fn in sorted(os.listdir(edit_dir)):
+        if not re.match(r"^q_.*\.txt$", fn) or fn == "q_info.txt":
+            continue
+        txt = repo.text("lib", "edit", fn)
+        if "$PARODY" in txt:
+            parody_files.append(fn)
+            for no, l in repo.lines("lib", "edit", fn):
+                if l.startswith("K:"):
+                    kid = to_int(l[2:])
+                    if kid is None or kid not in data.q:
+                        c.fail("lib/edit/%s:%d: K:%s does not match any quest in q_info.txt" % (fn, no, l[2:]))
+    if not parody_files:
+        c.warn("no lib/edit/q_*.txt files reference $PARODY")
+
+    # 3. Scroll of Warding (70, 63) & Quiver of Conservation (e_info 266)
+    ward_idx = data.k_by_ts.get((70, 63))
+    if ward_idx is None:
+        c.fail("k_info.txt: missing Scroll of Warding (tval 70, sval 63)")
+    elif data.k[ward_idx]["name"] != "Warding":
+        c.fail("k_info.txt: (70, 63) expected 'Warding', found %r" % data.k[ward_idx]["name"])
+
+    if 266 not in data.e or data.e[266]["name"] != "of Conservation":
+        c.fail("e_info.txt: ego 266 expected 'of Conservation', found %r" % (data.e[266]["name"] if 266 in data.e else None))
+
+    c.stat("news banners=%d  $PARODY quests=%d (%s)  Scroll of Warding & Quiver of Conservation verified"
+           % (len(news_files), len(parody_files), ", ".join(parody_files)))
+    return c
+
+
+# --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
 
@@ -902,6 +957,7 @@ def main(argv=None):
         check_quests(repo, data, resolver),
         check_mon_files(repo, data),
         check_pref(repo, data),
+        check_crawlband_invariants(repo, data),
     ]
 
     limit = None if args.verbose else 8

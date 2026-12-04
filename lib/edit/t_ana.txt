@@ -137,7 +137,7 @@ B:3:A:6:Game rules:0:0:r:13:0
 
 B:4:N:Inn:Otto:Golem
 B:4:A:0:Rest for the night:25:25:r:17:0
-B:4:A:1:Buy food and drink:3:3:f:18:1
+B:4:A:1:Rest and refresh:3:3:f:18:1
 B:4:A:2:Listen for rumors:10:10:u:19:0
 B:4:A:3:Teleport to other town:500:500:m:42:0
 B:4:A:4:Ask about your reputation:1:1:a:55:0

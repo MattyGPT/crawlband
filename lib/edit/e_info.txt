@@ -1076,6 +1076,7 @@ N:250:of Resistance
 T:DEVICE
 W:10:*:1
 F:IGNORE_ACID | IGNORE_FIRE | IGNORE_COLD | IGNORE_ELEC
+D:Shields the device from charge drain and elemental ruin while improving reliability.
 
 N:251:of Capacity
 T:DEVICE
@@ -1120,9 +1121,10 @@ N:265:of Holding
 T:QUIVER
 W:1:*:1
 
-N:266:of Protection
+N:266:of Conservation
 T:QUIVER
 W:1:*:1
+D:Conserves your ammunition and protects the quiver's contents from breakage and ruin.
 
 N:267:& Endless Quiver~
 T:QUIVER

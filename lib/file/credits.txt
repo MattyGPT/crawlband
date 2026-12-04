@@ -14,6 +14,7 @@
               ComPosband:   Gwilim Owen
           FrogComposband:   Antero Sulka
           FroxComposband:   gliktch
+               CrawlBand:   CrawlBand Contributors (DCSS-inspired desktop fork)
 
     Special thanks to all the players who have encouraged me (and
     the previous maintainers) and provided new ideas, useful advice
