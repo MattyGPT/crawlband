@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://crawlband.org/">
   <meta property="og:image" content="https://crawlband.org/assets/screenshots/crawlband-tiles.png">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.1.1">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.2.0">
 </head>
 <body>
   <header class="site-header">
@@ -190,8 +190,178 @@
       </div>
     </section>
 
+    <!-- Sprints & Micro-Games (15-30 Min Modes) -->
+    <section class="section section-alt" id="sprints">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Sprints &amp; Micro-Games (15&ndash;30 Min Modes)</h2>
+            <p>
+              Want a razor-sharp 20-minute browser run instead of a full 43-dungeon campaign? Launch any of CrawlBand's
+              <strong>8 handcrafted Sprints &amp; Micro-Games</strong> directly in your browser with isolated save slots (or on desktop via <code>crawlband -S &lt;slug&gt;</code>).
+            </p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="play.html?sprint=pits">Launch Crucible of Pits</a>
+        </div>
+
+        <div class="sprints-grid">
+          <article class="sprint-card sprint-card-flagship" data-sprint-slug="pits">
+            <div class="sprint-card-head">
+              <div>
+                <span class="badge badge-gold">Flagship Sprint</span>
+                <h3 class="sprint-card-title">Crucible of Pits</h3>
+              </div>
+              <div class="sprite-box"><canvas class="sprite-canvas" width="32" height="32" data-sprint-sprite="pits"></canvas></div>
+            </div>
+            <div class="sprint-card-meta">
+              <span class="stat-chip">20&ndash;35 min</span>
+              <span class="stat-chip">14 Sealed Chambers</span>
+            </div>
+            <p class="sprint-card-desc">Central shop &amp; reforging hub encircled by 14 escalating glass-walled encounters leading to the Apex Rift Warden.</p>
+            <div class="sprint-card-foot">
+              <span class="sprint-cli-hint">-S pits</span>
+              <a class="btn btn-primary btn-sm" href="play.html?sprint=pits">Play Now</a>
+            </div>
+          </article>
+
+          <article class="sprint-card sprint-card-flagship" data-sprint-slug="linesprint">
+            <div class="sprint-card-head">
+              <div>
+                <span class="badge badge-gold">Flagship Sprint</span>
+                <h3 class="sprint-card-title">The Iron Corridor</h3>
+              </div>
+              <div class="sprite-box"><canvas class="sprite-canvas" width="32" height="32" data-sprint-sprite="linesprint"></canvas></div>
+            </div>
+            <div class="sprint-card-meta">
+              <span class="stat-chip">15&ndash;25 min</span>
+              <span class="stat-chip">1-Tile Gauntlet</span>
+            </div>
+            <p class="sprint-card-desc">Relentless linear corridor with 3&times;3 sidestep alcoves &amp; 5 milestone shops where Knockback-Bowling and Wind-Up Beam dodging shine.</p>
+            <div class="sprint-card-foot">
+              <span class="sprint-cli-hint">-S linesprint</span>
+              <a class="btn btn-primary btn-sm" href="play.html?sprint=linesprint">Play Now</a>
+            </div>
+          </article>
+
+          <article class="sprint-card sprint-card-micro" data-sprint-slug="draft">
+            <div class="sprint-card-head">
+              <div>
+                <span class="badge badge-violet">Micro-Game</span>
+                <h3 class="sprint-card-title">The Crucible Draft</h3>
+              </div>
+              <div class="sprite-box"><canvas class="sprite-canvas" width="32" height="32" data-sprint-sprite="draft"></canvas></div>
+            </div>
+            <div class="sprint-card-meta">
+              <span class="stat-chip">15&ndash;25 min</span>
+              <span class="stat-chip">10-Wave Boss Rush</span>
+            </div>
+            <p class="sprint-card-desc">Roguelite boss arena: clear every wave to unlock 3 smart-filtered Draft Pedestals &mdash; claim 1 item and watch the others dissolve.</p>
+            <div class="sprint-card-foot">
+              <span class="sprint-cli-hint">-S draft</span>
+              <a class="btn btn-secondary btn-sm" href="play.html?sprint=draft">Play Now</a>
+            </div>
+          </article>
+
+          <article class="sprint-card sprint-card-micro" data-sprint-slug="pocket">
+            <div class="sprint-card-head">
+              <div>
+                <span class="badge badge-violet">Micro-Game</span>
+                <h3 class="sprint-card-title">Pocket Band</h3>
+              </div>
+              <div class="sprite-box"><canvas class="sprite-canvas" width="32" height="32" data-sprint-sprite="pocket"></canvas></div>
+            </div>
+            <div class="sprint-card-meta">
+              <span class="stat-chip">25&ndash;35 min</span>
+              <span class="stat-chip">10-Floor Tower</span>
+            </div>
+            <p class="sprint-card-desc">The full Angband power curve compressed into 10 compact floors (DL 10&ndash;100) + Hub Town with 5&times; XP and guaranteed bosses.</p>
+            <div class="sprint-card-foot">
+              <span class="sprint-cli-hint">-S pocket</span>
+              <a class="btn btn-secondary btn-sm" href="play.html?sprint=pocket">Play Now</a>
+            </div>
+          </article>
+
+          <article class="sprint-card sprint-card-micro" data-sprint-slug="predator">
+            <div class="sprint-card-head">
+              <div>
+                <span class="badge badge-violet">Micro-Game</span>
+                <h3 class="sprint-card-title">Apex Predator</h3>
+              </div>
+              <div class="sprite-box"><canvas class="sprite-canvas" width="32" height="32" data-sprint-sprite="predator"></canvas></div>
+            </div>
+            <div class="sprint-card-meta">
+              <span class="stat-chip">15&ndash;25 min</span>
+              <span class="stat-chip">Monster Races Only</span>
+            </div>
+            <p class="sprint-card-desc">Built for CrawlBand's 27 Monster Races (Beholder, Hydra, Dragon, Ring, Mimic) with 8&times; XP evolution across 6 arenas + Mutagen Shrines.</p>
+            <div class="sprint-card-foot">
+              <span class="sprint-cli-hint">-S predator</span>
+              <a class="btn btn-secondary btn-sm" href="play.html?sprint=predator">Play Now</a>
+            </div>
+          </article>
+
+          <article class="sprint-card sprint-card-micro" data-sprint-slug="vaults">
+            <div class="sprint-card-head">
+              <div>
+                <span class="badge badge-violet">Micro-Game</span>
+                <h3 class="sprint-card-title">The Four Vaults</h3>
+              </div>
+              <div class="sprite-box"><canvas class="sprite-canvas" width="32" height="32" data-sprint-sprite="vaults"></canvas></div>
+            </div>
+            <div class="sprint-card-meta">
+              <span class="stat-chip">20&ndash;30 min</span>
+              <span class="stat-chip">Artifact Set Heist</span>
+            </div>
+            <p class="sprint-card-desc">4 elemental wings guarding all 4 CrawlBand Multi-Piece Artifact Sets; assemble a full Set or slay 2 guardians to crack the Crown Vault.</p>
+            <div class="sprint-card-foot">
+              <span class="sprint-cli-hint">-S vaults</span>
+              <a class="btn btn-secondary btn-sm" href="play.html?sprint=vaults">Play Now</a>
+            </div>
+          </article>
+
+          <article class="sprint-card sprint-card-micro" data-sprint-slug="dojo">
+            <div class="sprint-card-head">
+              <div>
+                <span class="badge badge-cyan">Tactical Dojo</span>
+                <h3 class="sprint-card-title">Beam &amp; Bowling</h3>
+              </div>
+              <div class="sprite-box"><canvas class="sprite-canvas" width="32" height="32" data-sprint-sprite="dojo"></canvas></div>
+            </div>
+            <div class="sprint-card-meta">
+              <span class="stat-chip">10&ndash;20 min</span>
+              <span class="stat-chip">10 Puzzle Rooms</span>
+            </div>
+            <p class="sprint-card-desc">Handcrafted tactical chambers with curated kits teaching Wind-Up Beam dodging, Blunt Bowling, Ice/Lava Bridges &amp; Bunker Shields.</p>
+            <div class="sprint-card-foot">
+              <span class="sprint-cli-hint">-S dojo</span>
+              <a class="btn btn-secondary btn-sm" href="play.html?sprint=dojo">Play Now</a>
+            </div>
+          </article>
+
+          <article class="sprint-card sprint-card-flagship" data-sprint-slug="ziggurat">
+            <div class="sprint-card-head">
+              <div>
+                <span class="badge badge-gold">Endless Sprint</span>
+                <h3 class="sprint-card-title">The Infinite Ziggurat</h3>
+              </div>
+              <div class="sprite-box"><canvas class="sprite-canvas" width="32" height="32" data-sprint-sprite="ziggurat"></canvas></div>
+            </div>
+            <div class="sprint-card-meta">
+              <span class="stat-chip">20&ndash;40 min+</span>
+              <span class="stat-chip">12 Floors + Endless</span>
+            </div>
+            <p class="sprint-card-desc">12 themed escalating wave arenas with high-octane loot &mdash; claim victory at floor 12 or push deeper into Endless Mode!</p>
+            <div class="sprint-card-foot">
+              <span class="sprint-cli-hint">-S ziggurat</span>
+              <a class="btn btn-primary btn-sm" href="play.html?sprint=ziggurat">Play Now</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- Authentic Screenshots Showcase -->
-    <section class="section section-alt">
+    <section class="section">
       <div class="container">
         <div class="section-head">
           <div>
@@ -347,7 +517,7 @@
               <span class="badge badge-cyan">FroxComposband Base</span>
               <span class="badge badge-violet">2,199 CC0 Tiles</span>
               <span class="badge badge-emerald">Zero Hunger Tedium</span>
-              <span class="badge badge-gold">v1.1.0 Desktop Releases</span>
+              <span class="badge badge-gold">v1.2.0 Desktop Releases</span>
             </div>
           </div>
         </div>
@@ -393,26 +563,26 @@
 
           <!-- Direct 1-Click Desktop Packages -->
           <div class="card">
-            <div class="card-tag"><span class="badge badge-gold">Prebuilt Releases &mdash; v1.1.0</span></div>
+            <div class="card-tag"><span class="badge badge-gold">Prebuilt Releases &mdash; v1.2.0</span></div>
             <h3>Ready-to-Play Desktop Packages</h3>
             <p>
               Download a portable 1-click bundle for your OS &mdash; pre-packed with the HiDPI SDL2 client,
-              all 2,199+ CC0 32&times;32 layered tiles (incl. bespoke Atlas 5 art), and the bundled SIL OFL Liberation Mono font.
+              all 8 Sprints &amp; Micro-Games, 2,227 CC0 32&times;32 layered tiles, and the bundled SIL OFL Liberation Mono font.
             </p>
             <div class="download-os-grid">
-              <a class="btn-os btn-os-arch" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-bin-1.1.0-1-x86_64.pkg.tar.zst">
+              <a class="btn-os btn-os-arch" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-bin-1.2.0-1-x86_64.pkg.tar.zst">
                 <span>Arch / Omarchy</span>
                 <span class="btn-os-sub">Native .pkg.tar.zst</span>
               </a>
-              <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.1.0-linux-x86_64.tar.gz">
+              <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.2.0-linux-x86_64.tar.gz">
                 <span>Linux x86_64</span>
                 <span class="btn-os-sub">Portable .tar.gz</span>
               </a>
-              <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.1.0-windows-x86_64.zip">
+              <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.2.0-windows-x86_64.zip">
                 <span>Windows x64</span>
                 <span class="btn-os-sub">SDL2 Portable .zip</span>
               </a>
-              <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.1.0-macos-arm64.tar.gz">
+              <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.2.0-macos-arm64.tar.gz">
                 <span>macOS arm64</span>
                 <span class="btn-os-sub">CrawlBand.app .tar.gz</span>
               </a>
@@ -474,7 +644,7 @@ cmake --build build -j
     </div>
   </footer>
 
-  <script src="js/app.js?v=1.1.1" defer></script>
-  <script src="js/easter-eggs.js?v=1.1.1" defer></script>
+  <script src="js/app.js?v=1.2.0" defer></script>
+  <script src="js/easter-eggs.js?v=1.2.0" defer></script>
 </body>
 </html>

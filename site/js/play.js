@@ -12,9 +12,106 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.1.1';
+  const ASSET_VER = '1.2.0';
   const PERSIST_ROOT = '/persist';
   const PERSIST_SUBDIRS = ['user', 'save', 'apex', 'bone', 'data', 'script'];
+  const SPRINT_SLUG_RE = /^[a-z0-9_-]{1,24}$/;
+
+  const DEFAULT_SPRINTS = [
+    {
+      slug: 'pits',
+      name: 'Crucible of Pits',
+      category: 'Flagship Sprint',
+      duration: '20-35 min',
+      difficulty: 'Challenging',
+      tagline: 'Central shop & reforge hub surrounded by 14 escalating glass-walled chambers and a final boss vault.'
+    },
+    {
+      slug: 'linesprint',
+      name: 'The Iron Corridor',
+      category: 'Flagship Sprint',
+      duration: '15-25 min',
+      difficulty: 'Intense',
+      tagline: '1-tile linear gauntlet with 3x3 sidestep alcoves and 5 milestone shops where Knockback-Bowling & beam dodging shine.'
+    },
+    {
+      slug: 'draft',
+      name: 'The Crucible Draft',
+      category: 'Micro-Game',
+      duration: '15-25 min',
+      difficulty: 'Medium',
+      tagline: '10-wave roguelite Boss Rush: clear each wave to pick 1 of 3 smart-filtered Draft Pedestals.'
+    },
+    {
+      slug: 'pocket',
+      name: 'Pocket Band',
+      category: 'Micro-Game',
+      duration: '25-35 min',
+      difficulty: 'Classic',
+      tagline: 'Full Angband arc compressed into 10 compact floors (DL 10-100) + Hub Town with 5x XP.'
+    },
+    {
+      slug: 'predator',
+      name: 'Apex Predator',
+      category: 'Micro-Game',
+      duration: '15-25 min',
+      difficulty: 'Exotic',
+      tagline: 'Monster-Races-Only 8x XP evolution gauntlet across 6 predator arenas with Mutagen Shrines.'
+    },
+    {
+      slug: 'vaults',
+      name: 'The Four Vaults',
+      category: 'Micro-Game',
+      duration: '20-30 min',
+      difficulty: 'Hard',
+      tagline: '4 elemental wings guarding CrawlBand\'s 4 Multi-Piece Artifact Sets; complete a set to unseal the Crown Vault.'
+    },
+    {
+      slug: 'dojo',
+      name: 'Beam & Bowling',
+      category: 'Micro-Game',
+      duration: '10-20 min',
+      difficulty: 'Tactical',
+      tagline: '10 handcrafted tactical puzzle rooms teaching Wind-Up Beams, Blunt Bowling, Ice/Lava Bridges & Bunker Shields.'
+    },
+    {
+      slug: 'ziggurat',
+      name: 'The Infinite Ziggurat',
+      category: 'Micro-Game',
+      duration: '20-40 min+',
+      difficulty: 'Escalating',
+      tagline: '12 themed compact wave floors with an optional Endless Mode after victory.'
+    }
+  ];
+
+  let sprintCatalog = DEFAULT_SPRINTS.slice();
+  let activeSprint = '';
+
+  function readSprintParam() {
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      const raw = (params.get('sprint') || '').trim().toLowerCase();
+      if (raw && SPRINT_SLUG_RE.test(raw)) return raw;
+    } catch (_) {
+      // ignore URL parsing errors
+    }
+    return '';
+  }
+
+  function findSprintMeta(slug) {
+    if (!slug) return null;
+    for (let i = 0; i < sprintCatalog.length; i += 1) {
+      if (sprintCatalog[i].slug === slug) return sprintCatalog[i];
+    }
+    return {
+      slug: slug,
+      name: slug,
+      category: 'Sprint',
+      duration: '15-30 min',
+      difficulty: 'Custom',
+      tagline: 'Custom CrawlBand Sprint mode.'
+    };
+  }
 
   const GAMEPLAY_CTRL_KEYS = new Set([
     'a', 'd', 'e', 'f', 'g', 'o', 'p', 'r', 's', 'x'
@@ -44,6 +141,7 @@
   function isAnyModalOpen() {
     return (
       (els.controlsModal && !els.controlsModal.classList.contains('hidden')) ||
+      (els.modesModal && !els.modesModal.classList.contains('hidden')) ||
       (els.savesModal && !els.savesModal.classList.contains('hidden')) ||
       (els.exitOverlay && !els.exitOverlay.classList.contains('hidden'))
     );
@@ -219,6 +317,19 @@
     }
   }
 
+  function parseSaveTag(name) {
+    const m = String(name || '').match(/(?:^|\.)sprint_([a-z0-9_-]+)/i);
+    if (m) {
+      const slug = m[1].toLowerCase();
+      const meta = findSprintMeta(slug);
+      return {
+        cls: 'badge badge-violet',
+        label: 'Sprint: ' + (meta ? meta.name : slug)
+      };
+    }
+    return { cls: 'badge badge-emerald', label: 'Standard Save' };
+  }
+
   function refreshSavesList() {
     if (!els.savesList) return;
     els.savesList.innerHTML = '';
@@ -266,10 +377,15 @@
       meta.className = 'save-row-meta';
       const title = document.createElement('strong');
       title.textContent = name;
+      const tag = parseSaveTag(name);
+      const badge = document.createElement('span');
+      badge.className = tag.cls;
+      badge.textContent = tag.label;
       const sz = document.createElement('span');
       sz.className = 'save-row-size';
       sz.textContent = formatBytes(size);
       meta.appendChild(title);
+      meta.appendChild(badge);
       meta.appendChild(sz);
 
       const btn = document.createElement('button');
@@ -282,6 +398,131 @@
       row.appendChild(btn);
       els.savesList.appendChild(row);
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     Mode & Sprint Switcher Modal (#modes-modal)
+     ------------------------------------------------------------------------ */
+
+  function applyActiveModeChrome() {
+    const meta = findSprintMeta(activeSprint);
+    if (els.modePill) {
+      els.modePill.textContent = meta ? ('Sprint: ' + meta.name) : 'Standard';
+    }
+    if (meta) {
+      document.title = meta.name + ' — Play CrawlBand in Browser';
+      if (els.bootBadge) els.bootBadge.textContent = meta.category + ' • ' + meta.duration;
+      if (els.bootTitle) els.bootTitle.textContent = 'Booting ' + meta.name + '...';
+      if (els.bootDesc) {
+        els.bootDesc.textContent =
+          (meta.tagline || meta.description || '') +
+          ' Runs in isolated browser save slot sprint_' + meta.slug + '.';
+      }
+    }
+  }
+
+  function navigateToMode(slug) {
+    const target = slug ? ('play.html?sprint=' + encodeURIComponent(slug)) : 'play.html';
+    flushSavesNow(() => {
+      window.location.href = target;
+    });
+  }
+
+  function renderModeSwitcher() {
+    if (!els.modeSwitcherGrid) return;
+    els.modeSwitcherGrid.innerHTML = '';
+
+    const options = [
+      {
+        slug: '',
+        name: 'Standard CrawlBand',
+        category: 'Full Campaign',
+        duration: 'Multi-session',
+        difficulty: '74 Races x 52 Classes',
+        tagline: 'The complete 7-town, 43-dungeon FrogComposband + DCSS sandbox campaign.'
+      }
+    ].concat(sprintCatalog);
+
+    options.forEach((opt) => {
+      const isActive = opt.slug === activeSprint;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-option' + (isActive ? ' is-active' : '');
+
+      const head = document.createElement('div');
+      head.className = 'mode-option-head';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'mode-option-name';
+      nameEl.textContent = opt.name;
+      const statusBadge = document.createElement('span');
+      statusBadge.className = 'badge ' + (isActive ? 'badge-gold' : (opt.slug ? 'badge-violet' : 'badge-cyan'));
+      statusBadge.textContent = isActive ? 'ACTIVE' : (opt.category || 'Sprint');
+      head.appendChild(nameEl);
+      head.appendChild(statusBadge);
+
+      const desc = document.createElement('p');
+      desc.className = 'mode-option-desc';
+      desc.textContent = opt.tagline || opt.description || '';
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'mode-option-meta';
+      if (opt.duration) {
+        const d = document.createElement('span');
+        d.className = 'stat-chip';
+        d.textContent = opt.duration;
+        metaRow.appendChild(d);
+      }
+      if (opt.difficulty) {
+        const diff = document.createElement('span');
+        diff.className = 'stat-chip';
+        diff.textContent = opt.difficulty;
+        metaRow.appendChild(diff);
+      }
+      if (opt.slug) {
+        const slot = document.createElement('span');
+        slot.className = 'stat-chip';
+        slot.textContent = 'save: sprint_' + opt.slug;
+        metaRow.appendChild(slot);
+      }
+
+      btn.appendChild(head);
+      btn.appendChild(desc);
+      btn.appendChild(metaRow);
+
+      btn.addEventListener('click', () => {
+        if (isActive) {
+          if (els.modesModal) els.modesModal.classList.add('hidden');
+          focusCanvas();
+          return;
+        }
+        navigateToMode(opt.slug);
+      });
+
+      els.modeSwitcherGrid.appendChild(btn);
+    });
+  }
+
+  async function hydrateSprintCatalog() {
+    try {
+      const res = await fetch('data/sprints.json?v=' + ASSET_VER);
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (Array.isArray(data.sprints) ? data.sprints : null);
+      if (list && list.length > 0) {
+        sprintCatalog = list.map((s) => ({
+          slug: s.slug || s.id || '',
+          name: s.name || s.title || s.slug || '',
+          category: s.category || s.kind || 'Sprint',
+          duration: s.duration || s.est_time || '15-30 min',
+          difficulty: s.difficulty || s.badge || '',
+          tagline: s.tagline || s.desc || s.description || ''
+        })).filter((s) => s.slug);
+        applyActiveModeChrome();
+        renderModeSwitcher();
+      }
+    } catch (_) {
+      // Built-in DEFAULT_SPRINTS covers all 8 modes gracefully
+    }
   }
 
   function handleSaveImport(file) {
@@ -353,6 +594,11 @@
     window.addEventListener('keydown', (evt) => {
       // Allow Escape to close open modals first
       if (evt.key === 'Escape') {
+        if (els.modesModal && !els.modesModal.classList.contains('hidden')) {
+          els.modesModal.classList.add('hidden');
+          focusCanvas();
+          return;
+        }
         if (els.controlsModal && !els.controlsModal.classList.contains('hidden')) {
           els.controlsModal.classList.add('hidden');
           focusCanvas();
@@ -414,6 +660,23 @@
       document.addEventListener('fullscreenchange', () => {
         scheduleResize();
         focusCanvas();
+      });
+    }
+
+    if (els.btnModes && els.modesModal) {
+      els.btnModes.addEventListener('click', () => {
+        renderModeSwitcher();
+        els.modesModal.classList.remove('hidden');
+      });
+      els.modesClose.addEventListener('click', () => {
+        els.modesModal.classList.add('hidden');
+        focusCanvas();
+      });
+      els.modesModal.addEventListener('click', (e) => {
+        if (e.target === els.modesModal) {
+          els.modesModal.classList.add('hidden');
+          focusCanvas();
+        }
       });
     }
 
@@ -499,10 +762,14 @@
 
     setBootStatus('Downloading CrawlBand WASM engine & CC0 tile pack...', 12);
 
+    const launchArgs = activeSprint
+      ? ['-msdl2', '-S', activeSprint, '-u', 'sprint_' + activeSprint]
+      : ['-msdl2'];
+
     try {
       const mod = await window.createCrawlBandModule({
         canvas: els.canvas,
-        arguments: ['-msdl2'],
+        arguments: launchArgs,
         locateFile(path) {
           return '/wasm/' + path + '?v=' + ASSET_VER;
         },
@@ -578,14 +845,22 @@
     els.stage = document.getElementById('play-stage');
     els.canvas = document.getElementById('canvas');
     els.bootOverlay = document.getElementById('play-boot-overlay');
+    els.bootBadge = document.getElementById('play-boot-badge');
+    els.bootTitle = document.getElementById('play-boot-title');
+    els.bootDesc = document.getElementById('play-boot-desc');
     els.progress = document.getElementById('play-progress');
     els.statusText = document.getElementById('play-status-text');
+    els.modePill = document.getElementById('play-mode-pill');
     els.savePill = document.getElementById('play-save-pill');
     els.exitOverlay = document.getElementById('play-exit-overlay');
     els.exitTitle = document.getElementById('play-exit-title');
     els.exitMsg = document.getElementById('play-exit-msg');
     els.btnExitPlayAgain = document.getElementById('btn-exit-play-again');
     els.btnExitOpenSaves = document.getElementById('btn-exit-open-saves');
+    els.btnModes = document.getElementById('btn-play-modes');
+    els.modesModal = document.getElementById('modes-modal');
+    els.modesClose = document.getElementById('modes-modal-close');
+    els.modeSwitcherGrid = document.getElementById('mode-switcher-grid');
     els.btnTiles = document.getElementById('btn-play-tiles');
     els.tilesLabel = document.getElementById('btn-play-tiles-label');
     els.btnFullscreen = document.getElementById('btn-play-fullscreen');
@@ -602,6 +877,10 @@
     els.mobileNotice = document.getElementById('play-mobile-notice');
     els.btnDismissMobile = document.getElementById('btn-dismiss-mobile');
 
+    activeSprint = readSprintParam();
+    applyActiveModeChrome();
+    renderModeSwitcher();
+    hydrateSprintCatalog();
     initKeyGuards();
     initHudControls();
     bootWasm();

@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.1.1';
+  const ASSET_VER = '1.2.0';
   const ATLAS_PATHS = [
     'assets/tiles/atlas_dngn.png?v=' + ASSET_VER,
     'assets/tiles/atlas_mon.png?v=' + ASSET_VER,
@@ -688,9 +688,46 @@
     });
   }
 
+  async function hydrateSprintsSection() {
+    const cards = document.querySelectorAll('[data-sprint-slug]');
+    if (cards.length === 0) return;
+    try {
+      const res = await fetch('data/sprints.json?v=' + ASSET_VER);
+      if (!res.ok) return;
+      const list = await res.json();
+      if (!Array.isArray(list)) return;
+      const bySlug = new Map();
+      list.forEach((s) => {
+        if (s && s.slug) bySlug.set(s.slug, s);
+      });
+      cards.forEach((card) => {
+        const slug = card.getAttribute('data-sprint-slug');
+        const info = bySlug.get(slug);
+        if (!info) return;
+        const canvas = card.querySelector('canvas[data-sprint-sprite]');
+        if (canvas && info.sprite) {
+          canvas._cbSprite = info.sprite;
+          canvas._cbAscii = { ch: '>', color: info.category === 'Sprint' ? '#f5c542' : '#c084fc' };
+          window.CrawlBandSprites.renderSpriteCanvas(canvas, canvas._cbSprite, canvas._cbAscii);
+        }
+      });
+      window.addEventListener('crawlband:displaymode', () => {
+        cards.forEach((card) => {
+          const canvas = card.querySelector('canvas[data-sprint-sprite]');
+          if (canvas && canvas._cbSprite) {
+            window.CrawlBandSprites.renderSpriteCanvas(canvas, canvas._cbSprite, canvas._cbAscii);
+          }
+        });
+      });
+    } catch (_) {
+      // Graceful static cards remain intact
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initNav();
     hydrateSummaryStats();
+    hydrateSprintsSection();
     initLightbox();
     initHeroDungeon();
   });

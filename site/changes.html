@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://crawlband.org/changes">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.1.1">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.2.0">
 </head>
 <body>
   <header class="site-header">
@@ -78,11 +78,25 @@
           </article>
         </div>
 
+        <!-- Release v1.2.0: Sprints & Micro-Games Edition -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v1.2.0 &mdash; Sprints &amp; Micro-Games Edition (7.3.pipari.5)</h2>
+            <span class="badge badge-gold">Latest Release &bull; 8 New Modes + Moddable Engine</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>8 Handcrafted 15&ndash;35 Minute Sprints &amp; Micro-Games:</strong> Launch instantly in your browser via <a href="play.html"><code>crawlband.org/play?sprint=&lt;slug&gt;</code></a>, the new top-HUD Mode Switcher, the Desktop Birth Menu, or <code>crawlband -S &lt;slug&gt;</code> &mdash; with isolated <code>sprint_&lt;slug&gt;</code> save slots that never overwrite your main campaign!</li>
+            <li><strong>Full Mode Roster:</strong> <em>Crucible of Pits</em> (<code>pits</code>), <em>The Iron Corridor</em> (<code>linesprint</code>), <em>The Crucible Draft</em> (<code>draft</code>, Pick-1-of-3 Draft Pedestals), <em>Pocket Band</em> (<code>pocket</code>, 10-floor compressed Angband tower DL 10&ndash;100), <em>Apex Predator</em> (<code>predator</code>, Monster-Race-only 8&times; XP + Mutagen Shrines), <em>The Four Vaults</em> (<code>vaults</code>, M4 Artifact Set heist), <em>Beam &amp; Bowling</em> (<code>dojo</code>, 10-room CrawlBand tactics dojo), and <em>The Infinite Ziggurat</em> (<code>ziggurat</code>, 12 waves + Endless Mode).</li>
+            <li><strong>Data-Driven Moddable Sprint Engine (<code>src/sprint.c</code>, v7.3.5 saves):</strong> Pure-ASCII <code>lib/edit/sprints/*.txt</code> definitions supporting <code>MAP</code>, <code>WAVES</code>, <code>TOWER</code>, and <code>STAGES</code> modes, backed by Check 8 in <code>scripts/validate_data.py</code> and a full modding guide in <code>docs/SPRINTS.md</code> (100% backward compatible with v7.3.2&ndash;v7.3.4 saves).</li>
+            <li><strong>v1.1.1 Sprite Cleanliness:</strong> Purged all DCSS <code>*_i_*</code> corner inventory overlay badges across Classes, Egos, Items, WASM, and Check 7 (0 badge leaks).</li>
+          </ul>
+        </article>
+
         <!-- Release v1.1.0: Browser WASM & Visual Sprite Polish -->
         <article class="changelog-group">
           <div class="changelog-group-head">
             <h2>v1.1.0 &mdash; Browser Web Edition (WASM) &amp; Visual Sprite Polish</h2>
-            <span class="badge badge-emerald">Latest Release &bull; WebAssembly + Atlas 5</span>
+            <span class="badge badge-emerald">WebAssembly + Atlas 5</span>
           </div>
           <ul class="changelog-list">
             <li><strong>Browser-Playable CrawlBand (<a href="play.html">crawlband.org/play</a>):</strong> Full client-side WebAssembly (Emscripten + Asyncify + SDL2) build of the 5-pane HiDPI workstation with zero server latency, live viewport reflow, instant <kbd>F10</kbd> Tiles &harr; ASCII HUD toggle, and persistent IndexedDB (IDBFS) saves with one-click backup export &amp; import.</li>
@@ -197,7 +211,7 @@
     </div>
   </footer>
 
-  <script src="js/app.js?v=1.1.1" defer></script>
-  <script src="js/easter-eggs.js?v=1.1.1" defer></script>
+  <script src="js/app.js?v=1.2.0" defer></script>
+  <script src="js/easter-eggs.js?v=1.2.0" defer></script>
 </body>
 </html>

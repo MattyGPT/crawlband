@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://crawlband.org/play">
   <meta property="og:image" content="https://crawlband.org/assets/screenshots/crawlband-tiles.png">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.1.1">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.2.0">
 </head>
 <body class="play-page">
   <!-- Compact 44px Top Workstation HUD -->
@@ -21,10 +21,15 @@
         <span class="play-brand-sigil" aria-hidden="true">@</span>
         <span>CrawlBand</span>
       </a>
+      <span class="play-mode-pill" id="play-mode-pill">Standard</span>
       <span class="play-save-pill" id="play-save-pill" role="status">Browser Saves Ready</span>
     </div>
 
     <div class="play-hud-right">
+      <button type="button" class="play-btn" id="btn-play-modes" title="Switch Between Standard CrawlBand and 8 Sprints & Micro-Games">
+        <span>Modes</span>
+        <span class="play-btn-label-hide">/ Sprints</span>
+      </button>
       <button type="button" class="play-btn" id="btn-play-tiles" title="Toggle 32x32 CC0 Tiles and Crisp ASCII (F10)">
         <span>F10</span>
         <span class="play-btn-label-hide" id="btn-play-tiles-label">Tiles / ASCII</span>
@@ -57,9 +62,9 @@
     <!-- Boot & Download Progress Overlay -->
     <div class="play-overlay" id="play-boot-overlay" role="status" aria-live="polite">
       <div class="play-overlay-card">
-        <span class="badge badge-gold">WebAssembly SDL2 Workstation</span>
-        <h1>Booting CrawlBand&hellip;</h1>
-        <p>Downloading the C99 engine and 2,199 CC0 32&times;32 tiles. Saves persist automatically in your browser's IndexedDB storage.</p>
+        <span class="badge badge-gold" id="play-boot-badge">WebAssembly SDL2 Workstation</span>
+        <h1 id="play-boot-title">Booting CrawlBand&hellip;</h1>
+        <p id="play-boot-desc">Downloading the C99 engine and 2,227 CC0 32&times;32 tiles. Saves persist automatically in your browser's IndexedDB storage.</p>
         <progress class="play-progress" id="play-progress" max="100" value="0"></progress>
         <div class="play-status-text" id="play-status-text">Initializing WebAssembly runtime&hellip;</div>
         <div class="play-overlay-tips">
@@ -119,6 +124,24 @@
     </div>
   </div>
 
+  <!-- Mode & Sprint Switcher Modal -->
+  <div class="modal-backdrop hidden" id="modes-modal" role="dialog" aria-modal="true" aria-labelledby="modes-modal-title">
+    <div class="modal-panel modal-panel-wide">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-violet">v1.2.0 Sprints &amp; Micro-Games</span>
+          <h3 id="modes-modal-title">Switch Game Mode or Sprint</h3>
+        </div>
+        <button type="button" class="modal-close" id="modes-modal-close" aria-label="Close modes modal">&times;</button>
+      </div>
+      <p>
+        Every Sprint &amp; Micro-Game runs in its own isolated browser save slot (<code>sprint_&lt;slug&gt;</code>),
+        so switching modes never overwrites your Standard CrawlBand character!
+      </p>
+      <div class="mode-switcher-grid" id="mode-switcher-grid"></div>
+    </div>
+  </div>
+
   <!-- Export / Import Saves Modal -->
   <div class="modal-backdrop hidden" id="saves-modal" role="dialog" aria-modal="true" aria-labelledby="saves-modal-title">
     <div class="modal-panel">
@@ -148,7 +171,7 @@
     </div>
   </div>
 
-  <script src="/wasm/crawlband.js?v=1.1.1" defer></script>
-  <script src="js/play.js?v=1.1.1" defer></script>
+  <script src="/wasm/crawlband.js?v=1.2.0" defer></script>
+  <script src="js/play.js?v=1.2.0" defer></script>
 </body>
 </html>
