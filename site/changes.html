@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What's New &amp; Attribution — CrawlBand</title>
+  <meta name="description" content="Organized CrawlBand change list and source attribution across FroxComposband, CrawlBand SDL2 + DCSS 0.35.0 CC0 tiles, DCSS QoL, BcadrenCrawl/KimchiCrawl inspirations, and Milestone 4 content.">
+  <meta property="og:title" content="CrawlBand Change List &amp; Source Attribution">
+  <meta property="og:description" content="Every major CrawlBand system organized by pillar and credited cleanly to its upstream and clean-room inspirations.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crawlband.org/changes">
+  <link rel="stylesheet" href="css/crawlband.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-sigil" aria-hidden="true">@</span>
+        <span>CrawlBand</span>
+        <span class="brand-version" data-version>v7.3.pipari.4</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="guide.html">How to Play</a>
+        <a href="catalog.html">Catalog</a>
+        <a href="changes.html" class="active">What's New</a>
+        <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="pill-soon">Play in Browser &mdash; Coming in M6</span>
+        <a class="btn btn-primary btn-sm" href="https://github.com/MattyGPT/crawlband/releases" target="_blank" rel="noopener noreferrer">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>What's New in CrawlBand &amp; Source Attribution</h1>
+        <p>
+          Rather than dumping hundreds of raw git hashes, here is every CrawlBand enhancement organized by
+          pillar and credited transparently to its upstream lineage and clean-room roguelike inspirations.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Pillar 1: Inherited Base -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>1. Inherited Base: FroxComposband (v7.3.2)</h2>
+            <span class="badge badge-slate">323 Upstream Commits &bull; Gliktch</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Complete Modern FrogComposband Foundation:</strong> Rebased directly onto Gliktch's FroxComposband rather than older 7.1 snapshots, inheriting 323 bugfixes, balance refinements, crash repairs, and QoL improvements out of the box.</li>
+            <li><strong>Full Maximalist Sandbox Preserved:</strong> All 74 playable races (47 Standard + 27 Monster Races), 52 active classes, 113 body topologies, 7 towns, 43 dungeons, reforging, quests, Cornucopia Bank, and toggleable parody content (default ON) remain intact.</li>
+          </ul>
+        </article>
+
+        <!-- Pillar 2: Desktop Client & Visuals -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>2. HiDPI 5-Pane SDL2 Workstation &amp; 32&times;32 CC0 Tiles</h2>
+            <span class="badge badge-gold">Original CrawlBand + DCSS 0.35.0 CC0</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>5-Pane Desktop Architecture:</strong> Dedicated Map, Monster List, Floor/Objects, Equipment, and Message Log panes with draggable splitters, HiDPI scaling, <kbd>F11</kbd> fullscreen, and <kbd>Ctrl+/-</kbd> / <kbd>Ctrl+Wheel</kbd> live zoom.</li>
+            <li><strong>2,199 Audited CC0 32&times;32 Layered Tiles:</strong> Ingested from Dungeon Crawl Stone Soup <code>0.35.0</code> and strictly audited against <code>TILES_UNDER_UNKNOWN_LICENSE.md</code> (0 excluded files used) across 5 compact RGBA atlases (~1.27 MiB total), mapping 100% of all 1,404 monsters, 536 objects, 188 features, 74 races, and 43 dungeon branch themes.</li>
+            <li><strong>Live Paperdoll, Tactical Overlays &amp; Instant <kbd>F10</kbd>:</strong> Layered paperdoll hero equipment, 2px monster HP bars, status badges, floating GPU hover tooltips, red Wind-Up Beam danger overlays in BOTH Tile and ASCII modes, bundled SIL OFL <code>LiberationMono-Regular.ttf</code>, and instant <kbd>F10</kbd> Tiles &harr; ASCII switching.</li>
+          </ul>
+        </article>
+
+        <!-- Pillar 3: DCSS Anti-Tedium -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>3. Anti-Tedium &amp; Ergonomic Modernizations</h2>
+            <span class="badge badge-cyan">DCSS 0.26&ndash;0.35.0 Clean-Room Inspirations</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Zero Generic Hunger &amp; Single-Step Auto-ID:</strong> Routine food-clock nagging is off by default (with tactical mushrooms &amp; Waybread preserved and <code>classic_hunger</code> toggleable for purists), while gear auto-identifies cleanly on pickup (<code>auto_id_gear</code>).</li>
+            <li><strong>Navigation &amp; Stash Mastery:</strong> True Dijkstra <kbd>^O</kbd> Auto-Explore, <kbd>^F</kbd> Global Stash Search across pack/floor/all town Homes, <kbd>|</kbd> Safe World Fast-Travel Atlas with <code>Hint:</code> and <code>Reward:</code> notes, and <kbd>!</kbd> one-key item ignore/autopick inside item prompts.</li>
+            <li><strong>Streamlined Actions:</strong> <kbd>h</kbd> Unified Evoke across Wands/Staves/Rods, <kbd>K</kbd> Dualswap quick weapon swap, <kbd>P</kbd> level-gated Sustained Utility Buffs, <kbd>R&amp;</kbd> smart status-clearing Rest, and <code>Scroll of Warding</code> / non-destructive item defaults (<code>classic_item_destruction=FALSE</code>, <code>classic_sticky_curses=FALSE</code>).</li>
+            <li><strong>Transparent Math &amp; Learning Tools:</strong> Live <code>equip_sim_diff()</code> Equipment Comparison Deltas (<kbd>Tab</kbd> cycles slots, <code>[LOSES COVERAGE]</code> warnings), Page 1 Resistance % reduction summary, targeting threat previews (<code>HP%</code>, speed delta, <code>Burst~N</code> / <code>LETHAL!</code>), searchable <kbd>~g</kbd> Ego &amp; Flag Glossary, and 10-turn Post-Death Damage Recaps.</li>
+          </ul>
+        </article>
+
+        <!-- Pillar 4: BcadrenCrawl & KimchiCrawl -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>4. Combat Fairness, Gear Tiers &amp; Pet Systems</h2>
+            <span class="badge badge-emerald">BcadrenCrawl &amp; KimchiCrawl Clean-Room Inspirations</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Visual Loot Tier Coloring:</strong> Clear color hierarchy across floor and inventory prompts (Gold Fixed Artifacts, Violet Randarts &amp; Artifact Sets, Cyan Egos) so exciting drops pop instantly.</li>
+            <li><strong>Fair Combat &amp; Two-Handed Love:</strong> Melee retaliation auras capped cleanly at 1&times;/turn, 2-handed weapons compensated for sacrificed off-hand slots, unseen invisible hostile proximity alerts, and zero-penalty modern QoL defaults (no score penalty flags on clarity options).</li>
+            <li><strong>Modernized Pets:</strong> 0-turn tactical pet orders (<kbd>p</kbd>), clean recall, and <code>pet_no_friendly_fire=TRUE</code> by default so companions enhance play instead of creating accidental betrayal chores.</li>
+          </ul>
+        </article>
+
+        <!-- Pillar 5: Milestone 4 Kitchen-Sink Content Pack -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>5. Milestone 4 Kitchen-Sink Content &amp; Tactics Pack</h2>
+            <span class="badge badge-violet">CrawlBand v7.3.pipari.4</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>4 Multi-Piece Artifact Sets (13 Fixed Artifacts, IDs 398&ndash;410):</strong> <em>Golem Mech-Panoply</em> (4pc tank fortress), <em>Archmage's Regalia</em> (3pc caster mastery), <em>Olympian Aegis</em> (3pc skirmisher speed/reflection), and <em>Shadowstalker's Kit</em> (3pc stealth assassin) &mdash; live in <code>equip_sim_diff()</code>, item inspection Set Cards, and Page 1 of <kbd>C</kbd>.</li>
+            <li><strong>9 New Build-Defining Egos:</strong> 6 Branded Caster Wizardstaves (<code>270..275</code>) plus <code>EGO_SHIELD_BUNKER</code> (<code>276</code>, raises emergency granite barricades), <code>EGO_GLOVES_CLAWED</code> (<code>277</code>, applies weapon brands/slays to unarmed martial arts), and <code>EGO_SLING_RICOCHET</code> (<code>278</code>, 40% ricochet to nearby foes).</li>
+            <li><strong>10 New Tactical Monsters (IDs 1395&ndash;1404) &amp; Counterplay:</strong> Telegraphed 1-turn red <strong>Wind-Up Beams</strong> (sidestep to dodge 100%), temporary 6&ndash;10 turn <strong>Slot-Suppression</strong> auras, stackable <strong>Venom Shred</strong> piercing Poison/Acid immunities, heavy <strong>Blunt Knockback-Bowling</strong>, and <strong>Dynamic Elemental Bridges</strong> (freeze water into ice, cool lava into stone!).</li>
+            <li><strong>Birth Guidance &amp; Dungeon Atlas Polish:</strong> Inline <code>[Starter]</code>/<code>[Exotic]</code>/<code>[Challenge]</code>/<code>[Monster]</code> badges with live race/class synergy warnings, plus hand-authored <code>Hint:</code> and <code>Reward:</code> metadata across all 43 dungeons.</li>
+          </ul>
+        </article>
+
+        <!-- Pillar 6: Engineering & Safety -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>6. Engineering, Safety &amp; Release Infrastructure</h2>
+            <span class="badge badge-amber">CMake &bull; ASan/UBSan &bull; CI Matrix</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Crash-Safe Savefiles &amp; Signal Hygiene:</strong> Atomic write-then-rename savefiles, backward-compatible v7.3.4 save loading (loads v7.3.2 &amp; v7.3.3 saves cleanly), and async-signal-safe crash handling.</li>
+            <li><strong>Automated Data &amp; Sanitizer Gates:</strong> CMake Release + Clang ASan/UBSan Debug builds, headless SDL2 &amp; GCU smoke tests, 29,233-token C-table data validator (<code>scripts/validate_data.py</code>), and GitHub Actions release packaging for Linux, Windows, and macOS.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong>CrawlBand</strong> &mdash; Change List &amp; Attribution (<span data-version>v7.3.pipari.4</span>)
+          <div class="entry-sub">Also available in-repo at <code>docs/CHANGELOG.md</code> and <code>docs/WHAT_IS_CRAWLBAND.md</code></div>
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="guide.html">How to Play</a>
+          <a href="catalog.html">Compendium</a>
+          <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <button type="button" class="footer-link-btn" data-open-cornucopia>Cornucopia Bank &amp; Insurance</button>
+          <button type="button" class="frog-emblem" data-frog-emblem title="Apina Island Sigil">[f]</button>
+        </div>
+      </div>
+      <div class="footer-fineprint">
+        <span>GPL-2.0 Engine &bull; CC0-1.0 DCSS 0.35.0 Tiles &bull; SIL OFL 1.1 Liberation Mono</span>
+        <span>Press <kbd>F10</kbd> anywhere for Tiles &harr; ASCII.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+  <script src="js/easter-eggs.js" defer></script>
+</body>
+</html>

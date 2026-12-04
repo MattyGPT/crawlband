@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compendium &amp; Catalog — CrawlBand</title>
+  <meta name="description" content="Auto-generated CrawlBand Compendium covering every weapon, armor, item, 405 artifacts & 4 Multi-Piece Artifact Sets, 169 egos, 1,404 monsters, 43 dungeons, and 74x52 race/class builds with Spoiler Shield.">
+  <meta property="og:title" content="CrawlBand Compendium &amp; Catalog">
+  <meta property="og:description" content="Explore 1,404 monsters, 405 artifacts, 4 Artifact Sets, 43 dungeons, and 74x52 builds with 32x32 CC0 sprites, veteran commentary, and Spoiler Shield.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crawlband.org/catalog">
+  <link rel="stylesheet" href="css/crawlband.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-sigil" aria-hidden="true">@</span>
+        <span>CrawlBand</span>
+        <span class="brand-version" data-version>v7.3.pipari.4</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="guide.html">How to Play</a>
+        <a href="catalog.html" class="active">Catalog</a>
+        <a href="changes.html">What's New</a>
+        <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-display-toggle>Mode: 32x32 Tiles (F10)</button>
+        <a class="btn btn-primary btn-sm" href="https://github.com/MattyGPT/crawlband/releases" target="_blank" rel="noopener noreferrer">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>CrawlBand Compendium &amp; Catalog</h1>
+        <p>
+          Generated directly from CrawlBand's live game tables (<code data-version>v7.3.pipari.4</code>) with
+          100% mapped 32&times;32 CC0 sprites, curated veteran commentary, and a persistent
+          <strong>Spoiler Shield</strong> so new players can browse safely while veterans unlock everything in one click.
+        </p>
+      </div>
+    </section>
+
+    <section class="catalog-shell">
+      <div class="container">
+        <!-- Spoiler Shield Control Bar -->
+        <div class="spoiler-bar" id="spoiler-bar" role="region" aria-label="Spoiler Shield Controls">
+          <div class="spoiler-bar-info">
+            <div class="spoiler-bar-title">
+              <span class="badge badge-emerald" id="spoiler-badge">SAFE MODE</span>
+              <span id="spoiler-status">Spoiler Shield: ON (New-Player Safe)</span>
+            </div>
+            <div class="spoiler-bar-note" id="spoiler-note">
+              Fixed artifacts, uniques, DL 51+ deep monsters, and endgame dungeon guardians are safely masked until clicked or unlocked.
+            </div>
+          </div>
+          <div class="spoiler-bar-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="spoiler-toggle">Reveal All Spoilers</button>
+          </div>
+        </div>
+
+        <!-- 8 Catalog Tabs -->
+        <div class="catalog-tabs" id="catalog-tabs" role="tablist" aria-label="Catalog Categories"></div>
+
+        <!-- Curated Veteran Commentary -->
+        <section class="commentary-box hidden" id="commentary-box" aria-label="Veteran Gameplay Commentary"></section>
+
+        <!-- Featured Multi-Piece Artifact Sets Showcase (Artifacts Tab) -->
+        <section class="sets-showcase hidden" id="sets-showcase" aria-label="Multi-Piece Artifact Sets"></section>
+
+        <!-- Search & Per-Tab Smart Filter Toolbar -->
+        <div class="filter-toolbar" id="filter-toolbar">
+          <div class="filter-top-row">
+            <label for="catalog-search" class="sr-only">Search catalog entries</label>
+            <input
+              type="search"
+              id="catalog-search"
+              class="search-input"
+              placeholder="Search names, flags (RES_CHAOS, BRAND_POIS), traits, hints, or lore..."
+              autocomplete="off"
+            >
+            <div class="filter-pills" id="filter-sort-slot"></div>
+          </div>
+          <div id="filters-dynamic"></div>
+        </div>
+
+        <!-- Live Result Meta -->
+        <div class="catalog-meta-row">
+          <span id="catalog-meta">Loading catalog...</span>
+          <span>Click any entry for full inspection &bull; Press <kbd>F10</kbd> for Tiles &harr; ASCII</span>
+        </div>
+
+        <!-- Catalog Cards Grid -->
+        <div class="catalog-grid" id="catalog-grid">
+          <div class="empty-state">Loading CrawlBand Compendium...</div>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="pagination" id="catalog-pagination" aria-label="Catalog pagination"></nav>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rich Detail Modal -->
+  <div class="modal-backdrop hidden" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="detail-modal-title">Entry Details</h3>
+        <button type="button" class="modal-close" id="detail-modal-close" aria-label="Close detail modal">&times;</button>
+      </div>
+      <div id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong>CrawlBand Compendium</strong> &mdash; Auto-generated from live repo data (<span data-version>v7.3.pipari.4</span>)
+          <div class="entry-sub">Sprites: DCSS 0.35.0 CC0-1.0 &bull; Engine: GPL-2.0</div>
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="guide.html">How to Play</a>
+          <a href="changes.html">Changelog</a>
+          <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <button type="button" class="footer-link-btn" data-open-cornucopia>Cornucopia Bank &amp; Insurance</button>
+          <button type="button" class="frog-emblem" data-frog-emblem title="Apina Island Sigil">[f]</button>
+        </div>
+      </div>
+      <div class="footer-fineprint">
+        <span>Spoiler Shield preference is stored locally in your browser.</span>
+        <span>Press <kbd>F10</kbd> anytime to preview ASCII glyphs.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+  <script src="js/catalog.js" defer></script>
+  <script src="js/easter-eggs.js" defer></script>
+</body>
+</html>

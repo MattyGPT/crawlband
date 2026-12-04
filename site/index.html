@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrawlBand — Maximalist Angband Sandbox, Modern DCSS Ergonomics</title>
+  <meta name="description" content="CrawlBand unites FrogComposband's 74-race, 52-class, 43-dungeon sandbox with modern DCSS anti-tedium ergonomics and a HiDPI 5-pane SDL2 desktop client with 32x32 CC0 layered tiles.">
+  <meta property="og:title" content="CrawlBand — Modern Kitchen-Sink Roguelike">
+  <meta property="og:description" content="74 Races, 52 Classes, 43 Dungeons, 1,404 Monsters, 405 Artifacts, 2,199 CC0 32x32 Tiles — zero hunger tedium, instant F10 ASCII toggle, and live combat math.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crawlband.org/">
+  <meta property="og:image" content="https://crawlband.org/assets/screenshots/crawlband-tiles.png">
+  <link rel="stylesheet" href="css/crawlband.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-sigil" aria-hidden="true">@</span>
+        <span>CrawlBand</span>
+        <span class="brand-version" data-version>v7.3.pipari.4</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Home</a>
+        <a href="guide.html">How to Play</a>
+        <a href="catalog.html">Catalog</a>
+        <a href="changes.html">What's New</a>
+        <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="pill-soon" title="Emscripten WebAssembly browser client planned for Milestone 6">Play in Browser &mdash; Coming in M6</span>
+        <a class="btn btn-primary btn-sm" href="https://github.com/MattyGPT/crawlband/releases" target="_blank" rel="noopener noreferrer">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Live Interactive Mini-Dungeon -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">FrogComposband Sandbox &times; DCSS Ergonomics &times; HiDPI SDL2</div>
+          <h1>Maximalist Roguelike Depth, <span class="accent-gold">Zero Tedium</span>.</h1>
+          <p class="hero-lead">
+            <strong>CrawlBand</strong> pairs the wild, kitchen-sink buildcraft of FrogComposband &amp; FroxComposband
+            (74 races including 27 monster races, 52 classes, 7 towns, 43 dungeons) with modern
+            Dungeon Crawl Stone Soup ergonomics, transparent combat math, and a native 5-pane
+            HiDPI SDL2 client with 2,199 audited CC0 32&times;32 layered tiles.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="https://github.com/MattyGPT/crawlband/releases" target="_blank" rel="noopener noreferrer">Download CrawlBand</a>
+            <a class="btn btn-secondary" href="catalog.html">Explore the Compendium</a>
+            <a class="btn btn-ghost" href="guide.html">First 30 Minutes Guide</a>
+          </div>
+          <div class="hero-meta">
+            <span>Linux &bull; Windows &bull; macOS</span>
+            <span>Press <kbd>F10</kbd> anywhere for Tiles &harr; ASCII</span>
+            <span>100% Open Source &amp; CC0 Tiles</span>
+          </div>
+        </div>
+
+        <div class="dungeon-stage" aria-label="Interactive CrawlBand Dungeon Preview">
+          <div class="dungeon-stage-bar">
+            <div class="dungeon-stage-title">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Live Preview &mdash; DL 42 Tactical Encounter</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-display-toggle>Mode: 32x32 Tiles (F10)</button>
+          </div>
+          <div class="dungeon-canvas-wrap">
+            <canvas id="hero-dungeon-canvas" width="520" height="360" aria-label="Interactive mini-dungeon showing paperdoll hero, Wind-Up Beam telegraph, Venom-Shred Basilisk, Ancient Lich, and Golem Core-Plate"></canvas>
+            <div class="hero-tooltip hidden" id="hero-tooltip" role="status">
+              <div class="hero-tooltip-head">
+                <span id="hero-tooltip-title"></span>
+                <span class="badge badge-gold" id="hero-tooltip-tag"></span>
+              </div>
+              <pre class="hero-tooltip-body" id="hero-tooltip-body"></pre>
+            </div>
+          </div>
+          <div class="dungeon-stage-footer">
+            <span id="hero-dungeon-log">Hover any tile for CrawlBand hover tooltips. Click a safe floor tile to sidestep the red Wind-Up Beam!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auto-Populated Live Stats Strip (hydrated from data/summary.json) -->
+    <section class="stats-strip" aria-label="Live Content Counts">
+      <div class="container stats-grid">
+        <a class="stat-tile" href="catalog.html#builds">
+          <span class="stat-value" data-stat="races">74</span>
+          <span class="stat-label">Playable Races</span>
+        </a>
+        <a class="stat-tile" href="catalog.html#builds">
+          <span class="stat-value" data-stat="classes">52</span>
+          <span class="stat-label">Classes</span>
+        </a>
+        <a class="stat-tile" href="catalog.html#dungeons">
+          <span class="stat-value" data-stat="dungeons">43</span>
+          <span class="stat-label">Dungeons</span>
+        </a>
+        <a class="stat-tile" href="catalog.html#monsters">
+          <span class="stat-value" data-stat="monsters">1,404</span>
+          <span class="stat-label">Bestiary Foes</span>
+        </a>
+        <a class="stat-tile" href="catalog.html#artifacts">
+          <span class="stat-value" data-stat="artifacts">405</span>
+          <span class="stat-label">Fixed Artifacts</span>
+        </a>
+        <a class="stat-tile" href="catalog.html#weapons">
+          <span class="stat-value" data-stat="tiles">2,199</span>
+          <span class="stat-label">CC0 32&times;32 Tiles</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Core Pillars -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Built for Joyful, High-Information Crawling</h2>
+            <p>Every change removes pure bookkeeping while preserving (and expanding) the wildest buildcraft sandbox in the Angband family.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="changes.html">Read Full Change List</a>
+        </div>
+
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-gold">Desktop Client</span></div>
+            <h3>5-Pane HiDPI SDL2 + 32&times;32 CC0 Tiles</h3>
+            <p>
+              Resizable 5-pane layout (Map, Monsters, Floor/Equip, Messages) with crisp bundled Liberation Mono font,
+              live layered paperdoll heroes, 2px monster HP bars, floating GPU hover tooltips, and instant <kbd>F10</kbd> Tiles &harr; ASCII switching.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-cyan">Anti-Tedium QoL</span></div>
+            <h3>DCSS-Grade Ergonomics</h3>
+            <p>
+              True Dijkstra <kbd>^O</kbd> Auto-Explore, <kbd>^F</kbd> Global Stash Search across every town home,
+              <kbd>|</kbd> World Fast-Travel Atlas, <kbd>h</kbd> Unified Evoke, <kbd>!</kbd> one-key item ignore,
+              zero generic hunger, and auto-ID gear on pickup.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-emerald">Transparent Math</span></div>
+            <h3>Live Gear Diff &amp; Resistance %</h3>
+            <p>
+              Inspecting any item runs a live character simulation (<kbd>Tab</kbd> cycles slots) showing exact
+              AC, Speed, HP, Damage, and <strong class="accent-gold">[LOSES COVERAGE]</strong> warnings &mdash; plus
+              Page 1 Resistance % reduction and full Post-Death Damage Recaps.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-violet">Kitchen-Sink Pack</span></div>
+            <h3>Artifact Sets &amp; Tactical Egos</h3>
+            <p>
+              Hunt 4 Multi-Piece Artifact Sets (Golem Mech-Panoply, Archmage's Regalia, Olympian Aegis, Shadowstalker's Kit),
+              6 Branded Caster Wizardstaves, Bunker Barricade Shields, Clawed Monk Gauntlets, and Ricochet Slings.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-crimson">Tactical Combat</span></div>
+            <h3>Telegraphed Beams &amp; Dynamic Terrain</h3>
+            <p>
+              Sidestep 1-turn red Wind-Up Beams, counter temporary Slot-Suppression auras, shred Poison/Acid immunities
+              with Venom Shred, bowl enemies with heavy blunt kills, and freeze water or cool lava into walkable bridges.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-amber">Modern Foundations</span></div>
+            <h3>Atomic Saves &amp; Clean Verification</h3>
+            <p>
+              Rebased on FroxComposband's 323 bugfix commits with atomic crash-safe savefiles, backward-compatible
+              v7.3.4 saves, async-signal safety, ASan/UBSan CI checks, and classic toggleable options for purists.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authentic Screenshots Showcase -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>See the 5-Pane Desktop Workstation</h2>
+            <p>Click any screenshot to inspect full-resolution detail &mdash; toggle between 32&times;32 CC0 Tiles and Crisp ASCII at any moment with <kbd>F10</kbd>.</p>
+          </div>
+        </div>
+
+        <div class="screenshot-grid">
+          <button
+            type="button"
+            class="screenshot-card"
+            data-lightbox-src="assets/screenshots/crawlband-tiles.png"
+            data-lightbox-title="5-Pane HiDPI SDL2 Workstation — 32x32 CC0 Tile Mode"
+            data-lightbox-caption="Branch dungeon floors & walls, layered paperdoll hero, 2px monster HP bars & status badges, pulsing red Wind-Up Beam telegraph, floating GPU hover tooltip, and live side/bottom panes."
+          >
+            <div class="screenshot-frame">
+              <img src="assets/screenshots/crawlband-tiles.png" alt="CrawlBand 5-pane HiDPI SDL2 workstation in 32x32 DCSS CC0 tile mode" loading="lazy">
+            </div>
+            <div class="screenshot-caption">
+              <strong>32&times;32 CC0 Layered Tile Mode</strong>
+              <span>Paperdoll hero, red Wind-Up Beam telegraph, hover tooltips &amp; 5-pane HUD.</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="screenshot-card"
+            data-lightbox-src="assets/screenshots/crawlband-ascii.png"
+            data-lightbox-title="5-Pane HiDPI SDL2 Workstation — Crisp ASCII Mode (F10)"
+            data-lightbox-caption="Exact same encounter toggled instantaneously to HiDPI ASCII with bundled Liberation Mono font, 32-color palette, and full Wind-Up Beam red danger overlay."
+          >
+            <div class="screenshot-frame">
+              <img src="assets/screenshots/crawlband-ascii.png" alt="CrawlBand 5-pane workstation toggled to crisp HiDPI ASCII mode via F10" loading="lazy">
+            </div>
+            <div class="screenshot-caption">
+              <strong>Instant Crisp ASCII Mode (<kbd>F10</kbd>)</strong>
+              <span>Bundled OFL Liberation Mono rendering with zero compromise for veterans.</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="screenshot-card"
+            data-lightbox-src="assets/screenshots/crawlband-gear-diff.png"
+            data-lightbox-title="Simulated Equipment Comparison Delta & Artifact Set Card"
+            data-lightbox-caption="Live character-stat diff (AC, Speed, HP, Blows, Resists, [LOSES COVERAGE]) alongside Multi-Piece Artifact Set tracking for Golem Mech-Panoply."
+          >
+            <div class="screenshot-frame">
+              <img src="assets/screenshots/crawlband-gear-diff.png" alt="CrawlBand simulated equipment comparison delta and Golem Mech-Panoply Artifact Set card" loading="lazy">
+            </div>
+            <div class="screenshot-caption">
+              <strong>Gear Comparison Diff &amp; Set Cards</strong>
+              <span>Zero-guesswork slot swaps with [LOSES COVERAGE] warnings and Artifact Set progress.</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Respectful Lineage Timeline -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Standing on the Shoulders of Giants</h2>
+            <p>CrawlBand honors over three decades of open-source roguelike craftsmanship with transparent provenance and licensing.</p>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="changes.html">Full Attribution &amp; Licenses</a>
+        </div>
+
+        <div class="lineage-track">
+          <div class="lineage-node">
+            <span class="lineage-era">1990s &ndash; 2000s</span>
+            <h4>Angband &rarr; Hengband</h4>
+            <p>Moria, Angband, ZAngband, and Hengband built the core wilderness, realms, and deep tactical engine.</p>
+          </div>
+          <div class="lineage-node">
+            <span class="lineage-era">2010s</span>
+            <h4>PosChengband &rarr; Composband</h4>
+            <p>Chris Robertson and Gwarl pioneered monster races, custom body slots, and maximalist class variety.</p>
+          </div>
+          <div class="lineage-node">
+            <span class="lineage-era">FrogComposband</span>
+            <h4>sulkasormi</h4>
+            <p>Polished the 7-town, 43-dungeon world, quests, reforging, and beloved humor (parody toggle preserved!).</p>
+          </div>
+          <div class="lineage-node">
+            <span class="lineage-era">FroxComposband</span>
+            <h4>Gliktch (323 Commits)</h4>
+            <p>Modern bugfix, balance, and QoL foundation that CrawlBand rebases cleanly upon.</p>
+          </div>
+          <div class="lineage-node lineage-current">
+            <span class="lineage-era">Today &mdash; v7.3.pipari.4</span>
+            <h4>CrawlBand</h4>
+            <p>Native HiDPI SDL2 + audited DCSS 0.35.0 CC0 tiles + BcadrenCrawl/KimchiCrawl clean-room inspirations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Build Quickstart -->
+    <section class="section section-alt">
+      <div class="container card-grid-2">
+        <div class="card">
+          <div class="card-tag"><span class="badge badge-gold">Prebuilt Releases</span></div>
+          <h3>Ready-to-Play Desktop Packages</h3>
+          <p>
+            Grab portable binaries for <strong>Linux (x86_64)</strong>, <strong>Windows (x64 SDL2 zip)</strong>,
+            and <strong>macOS (arm64 CrawlBand.app)</strong> directly from GitHub Releases &mdash; bundled with
+            all 2,199 CC0 32&times;32 tiles and the OFL Liberation Mono font.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="https://github.com/MattyGPT/crawlband/releases" target="_blank" rel="noopener noreferrer">Open GitHub Releases</a>
+            <a class="btn btn-secondary" href="guide.html">Read First 30 Minutes</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-tag"><span class="badge badge-cyan">Build From Source</span></div>
+          <h3>CMake Quickstart (Linux / macOS / MSYS2)</h3>
+          <p>Requires CMake, a C99 compiler, SDL2, SDL2_ttf, libpng, and optional ncurses for terminal mode (<kbd>-mgcu</kbd>).</p>
+          <pre class="code-block"><span class="code-comment"># Clone &amp; build the HiDPI SDL2 + GCU binary</span>
+git clone https://github.com/MattyGPT/crawlband.git
+cd crawlband
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+./build/crawlband -msdl2</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Screenshot Lightbox Modal -->
+  <div class="modal-backdrop hidden" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="modal-panel modal-panel-wide">
+      <div class="modal-header">
+        <h3 id="lightbox-title">Screenshot</h3>
+        <button type="button" class="modal-close" id="lightbox-close" aria-label="Close lightbox">&times;</button>
+      </div>
+      <img class="lightbox-img" id="lightbox-img" src="" alt="CrawlBand full resolution screenshot">
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong>CrawlBand</strong> &mdash; Open-Source Kitchen-Sink Roguelike (<span data-version>v7.3.pipari.4</span>)
+          <div class="entry-sub">GPL-2.0 Engine &bull; CC0-1.0 DCSS 0.35.0 Tiles &bull; SIL OFL 1.1 Liberation Mono</div>
+        </div>
+        <div class="footer-links">
+          <a href="catalog.html">Compendium</a>
+          <a href="guide.html">How to Play</a>
+          <a href="changes.html">Changelog</a>
+          <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <button type="button" class="footer-link-btn" data-open-cornucopia>Cornucopia Bank &amp; Insurance</button>
+          <button type="button" class="frog-emblem" data-frog-emblem title="Apina Island Sigil">[f]</button>
+        </div>
+      </div>
+      <div class="footer-fineprint">
+        <span>Press <kbd>F10</kbd> anywhere on crawlband.org to toggle 32&times;32 Tiles &harr; Classic ASCII.</span>
+        <span>Built for keyboard-first speed and modern desktop clarity.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+  <script src="js/easter-eggs.js" defer></script>
+</body>
+</html>

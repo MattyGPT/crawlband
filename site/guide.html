@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Play — CrawlBand First 30 Minutes Guide</title>
+  <meta name="description" content="Master CrawlBand in 30 minutes: 5-pane HiDPI SDL2 controls, starter builds, essential CrawlBand commands, gear comparison diffs, and survival fundamentals.">
+  <meta property="og:title" content="How to Play CrawlBand — First 30 Minutes Guide">
+  <meta property="og:description" content="Everything you need to start conquering CrawlBand's 43 dungeons: workstation shortcuts, keybindings, starter builds, and tactical survival.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crawlband.org/guide">
+  <link rel="stylesheet" href="css/crawlband.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-sigil" aria-hidden="true">@</span>
+        <span>CrawlBand</span>
+        <span class="brand-version" data-version>v7.3.pipari.4</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="guide.html" class="active">How to Play</a>
+        <a href="catalog.html">Catalog</a>
+        <a href="changes.html">What's New</a>
+        <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="pill-soon">Play in Browser &mdash; Coming in M6</span>
+        <a class="btn btn-primary btn-sm" href="https://github.com/MattyGPT/crawlband/releases" target="_blank" rel="noopener noreferrer">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>How to Play CrawlBand</h1>
+        <p>
+          Your modern first-30-minutes field manual &mdash; from launching the 5-pane HiDPI SDL2 desktop client
+          to reading Gear Comparison Deltas, dodging telegraphed Wind-Up Beams, and conquering your first dungeons.
+        </p>
+      </div>
+    </section>
+
+    <!-- 1. Workstation Controls -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>1. Mastering the 5-Pane Desktop Workstation</h2>
+            <p>Launch with <code>./build/crawlband -msdl2</code> (or double-click your desktop release bundle). Classic terminal play is always available via <code>-mgcu</code>.</p>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-gold">Instant Display Switch</span></div>
+            <h3><kbd>F10</kbd> Tiles &harr; Crisp ASCII</h3>
+            <p>
+              Flip instantaneously between CrawlBand's 32&times;32 DCSS 0.35.0 CC0 layered tile renderer and crisp HiDPI
+              Liberation Mono ASCII. Press <kbd>F11</kbd> for fullscreen and <kbd>Ctrl</kbd>+<kbd>+</kbd>/<kbd>-</kbd> or <kbd>Ctrl+Wheel</kbd> to zoom.
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-cyan">Draggable Panes</span></div>
+            <h3>Zero-Overlap 5-Pane Layout</h3>
+            <p>
+              Your dungeon map sits center-left while live <strong>Monster List</strong>, <strong>Floor/Object List</strong>,
+              <strong>Equipment</strong>, and <strong>Message Log</strong> panes surround it. Drag pane splitters anytime; layouts persist cleanly.
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-emerald">Smart Mouse Support</span></div>
+            <h3>Hover Tooltips &amp; Click Travel</h3>
+            <p>
+              Hover any cell to see live HP%, Speed delta, estimated max burst vs. your resistances, or Wind-Up Beam warnings.
+              <strong>Left-click</strong> to travel; <strong>Right-click</strong> to inspect monsters or gear.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Choosing Your First Character -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>2. Picking a Build (74 Races &times; 52 Classes)</h2>
+            <p>CrawlBand tags every race and class at birth with color-coded badges and live synergy warnings so you never step into a trap build by accident.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="catalog.html#builds">Browse All 74 Races &amp; 52 Classes</a>
+        </div>
+
+        <div class="card-grid-2">
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-emerald">[Starter] First Run</span></div>
+            <h3>Recommended Starter Builds</h3>
+            <p>
+              Press <kbd>b</kbd> on the birth screen for <strong>Beginner Mode</strong> (defaults to a sturdy
+              <strong>Dwarf Warrior</strong> keeping the full 7-town, 43-dungeon wilderness intact!). Other smooth first runs:
+              <strong>High-Elf Paladin</strong> (Crusade buffs + tanky melee), <strong>Barbarian Berserker</strong>, or
+              <strong>Dunadan Ranger</strong> (bows + Nature utility).
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-violet">[Monster] / [Exotic] Second Runs</span></div>
+            <h3>When You Want Pure Kitchen-Sink Chaos</h3>
+            <p>
+              Try a <strong>Dragon</strong> (evolve through Wyrm forms, breathe elements, wear 6 rings!),
+              <strong>Possessor</strong> (inhabit defeated monsters' corpses and inherit their spells &amp; body slots!),
+              <strong>Beholder</strong> (floating ring-slinging eye-ray terror), or <strong>Demigod Warlock</strong>.
+            </p>
+          </article>
+        </div>
+
+        <div class="callout callout-info">
+          <strong>Birth Badges at a Glance</strong>
+          <span class="badge badge-emerald">[Starter]</span> Forgiving early game &bull;
+          <span class="badge badge-amber">[Exotic]</span> Unique mechanics or unusual slots &bull;
+          <span class="badge badge-crimson">[Challenge]</span> Fragile or strict ruleset &bull;
+          <span class="badge badge-violet">[Monster]</span> Non-humanoid evolutionary body topology
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Essential Commands Cheat Sheet -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>3. Essential CrawlBand Command Cheat Sheet</h2>
+            <p>Verified against CrawlBand's live Original &amp; Roguelike keymaps &mdash; every command is single-key or one-chord fast.</p>
+          </div>
+        </div>
+
+        <table class="key-table">
+          <thead>
+            <tr>
+              <th>Original</th>
+              <th>Roguelike</th>
+              <th>Action</th>
+              <th>Why You Will Love It</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>^O</kbd></td>
+              <td><kbd>^O</kbd></td>
+              <td><strong>Auto-Explore</strong></td>
+              <td>True Dijkstra exploration that sweeps unseen tiles, auto-collects desired loot, and halts cleanly on hostiles or lethal warnings.</td>
+            </tr>
+            <tr>
+              <td><kbd>^F</kbd></td>
+              <td><kbd>^F</kbd></td>
+              <td><strong>Global Stash Search</strong></td>
+              <td>Category-first live search across your pack, equipment, floor, and every town Home &amp; Museum simultaneously.</td>
+            </tr>
+            <tr>
+              <td><kbd>|</kbd> or <kbd>X</kbd></td>
+              <td><kbd>|</kbd></td>
+              <td><strong>World Fast-Travel Atlas</strong></td>
+              <td>Instant safe travel between discovered towns &amp; dungeons, complete with dungeon <code>Hint:</code> and <code>Reward:</code> notes.</td>
+            </tr>
+            <tr>
+              <td><kbd>h</kbd> or <kbd>x</kbd></td>
+              <td><kbd>h</kbd></td>
+              <td><strong>Unified Evoke Device</strong></td>
+              <td>Triggers Wands, Staves, and Rods from one clean picker &mdash; no memorizing separate <code>a</code>/<code>u</code>/<code>z</code> keys.</td>
+            </tr>
+            <tr>
+              <td><kbd>K</kbd></td>
+              <td><kbd>K</kbd></td>
+              <td><strong>Dualswap Quick-Swap</strong></td>
+              <td>Instantly swaps your main weapon/launcher with your backup weapon in 1 keypress (guards cursed gear safely).</td>
+            </tr>
+            <tr>
+              <td><kbd>P</kbd></td>
+              <td><kbd>P</kbd></td>
+              <td><strong>Sustained Utility Buffs</strong></td>
+              <td>Toggle level-gated utility stances (L5&ndash;L25) with zero recasting spam when you just want smooth exploration.</td>
+            </tr>
+            <tr>
+              <td><kbd>!</kbd> (in item list)</td>
+              <td><kbd>!</kbd> (in item list)</td>
+              <td><strong>One-Key Ignore / Autopick</strong></td>
+              <td>Inside any inventory/floor prompt, tap <kbd>!</kbd> to add an instant auto-ignore or autopick rule for that item type.</td>
+            </tr>
+            <tr>
+              <td><kbd>R</kbd> then <kbd>&amp;</kbd></td>
+              <td><kbd>R</kbd> then <kbd>&amp;</kbd></td>
+              <td><strong>Smart Rest</strong></td>
+              <td>Rests until HP, SP, temporary debuffs, AND Slot-Suppression clear cleanly.</td>
+            </tr>
+            <tr>
+              <td><kbd>p</kbd></td>
+              <td><kbd>p</kbd></td>
+              <td><strong>0-Turn Pet Orders</strong></td>
+              <td>Command, recall, and tune pets with zero friendly-fire player AoE (by default) and 0-turn tactical orders.</td>
+            </tr>
+            <tr>
+              <td><kbd>C</kbd> / <kbd>~g</kbd></td>
+              <td><kbd>C</kbd> / <kbd>~g</kbd></td>
+              <td><strong>Character Sheet &amp; Ego Glossary</strong></td>
+              <td>Page 1 of <kbd>C</kbd> shows Resistance % damage reduction &amp; Active Artifact Sets; <kbd>~g</kbd> searches every ego and flag in-game.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Survival Fundamentals -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>4. Survival Fundamentals &amp; Tactical Reading</h2>
+            <p>CrawlBand surfaces the numbers that keep you alive &mdash; learn these four cues and your win rate skyrockets.</p>
+          </div>
+        </div>
+
+        <div class="card-grid-2">
+          <article class="card">
+            <h3>1. Trust the Gear Comparison Diff (<kbd>Tab</kbd>)</h3>
+            <p>
+              Inspecting any piece of gear automatically runs <code>equip_sim_diff()</code> and shows exact deltas for
+              AC, Speed, HP, Blows, and Resistances. Press <kbd>Tab</kbd> (or <kbd>c</kbd>) to cycle rings/weapons,
+              and watch for bright red <strong>[LOSES COVERAGE]</strong> alerts before unequipping vital Poison, Blindness, or Confusion resistance.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>2. Sidestep Red Wind-Up Beams</h3>
+            <p>
+              CrawlBand's tactical monsters charge devastating 1-turn Wind-Up Beams highlighted as red danger squares in
+              BOTH Tile Mode and ASCII. Stepping perpendicular out of the red ray dodges 100% of the damage!
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>3. Know Your Resistance % &amp; Speed</h3>
+            <p>
+              Check Page 1 of <kbd>C</kbd> before entering deeper dungeons. One source of elemental resist cuts damage by ~67%
+              (two stacked sources ~89%), and a single <code>+10</code> Speed edge doubles your turns against a +0 foe.
+              Read each dungeon's <code>Hint:</code> in the <kbd>|</kbd> World Atlas before diving!
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>4. Read Your Post-Death Damage Recap</h3>
+            <p>
+              If you fall, CrawlBand prints the exact last 10 turns of incoming damage spikes, dispels, and status hits so
+              every death teaches a concrete lesson instead of mystery-splat frustration.
+            </p>
+          </article>
+        </div>
+
+        <div class="callout callout-danger">
+          <strong>Your First 30-Minute Route</strong>
+          1. Start in Outpost &rarr; buy Phase Door scrolls &amp; basic healing &rarr; clear the starter quest &rarr;
+          2. Dive into <strong>Stronghold</strong> or <strong>Icky Cave</strong> using <kbd>^O</kbd> Auto-Explore &rarr;
+          3. Press <kbd>|</kbd> whenever you want to hop safely to Anambar, Telmora, or Morivant for shops &amp; quests &rarr;
+          4. Keep an eye out for purple-bordered <strong>Artifact Set</strong> pieces and Branded Wizardstaves!
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong>CrawlBand</strong> &mdash; Modern First 30 Minutes Guide (<span data-version>v7.3.pipari.4</span>)
+          <div class="entry-sub">Also available in-repo at <code>docs/TUTORIAL.md</code> and in-game via <kbd>?</kbd></div>
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="catalog.html">Compendium</a>
+          <a href="changes.html">Changelog</a>
+          <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <button type="button" class="footer-link-btn" data-open-cornucopia>Cornucopia Bank &amp; Insurance</button>
+          <button type="button" class="frog-emblem" data-frog-emblem title="Apina Island Sigil">[f]</button>
+        </div>
+      </div>
+      <div class="footer-fineprint">
+        <span>Need full stats on a dungeon or monster? Check the <a href="catalog.html">Spoiler-Shielded Compendium</a>.</span>
+        <span>Press <kbd>F10</kbd> anywhere for Tiles &harr; ASCII.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+  <script src="js/easter-eggs.js" defer></script>
+</body>
+</html>
