@@ -1,8 +1,28 @@
 # CrawlBand Change List & Source Attribution
 
-**Engine Version:** `7.3.pipari.4` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
+**Release:** **`v1.1.0`** · **Engine Version:** `7.3.pipari.4` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
 
 This document organizes every major change in CrawlBand by **category and source attribution** rather than raw commit spam, so both FrogComposband veterans and newcomers can see exactly what changed and why.
+
+---
+
+## What's New in `v1.1.0` — Browser Web Edition (WASM) & Visual Sprite Polish
+
+- **Play CrawlBand in Any Browser (`https://crawlband.org/play`)**:
+  - Full client-side **WebAssembly (Emscripten + Asyncify + SDL2)** build of the exact 5-pane HiDPI workstation with zero server latency, strict CSP (`'wasm-unsafe-eval'`, no COOP/COEP required), instant `F10` Tiles ↔ ASCII HUD toggle, live viewport reflow, and **persistent IndexedDB (IDBFS) saves** with one-click backup downloads/imports.
+  - Automated `build-wasm` CI job (`scripts/build_wasm.sh`) keeping all 3 bundle files (`crawlband.js`, `crawlband.wasm`, `crawlband.data`) comfortably under Cloudflare's 25 MiB per-file cap.
+- **Tier 1 Visual Audit & 250 Verified CC0 Sprite Remaps**:
+  - Fixed major visual bugs across monsters, player races, items, and terrain: **Beholder / Hydra / Death-Sword / Mimic** monster-race base tiles, **`player/race_shadow`** mapping, all **50 `item/amulet_amethyst` fallback leaks**, mismatched monster hijacks, and terrain `TRAP_TRAPDOOR` / `MIRROR` / `INVIS` features, plus sharper variety across Mushrooms, Potions, Scrolls, Spellbooks, Dragon Scale Mails, Pantheon Deities, and all 43 dungeon branch themes.
+- **Tier 2 Custom Art Pack — 28 Bespoke DCSS-Matched 32×32 CC0 Sprites (`atlas_custom.png`)**:
+  - Original **CC0 1.0** pixel-art sprites crafted to match DCSS `0.35.0`'s 1px dark outlines, top-left lighting, and fantasy palette (`lib/xtra/dcss32/custom/`), packed into **Atlas 5 (`atlas_custom.png`)** with dedicated **`A:<art_id>`** artifact-specific overrides for CrawlBand's signature fixed artifacts and Multi-Piece Artifact Sets.
+- **In-Game SDL2 Layered Tile Engine Fixes (`src/sdl2-tiles.{h,c}`, `src/ui-tile-query.c`)**:
+  - Added **Atlas 5 (`atlas_custom.png`)** support and **`A:<art_id>`** artifact tile lookups ahead of `(tval, sval)` base kinds.
+  - Skipped humanoid paperdoll armor/weapon/cloak overlays on non-humanoid `mon/*` and custom monster-race base sprites so Dragons, Beholders, and Hydras look crisp instead of wearing floating human armor.
+  - Fixed player **cloak Z-order** (drawn *behind* the base body), added **branch floor underlays** behind transparent doors/trees/shops/mirrors/glyphs, and fixed the `"item/gold"` fallback key (`"item/gold_01"`).
+- **Full `crawlband.org/catalog` Visual Parity**:
+  - Synced `atlas_custom.png` and `A:<art_id>` artifact art into the live web Compendium, and added tailored 32×32 sprites to all **52 Class** cards and **169 Ego** cards (100% visual coverage across every catalog tab).
+- **Seamless Omarchy / Arch Linux Packaging**:
+  - One-line no-`sudo` installer (`curl -fsSL https://crawlband.org/install.sh | sh`) registering the `Super + Space` launcher icon, native Arch `.pkg.tar.zst` release packages, and `crawlband-bin` AUR packaging templates.
 
 ---
 

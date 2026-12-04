@@ -6,7 +6,7 @@ Ready-to-post announcement copy for **`r/roguelikes`**, **Angband forums (`angba
 
 ## Headline Options
 
-1. **CrawlBand (`v7.3.pipari.4`) — FrogComposband's 74-race, 43-dungeon kitchen-sink sandbox meets DCSS 0.35.0 anti-tedium ergonomics & a native HiDPI SDL2 + 32×32 CC0 tiles desktop client** *(Best for `r/roguelikes`)*
+1. **CrawlBand (`v1.1.0`) — FrogComposband's 74-race, 43-dungeon kitchen-sink sandbox meets DCSS 0.35.0 anti-tedium ergonomics, a native HiDPI SDL2 + 32×32 CC0 tiles client, and instant browser play at `crawlband.org/play`** *(Best for `r/roguelikes`)*
 2. **Introducing CrawlBand: FroxComposband modernized with HiDPI 5-pane SDL2, 2,199 CC0 32×32 tiles, Auto-Explore, Stash Search, Artifact Sets & telegraphed Wind-Up Beams** *(Best for Angband/variant forums)*
 3. **What if FrogComposband had DCSS 0.35's UX, 32×32 CC0 tiles, and zero busywork — without cutting a single monster race? Meet CrawlBand (`crawlband.org`)** *(Punchy discussion starter)*
 
@@ -14,10 +14,11 @@ Ready-to-post announcement copy for **`r/roguelikes`**, **Angband forums (`angba
 
 ## Ready-to-Post Body
 
-Hey folks! I'm excited to share **CrawlBand (`v7.3.pipari.4`)** — an open-source desktop-first roguelike uniting **FrogComposband's maximalist sandbox** with **Dungeon Crawl Stone Soup (0.35.0)-inspired anti-tedium ergonomics** and a native **HiDPI 5-pane SDL2 client + 2,199 audited CC0 32×32 tiles**.
+Hey folks! I'm excited to share **CrawlBand (`v1.1.0` / engine `7.3.pipari.4`)** — an open-source desktop-and-browser roguelike uniting **FrogComposband's maximalist sandbox** with **Dungeon Crawl Stone Soup (0.35.0)-inspired anti-tedium ergonomics** and a native **HiDPI 5-pane SDL2 client + 2,200+ audited CC0 32×32 tiles**.
 
-- **Website & Live Spoiler-Shielded Compendium:** https://crawlband.org (browse all 1,404 monsters, 405 artifacts, 43 dungeons, 169 egos, and 74 races at https://crawlband.org/catalog)
-- **GitHub & Source / Releases:** https://github.com/MattyGPT/crawlband
+- **Play Instantly in Browser (WebAssembly + persistent saves):** https://crawlband.org/play
+- **Website & Live Spoiler-Shielded Compendium:** https://crawlband.org (browse all 1,404 monsters, 405 artifacts, 43 dungeons, 169 egos, and 74 races × 52 classes at https://crawlband.org/catalog)
+- **GitHub & Source / Releases (`v1.1.0`):** https://github.com/MattyGPT/crawlband
 
 ![CrawlBand 5-Pane HiDPI SDL2 Workstation in 32x32 CC0 Layered Tile Mode](screenshots/crawlband-tiles.png)
 
@@ -63,7 +64,7 @@ A: Yes! Press **`F10`** at any instant in the SDL2 desktop client to switch betw
 **Q: How are the DCSS tiles licensed? Is that compatible with Angband's license?**
 A: Yes! CrawlBand ships *only* the **CC0 1.0 Universal (Public Domain)** subset of DCSS `0.35.0` `rltiles/`, verified programmatically by `scripts/ingest_dcss_tiles.py` against upstream's `TILES_UNDER_UNKNOWN_LICENSE.md` audit list (8,351 PNGs scanned → 112 excluded → 2,199 verified CC0 sprites packed). Full details are in `lib/xtra/dcss32/LICENSE-CC0.txt`.
 
-**Q: Will there be a browser / WebAssembly version?**
-A: That's next on our roadmap! CrawlBand's SDL2 client and `crawlband.org` deployment were architected cleanly for an upcoming Emscripten WASM web build in Milestone 6.
+**Q: Can I play CrawlBand in a browser without installing anything?**
+A: Yes! Visit **https://crawlband.org/play** to launch the full 5-pane HiDPI WebAssembly (Emscripten + SDL2) edition directly in your browser, complete with 32×32 CC0 tiles, instant `F10` ASCII toggling, and persistent IndexedDB saves (`Ctrl+S` + one-click backup export/import).
 
 Would love feedback, bug reports, build stories, and ideas — especially from FrogComposband, Angband, and DCSS veterans!
