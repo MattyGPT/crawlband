@@ -1,0 +1,939 @@
+#!/usr/bin/env python3
+"""
+CrawlBand / FrogComposband data & keymap integrity validator.
+
+Standalone (Python 3 standard library only).  Run from the repository root:
+
+    python3 scripts/validate_data.py            # summary + first findings per check
+    python3 scripts/validate_data.py -v         # print every finding
+    python3 scripts/validate_data.py --root /path/to/checkout
+
+Exit status is 0 when there are no hard errors (FAIL), 1 otherwise.
+Warnings (WARN) and informational notes (INFO) never change the exit status.
+
+Checks
+------
+ 1. misc.txt headroom      lib/edit/misc.txt caps vs. actual record counts / max ids
+ 2. d_info.txt cross-refs  FINAL_GUARDIAN / INITIAL_GUARDIAN / FINAL_ARTIFACT / FINAL_EGO /
+                           FINAL_OBJECT_<tval>_<sval> / SUBSTITUTE_<id> point at real records
+ 3. quest wiring           q_info.txt <-> q_*.txt, SUBSTITUTE_<id>, W:<dungeon>, G: goals,
+                           $QUEST<id> tests, and MON(...)/ART(...) in lib/edit/*.txt resolve
+ 4. lib/file/mon*.txt      N:<id>:<name> blocks exist in r_info.txt and the label matches
+ 5. lib/pref               graf-new.prf tile coverage / duplicate / orphan keys and
+                           pref-key.prf duplicate or conflicting key bindings
+
+The name-matching rules for MON()/ART() mirror src/init1.c (parse_lookup_monster,
+parse_lookup_artifact, _prep_name) so that "resolves here" == "resolves in the game".
+"""
+
+import argparse
+import difflib
+import os
+import re
+import sys
+from collections import defaultdict, OrderedDict
+
+# --------------------------------------------------------------------------- #
+# Reporting
+# --------------------------------------------------------------------------- #
+
+FAIL, WARN, INFO = "FAIL", "WARN", "INFO"
+
+
+class Check:
+    def __init__(self, number, title):
+        self.number = number
+        self.title = title
+        self.findings = []          # (level, message)
+        self.stats = []             # free-form summary lines
+
+    def add(self, level, msg):
+        self.findings.append((level, msg))
+
+    def fail(self, msg):
+        self.add(FAIL, msg)
+
+    def warn(self, msg):
+        self.add(WARN, msg)
+
+    def info(self, msg):
+        self.add(INFO, msg)
+
+    def stat(self, msg):
+        self.stats.append(msg)
+
+    def count(self, level):
+        return sum(1 for lv, _ in self.findings if lv == level)
+
+    @property
+    def status(self):
+        if self.count(FAIL):
+            return FAIL
+        if self.count(WARN):
+            return WARN
+        return "PASS"
+
+
+# --------------------------------------------------------------------------- #
+# File helpers
+# --------------------------------------------------------------------------- #
+
+class Repo:
+    def __init__(self, root):
+        self.root = os.path.abspath(root)
+        self._cache = {}
+
+    def path(self, *parts):
+        return os.path.join(self.root, *parts)
+
+    def exists(self, *parts):
+        return os.path.exists(self.path(*parts))
+
+    def lines(self, *parts):
+        """Return [(lineno, text)] with line endings stripped (handles CRLF)."""
+        key = os.path.join(*parts)
+        if key not in self._cache:
+            with open(self.path(*parts), encoding="utf-8", errors="replace", newline="") as f:
+                data = f.read()
+            self._cache[key] = [(i + 1, l) for i, l in enumerate(data.replace("\r\n", "\n").replace("\r", "\n").split("\n"))]
+        return self._cache[key]
+
+    def text(self, *parts):
+        return "\n".join(l for _, l in self.lines(*parts))
+
+
+def data_lines(lines):
+    """Yield (lineno, text) for non-blank, non-comment lines."""
+    for no, l in lines:
+        if not l or l[0] in "# \t":
+            continue
+        yield no, l
+
+
+def to_int(s):
+    try:
+        return int(s.strip(), 0)
+    except (ValueError, AttributeError):
+        return None
+
+
+# --------------------------------------------------------------------------- #
+# Data model loaded from lib/edit
+# --------------------------------------------------------------------------- #
+
+class Data:
+    """Everything the checks need, parsed once."""
+
+    def __init__(self, repo):
+        self.repo = repo
+        self.load_misc()
+        self.load_r_info()
+        self.load_a_info()
+        self.load_k_info()
+        self.load_e_info()
+        self.load_f_info()
+        self.load_b_info()
+        self.load_d_info()
+        self.load_q_info()
+        self.load_c_tables()
+
+    # -- misc.txt ----------------------------------------------------------- #
+    def load_misc(self):
+        self.misc = OrderedDict()
+        for no, l in data_lines(self.repo.lines("lib", "edit", "misc.txt")):
+            m = re.match(r"^([A-Z]+):(\d+)\s*$", l)
+            if m:
+                self.misc[m.group(1)] = int(m.group(2))
+
+    # -- r_info.txt --------------------------------------------------------- #
+    def load_r_info(self):
+        self.r = OrderedDict()          # id -> dict(name, flags, dchar, line, has_desc)
+        self.r_dups = []
+        cur = None
+        for no, l in data_lines(self.repo.lines("lib", "edit", "r_info.txt")):
+            if l.startswith("N:"):
+                parts = l.split(":", 2)
+                rid = to_int(parts[1]) if len(parts) > 1 else None
+                if rid is None or len(parts) < 3:
+                    cur = None
+                    continue
+                if rid in self.r:
+                    self.r_dups.append((rid, no))
+                cur = dict(id=rid, name=parts[2], flags=set(), dchar="", line=no, has_desc=False)
+                self.r[rid] = cur
+            elif cur is not None:
+                if l.startswith("G:"):
+                    cur["dchar"] = l[2:3]
+                elif l.startswith("F:"):
+                    cur["flags"].update(t for t in re.split(r"[\s|]+", l[2:]) if t)
+                elif l.startswith("D:"):
+                    cur["has_desc"] = True
+
+    # -- a_info.txt --------------------------------------------------------- #
+    def load_a_info(self):
+        self.a = OrderedDict()
+        self.a_dups = []
+        cur = None
+        for no, l in data_lines(self.repo.lines("lib", "edit", "a_info.txt")):
+            if l.startswith("N:"):
+                parts = l.split(":", 2)
+                aid = to_int(parts[1]) if len(parts) > 1 else None
+                if aid is None or len(parts) < 3:
+                    cur = None
+                    continue
+                if aid in self.a:
+                    self.a_dups.append((aid, no))
+                cur = dict(id=aid, name=parts[2], flags=set(), tval=None, sval=None, line=no)
+                self.a[aid] = cur
+            elif cur is not None:
+                if l.startswith("I:"):
+                    p = l[2:].split(":")
+                    if len(p) >= 2:
+                        cur["tval"], cur["sval"] = to_int(p[0]), to_int(p[1])
+                elif l.startswith("F:"):
+                    cur["flags"].update(t for t in re.split(r"[\s|]+", l[2:]) if t)
+
+    # -- k_info.txt --------------------------------------------------------- #
+    def load_k_info(self):
+        self.k = OrderedDict()          # idx -> dict(name, tval, sval)
+        self.k_by_ts = {}               # (tval, sval) -> idx
+        prev = None
+        cur = None
+        for no, l in data_lines(self.repo.lines("lib", "edit", "k_info.txt")):
+            if l.startswith("N:"):
+                parts = l.split(":")
+                if len(parts) < 3:
+                    cur = None
+                    continue
+                if parts[1] == "*":
+                    idx = (prev + 1) if prev is not None else 0
+                else:
+                    idx = to_int(parts[1])
+                    if idx is None:
+                        cur = None
+                        continue
+                prev = idx
+                cur = dict(idx=idx, name=parts[2], tval=None, sval=None, line=no)
+                self.k[idx] = cur
+            elif cur is not None and l.startswith("I:"):
+                p = l[2:].split(":")
+                if len(p) >= 2:
+                    cur["tval"], cur["sval"] = to_int(p[0]), to_int(p[1])
+                    if cur["tval"] is not None and cur["sval"] is not None:
+                        self.k_by_ts.setdefault((cur["tval"], cur["sval"]), idx_of(cur))
+
+    # -- e_info.txt --------------------------------------------------------- #
+    def load_e_info(self):
+        self.e = OrderedDict()
+        self.e_dups = []
+        for no, l in data_lines(self.repo.lines("lib", "edit", "e_info.txt")):
+            if l.startswith("N:"):
+                parts = l.split(":", 2)
+                eid = to_int(parts[1]) if len(parts) > 1 else None
+                if eid is None:
+                    continue
+                if eid in self.e:
+                    self.e_dups.append((eid, no))
+                self.e[eid] = dict(id=eid, name=parts[2] if len(parts) > 2 else "", line=no)
+
+    # -- f_info.txt --------------------------------------------------------- #
+    def load_f_info(self):
+        self.f = OrderedDict()
+        self.f_dups = []
+        for no, l in data_lines(self.repo.lines("lib", "edit", "f_info.txt")):
+            if l.startswith("N:"):
+                parts = l.split(":", 2)
+                fid = to_int(parts[1]) if len(parts) > 1 else None
+                if fid is None:
+                    continue
+                if fid in self.f:
+                    self.f_dups.append((fid, no))
+                self.f[fid] = dict(id=fid, name=parts[2] if len(parts) > 2 else "", line=no)
+
+    # -- b_info.txt --------------------------------------------------------- #
+    def load_b_info(self):
+        self.b = OrderedDict()
+        for no, l in data_lines(self.repo.lines("lib", "edit", "b_info.txt")):
+            if l.startswith("N:"):
+                parts = l.split(":", 2)
+                bid = to_int(parts[1]) if len(parts) > 1 else None
+                if bid is not None:
+                    self.b[bid] = dict(id=bid, name=parts[2] if len(parts) > 2 else "", line=no)
+
+    # -- d_info.txt --------------------------------------------------------- #
+    def load_d_info(self):
+        self.d = OrderedDict()
+        self.d_dups = []
+        cur = None
+        for no, l in data_lines(self.repo.lines("lib", "edit", "d_info.txt")):
+            if l.startswith("N:"):
+                parts = l.split(":", 2)
+                did = to_int(parts[1]) if len(parts) > 1 else None
+                if did is None:
+                    cur = None
+                    continue
+                if did in self.d:
+                    self.d_dups.append((did, no))
+                cur = dict(id=did, name=parts[2] if len(parts) > 2 else "", flags=[], line=no)
+                self.d[did] = cur
+            elif cur is not None and l.startswith("F:"):
+                for tok in re.split(r"[\s|]+", l[2:]):
+                    if tok:
+                        cur["flags"].append((tok, no))
+
+    # -- q_info.txt --------------------------------------------------------- #
+    def load_q_info(self):
+        self.q = OrderedDict()
+        self.q_dups = []
+        cur = None
+        for no, l in data_lines(self.repo.lines("lib", "edit", "q_info.txt")):
+            if l.startswith("N:"):
+                parts = re.split(r"(?<!\\):", l[2:], maxsplit=2)
+                qid = to_int(parts[0]) if parts else None
+                if qid is None or len(parts) < 3:
+                    cur = None
+                    continue
+                if qid in self.q:
+                    self.q_dups.append((qid, no))
+                cur = dict(id=qid, level=to_int(parts[1]), name=parts[2].replace("\\:", ":"),
+                           flags=[], file=None, goal=None, dungeon=None, line=no)
+                self.q[qid] = cur
+            elif cur is not None:
+                if l.startswith("T:"):
+                    cur["flags"] = [t.strip() for t in l[2:].split("|") if t.strip()]
+                elif l.startswith("F:"):
+                    cur["file"] = l[2:].strip()
+                elif l.startswith("G:"):
+                    cur["goal"] = (l[2:].strip(), no)
+                elif l.startswith("W:"):
+                    cur["dungeon"] = (l[2:].strip(), no)
+
+    # -- C-side tables we cross-check against ------------------------------- #
+    def load_c_tables(self):
+        defines = ""
+        init1 = ""
+        try:
+            defines = self.repo.text("src", "defines.h")
+            init1 = self.repo.text("src", "init1.c")
+        except OSError:
+            pass
+
+        # Summon type keywords accepted by MON(<TYPE>)
+        self.summon_keys = set(re.findall(r'\{\s*SUMMON_\w+\s*,\s*"[^"]*"\s*,\s*\w+\s*,\s*"[^"]*"\s*,\s*"([A-Z0-9_]+)"', init1))
+
+        # DUNGEON_* ids
+        self.dungeon_defs = {}
+        for m in re.finditer(r"^#define\s+(DUNGEON_[A-Z_]+)\s+(\d+)\b", defines, re.M):
+            name = m.group(1)
+            if name.startswith("DUNGEON_MODE_") or name.startswith("DUNGEON_FEAT"):
+                continue
+            self.dungeon_defs[name] = int(m.group(2))
+
+        # Numeric values of enum effect_e (valid FINAL_EGO values for FINAL_OBJECT devices)
+        self.effect_values = set()
+        m = re.search(r"enum\s+effect_e\s*\{(.*?)\};", defines, re.S)
+        if m:
+            body = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S)
+            body = re.sub(r"//[^\n]*", "", body)
+            val = -1
+            for tok in body.split(","):
+                tok = tok.strip()
+                if not tok:
+                    continue
+                mm = re.match(r"^(\w+)\s*=\s*(\w+)$", tok)
+                if mm:
+                    v = to_int(mm.group(2))
+                    val = v if v is not None else val + 1
+                else:
+                    val += 1
+                self.effect_values.add(val)
+
+
+def idx_of(rec):
+    return rec["idx"]
+
+
+# --------------------------------------------------------------------------- #
+# Name resolution mirroring src/init1.c
+# --------------------------------------------------------------------------- #
+
+def prep_name_aux(src):
+    i = 0
+    while i < len(src) and src[i] in " &[(":
+        i += 1
+    return "".join(c.lower() for c in src[i:] if c not in "~])")
+
+
+def prep_name(src):
+    return "^" + prep_name_aux(src) + "$"
+
+
+class Resolver:
+    def __init__(self, data):
+        self.data = data
+        self.mon_names = [(rid, prep_name(r["name"])) for rid, r in data.r.items() if rid >= 1]
+        self.dchars = {r["dchar"] for r in data.r.values() if r["dchar"]}
+        self.art_names = []
+        for aid, a in data.a.items():
+            if aid < 1:
+                continue
+            if "FULL_NAME" in a["flags"]:
+                self.art_names.append((aid, prep_name(a["name"])))
+            else:
+                kidx = data.k_by_ts.get((a["tval"], a["sval"]))
+                kname = data.k[kidx]["name"] if kidx is not None else ""
+                self.art_names.append((aid, "^" + prep_name_aux(kname) + " " + prep_name_aux(a["name"]) + "$"))
+        self.dungeon_names = [(did, prep_name(d["name"])) for did, d in data.d.items() if did >= 1]
+
+    def monster(self, spec):
+        """Return a human description if MON(spec) resolves, else None."""
+        spec = spec.strip()
+        if spec == "*":
+            return "random"
+        if spec.isdigit():
+            return "id" if int(spec) in self.data.r and int(spec) != 0 else None
+        if len(spec) == 1 and spec in self.dchars:
+            return "d_char"
+        if spec in self.data.summon_keys:
+            return "summon type"
+        for rid, nm in self.mon_names:
+            if spec in nm:
+                return rid
+        return None
+
+    def artifact(self, spec):
+        spec = spec.strip()
+        if spec == "*":
+            return "random"
+        if spec.isdigit():
+            return "id" if int(spec) in self.data.a else None
+        for aid, nm in self.art_names:
+            if spec in nm:
+                return aid
+        return None
+
+    def dungeon(self, spec):
+        spec = spec.strip()
+        for did, nm in self.dungeon_names:
+            if spec in nm:
+                return did
+        return None
+
+
+# --------------------------------------------------------------------------- #
+# Check 1: misc.txt headroom
+# --------------------------------------------------------------------------- #
+
+def check_misc(repo, data):
+    c = Check(1, "misc.txt headroom")
+    # misc key -> (description, record_count, max_id, indexing note)
+    def mx(d, offset=0):
+        return (max(d) + offset) if d else 0
+
+    k_count = mx(data.k, 1)
+    items = [
+        ("R", "monsters (r_info.txt)", len(data.r), mx(data.r, 1)),
+        ("K", "object kinds (k_info.txt)", len(data.k), k_count),
+        ("A", "artifacts (a_info.txt)", len(data.a), mx(data.a, 1)),
+        ("E", "egos (e_info.txt)", len(data.e), mx(data.e, 1)),
+        ("F", "terrain (f_info.txt)", len(data.f), mx(data.f, 1)),
+        ("B", "body types (b_info.txt)", len(data.b), mx(data.b, 1)),
+        ("D", "dungeons (d_info.txt)", len(data.d), mx(data.d, 1)),
+        ("Q", "quests (q_info.txt)", len(data.q), mx(data.q, 1)),
+    ]
+    for key, desc, count, needed in items:
+        cap = data.misc.get(key)
+        if cap is None:
+            c.warn("misc.txt has no '%s:' cap line for %s" % (key, desc))
+            continue
+        spare = cap - needed
+        pct = 100.0 * needed / cap if cap else 100.0
+        c.stat("%s:%-5d %-28s records=%-5d needs>=%-5d spare=%-5d (%.0f%% used)"
+               % (key, cap, desc, count, needed, spare, pct))
+        if needed > cap:
+            c.fail("%s:%d too small for %s: highest id needs a cap of at least %d" % (key, cap, desc, needed))
+        elif spare < 5 or pct >= 95.0:
+            c.warn("%s:%d is nearly full for %s (%d spare)" % (key, cap, desc, spare))
+        elif pct >= 85.0:
+            c.info("%s:%d is %.0f%% used by %s (%d spare)" % (key, cap, pct, desc, spare))
+
+    # Wilderness map vs WX / WY
+    wx, wy = data.misc.get("WX"), data.misc.get("WY")
+    if wx and wy:
+        section_rows = []
+        cur = []
+        for no, l in data_lines(repo.lines("lib", "edit", "w_info.txt")):
+            if l.startswith("?:"):
+                if cur:
+                    section_rows.append(cur)
+                cur = []
+            elif l.startswith("W:D:"):
+                cur.append(l[4:])
+        if cur:
+            section_rows.append(cur)
+        for rows in section_rows:
+            if len(rows) < 5:
+                continue
+            width = max(len(r) for r in rows)
+            c.stat("w_info.txt wilderness map is %dx%d (caps WX:%d WY:%d)" % (width, len(rows), wx, wy))
+            if width > wx or len(rows) > wy:
+                c.fail("w_info.txt map %dx%d exceeds misc.txt WX:%d / WY:%d" % (width, len(rows), wx, wy))
+            if len({len(r) for r in rows}) > 1:
+                c.warn("w_info.txt map rows have inconsistent widths: %s" % sorted({len(r) for r in rows}))
+
+    for kind, dups in (("r_info.txt", data.r_dups), ("a_info.txt", data.a_dups), ("e_info.txt", data.e_dups),
+                       ("f_info.txt", data.f_dups), ("d_info.txt", data.d_dups), ("q_info.txt", data.q_dups)):
+        for rid, no in dups:
+            c.fail("%s:%d: duplicate record id %d" % (kind, no, rid))
+    return c
+
+
+# --------------------------------------------------------------------------- #
+# Check 2: d_info.txt cross references
+# --------------------------------------------------------------------------- #
+
+DEVICE_TVALS = {55, 65, 66}     # TV_STAFF, TV_WAND, TV_ROD  (object_is_device in obj_kind.c)
+
+
+def check_d_info(repo, data):
+    c = Check(2, "d_info.txt cross-references")
+    refs = 0
+    for did, d in data.d.items():
+        where = "d_info.txt:%d [%d %s]" % (d["line"], did, d["name"])
+        final_obj_tval = None
+        final_ego = None
+        for tok, no in d["flags"]:
+            m = re.match(r"^FINAL_GUARDIAN_(\d+)$", tok) or re.match(r"^INITIAL_GUARDIAN_(\d+)$", tok)
+            if m:
+                refs += 1
+                rid = int(m.group(1))
+                if rid not in data.r or rid == 0:
+                    c.fail("%s: %s -> no such monster %d" % (where, tok, rid))
+                continue
+            m = re.match(r"^FINAL_ARTIFACT_(\d+)$", tok)
+            if m:
+                refs += 1
+                if int(m.group(1)) not in data.a:
+                    c.fail("%s: %s -> no such artifact %s" % (where, tok, m.group(1)))
+                continue
+            m = re.match(r"^FINAL_OBJECT_(\d+)_(\d+)$", tok)
+            if m:
+                refs += 1
+                tv, sv = int(m.group(1)), int(m.group(2))
+                final_obj_tval = tv
+                if (tv, sv) not in data.k_by_ts:
+                    c.fail("%s: %s -> no object kind with tval %d sval %d" % (where, tok, tv, sv))
+                continue
+            m = re.match(r"^FINAL_EGO_(\d+)$", tok)
+            if m:
+                refs += 1
+                final_ego = int(m.group(1))
+                continue
+            m = re.match(r"^SUBSTITUTE_(\d+)$", tok)
+            if m:
+                refs += 1
+                sid = int(m.group(1))
+                if sid not in data.d or sid == 0:
+                    c.fail("%s: %s -> no such dungeon %d" % (where, tok, sid))
+                elif sid == did:
+                    c.fail("%s: %s substitutes itself" % (where, tok))
+                continue
+        if final_ego is not None:
+            if final_obj_tval is None:
+                c.warn("%s: FINAL_EGO_%d without FINAL_OBJECT_*" % (where, final_ego))
+            elif final_obj_tval in DEVICE_TVALS:
+                # for devices FINAL_EGO is an EFFECT_* index, not an e_info id
+                if data.effect_values and final_ego not in data.effect_values:
+                    c.fail("%s: FINAL_EGO_%d is not an EFFECT_* value in defines.h (device FINAL_OBJECT)" % (where, final_ego))
+            elif final_ego not in data.e:
+                c.fail("%s: FINAL_EGO_%d -> no such ego type" % (where, final_ego))
+
+    # d_info ids vs DUNGEON_* in defines.h (the header says ids must not change)
+    defined_ids = set(data.dungeon_defs.values())
+    for did, d in data.d.items():
+        if did >= 1 and defined_ids and did not in defined_ids:
+            c.info("d_info.txt:%d: dungeon %d (%s) has no DUNGEON_* constant in defines.h (fine for data-only dungeons)" % (d["line"], did, d["name"]))
+    for name, val in sorted(data.dungeon_defs.items(), key=lambda kv: kv[1]):
+        if val not in data.d and name != "DUNGEON_MAX":
+            c.warn("defines.h: %s = %d has no record in d_info.txt" % (name, val))
+
+    # Substitution graph: informational
+    pairs = []
+    for did, d in data.d.items():
+        for tok, no in d["flags"]:
+            m = re.match(r"^SUBSTITUTE_(\d+)$", tok)
+            if m and int(m.group(1)) in data.d:
+                sid = int(m.group(1))
+                pairs.append("%s -> %s" % (d["name"], data.d[sid]["name"]))
+    if pairs:
+        c.info("dungeon substitutions: " + "; ".join(pairs))
+    c.stat("dungeons=%d, cross-references checked=%d" % (len([d for d in data.d if d >= 1]), refs))
+    return c
+
+
+# --------------------------------------------------------------------------- #
+# Check 3: quest wiring
+# --------------------------------------------------------------------------- #
+
+CALL_RE = re.compile(r"\b(MON|ART)\(([^()]*)\)")
+
+
+def split_args(text, delim=","):
+    """Mirror z_string_split()/trim_tokens(): quote-aware split, trim, unquote."""
+    tokens, cur, quote = [], [], False
+    for ch in text:
+        if ch == '"':
+            quote = not quote
+        if not quote and ch in delim:
+            tokens.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    tokens.append("".join(cur))
+    out = []
+    for t in tokens:
+        t = t.strip(" ")
+        if len(t) > 1 and t[0] == '"' and t[-1] == '"':
+            t = t[1:-1]
+        out.append(t)
+    return out
+
+
+def check_quests(repo, data, resolver):
+    c = Check(3, "quest wiring & MON()/ART() references")
+    edit_dir = repo.path("lib", "edit")
+    q_files_disk = sorted(f for f in os.listdir(edit_dir) if re.match(r"^q_.*\.txt$", f) and f != "q_info.txt")
+    referenced = defaultdict(list)          # file -> [quest ids]
+
+    for qid, q in data.q.items():
+        where = "q_info.txt:%d [Q%d %s]" % (q["line"], qid, q["name"])
+        if q["file"]:
+            referenced[q["file"]].append(qid)
+            if not repo.exists("lib", "edit", q["file"]):
+                c.fail("%s: F:%s does not exist" % (where, q["file"]))
+        for fl in q["flags"]:
+            m = re.match(r"^SUBSTITUTE_(\d+)$", fl)
+            if m:
+                sid = int(m.group(1))
+                if sid not in data.q:
+                    c.fail("%s: %s -> no such quest" % (where, fl))
+                elif sid == qid:
+                    c.fail("%s: %s substitutes itself" % (where, fl))
+                elif not data.q[sid]["file"]:
+                    c.warn("%s: substitute quest %d has no F: file" % (where, sid))
+        if q["dungeon"]:
+            spec, no = q["dungeon"]
+            if resolver.dungeon(spec) is None:
+                c.fail("q_info.txt:%d [Q%d]: W:%s matches no dungeon in d_info.txt" % (no, qid, spec))
+        if q["goal"]:
+            goal, no = q["goal"]
+            m = re.match(r"^(KILL|FIND)\((.*)\)\s*$", goal)
+            if not m:
+                c.fail("q_info.txt:%d [Q%d]: unparseable goal G:%s" % (no, qid, goal))
+            else:
+                kind, args = m.group(1), split_args(m.group(2))
+                spec = args[0]
+                if kind == "KILL":
+                    ok = spec != "*" and resolver.monster(spec) not in (None, "random", "summon type", "d_char")
+                    if spec == "*":
+                        ok = True           # RANDOM quests pick their target at runtime
+                    if not ok:
+                        c.fail("q_info.txt:%d [Q%d]: G:KILL(%s) matches no monster" % (no, qid, spec))
+                else:
+                    if resolver.artifact(spec) in (None, "random"):
+                        c.fail("q_info.txt:%d [Q%d]: G:FIND(%s) matches no artifact" % (no, qid, spec))
+
+    # Orphaned quest files
+    for f in q_files_disk:
+        if f not in referenced:
+            c.warn("lib/edit/%s is not referenced by q_info.txt (dead file?)" % f)
+
+    # Contents of q_*.txt: $QUEST<id> self-consistency
+    for f in q_files_disk:
+        if f not in referenced:
+            continue
+        ids = set(referenced[f])
+        # a substituted quest's file keeps testing the id of the quest it stands in for
+        for qid, q in data.q.items():
+            for fl in q["flags"]:
+                m = re.match(r"^SUBSTITUTE_(\d+)$", fl)
+                if m:
+                    sub = int(m.group(1))
+                    if qid in ids:
+                        ids.add(sub)
+                    if sub in ids:
+                        ids.add(qid)
+        for no, l in repo.lines("lib", "edit", f):
+            if l.startswith("?:"):
+                for m in re.finditer(r"\$QUEST(\d+)", l):
+                    if int(m.group(1)) not in ids:
+                        c.warn("lib/edit/%s:%d: tests $QUEST%s but the file belongs to quest(s) %s"
+                               % (f, no, m.group(1), sorted(ids)))
+
+    # MON()/ART() everywhere in lib/edit (quests, rooms, vaults, towns, encounters)
+    mon_ct = art_ct = 0
+    for f in sorted(os.listdir(edit_dir)):
+        if not f.endswith(".txt") or f == "r_info.txt":
+            continue
+        for no, l in repo.lines("lib", "edit", f):
+            if not l or l[0] in "# \t":
+                continue
+            for m in CALL_RE.finditer(l):
+                kind, args = m.group(1), split_args(m.group(2))
+                if not args or not args[0]:
+                    c.fail("lib/edit/%s:%d: empty %s()" % (f, no, kind))
+                    continue
+                if kind == "MON":
+                    mon_ct += 1
+                    if resolver.monster(args[0]) is None:
+                        c.fail("lib/edit/%s:%d: MON(%s) matches no monster" % (f, no, args[0]))
+                else:
+                    art_ct += 1
+                    if resolver.artifact(args[0]) is None:
+                        c.fail("lib/edit/%s:%d: ART(%s) matches no artifact" % (f, no, args[0]))
+
+    c.stat("quests=%d  quest files on disk=%d  MON() refs=%d  ART() refs=%d"
+           % (len(data.q), len(q_files_disk), mon_ct, art_ct))
+    return c
+
+
+# --------------------------------------------------------------------------- #
+# Check 4: lib/file/mon*.txt alignment
+# --------------------------------------------------------------------------- #
+
+MON_FILES = ["monfear.txt", "monspeak.txt", "monfrien.txt", "mondeath.txt"]
+STOPWORDS = {"the", "of", "a", "an", "in", "and", "or", "to", "from", "for", "on", "at", "by", "with"}
+
+# Labels that intentionally differ from the monster's current r_info.txt name.
+# (Only the id after "N:" matters to the game; the name is a human-readable comment.)
+KNOWN_ALIASES = {
+    1005: "'Antharom' is the pre-rename name of Ansalom; the speech lines joke about it",
+    1029: "'Baby satan' is the in-joke alias for Demonite (summons Cyberdemons)",
+}
+
+
+def norm_label(s):
+    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+
+def tokens(s):
+    return {t for t in norm_label(s).split() if t not in STOPWORDS and len(t) >= 3}
+
+
+def check_mon_files(repo, data):
+    c = Check(4, "lib/file/mon*.txt id <-> name alignment")
+    by_norm = defaultdict(list)
+    for rid, r in data.r.items():
+        by_norm[norm_label(r["name"])].append(rid)
+    total = 0
+    for fn in MON_FILES:
+        if not repo.exists("lib", "file", fn):
+            c.warn("lib/file/%s is missing" % fn)
+            continue
+        seen = {}
+        for no, l in repo.lines("lib", "file", fn):
+            if not l.startswith("N:"):
+                continue
+            parts = l.split(":", 2)
+            sel = parts[1] if len(parts) > 1 else ""
+            if sel in ("*", "M", "F") or not sel:
+                continue
+            rid = to_int(sel)
+            if rid is None:
+                c.fail("lib/file/%s:%d: bad monster selector %r" % (fn, no, sel))
+                continue
+            total += 1
+            label = parts[2] if len(parts) > 2 else ""
+            if rid in seen:
+                c.warn("lib/file/%s:%d: monster %d listed again (first at line %d)" % (fn, no, rid, seen[rid]))
+            seen[rid] = no
+            if rid not in data.r or rid == 0:
+                c.fail("lib/file/%s:%d: N:%d:%s -> no such monster id" % (fn, no, rid, label))
+                continue
+            actual = data.r[rid]["name"]
+            where = "lib/file/%s:%d" % (fn, no)
+            if not label.strip():
+                continue                        # unlabeled block, id is authoritative
+            a, b = norm_label(actual), norm_label(label)
+            if a == b:
+                continue
+            if rid in KNOWN_ALIASES:
+                c.info("%s: N:%d:%s is an accepted alias of '%s' (%s)" % (where, rid, label, actual, KNOWN_ALIASES[rid]))
+                continue
+            if a.startswith(b) or b.startswith(a):
+                c.info("%s: label '%s' is an abbreviation of '%s' (id %d)" % (where, label, actual, rid))
+                continue
+            if a in b or b in a or (tokens(actual) & tokens(label)) \
+                    or difflib.SequenceMatcher(None, a, b).ratio() >= 0.8:
+                c.warn("%s: label '%s' differs slightly from r_info.txt name '%s' (id %d)" % (where, label, actual, rid))
+                continue
+            hint = ""
+            other = by_norm.get(b) or [o for o in data.r if norm_label(data.r[o]["name"]).startswith(b)]
+            if other:
+                hint = "; label matches monster id %s (%s)" % (other[0], data.r[other[0]]["name"])
+            c.fail("%s: N:%d:%s but id %d is '%s'%s" % (where, rid, label, rid, actual, hint))
+    c.stat("monster blocks checked=%d across %d files" % (total, len(MON_FILES)))
+    return c
+
+
+# --------------------------------------------------------------------------- #
+# Check 5: lib/pref graf-new.prf and pref-key.prf
+# --------------------------------------------------------------------------- #
+
+def check_pref(repo, data):
+    c = Check(5, "lib/pref tile coverage & keymaps")
+
+    # ---- graf-new.prf ---------------------------------------------------- #
+    gp = ("lib", "pref", "graf-new.prf")
+    if repo.exists(*gp):
+        r_seen, k_seen, f_seen = defaultdict(list), defaultdict(list), defaultdict(list)
+        for no, l in data_lines(repo.lines(*gp)):
+            p = l.split(":")
+            if l.startswith("R:") and len(p) >= 3:
+                rid = to_int(p[1])
+                if rid is not None:
+                    r_seen[rid].append(no)
+            elif l.startswith("K:") and len(p) >= 4:
+                tv, sv = to_int(p[1]), to_int(p[2])
+                if tv is not None and sv is not None:
+                    k_seen[(tv, sv)].append(no)
+            elif l.startswith("F:") and len(p) >= 3:
+                fid = to_int(p[1])
+                if fid is not None:
+                    f_seen[(fid, "LIT" if l.rstrip().endswith(":LIT") else "")].append(no)
+
+        real_r = {rid for rid in data.r if rid >= 1}
+        real_k = set(data.k_by_ts)
+        real_f = {fid for fid in data.f if fid >= 1}
+        miss_r = sorted(real_r - set(r_seen))
+        miss_k = sorted(real_k - set(k_seen) - {(0, 0)})
+        miss_f = sorted(real_f - {fid for fid, _ in f_seen})
+        c.stat("graf-new.prf monsters: %d/%d mapped (%.1f%%)  objects: %d/%d (%.1f%%)  terrain: %d/%d (%.1f%%)"
+               % (len(real_r) - len(miss_r), len(real_r), 100.0 * (len(real_r) - len(miss_r)) / max(1, len(real_r)),
+                  len(real_k) - len(miss_k), len(real_k), 100.0 * (len(real_k) - len(miss_k)) / max(1, len(real_k)),
+                  len(real_f) - len(miss_f), len(real_f), 100.0 * (len(real_f) - len(miss_f)) / max(1, len(real_f))))
+        if miss_r:
+            c.warn("graf-new.prf has no tile for %d monsters (ids %d..%d), e.g. %s"
+                   % (len(miss_r), miss_r[0], miss_r[-1], ", ".join("%d %s" % (i, data.r[i]["name"]) for i in miss_r[:3])))
+        if miss_k:
+            names = []
+            for ts in miss_k[:3]:
+                names.append("(%d,%d) %s" % (ts[0], ts[1], data.k[data.k_by_ts[ts]]["name"]))
+            c.warn("graf-new.prf has no tile for %d object kinds, e.g. %s" % (len(miss_k), ", ".join(names)))
+        if miss_f:
+            c.info("graf-new.prf has no tile for %d terrain features (they may inherit via mimic)" % len(miss_f))
+        for rid, nos in sorted(r_seen.items()):
+            if len(nos) > 1:
+                c.warn("graf-new.prf: duplicate R:%d at lines %s" % (rid, nos))
+            if rid not in real_r:
+                c.warn("graf-new.prf:%d: orphan R:%d (no such monster)" % (nos[0], rid))
+        for ts, nos in sorted(k_seen.items()):
+            if len(nos) > 1:
+                c.warn("graf-new.prf: duplicate K:%d:%d at lines %s" % (ts[0], ts[1], nos))
+            if ts not in real_k and ts != (0, 0):
+                c.warn("graf-new.prf:%d: orphan K:%d:%d (no such object kind)" % (nos[0], ts[0], ts[1]))
+        for key, nos in sorted(f_seen.items()):
+            if len(nos) > 1:
+                c.warn("graf-new.prf: duplicate F:%d%s at lines %s" % (key[0], ":" + key[1] if key[1] else "", nos))
+            if key[0] not in real_f:
+                c.warn("graf-new.prf:%d: orphan F:%d (no such terrain)" % (nos[0], key[0]))
+    else:
+        c.warn("lib/pref/graf-new.prf not found")
+
+    # ---- pref-key.prf ---------------------------------------------------- #
+    kp = ("lib", "pref", "pref-key.prf")
+    if repo.exists(*kp):
+        binds = defaultdict(list)       # (mode, key) -> [(action, lineno)]
+        action, action_no = None, 0
+        modes = {"0": "Original", "1": "Roguelike"}
+        for no, l in data_lines(repo.lines(*kp)):
+            if l.startswith("A:"):
+                action, action_no = l[2:], no
+            elif l.startswith("C:"):
+                m = re.match(r"^C:(\d+):(.*)$", l)
+                if not m:
+                    c.fail("pref-key.prf:%d: malformed C: line %r" % (no, l))
+                    continue
+                if action is None:
+                    c.fail("pref-key.prf:%d: C: line without preceding A: action" % no)
+                    continue
+                binds[(m.group(1), m.group(2))].append((action, no))
+        per_mode = defaultdict(int)
+        for (mode, key), uses in sorted(binds.items()):
+            per_mode[mode] += 1
+            if len(uses) > 1:
+                acts = {a for a, _ in uses}
+                where = ", ".join("line %d (A:%s)" % (no, a) for a, no in uses)
+                label = modes.get(mode, "keyset %s" % mode)
+                if len(acts) > 1:
+                    c.fail("pref-key.prf: %s key '%s' is bound to conflicting actions: %s" % (label, key, where))
+                else:
+                    c.warn("pref-key.prf: %s key '%s' is bound more than once to the same action: %s" % (label, key, where))
+        c.stat("pref-key.prf bindings: " + ", ".join("%s=%d" % (modes.get(m, m), n) for m, n in sorted(per_mode.items())))
+    else:
+        c.warn("lib/pref/pref-key.prf not found")
+    return c
+
+
+# --------------------------------------------------------------------------- #
+# Main
+# --------------------------------------------------------------------------- #
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Validate CrawlBand/FrogComposband lib/ data files.")
+    ap.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."),
+                    help="repository root (default: parent of scripts/)")
+    ap.add_argument("-v", "--verbose", action="store_true", help="print every finding, not just the first %d per check" % 8)
+    ap.add_argument("-q", "--quiet", action="store_true", help="print only the summary table")
+    args = ap.parse_args(argv)
+
+    repo = Repo(args.root)
+    for needed in ("lib/edit/r_info.txt", "lib/edit/misc.txt", "src/init1.c"):
+        if not os.path.exists(repo.path(*needed.split("/"))):
+            print("error: %s not found under %s (run from the repository root or pass --root)" % (needed, repo.root),
+                  file=sys.stderr)
+            return 2
+
+    data = Data(repo)
+    resolver = Resolver(data)
+    checks = [
+        check_misc(repo, data),
+        check_d_info(repo, data),
+        check_quests(repo, data, resolver),
+        check_mon_files(repo, data),
+        check_pref(repo, data),
+    ]
+
+    limit = None if args.verbose else 8
+    if not args.quiet:
+        for c in checks:
+            print("== Check %d: %s [%s]" % (c.number, c.title, c.status))
+            for s in c.stats:
+                print("   . " + s)
+            shown = {FAIL: 0, WARN: 0, INFO: 0}
+            for level in (FAIL, WARN, INFO):
+                if level == INFO and not args.verbose:
+                    continue
+                items = [m for lv, m in c.findings if lv == level]
+                for m in (items if limit is None else items[:limit]):
+                    print("   %-4s %s" % (level, m))
+                    shown[level] += 1
+                if limit is not None and len(items) > limit:
+                    print("   ...  (+%d more %s; rerun with -v)" % (len(items) - limit, level))
+            print()
+
+    width = max(len(c.title) for c in checks)
+    print("Summary")
+    print("-------")
+    print("%-3s %-*s  %-6s %5s %5s %5s" % ("#", width, "Check", "Result", "FAIL", "WARN", "INFO"))
+    for c in checks:
+        print("%-3d %-*s  %-6s %5d %5d %5d" % (c.number, width, c.title, c.status, c.count(FAIL), c.count(WARN), c.count(INFO)))
+    fails = sum(c.count(FAIL) for c in checks)
+    warns = sum(c.count(WARN) for c in checks)
+    print("-------")
+    print("%d hard error(s), %d warning(s) -> %s" % (fails, warns, "FAILED" if fails else "OK"))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

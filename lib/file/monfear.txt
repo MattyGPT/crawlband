@@ -37,8 +37,9 @@ N:19:Nick the Butcher
 yells, 'You can't do this to me! I'm friends with the Variant Maintainer!'
 says, 'And they say Angband is too easy.'
 
-N:1059:Mori troll
-N:1060:Noborta Kesyta
+# Two heads of state (Noborta Kesyta, Mori Troll) share these lines.
+N:1059:Noborta Kesyta
+N:1060:Mori troll
 yells, 'I'm a head of state!  You can't *do* this!'
 yells, 'Help! Psycho on the loose!'
 
