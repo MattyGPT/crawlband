@@ -18,6 +18,7 @@ import datetime
 import json
 import os
 import re
+import shutil
 import sys
 
 ATLAS_PATHS = [
@@ -26,7 +27,63 @@ ATLAS_PATHS = [
     "assets/tiles/atlas_item.png",
     "assets/tiles/atlas_player.png",
     "assets/tiles/atlas_misc.png",
+    "assets/tiles/atlas_custom.png",
 ]
+
+CLASS_SPRITE_KEYS = {
+    "Warrior": "item/weapon_long_sword1",
+    "Berserker": "item/weapon_battle_axe1",
+    "Paladin": "item/weapon_blessed_blade",
+    "Cavalry": "item/weapon_urand_force_lance",
+    "Duelist": "item/weapon_rapier1",
+    "Samurai": "item/weapon_urand_katana",
+    "Weaponmaster": "item/weapon_greatsword1",
+    "Weaponsmith": "item/weapon_hammer1",
+    "Mauler": "item/weapon_giant_spiked_club",
+    "Blood-Knight": "item/weapon_urand_bloodbane",
+    "Chaos-Warrior": "item/weapon_spwpn_sword_of_cerebov",
+    "Rune-Knight": "item/rune_elven",
+    "Archer": "item/weapon_longbow1",
+    "Ranger": "item/armour_hat_archer",
+    "Sniper": "item/weapon_arbalest1",
+    "Rogue": "item/weapon_dagger",
+    "Ninja": "item/armour_urand_hood_assassin",
+    "Scout": "item/armour_urand_assassin",
+    "Archaeologist": "item/armour_hat_explorer",
+    "Mage": "item/armour_wizard_hat",
+    "High-Mage": "item/staff_i_staff_wizardry",
+    "Sorcerer": "item/book_purple",
+    "Necromancer": "item/book_book_of_the_dead",
+    "Priest": "item/book_white",
+    "Monk": "item/armour_urand_fencer",
+    "Force-Trainer": "item/orb_of_zot1",
+    "Mystic": "item/staff_i_staff_energy",
+    "Mindcrafter": "item/armour_orb",
+    "Psion": "mon/aberrations_glowing_orange_brain",
+    "Mirror-Master": "item/misc_phantom_mirror",
+    "Time-Lord": "item/misc_quad",
+    "Warlock": "item/weapon_spwpn_sceptre_of_asmodeus",
+    "Red-Mage": "item/book_red",
+    "Blue-Mage": "item/book_dark_blue",
+    "Gray-Mage": "item/book_light_gray",
+    "Yellow-Mage": "item/book_yellow",
+    "Blood-Mage": "item/potion_i_blood",
+    "Rage-Mage": "item/potion_i_berserk_rage",
+    "Warrior-Mage": "item/weapon_urand_spellbinder",
+    "Magic-Eater": "item/wand_i_quicksilver",
+    "Devicemaster": "item/wand_i_lightning",
+    "Alchemist": "item/potion_emerald",
+    "Bard": "item/misc_horn",
+    "Beastmaster": "item/misc_box_of_beasts",
+    "Disciple": "item/amulet_i_faith",
+    "Wild-Talent": "item/weapon_i_chaos",
+    "Skillmaster": "item/book_manual1",
+    "Tourist": "item/misc_voucher",
+    "Lawyer": "item/scroll_scroll",
+    "Politician": "item/armour_urand_crown_of_vainglory",
+    "Ninja-Lawyer": "item/weapon_urand_throatcutter",
+    "Monster": "mon/dragons_fire_dragon",
+}
 
 TVAL_WEAPON_CAT = {
     23: "Blades",
@@ -130,7 +187,7 @@ def load_tile_maps(repo_root):
         a, c, r = idx[key]
         return {"a": a, "c": c, "r": r, "tint": tint}
 
-    maps = {"F": {}, "K": {}, "R": {}, "P": {}, "B": {}, "index_count": len(idx)}
+    maps = {"F": {}, "K": {}, "A": {}, "R": {}, "P": {}, "B": {}, "idx": idx, "index_count": len(idx)}
     with open(prf_path, "r", encoding="ascii") as f:
         for line in f:
             s = line.strip()
@@ -141,6 +198,8 @@ def load_tile_maps(repo_root):
                 maps["F"][int(p[1])] = mk_sprite(p[2], p[3])
             elif p[0] == "K":
                 maps["K"][(int(p[1]), int(p[2]))] = mk_sprite(p[3], p[4])
+            elif p[0] == "A":
+                maps["A"][int(p[1])] = mk_sprite(p[2], p[3])
             elif p[0] == "R":
                 maps["R"][int(p[1])] = mk_sprite(p[2], p[3])
             elif p[0] == "P":
@@ -148,6 +207,88 @@ def load_tile_maps(repo_root):
             elif p[0] == "B":
                 maps["B"][int(p[1])] = (mk_sprite(p[2], p[4]), mk_sprite(p[3], p[5]))
     return maps
+
+
+def sprite_by_key(tile_maps, key, tint="FFFFFF"):
+    a, c, r = tile_maps["idx"][key]
+    return {"a": a, "c": c, "r": r, "tint": tint}
+
+
+def map_ego_sprite(e, tile_maps):
+    eid = e["id"]
+    nl = e["name"].lower()
+    slots = set(e["slots"])
+    flags = set(e["flags"])
+
+    # CrawlBand 9 signature new egos (270..278)
+    new_ego_map = {
+        270: "item/staff_i_staff_conjuration",   # of the Warped
+        271: "item/staff_i_staff_energy",        # of the Energetic
+        272: "item/staff_i_staff_death",         # of the Flayed
+        273: "item/armour_i_reflection",         # of Shielding
+        274: "item/staff_i_staff_wizardry",      # of the Archmage
+        275: "item/weapon_i_chaos",              # of Chaos-Weaving
+        276: "item/armour_i_protection",         # of Bunkering
+        277: "item/armour_urand_war",            # Clawed
+        278: "item/armour_i_archery",            # of Ricochet
+    }
+    if eid in new_ego_map and new_ego_map[eid] in tile_maps["idx"]:
+        return sprite_by_key(tile_maps, new_ego_map[eid])
+
+    is_weapon_like = bool(slots & {"WEAPON", "BOW", "AMMO", "DIGGER"})
+    if is_weapon_like:
+        rules = [
+            (("fire", "flame", "burn", "brand_fire"), "item/weapon_i_flaming"),
+            (("cold", "frost", "ice", "freez"), "item/weapon_i_freezing"),
+            (("elec", "shock", "lightning", "storm"), "item/weapon_i_electrocution"),
+            (("acid", "melt", "corro"), "item/weapon_i_acid"),
+            (("pois", "venom", "viper"), "item/weapon_i_venom"),
+            (("vamp", "blood", "drain"), "item/weapon_i_vampirism"),
+            (("chaos", "chaotic", "trump"), "item/weapon_i_chaos"),
+            (("holy", "bless", "western", "gondolin", "slay_evil", "slay_demon", "slay_undead"), "item/weapon_i_holy_wrath"),
+            (("speed", "quick", "extra attack", "blows"), "item/weapon_i_speed"),
+            (("anti", "mage", "dispel"), "item/weapon_i_antimagic"),
+            (("vorpal", "sharp", "slay", "kill"), "item/weapon_i_sundering"),
+            (("defend", "protect", "parry"), "item/weapon_i_protection"),
+            (("heavy", "might", "morgul", "force"), "item/weapon_i_heavy"),
+            (("return", "velocity", "accura", "sniper"), "item/weapon_i_returning"),
+        ]
+        for words, key in rules:
+            if (any(w in nl for w in words) or any(any(w.upper() in fl for w in words) for fl in flags)) and key in tile_maps["idx"]:
+                return sprite_by_key(tile_maps, key)
+        if "BOW" in slots or "AMMO" in slots:
+            return sprite_by_key(tile_maps, "item/armour_i_archery")
+        return sprite_by_key(tile_maps, "item/weapon_i_valour")
+
+    if "DEVICE" in slots or "WAND" in slots or "STAFF" in slots or "ROD" in slots:
+        return sprite_by_key(tile_maps, "item/wand_i_quicksilver")
+    if "LITE" in slots:
+        return sprite_by_key(tile_maps, "item/armour_i_light")
+    if "RING" in slots or "AMULET" in slots or "JEWELRY" in slots:
+        return sprite_by_key(tile_maps, "item/amulet_i_faith")
+
+    # Armor / Shield / Helm / Cloak / Gloves / Boots egos
+    armor_rules = [
+        (("resist", "permanence", "elvenkind", "aman"), "item/armour_i_resistance"),
+        (("stealth", "shadow", "quiet", "bat"), "item/armour_i_stealth"),
+        (("magi", "archmagi", "lordliness", "intel", "wisdom", "mana"), "item/armour_i_archmagi"),
+        (("speed", "haste", "sprint", "stride"), "item/armour_i_running"),
+        (("fly", "levit", "air", "wind"), "item/armour_i_flying"),
+        (("reflect", "mirror"), "item/armour_i_reflection"),
+        (("invis", "see"), "item/armour_i_see_invis"),
+        (("fire", "flame"), "item/armour_i_fire_res"),
+        (("cold", "frost", "ice"), "item/armour_i_cold_res"),
+        (("pois", "venom"), "item/armour_i_poison_res"),
+        (("acid", "corro"), "item/armour_i_corrosion_res"),
+        (("power", "might", "strength", "giant", "ogre", "troll"), "item/armour_i_strength"),
+        (("dex", "agil", "free action", "slay"), "item/armour_i_dexterity"),
+        (("telep", "esp", "sight", "aware", "search"), "item/armour_i_see_invis"),
+        (("regen", "life", "health"), "item/armour_i_positive_energy"),
+    ]
+    for words, key in armor_rules:
+        if any(w in nl for w in words) and key in tile_maps["idx"]:
+            return sprite_by_key(tile_maps, key)
+    return sprite_by_key(tile_maps, "item/armour_i_protection")
 
 
 def parse_k_info(path):
@@ -602,11 +743,13 @@ def parse_builds(repo_root, tile_maps):
             if not desc:
                 desc = "Playable character class in CrawlBand."
             badge = class_badges.get(sym, "")
+        cls_key = CLASS_SPRITE_KEYS.get(name, "item/weapon_long_sword1")
         classes.append({
             "id": cid,
             "name": name,
             "badge": badge,
             "desc": desc,
+            "sprite": sprite_by_key(tile_maps, cls_key),
         })
     # Also include Monster meta-class if needed? No, 52 playable classes? Let's check exact count!
     classes.sort(key=lambda x: x["name"])
@@ -627,7 +770,16 @@ def main():
     repo_root = os.path.abspath(args.repo_root)
     edit_dir = os.path.join(repo_root, "lib", "edit")
     data_dir = os.path.join(repo_root, "site", "data")
+    tiles_src_dir = os.path.join(repo_root, "lib", "xtra", "dcss32")
+    tiles_dst_dir = os.path.join(repo_root, "site", "assets", "tiles")
     os.makedirs(data_dir, exist_ok=True)
+    os.makedirs(tiles_dst_dir, exist_ok=True)
+
+    # Keep site/assets/tiles/ 100% synced with lib/xtra/dcss32/ (Atlases 0..5 + LICENSE-CC0.txt)
+    for fn in ("atlas_dngn.png", "atlas_mon.png", "atlas_item.png", "atlas_player.png", "atlas_misc.png", "atlas_custom.png", "LICENSE-CC0.txt"):
+        sp = os.path.join(tiles_src_dir, fn)
+        if os.path.isfile(sp):
+            shutil.copyfile(sp, os.path.join(tiles_dst_dir, fn))
 
     version = load_version(os.path.join(repo_root, "src", "defines.h"))
     tile_maps = load_tile_maps(repo_root)
@@ -743,7 +895,7 @@ def main():
         a_by_id[a["id"]] = full_name
 
         slot = TVAL_SLOT_LABEL.get(tval, "Relic")
-        sprite = tile_maps["K"].get((tval, sval), default_item_sprite)
+        sprite = tile_maps["A"].get(a["id"]) or tile_maps["K"].get((tval, sval), default_item_sprite)
         s_info = art_to_set.get(a["id"])
         if s_info is not None:
             tier = "set"
@@ -816,6 +968,7 @@ def main():
             "flags": e["flags"],
             "desc": " ".join(e["desc"]).strip(),
             "spoiler": is_spoiler,
+            "sprite": map_ego_sprite(e, tile_maps),
         })
 
     # Monsters

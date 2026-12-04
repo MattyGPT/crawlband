@@ -1341,6 +1341,7 @@ ATLAS_FILES = (
     (2, "atlas_item.png"),
     (3, "atlas_player.png"),
     (4, "atlas_misc.png"),
+    (5, "atlas_custom.png"),
 )
 CANONICAL_MISC_KEYS = (
     "misc/sleeping", "misc/unaware", "misc/fleeing", "misc/confused",
@@ -1454,7 +1455,7 @@ def check_dcss32_tiles(repo, data):
         c.fail("lib/pref/tiles-dcss32.prf is missing")
         return c
 
-    f_map, k_map, r_map, p_map, b_map = {}, {}, {}, {}, {}
+    f_map, k_map, a_map, r_map, p_map, b_map = {}, {}, {}, {}, {}, {}
     for no, l in data_lines(repo.lines(*prf)):
         parts = l.split(":")
         tag = parts[0]
@@ -1480,6 +1481,18 @@ def check_dcss32_tiles(repo, data):
                 k_map[(tv, sv)] = key
             if key not in index:
                 c.fail("tiles-dcss32.prf:%d: K:%s:%s references unknown tile key %r" % (no, parts[1], parts[2], key))
+            if not HEX_TINT_RE.match(tint):
+                c.fail("tiles-dcss32.prf:%d: invalid tint hex %r" % (no, tint))
+        elif tag == "A" and len(parts) == 4:
+            aid_v, key, tint = to_int(parts[1]), parts[2], parts[3]
+            if aid_v is None or aid_v not in data.a:
+                c.fail("tiles-dcss32.prf:%d: invalid or unknown A: artifact id %r" % (no, parts[1]))
+            elif aid_v in a_map:
+                c.fail("tiles-dcss32.prf:%d: duplicate A:%d" % (no, aid_v))
+            else:
+                a_map[aid_v] = key
+            if key not in index:
+                c.fail("tiles-dcss32.prf:%d: A:%s references unknown tile key %r" % (no, parts[1], key))
             if not HEX_TINT_RE.match(tint):
                 c.fail("tiles-dcss32.prf:%d: invalid tint hex %r" % (no, tint))
         elif tag == "R" and len(parts) == 4:
@@ -1547,8 +1560,29 @@ def check_dcss32_tiles(repo, data):
     if miss_d:
         c.fail("tiles-dcss32.prf: %d unmapped dungeons in B: (e.g. %s)" % (len(miss_d), miss_d[:5]))
 
-    c.stat("atlases=5 (%.1f KB)  indexed_tiles=%d  R:%d/%d  K:%d/%d  F:%d/%d  P:%d/%d  B:%d/%d"
-           % (total_bytes / 1024.0, len(index),
+    # v1.1.0 Visual Polish & Anti-Regression Guards
+    for set_art_id in range(398, 411):
+        if set_art_id not in a_map:
+            c.fail("tiles-dcss32.prf: M4 Artifact Set piece A:%d missing override" % set_art_id)
+    for bad_mon_race in (38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 61, 62, 66, 68, 71, 73):
+        if p_map.get(bad_mon_race) == "player/race_human":
+            c.fail("tiles-dcss32.prf: Monster Race P:%d regressed to player/race_human" % bad_mon_race)
+    for pid, pkey in p_map.items():
+        if pkey == "player/race_shadow":
+            c.fail("tiles-dcss32.prf: Race P:%d regressed to invisible floor shadow player/race_shadow" % pid)
+    for (tv, sv), kkey in k_map.items():
+        if tv != 40 and kkey == "item/amulet_amethyst":
+            c.fail("tiles-dcss32.prf: Non-amulet K:%d:%d regressed to item/amulet_amethyst" % (tv, sv))
+    for rid, rkey in r_map.items():
+        if rkey.startswith(("mon/panlord_demon_head_", "mon/panlord_demon_body_", "mon/panlord_demon_wings_", "mon/nonliving_mannequin_", "mon/statues_overlay_")):
+            c.fail("tiles-dcss32.prf: Monster R:%d mapped to excluded composable/mannequin tile %r" % (rid, rkey))
+    if f_map.get(16) == "dngn/door_closed":
+        c.fail("tiles-dcss32.prf: F:16 TRAP_TRAPDOOR regressed to dngn/door_closed")
+    if f_map.get(2) == "dngn/trap_generic":
+        c.fail("tiles-dcss32.prf: F:2 INVIS regressed to visible dngn/trap_generic")
+
+    c.stat("atlases=%d (%.1f KB)  indexed_tiles=%d  A:%d  R:%d/%d  K:%d/%d  F:%d/%d  P:%d/%d  B:%d/%d"
+           % (len(atlas_dims), total_bytes / 1024.0, len(index), len(a_map),
               len(real_r) - len(miss_r), len(real_r),
               len(real_k) - len(miss_k), len(real_k),
               len(real_f) - len(miss_f), len(real_f),

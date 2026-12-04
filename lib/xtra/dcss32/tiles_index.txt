@@ -1,6 +1,6 @@
-# CrawlBand DCSS 0.35.0 CC0 32x32 Tile Atlas Index
+# CrawlBand DCSS 0.35.0 CC0 + Custom 32x32 Tile Atlas Index
 # Format: <key> <atlas_id> <col> <row>
-# Atlases: 0=atlas_dngn.png 1=atlas_mon.png 2=atlas_item.png 3=atlas_player.png 4=atlas_misc.png
+# Atlases: 0=atlas_dngn.png 1=atlas_mon.png 2=atlas_item.png 3=atlas_player.png 4=atlas_misc.png 5=atlas_custom.png
 
 dngn/floor_stone 0 0 0
 dngn/floor_cobble 0 1 0
@@ -2201,3 +2201,31 @@ misc/petrified 4 28 0
 misc/threat_easy 4 29 0
 misc/threat_tough 4 30 0
 misc/threat_nasty 4 31 0
+custom/android 5 0 0
+custom/beholder 5 1 0
+custom/cat 5 2 0
+custom/cerberus 5 3 0
+custom/chest_mimic 5 4 0
+custom/cyberdemon 5 5 0
+custom/dragon_wings_cloak 5 6 0
+custom/filthy_rag 5 7 0
+custom/flute 5 8 0
+custom/godzilla 5 9 0
+custom/hand_of_vecna 5 10 0
+custom/harp 5 11 0
+custom/horse 5 12 0
+custom/kabuto 5 13 0
+custom/kutar 5 14 0
+custom/mirror_crystal 5 15 0
+custom/morgoth 5 16 0
+custom/mushroom_item 5 17 0
+custom/nunchaku 5 18 0
+custom/quylthulg 5 19 0
+custom/sentient_ring 5 20 0
+custom/space_suit 5 21 0
+custom/sparrow 5 22 0
+custom/tonberry 5 23 0
+custom/trapdoor 5 24 0
+custom/unicorn_of_order 5 25 0
+custom/velvet_curtain 5 26 0
+custom/xorn 5 27 0

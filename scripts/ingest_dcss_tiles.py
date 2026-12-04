@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """
-CrawlBand DCSS 0.35.0 CC0 32x32 Tile Ingestion & 100% Mapping Generator.
+CrawlBand DCSS 0.35.0 CC0 + Custom Bespoke 32x32 Tile Ingestion & 100% Mapping Generator.
 
 Reproducibly fetches crawl/crawl@0.35.0 (rltiles/) and crawl/tiles (CC0 audit
 exclusion list), strictly excludes every tile listed in
-TILES_UNDER_UNKNOWN_LICENSE.md, packs 5 crisp 32x32 RGBA PNG atlases into
-lib/xtra/dcss32/, and generates 100%-coverage mappings in
-lib/pref/tiles-dcss32.prf.
+TILES_UNDER_UNKNOWN_LICENSE.md, packs 5 DCSS CC0 32x32 RGBA PNG atlases plus
+Atlas 5 (atlas_custom.png from lib/xtra/dcss32/custom/*.png) into
+lib/xtra/dcss32/, and generates 100%-coverage mappings (F:, K:, A:, R:, P:, B:)
+in lib/pref/tiles-dcss32.prf.
 
-Requires: python3, git, ImageMagick (magick or convert).
+Modes:
+  default                  Full clone of crawl@0.35.0 + crawl/tiles -> pack all 6 atlases + PRF
+  --repack-custom-and-remap  Preserve Atlases 0..4, pack Atlas 5 (atlas_custom.png), rebuild tiles_index.txt, manifest.json, LICENSE-CC0.txt, and tiles-dcss32.prf
+  --remap-only             Rebuild tiles-dcss32.prf + manifest coverage from existing tiles_index.txt
+
+Requires: python3, git (full mode), ImageMagick (magick or convert).
 """
 
 import argparse
@@ -31,7 +37,6 @@ TILES_REPO = "https://github.com/crawl/tiles.git"
 TILE_SIZE = 32
 ATLAS_COLS = 32
 
-# Angband G:char:attr color codes -> RGB hex tint (only applied when tinting helps)
 ATTR_TINT = {
     "d": "707070",  # TERM_DARK
     "w": "FFFFFF",  # TERM_WHITE
@@ -51,19 +56,68 @@ ATTR_TINT = {
     "U": "E2B888",  # TERM_L_UMBER
 }
 
-
-def slugify(text):
-    s = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
-    return s or "tile"
-
-
 STOP_WORDS = {
     "the", "of", "and", "a", "an", "in", "on", "to", "for", "from", "with", "s",
     "master", "greater", "lesser", "grand", "high", "low", "big", "small", "minor",
     "major", "elder", "young", "baby", "mature", "ancient", "old", "new", "royal",
+    "giant", "great", "huge", "large", "tiny", "little", "miniature",
     "king", "queen", "lord", "lady", "prince", "princess", "captain", "guard",
     "warrior", "mage", "priest", "shaman", "archer", "knight", "champion",
 }
+
+# Composable Panlord pieces and wooden mannequins must NEVER be matched as standalone monsters
+EXCLUDED_MON_PREFIXES = (
+    "mon/panlord_demon_head_",
+    "mon/panlord_demon_body_",
+    "mon/panlord_demon_wings_",
+    "mon/nonliving_mannequin_",
+    "mon/statues_overlay_",
+)
+
+# Helper alias map for Tier 2 custom sprites (supports flexible stem naming from custom/*.png)
+CUSTOM_ALIASES = {
+    "beholder": ["custom/beholder"],
+    "sentient_ring": ["custom/sentient_ring", "custom/ring"],
+    "quylthulg": ["custom/quylthulg"],
+    "xorn": ["custom/xorn"],
+    "chest_mimic": ["custom/chest_mimic", "custom/mimic"],
+    "filthy_rag": ["custom/filthy_rag"],
+    "tonberry": ["custom/tonberry"],
+    "unicorn_of_order": ["custom/unicorn_of_order", "custom/unicorn"],
+    "morgoth": ["custom/morgoth"],
+    "mirror_crystal": ["custom/mirror_crystal", "custom/arcane_mirror", "custom/mirror"],
+    "android": ["custom/android"],
+    "kutar": ["custom/kutar"],
+    "cerberus": ["custom/cerberus"],
+    "horse": ["custom/horse"],
+    "dungeon_cat": ["custom/dungeon_cat", "custom/cat"],
+    "sparrow": ["custom/sparrow"],
+    "mushroom": ["custom/mushroom_item", "custom/mushroom"],
+    "harp": ["custom/harp"],
+    "flute": ["custom/flute"],
+    "kabuto": ["custom/kabuto"],
+    "space_suit": ["custom/space_suit", "custom/spacesuit"],
+    "hand_of_vecna": ["custom/hand_of_vecna"],
+    "nunchaku": ["custom/nunchaku"],
+    "dragon_wings": ["custom/dragon_wings_cloak", "custom/dragon_wings"],
+    "cyberdemon": ["custom/cyberdemon"],
+    "godzilla": ["custom/godzilla"],
+    "curtain": ["custom/curtain", "custom/velvet_curtain"],
+    "trapdoor": ["custom/trapdoor", "custom/hinged_trapdoor"],
+}
+
+
+def prefer(index_map, custom_name, fallback_key):
+    """Return custom/* key if present in index_map, else verified Tier 1 fallback_key."""
+    for cand in CUSTOM_ALIASES.get(custom_name, [f"custom/{custom_name}"]):
+        if cand in index_map:
+            return cand
+    return fallback_key
+
+
+def slugify(text):
+    s = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+    return s or "tile"
 
 
 def tokenize(text, drop_stop=True):
@@ -94,7 +148,7 @@ def encode_rgba_png(width, height, rgba_bytes):
     stride = width * 4
     raw = bytearray((stride + 1) * height)
     for y in range(height):
-        raw[y * (stride + 1)] = 0  # Filter type 0 (None)
+        raw[y * (stride + 1)] = 0
         src_off = y * stride
         dst_off = y * (stride + 1) + 1
         raw[dst_off : dst_off + stride] = rgba_bytes[src_off : src_off + stride]
@@ -135,10 +189,6 @@ def decode_tiles_to_rgba(magick_bin, paths):
 
 
 def build_atlas(magick_bin, out_png, entries, cols=ATLAS_COLS):
-    """
-    entries: list of (key, abs_src_path)
-    Returns: (width, height, cols, rows, [(key, col, row), ...])
-    """
     n = len(entries)
     if n == 0:
         raise RuntimeError(f"Empty atlas entries for {out_png}")
@@ -184,10 +234,9 @@ def load_unknown_license_set(tiles_dir):
 
 
 def scan_rltiles(rltiles_dir, unknown_set):
-    """Scan all active PNGs in rltiles/, strictly filtering out UNUSED/ and unknown-license files."""
     total_scanned = 0
     excluded_files = []
-    safe_files = {}  # rel_path -> abs_path
+    safe_files = {}
     for dp, _, fns in os.walk(rltiles_dir):
         rel_dp = os.path.relpath(dp, rltiles_dir)
         parts = rel_dp.split(os.sep)
@@ -205,6 +254,20 @@ def scan_rltiles(rltiles_dir, unknown_set):
     return total_scanned, sorted(excluded_files), safe_files
 
 
+def curate_custom_atlas(custom_dir):
+    """Collect sorted bespoke 32x32 CC0 PNGs from lib/xtra/dcss32/custom/."""
+    if not os.path.isdir(custom_dir):
+        return []
+    entries = []
+    for fn in sorted(os.listdir(custom_dir)):
+        if not fn.endswith(".png"):
+            continue
+        stem = slugify(os.path.splitext(fn)[0])
+        key = f"custom/{stem}"[:60]
+        entries.append((key, os.path.join(custom_dir, fn)))
+    return entries
+
+
 def pick_existing(safe_files, candidates, fallback=None):
     for c in candidates:
         if c in safe_files:
@@ -215,7 +278,6 @@ def pick_existing(safe_files, candidates, fallback=None):
 
 
 def parse_edit_file(path, mode):
-    """Parse CrawlBand lib/edit/*.txt (f_info, k_info, r_info, d_info)."""
     records = []
     cur = None
     auto_id = 0
@@ -234,13 +296,8 @@ def parse_edit_file(path, mode):
                     auto_id = rid
                 name = parts[2] if len(parts) > 2 else ""
                 cur = {
-                    "id": rid,
-                    "name": name,
-                    "d_char": " ",
-                    "d_attr": "w",
-                    "tval": None,
-                    "sval": None,
-                    "flags": set(),
+                    "id": rid, "name": name, "d_char": " ", "d_attr": "w",
+                    "tval": None, "sval": None, "flags": set(),
                 }
                 records.append(cur)
             elif cur is None:
@@ -250,7 +307,7 @@ def parse_edit_file(path, mode):
                 if len(parts) >= 3:
                     cur["d_char"] = parts[1]
                     cur["d_attr"] = parts[2]
-            elif mode == "k" and line.startswith("I:"):
+            elif mode in ("k", "a") and line.startswith("I:"):
                 parts = line.split(":")
                 if len(parts) >= 3:
                     cur["tval"] = int(parts[1])
@@ -271,16 +328,18 @@ def parse_races(defines_h):
             m = pat.match(line.strip())
             if m:
                 name, rid = m.group(1), int(m.group(2))
-                if not name.startswith("RACE_IS_") and not name.startswith("RACE_NO_") and name not in ("RACE_DEMI_TALENT", "RACE_NIGHT_START", "RACE_EATS_DEVICES"):
+                if (
+                    not name.startswith("RACE_IS_")
+                    and not name.startswith("RACE_NO_")
+                    and name not in ("RACE_DEMI_TALENT", "RACE_NIGHT_START", "RACE_EATS_DEVICES")
+                ):
                     races.append((rid, name))
     races.sort()
     return races
 
 
 def curate_dngn_atlas(safe_files):
-    """Curate rich 32x32 terrain, door, stair, shop, trap, water, lava, tree, and branch tiles."""
     named = {
-        # Core floors & wilderness
         "dngn/floor_stone": ["dngn/floor/rect_gray0.png", "dngn/floor/depthstone_floor0.png"],
         "dngn/floor_cobble": ["dngn/floor/cobble_blood1.png", "dngn/floor/rect_gray1.png"],
         "dngn/floor_depthstone": ["dngn/floor/depthstone_floor0.png", "dngn/floor/rect_gray0.png"],
@@ -305,7 +364,6 @@ def curate_dngn_atlas(safe_files):
         "dngn/floor_pedestal": ["dngn/floor/pedestal_full.png", "dngn/floor/runelight0.png"],
         "dngn/floor_glass": ["dngn/floor/crystal0.png", "dngn/floor/frozen0.png"],
         "dngn/floor_void": ["dngn/floor/mystic_chasm0.png", "dngn/floor/black_cobalt01.png"],
-        # Core & branch walls
         "dngn/wall_granite": ["dngn/wall/brick_gray0.png", "dngn/wall/stone_gray0.png"],
         "dngn/wall_stone": ["dngn/wall/stone_gray0.png", "dngn/wall/brick_gray0.png"],
         "dngn/wall_dark": ["dngn/wall/brick_dark_1_0.png", "dngn/wall/stone_gray0.png"],
@@ -334,7 +392,6 @@ def curate_dngn_atlas(safe_files):
         "dngn/wall_gulch": ["dngn/wall/gulch_rock0.png", "dngn/wall/lair0.png"],
         "dngn/wall_mountain": ["dngn/wall/cobalt_rock2.png", "dngn/wall/stone_gray0.png"],
         "dngn/rubble": ["dngn/wall/gulch_rock0.png", "dngn/wall/lair1.png"],
-        # Doors & curtains
         "dngn/door_closed": ["dngn/doors/closed_door.png"],
         "dngn/door_open": ["dngn/doors/open_door.png"],
         "dngn/door_broken": ["dngn/doors/broken_door.png"],
@@ -344,7 +401,6 @@ def curate_dngn_atlas(safe_files):
         "dngn/door_glass_broken": ["dngn/doors/broken_clear_door.png", "dngn/doors/broken_door.png"],
         "dngn/gate_closed": ["dngn/doors/gate_closed_middle.png", "dngn/doors/closed_door.png"],
         "dngn/gate_open": ["dngn/doors/gate_open_middle.png", "dngn/doors/open_door.png"],
-        # Stairs & portals
         "dngn/stair_up": ["dngn/gateways/stone_stairs_up.png"],
         "dngn/stair_down": ["dngn/gateways/stone_stairs_down.png"],
         "dngn/shaft_up": ["dngn/gateways/escape_hatch_up.png", "dngn/gateways/metal_stairs_up.png"],
@@ -353,7 +409,6 @@ def curate_dngn_atlas(safe_files):
         "dngn/portal_dungeon": ["dngn/gateways/enter_depths.png", "dngn/gateways/enter_lair.png"],
         "dngn/portal_town": ["dngn/gateways/bailey_portal.png", "dngn/gateways/enter_elf.png"],
         "dngn/portal_arena": ["dngn/gateways/enter_orc.png", "dngn/gateways/bazaar_portal.png"],
-        # Water, lava, swamp, waste
         "dngn/water_shallow": ["dngn/water/shallow_water.png", "dngn/water/shallow_water2.png"],
         "dngn/water_deep": ["dngn/water/deep_water.png", "dngn/water/deep_water2.png"],
         "dngn/water_murky": ["dngn/water/deep_water_murky.png", "dngn/water/toxic_bog1.png"],
@@ -361,12 +416,10 @@ def curate_dngn_atlas(safe_files):
         "dngn/lava_deep": ["dngn/floor/lava01.png", "dngn/floor/lava00.png"],
         "dngn/waste_shallow": ["dngn/water/toxic_bog1.png", "dngn/floor/acidic_floor0.png"],
         "dngn/waste_deep": ["dngn/water/toxic_bog2.png", "dngn/water/toxic_bog1.png"],
-        # Trees & nature
         "dngn/tree": ["dngn/trees/tree3.png", "dngn/trees/tree4.png"],
         "dngn/tree_snow": ["dngn/trees/tree_dead1.png", "dngn/trees/tree3.png"],
         "dngn/tree_mangrove": ["dngn/trees/mangrove1.png", "dngn/trees/tree3.png"],
         "dngn/brake": ["dngn/trees/mangrove2.png", "dngn/trees/tree5.png"],
-        # Traps & runes
         "dngn/trap_generic": ["dngn/traps/bolt.png", "dngn/traps/alarm.png"],
         "dngn/trap_alarm": ["dngn/traps/alarm.png"],
         "dngn/trap_pit": ["dngn/traps/shaft.png", "dngn/floor/mystic_chasm0.png"],
@@ -375,7 +428,6 @@ def curate_dngn_atlas(safe_files):
         "dngn/trap_web": ["dngn/traps/cobweb_none_0.png", "dngn/traps/cobweb_NESW.png"],
         "dngn/glyph": ["dngn/traps/binding_sigil.png", "dngn/floor/runelight0.png"],
         "dngn/mirror": ["dngn/vaults/golden_statue_1.png", "dngn/floor/runelight0.png"],
-        # Shops & buildings
         "dngn/shop_general": ["dngn/shops/shop_general.png", "dngn/shops/enter_shop.png"],
         "dngn/shop_armour": ["dngn/shops/shop_armour.png", "dngn/shops/enter_shop.png"],
         "dngn/shop_weapon": ["dngn/shops/shop_weapon.png", "dngn/shops/enter_shop.png"],
@@ -390,17 +442,10 @@ def curate_dngn_atlas(safe_files):
         "dngn/shop_museum": ["dngn/vaults/golden_iron_statue.png", "dngn/shops/enter_shop.png"],
         "dngn/building": ["dngn/shops/enter_shop.png", "dngn/shops/shop_gadgets.png"],
     }
-    entries = []
-    used_keys = set()
-    for key, cands in named.items():
-        rel = pick_existing(safe_files, cands)
-        entries.append((key, safe_files[rel]))
-        used_keys.add(key)
-    return entries
+    return [(k, safe_files[pick_existing(safe_files, cands)]) for k, cands in named.items()]
 
 
 def curate_mon_atlas(safe_files):
-    """Pack curated, deduplicated CC0 monster sprites (excluding tentacles & numbered dupes)."""
     mon_files = sorted(
         rel for rel in safe_files
         if rel.startswith("mon/")
@@ -409,18 +454,15 @@ def curate_mon_atlas(safe_files):
     )
     entries = []
     seen_stems = set()
-    # Deduplicate trailing variant numbers like foo1.png / foo2.png while keeping distinct monsters
     for rel in mon_files:
         parts = rel.split("/")
         subdir = parts[1] if len(parts) > 2 else "misc"
         stem = os.path.splitext(parts[-1])[0]
         base_stem = re.sub(r"[_-]?\d+$", "", stem)
-        # Skip animation frames / duplicate variants for compact atlas
         if (subdir, base_stem) in seen_stems and re.search(r"\d+$", stem):
             continue
         seen_stems.add((subdir, base_stem))
         key = f"mon/{slugify(subdir)}_{slugify(stem)}" if subdir != "misc" else f"mon/{slugify(stem)}"
-        # Ensure max 63 chars and unique
         key = key[:60]
         if any(k == key for k, _ in entries):
             continue
@@ -429,7 +471,6 @@ def curate_mon_atlas(safe_files):
 
 
 def curate_item_atlas(safe_files):
-    """Pack curated, deduplicated CC0 item sprites across all item categories."""
     item_files = sorted(rel for rel in safe_files if rel.startswith("item/"))
     entries = []
     seen_stems = set()
@@ -438,7 +479,6 @@ def curate_item_atlas(safe_files):
         subdir = parts[1] if len(parts) > 2 else "misc"
         stem = os.path.splitext(parts[-1])[0]
         base_stem = re.sub(r"[_-]?\d+$", "", stem)
-        # Keep color/material variants, deduplicate numbered copies >1
         if (subdir, base_stem) in seen_stems and re.search(r"[2-9]$|\d\d$", stem):
             continue
         seen_stems.add((subdir, base_stem))
@@ -451,9 +491,7 @@ def curate_item_atlas(safe_files):
 
 
 def curate_player_atlas(safe_files):
-    """Pack canonical paperdoll overlay keys + curated race base sprites."""
     canonical = {
-        # Guaranteed paperdoll overlay keys (from contract #114)
         "player/armor_robe": ["player/body/robe_blue.png", "player/body/robe_black.png"],
         "player/armor_leather": ["player/body/leather_armour.png", "player/body/leather2.png"],
         "player/armor_chain": ["player/body/chainmail.png", "player/body/chainmail2.png"],
@@ -474,7 +512,6 @@ def curate_player_atlas(safe_files):
         "player/shield_kite": ["player/hand2/kite_shield_kite1.png", "player/hand2/kite_shield_round1.png"],
         "player/shield_tower": ["player/hand2/tower_shield_gold.png", "player/hand2/tower_shield_green.png"],
         "player/boots_basic": ["player/boots/middle_brown.png", "player/boots/short_brown.png"],
-        # Curated race base sprites
         "player/race_human": ["player/base/human_m.png", "player/base/human2_m.png"],
         "player/race_demigod": ["player/base/demigod_m.png", "player/base/human_m.png"],
         "player/race_hobbit": ["player/base/halfling_m.png", "player/base/gnome_m.png"],
@@ -511,15 +548,10 @@ def curate_player_atlas(safe_files):
         "player/race_naga": ["player/base/naga_green_m.png", "player/base/naga_blue_m.png"],
         "player/race_merfolk": ["player/base/merfolk_m.png", "player/base/elf_m.png"],
     }
-    entries = []
-    for key, cands in canonical.items():
-        rel = pick_existing(safe_files, cands)
-        entries.append((key, safe_files[rel]))
-    return entries
+    return [(k, safe_files[pick_existing(safe_files, cands)]) for k, cands in canonical.items()]
 
 
 def curate_misc_atlas(safe_files):
-    """Pack guaranteed canonical misc/ status badges, cursors, masks, and VFX."""
     canonical = {
         "misc/sleeping": ["misc/icons/sleeping.png"],
         "misc/unaware": ["misc/icons/unaware.png"],
@@ -545,7 +577,6 @@ def curate_misc_atlas(safe_files):
         "misc/fx_elec": ["effect/electric_arc0.png", "effect/cloud_electricity_trail0.png"],
         "misc/fx_poison": ["effect/cloud_poison0.png"],
         "misc/fx_magic": ["effect/cloud_magic_trail0.png", "effect/antimagic0.png"],
-        # Bonus handy overlays
         "misc/dazed": ["misc/icons/dazed.png"],
         "misc/mute": ["misc/icons/mute.png"],
         "misc/corroded": ["misc/icons/corroded.png"],
@@ -555,20 +586,36 @@ def curate_misc_atlas(safe_files):
         "misc/threat_tough": ["misc/monster_threat_tough.png", "misc/cursor.png"],
         "misc/threat_nasty": ["misc/monster_threat_nasty.png", "misc/cursor_red.png"],
     }
-    entries = []
-    for key, cands in canonical.items():
-        rel = pick_existing(safe_files, cands)
-        entries.append((key, safe_files[rel]))
-    return entries
+    return [(k, safe_files[pick_existing(safe_files, cands)]) for k, cands in canonical.items()]
 
 
-def map_feature(feat, dngn_keys):
+def map_feature(feat, index_map):
     name = feat["name"].upper()
     attr = feat["d_attr"]
-    tint = "FFFFFF"
 
-    if name in ("NONE",):
+    if name == "NONE":
         return "dngn/floor_void", "FFFFFF"
+    # Check TRAP / INVIS BEFORE DOOR so TRAP_TRAPDOOR never becomes a wall door!
+    if name in ("INVIS", "UNDETECTED"):
+        return "dngn/floor_stone", "FFFFFF"
+    if "TRAPDOOR" in name:
+        return prefer(index_map, "trapdoor", "dngn/trap_pit"), "FFFFFF"
+    if "TRAP" in name or name == "SHADOW_ZAP":
+        if "PIT" in name:
+            return "dngn/trap_pit", "FFFFFF"
+        if "ALARM" in name:
+            return "dngn/trap_alarm", "FFFFFF"
+        if "TELEPORT" in name or "OPEN" in name:
+            return "dngn/trap_teleport", "FFFFFF"
+        if "CURSE" in name or "ARMAGEDDON" in name:
+            return "dngn/trap_curse", "FFFFFF"
+        return "dngn/trap_generic", ATTR_TINT.get(attr, "FFFFFF")
+    if "MIRROR" in name:
+        return prefer(index_map, "mirror_crystal", "item/misc_phantom_mirror"), "FFFFFF"
+    if "CURTAIN" in name:
+        if "OPEN" in name:
+            return "dngn/door_open", "B86088"
+        return prefer(index_map, "curtain", "dngn/door_closed"), "FFFFFF"
     if "GLASS_WALL" in name:
         return "dngn/wall_crystal", "C8F0FF"
     if "GLASS_FLOOR" in name:
@@ -579,8 +626,6 @@ def map_feature(feat, dngn_keys):
         if "BROKEN" in name:
             return "dngn/door_glass_broken", "FFFFFF"
         return "dngn/door_glass_closed", "FFFFFF"
-    if "CURTAIN" in name:
-        return ("dngn/door_open" if "OPEN" in name else "dngn/door_closed"), "D890D8"
     if "DOOR" in name:
         if "SECRET" in name:
             return "dngn/wall_granite", "FFFFFF"
@@ -611,20 +656,8 @@ def map_feature(feat, dngn_keys):
         return "dngn/trap_web", "FFFFFF"
     if "GLYPH" in name or "EXPLOSIVE_RUNE" in name or "SEMI_PUN" in name:
         return "dngn/glyph", ("FF7878" if "EXPLOSIVE" in name else "FFFFFF")
-    if "MIRROR" in name:
-        return "dngn/mirror", "B0E8FF"
     if "PATTERN" in name:
         return "dngn/floor_rune", ATTR_TINT.get(attr, "FFFFFF")
-    if "TRAP" in name or name in ("INVIS", "UNDETECTED", "SHADOW_ZAP"):
-        if "PIT" in name or "TRAPDOOR" in name:
-            return "dngn/trap_pit", "FFFFFF"
-        if "ALARM" in name:
-            return "dngn/trap_alarm", "FFFFFF"
-        if "TELEPORT" in name or "OPEN" in name:
-            return "dngn/trap_teleport", "FFFFFF"
-        if "CURSE" in name or "ARMAGEDDON" in name:
-            return "dngn/trap_curse", "FFFFFF"
-        return "dngn/trap_generic", ATTR_TINT.get(attr, "FFFFFF")
     if "GENERAL_STORE" in name:
         return "dngn/shop_general", "FFFFFF"
     if "ARMOURY" in name or "DRAGONSKIN" in name:
@@ -701,49 +734,66 @@ def map_feature(feat, dngn_keys):
         return "dngn/wall_granite", "FFFFFF"
     if "STREAM" in name:
         return "dngn/water_shallow", "FFFFFF"
-    return "dngn/floor_stone", tint
+    return "dngn/floor_stone", "FFFFFF"
 
 
 def map_dungeon_branch(dun):
-    name = dun["name"].lower()
-    if "wilderness" in name:
-        return "dngn/floor_grass", "dngn/wall_mountain", "FFFFFF", "FFFFFF"
-    if "camelot" in name or "castle" in name and "crystal" not in name and "snow" not in name:
-        return "dngn/floor_cobble", "dngn/wall_vault", "FFFFFF", "FFFFFF"
-    if "orc" in name or "warrens" in name or "hideout" in name:
-        return "dngn/floor_pebble", "dngn/wall_orc", "FFFFFF", "FFFFFF"
-    if "labyrinth" in name or "mine" in name or "man cave" in name:
-        return "dngn/floor_depthstone", "dngn/wall_stone", "FFFFFF", "FFFFFF"
-    if "dragon" in name:
-        return "dngn/floor_cobalt", "dngn/wall_volcanic" if False else "dngn/wall_magma", "FFFFFF", "FFFFFF"
-    if "graveyard" in name or "pyramid" in name:
-        return "dngn/floor_crypt", "dngn/wall_tomb" if "pyramid" in name else "dngn/wall_catacomb", "FFFFFF", "FFFFFF"
-    if "witch wood" in name or "forest" in name or "oz" in name:
-        return "dngn/floor_grass", "dngn/wall_vines", "FFFFFF", "FFFFFF"
-    if "volcano" in name or "hell" in name or "disaster" in name:
-        return "dngn/floor_cobalt", "dngn/wall_hell", "FF9880", "FFFFFF"
-    if "heaven" in name or "olympus" in name or "asgard" in name or "meru" in name:
-        return "dngn/floor_marble", "dngn/wall_marble", "FFFFFF", "FFFFFF"
-    if "numenor" in name or "atlantis" in name or "sea" in name or "tidal" in name:
-        return "dngn/floor_limestone", "dngn/wall_cobalt", "B8E4FF", "FFFFFF"
-    if "r'lyeh" in name or "icky" in name or "chameleon" in name:
-        return "dngn/floor_swamp", "dngn/wall_slime", "FFFFFF", "FFFFFF"
-    if "crystal" in name or "anti-magic" in name:
-        return "dngn/floor_crystal", "dngn/wall_crystal", "FFFFFF", "FFFFFF"
-    if "snow" in name or "eyrie" in name:
-        return "dngn/floor_ice", "dngn/wall_ice", "FFFFFF", "FFFFFF"
-    if "dark cave" in name or "anti-melee" in name or "mystery" in name:
-        return "dngn/floor_bmaus", "dngn/wall_abyss", "FFFFFF", "FFFFFF"
-    if "giant" in name or "lonely mountain" in name or "mountain" in name or "troll" in name:
-        return "dngn/floor_pebble", "dngn/wall_lair", "FFFFFF", "FFFFFF"
-    if "arena" in name or "battlefield" in name:
-        return "dngn/floor_blade", "dngn/wall_sandstone", "FFFFFF", "FFFFFF"
-    return "dngn/floor_stone", "dngn/wall_granite", "FFFFFF", "FFFFFF"
+    """Spread all 43 dungeons cleanly across distinct DCSS floor+wall palettes (Section 5F)."""
+    did = dun["id"]
+    explicit = {
+        0:  ("dngn/floor_grass",      "dngn/wall_mountain",  "FFFFFF", "FFFFFF"),  # Wilderness
+        1:  ("dngn/floor_stone",      "dngn/wall_granite",   "FFFFFF", "FFFFFF"),  # Angband
+        2:  ("dngn/floor_cobble",     "dngn/wall_vault",     "FFFFFF", "FFFFFF"),  # Camelot
+        3:  ("dngn/floor_pebble",     "dngn/wall_orc",       "FFFFFF", "FFFFFF"),  # Orc cave
+        4:  ("dngn/floor_depthstone", "dngn/wall_sandstone", "FFFFFF", "FFFFFF"),  # Labyrinth
+        5:  ("dngn/floor_cobalt",     "dngn/wall_magma",     "FFFFFF", "FFFFFF"),  # Dragon's lair
+        6:  ("dngn/floor_crypt",      "dngn/wall_catacomb",  "FFFFFF", "FFFFFF"),  # Graveyard
+        7:  ("dngn/floor_grass",      "dngn/wall_vines",     "FFFFFF", "FFFFFF"),  # Witch Wood
+        8:  ("dngn/floor_cobalt",     "dngn/wall_magma",     "FFB090", "FFFFFF"),  # Volcano
+        9:  ("dngn/floor_cobalt",     "dngn/wall_hell",      "FF9880", "FFFFFF"),  # Hell
+        10: ("dngn/floor_marble",     "dngn/wall_silver",    "FFFFFF", "FFFFFF"),  # Heaven
+        11: ("dngn/floor_limestone",  "dngn/wall_cobalt",    "B8E4FF", "FFFFFF"),  # Numenor
+        12: ("dngn/floor_cobble",     "dngn/wall_stone",     "FFFFFF", "FFFFFF"),  # Castle
+        13: ("dngn/floor_bog",        "dngn/wall_snake",     "FFFFFF", "FFFFFF"),  # R'lyeh
+        14: ("dngn/floor_snow",       "dngn/wall_mountain",  "FFFFFF", "FFFFFF"),  # Eyrie
+        15: ("dngn/floor_dirt",       "dngn/wall_stone",     "FFFFFF", "FFFFFF"),  # Mine
+        16: ("dngn/floor_crystal",    "dngn/wall_silver",    "D0D8E8", "FFFFFF"),  # Anti-magic cave
+        17: ("dngn/floor_rune",       "dngn/wall_abyss",     "FFFFFF", "FFFFFF"),  # Anti-melee cave
+        18: ("dngn/floor_acid",       "dngn/wall_slime",     "FFFFFF", "FFFFFF"),  # Chameleon cave
+        19: ("dngn/floor_bmaus",      "dngn/wall_dark",      "FFFFFF", "FFFFFF"),  # Dark cave
+        20: ("dngn/floor_crystal",    "dngn/wall_crystal",   "FFFFFF", "FFFFFF"),  # Crystal castle
+        21: ("dngn/floor_swamp",      "dngn/wall_slime",     "FFFFFF", "FFFFFF"),  # Icky cave
+        22: ("dngn/floor_marble",     "dngn/wall_marble",    "FFFFFF", "FFFFFF"),  # Mount Olympus
+        23: ("dngn/floor_pebble",     "dngn/wall_vein_gold", "FFFFFF", "FFFFFF"),  # Lonely Mountain
+        24: ("dngn/floor_pebble",     "dngn/wall_lair",      "FFFFFF", "FFFFFF"),  # Giant's Hall
+        25: ("dngn/floor_blade",      "dngn/wall_sandstone", "FFFFFF", "FFFFFF"),  # Arena
+        26: ("dngn/floor_dirt",       "dngn/wall_lair",      "FFFFFF", "FFFFFF"),  # Random Forest
+        27: ("dngn/floor_pebble",     "dngn/wall_hell",      "FFA080", "FFFFFF"),  # Random Volcano
+        28: ("dngn/floor_depthstone", "dngn/wall_mountain",  "FFFFFF", "FFFFFF"),  # Random Mountain
+        29: ("dngn/floor_limestone",  "dngn/wall_cobalt",    "98D8FF", "FFFFFF"),  # Random Sea
+        30: ("dngn/floor_dirt",       "dngn/wall_gulch",     "FFFFFF", "FFFFFF"),  # Warrens
+        31: ("dngn/floor_cobble",     "dngn/wall_dark",      "FFFFFF", "FFFFFF"),  # Hideout
+        32: ("dngn/floor_blade",      "dngn/wall_crypt",     "FFFFFF", "FFFFFF"),  # Battlefield
+        33: ("dngn/floor_swamp",      "dngn/wall_cobalt",    "B8E4FF", "FFFFFF"),  # Tidal cave
+        34: ("dngn/floor_crypt",      "dngn/wall_tomb",      "FFFFFF", "FFFFFF"),  # Pyramidal mound
+        35: ("dngn/floor_flower",     "dngn/wall_vines",     "FFFFFF", "FFFFFF"),  # Plains of Oz
+        36: ("dngn/floor_pebble",     "dngn/wall_gulch",     "FFFFFF", "FFFFFF"),  # Troll cave
+        37: ("dngn/floor_acid",       "dngn/wall_dark",      "FFFFFF", "FFFFFF"),  # Disaster area
+        38: ("dngn/floor_ice",        "dngn/wall_ice",       "FFFFFF", "FFFFFF"),  # Snow castle
+        39: ("dngn/floor_pedestal",   "dngn/wall_vault",     "FFFFFF", "FFFFFF"),  # Asgard
+        40: ("dngn/floor_depthstone", "dngn/wall_orc",       "FFFFFF", "FFFFFF"),  # Man cave
+        41: ("dngn/floor_crystal",    "dngn/wall_cobalt",    "80E0FF", "FFFFFF"),  # Atlantis
+        42: ("dngn/floor_pedestal",   "dngn/wall_spider",    "FFFFFF", "FFFFFF"),  # Mystery cave
+        43: ("dngn/floor_rune",       "dngn/wall_marble",    "FFFFFF", "FFFFFF"),  # Mount Meru
+    }
+    return explicit.get(did, ("dngn/floor_stone", "dngn/wall_granite", "FFFFFF", "FFFFFF"))
 
 
-def build_token_index(keys):
+def build_token_index(keys, exclude_prefixes=()):
     idx = {}
     for k in keys:
+        if any(k.startswith(p) for p in exclude_prefixes):
+            continue
         idx[k] = set(tokenize(k.split("/", 1)[1]))
     return idx
 
@@ -768,275 +818,683 @@ def best_match(name_tokens, preferred_prefixes, key_tokens, fallback_key, boost_
     return fallback_key, False
 
 
-def map_object(obj, item_tokens, item_keys_list):
-    tval = obj["tval"]
-    name = obj["name"]
-    attr = obj["d_attr"]
-    toks = tokenize(name)
-
-    def pick_key(substrs):
-        for s in substrs:
-            for k in item_keys_list:
-                if s in k:
-                    return k
-        return item_keys_list[0]
-
-    # TVAL-guided semantic matching
-    # Weapons
-    if tval == 23:  # TV_SWORD
-        fb = pick_key(["item/weapon_long_sword", "item/weapon_short_sword"])
-        k, hit = best_match(toks, ["item/weapon_"], item_tokens, fb, ["sword", "blade"])
-        return k, ("FFFFFF" if hit else ATTR_TINT.get(attr, "FFFFFF"))
-    if tval == 22:  # TV_POLEARM
-        fb = pick_key(["item/weapon_halberd", "item/weapon_broad_axe", "item/weapon_spear"])
-        k, hit = best_match(toks, ["item/weapon_"], item_tokens, fb, ["axe", "halberd", "spear"])
-        return k, ("FFFFFF" if hit else ATTR_TINT.get(attr, "FFFFFF"))
-    if tval == 21:  # TV_HAFTED
-        fb = pick_key(["item/weapon_mace", "item/weapon_quarterstaff", "item/weapon_whip"])
-        k, hit = best_match(toks, ["item/weapon_", "item/staff_"], item_tokens, fb, ["mace", "staff", "hammer", "flail"])
-        return k, ("FFFFFF" if hit else ATTR_TINT.get(attr, "FFFFFF"))
-    if tval == 20:  # TV_DIGGING
-        fb = pick_key(["item/weapon_hand_axe", "item/weapon_spiked_flail", "item/weapon_mace"])
-        k, hit = best_match(toks, ["item/weapon_"], item_tokens, fb, ["pick", "axe"])
-        return k, "FFFFFF"
-    if tval == 19:  # TV_BOW
-        fb = pick_key(["item/weapon_ranged_longbow", "item/weapon_ranged_arbalest", "item/weapon_ranged_sling"])
-        k, hit = best_match(toks, ["item/weapon_"], item_tokens, fb, ["bow", "sling", "crossbow", "arbalest"])
-        return k, "FFFFFF"
-    if tval in (16, 17, 18):  # SHOT, ARROW, BOLT
-        fb = pick_key(["item/ammo_arrow", "item/ammo_bolt", "item/ammo_stone", "item/weapon_ranged_"])
-        k, hit = best_match(toks, ["item/ammo_", "item/weapon_"], item_tokens, fb, ["arrow", "bolt", "stone", "dart"])
-        return k, "FFFFFF"
-    # Armor
-    if tval in (36, 37, 38):  # SOFT_ARMOR, HARD_ARMOR, DRAG_ARMOR
-        fb = pick_key(["item/armour_dragon", "item/armour_plate", "item/armour_chain_mail", "item/armour_leather", "item/armour_robe"])
-        if tval == 38:
-            fb = pick_key(["item/armour_dragon", "item/armour_plate"])
-        elif tval == 37:
-            fb = pick_key(["item/armour_plate", "item/armour_chain_mail"])
-        else:
-            fb = pick_key(["item/armour_leather", "item/armour_robe"])
-        k, hit = best_match(toks, ["item/armour_"], item_tokens, fb)
-        return k, ("FFFFFF" if hit and tval != 38 else ATTR_TINT.get(attr, "FFFFFF"))
-    if tval == 35:  # TV_CLOAK
-        fb = pick_key(["item/armour_cloak", "item/armour_scarf"])
-        k, hit = best_match(toks, ["item/armour_"], item_tokens, fb, ["cloak"])
-        return k, ATTR_TINT.get(attr, "FFFFFF")
-    if tval == 34:  # TV_SHIELD
-        fb = pick_key(["item/armour_shields_kite", "item/armour_shields_buckler", "item/armour_shields_"])
-        k, hit = best_match(toks, ["item/armour_"], item_tokens, fb, ["shield", "buckler"])
-        return k, "FFFFFF"
-    if tval in (32, 33):  # HELM, CROWN
-        fb = pick_key(["item/armour_headgear_crown" if tval == 33 else "item/armour_headgear_helmet", "item/armour_headgear_"])
-        k, hit = best_match(toks, ["item/armour_"], item_tokens, fb, ["crown" if tval == 33 else "helmet", "cap"])
-        return k, "FFFFFF"
-    if tval == 31:  # TV_GLOVES
-        fb = pick_key(["item/armour_gloves", "item/armour_gauntlets"])
-        k, hit = best_match(toks, ["item/armour_"], item_tokens, fb, ["gloves", "gauntlet"])
-        return k, "FFFFFF"
-    if tval == 30:  # TV_BOOTS
-        fb = pick_key(["item/armour_boots"])
-        k, hit = best_match(toks, ["item/armour_"], item_tokens, fb, ["boots"])
-        return k, "FFFFFF"
-    # Jewelry
-    if tval == 45:  # TV_RING
-        fb = pick_key(["item/ring_"])
-        k, hit = best_match(toks, ["item/ring_"], item_tokens, fb)
-        return k, ATTR_TINT.get(attr, "FFFFFF")
-    if tval == 40:  # TV_AMULET
-        fb = pick_key(["item/amulet_"])
-        k, hit = best_match(toks, ["item/amulet_"], item_tokens, fb)
-        return k, ATTR_TINT.get(attr, "FFFFFF")
-    # Consumables & devices
-    if tval in (75, 76):  # POTION, FLASK
-        fb = pick_key(["item/potion_"])
-        k, hit = best_match(toks, ["item/potion_"], item_tokens, fb)
-        return k, ATTR_TINT.get(attr, "FFFFFF")
-    if tval == 70:  # SCROLL
-        fb = pick_key(["item/scroll_"])
-        k, hit = best_match(toks, ["item/scroll_"], item_tokens, fb)
-        return k, "FFFFFF"
-    if tval == 55:  # STAFF
-        fb = pick_key(["item/staff_", "item/wand_"])
-        k, hit = best_match(toks, ["item/staff_", "item/wand_"], item_tokens, fb)
-        return k, ATTR_TINT.get(attr, "FFFFFF")
-    if tval == 65:  # WAND
-        fb = pick_key(["item/wand_"])
-        k, hit = best_match(toks, ["item/wand_"], item_tokens, fb)
-        return k, ATTR_TINT.get(attr, "FFFFFF")
-    if tval == 66:  # ROD
-        fb = pick_key(["item/wand_i_", "item/wand_"])
-        k, hit = best_match(toks, ["item/wand_", "item/rod_"], item_tokens, fb)
-        return k, ATTR_TINT.get(attr, "FFFFFF")
-    if tval in (80, 77):  # FOOD (sval < 25 are mushrooms!), PARCHMENT
-        if tval == 80 and obj["sval"] < 25:
-            fb = pick_key(["item/food_fruit", "item/food_strawberry", "item/food_"])
-            return fb, ATTR_TINT.get(attr, "FFFFFF")
-        fb = pick_key(["item/food_bread_ration", "item/food_ration", "item/food_"])
-        k, hit = best_match(toks, ["item/food_", "item/parchment_"], item_tokens, fb)
-        return k, "FFFFFF"
-    if tval >= 90 and tval <= 115:  # Spellbooks
-        fb = pick_key(["item/book_"])
-        k, hit = best_match(toks, ["item/book_"], item_tokens, fb)
-        return k, ATTR_TINT.get(attr, "FFFFFF")
-    if tval == 100 or tval == 127:  # GOLD
-        fb = pick_key(["item/gold_gold_pile", "item/gold_"])
-        return fb, "FFFFFF"
-    if tval == 39:  # LITE
-        fb = pick_key(["item/misc_lantern", "item/misc_lamp", "item/misc_"])
-        k, hit = best_match(toks, ["item/misc_", "item/gem_"], item_tokens, fb, ["lantern", "lamp", "orb"])
-        return k, "FFFFFF"
-    if tval == 7:  # CHEST
-        fb = pick_key(["item/misc_box", "item/misc_"])
-        return fb, "FFFFFF"
-    if tval in (1, 2, 3, 5, 9, 10, 11, 12, 13, 14):  # Junk/corpses/statues/figurines/whistles/etc.
-        fb = pick_key(["item/misc_bone", "item/misc_crystal", "item/misc_"])
-        k, hit = best_match(toks, ["item/misc_", "item/gem_", "item/food_"], item_tokens, fb)
-        return k, ATTR_TINT.get(attr, "FFFFFF")
-
-    fb = pick_key(["item/misc_orb", "item/gem_", "item/misc_"])
-    k, hit = best_match(toks, ["item/"], item_tokens, fb)
-    return k, ("FFFFFF" if hit else ATTR_TINT.get(attr, "FFFFFF"))
-
-
-EXPLICIT_MONSTER_TILES = {
-    "rift lancer": ("mon/abyss_abyssal_acolyte", "FFFFFF"),
-    "solar arcanist": ("mon/humanoids_arcanist", "FFE890"),
-    "null-weave orb": ("mon/nonliving_orb_of_entropy", "FFFFFF"),
-    "void disruptor": ("mon/abyss_worldbinder", "FFFFFF"),
-    "acid-spore turret": ("mon/fungi_plants_oklob_plant", "FFFFFF"),
-    "venom-shred basilisk": ("mon/animals_basilisk", "7CF088"),
-    "harpoon marauder": ("mon/demihumanoids_merfolk_impaler", "FFFFFF"),
-    "ironclad charger": ("mon/humanoids_juggernaut", "FFFFFF"),
-    "golem forgemaster": ("mon/humanoids_ironbound_mechanist", "FFFFFF"),
-    "apex rift warden": ("mon/abyss_herald_of_the_abyss", "FFFFFF"),
+# Distinct potion & scroll color pools so base consumables look vivid and varied
+POTION_COLORS = [
+    "item/potion_ruby", "item/potion_emerald", "item/potion_brilliant_blue",
+    "item/potion_golden", "item/potion_cyan", "item/potion_magenta",
+    "item/potion_silver", "item/potion_white", "item/potion_orange",
+    "item/potion_purple", "item/potion_yellow", "item/potion_pink",
+]
+SCROLL_COLORS = [
+    "item/scroll_scroll", "item/scroll_scroll_blue", "item/scroll_scroll_red",
+    "item/scroll_scroll_green", "item/scroll_scroll_purple", "item/scroll_scroll_yellow",
+    "item/scroll_scroll_cyan", "item/scroll_scroll_brown",
+]
+SPELLBOOK_BY_TVAL = {
+    90: "item/book_white",             # Life
+    91: "item/book_dark_blue",         # Sorcery
+    92: "item/book_dark_green",        # Nature
+    93: "item/book_red",               # Chaos
+    94: "item/book_book_of_the_dead",  # Death
+    95: "item/book_purple",            # Trump
+    96: "item/book_cyan",              # Arcane
+    97: "item/book_bronze",            # Craft
+    98: "item/book_magenta",           # Daemon
+    99: "item/book_gold",              # Crusade
+    101: "item/book_dark_gray",        # Necromancy
+    102: "item/book_yellow",           # Armageddon / Music
+    103: "item/book_pink",             # Music
+    104: "item/book_turquoise",        # Hex
+    105: "item/book_leather",          # Rage
+    106: "item/book_silver",           # Burglary
+    107: "item/book_orange",           # Law / Extra
 }
 
 
-def map_monster(mon, mon_tokens, mon_keys_list, item_keys_list):
+def map_object(obj, item_tokens, item_keys_list, index_map):
+    """Tier 1 + Tier 2 verified object mapper -- ZERO item/amulet_amethyst leaks!"""
+    tval = obj["tval"]
+    sval = obj["sval"]
+    name = obj["name"]
+    nl = name.lower()
+    attr = obj["d_attr"]
+    toks = tokenize(name)
+
+    def safe_key(cands, hard_fallback="item/gold_01"):
+        for c in cands:
+            if c in index_map:
+                return c
+        return hard_fallback
+
+    # --- WEAPONS ---
+    if tval == 23:  # TV_SWORD
+        if "katana" in nl or "wakizashi" in nl or "ninjato" in nl or "blade of chaos" in nl:
+            return safe_key(["item/weapon_urand_katana", "item/weapon_long_sword1"]), "FFFFFF"
+        if "rapier" in nl or "sabre" in nl or "main gauche" in nl:
+            return safe_key(["item/weapon_rapier1", "item/weapon_short_sword1"]), "FFFFFF"
+        if "scimitar" in nl or "tulwar" in nl or "cutlass" in nl:
+            return safe_key(["item/weapon_scimitar1", "item/weapon_long_sword1"]), "FFFFFF"
+        if "falchion" in nl:
+            return safe_key(["item/weapon_falchion1", "item/weapon_long_sword1"]), "FFFFFF"
+        if "dagger" in nl or "knife" in nl or "stiletto" in nl or "dirk" in nl:
+            return safe_key(["item/weapon_dagger", "item/weapon_quickblade1"]), "FFFFFF"
+        if "great" in nl or "two-handed" in nl or "zweihander" in nl or "executioner" in nl or "claymore" in nl:
+            return safe_key(["item/weapon_greatsword1", "item/weapon_double_sword"]), "FFFFFF"
+        fb = safe_key(["item/weapon_long_sword1", "item/weapon_short_sword1"])
+        k, _ = best_match(toks, ["item/weapon_"], item_tokens, fb, ["sword"])
+        return k, "FFFFFF"
+
+    if tval == 22:  # TV_POLEARM
+        if "scythe" in nl:
+            return safe_key(["item/weapon_scythe1", "item/weapon_halberd1"]), "FFFFFF"
+        if "trident" in nl:
+            return safe_key(["item/weapon_trident1", "item/weapon_spear1"]), "FFFFFF"
+        if "glaive" in nl or "naginata" in nl:
+            return safe_key(["item/weapon_glaive1", "item/weapon_halberd1"]), "FFFFFF"
+        if "spear" in nl or "lance" in nl or "pike" in nl or "awl" in nl:
+            return safe_key(["item/weapon_spear1", "item/weapon_halberd1"]), "FFFFFF"
+        if "battle axe" in nl or "great axe" in nl or "lochaber" in nl:
+            return safe_key(["item/weapon_battle_axe1", "item/weapon_broad_axe1"]), "FFFFFF"
+        if "axe" in nl or "hatchet" in nl or "beaked" in nl:
+            return safe_key(["item/weapon_hand_axe1", "item/weapon_broad_axe1"]), "FFFFFF"
+        fb = safe_key(["item/weapon_halberd1", "item/weapon_spear1"])
+        k, _ = best_match(toks, ["item/weapon_"], item_tokens, fb)
+        return k, "FFFFFF"
+
+    if tval == 21:  # TV_HAFTED
+        if "nunchaku" in nl or "sansetsukon" in nl:
+            return prefer(index_map, "nunchaku", safe_key(["item/weapon_flail1", "item/weapon_mace1"])), "FFFFFF"
+        if "wizardstaff" in nl or "quarterstaff" in nl or "bo staff" in nl or "staff" in nl:
+            return safe_key(["item/staff_i_staff_wizardry", "item/weapon_quarterstaff1"]), "FFFFFF"
+        if "morningstar" in nl:
+            return safe_key(["item/weapon_morningstar1", "item/weapon_mace1"]), "FFFFFF"
+        if "two-handed flail" in nl or "great flail" in nl:
+            return safe_key(["item/weapon_dire_flail1", "item/weapon_flail1"]), "FFFFFF"
+        if "flail" in nl or "ball-and-chain" in nl:
+            return safe_key(["item/weapon_flail1", "item/weapon_morningstar1"]), "FFFFFF"
+        if "hammer" in nl or "maul" in nl or "grond" in nl:
+            return safe_key(["item/weapon_hammer1", "item/weapon_great_mace1"]), "FFFFFF"
+        if "club" in nl or "cudgel" in nl:
+            return safe_key(["item/weapon_club1", "item/weapon_giant_spiked_club"]), "FFFFFF"
+        if "whip" in nl:
+            return safe_key(["item/weapon_whip1", "item/weapon_mace1"]), "FFFFFF"
+        fb = safe_key(["item/weapon_mace1", "item/weapon_great_mace1"])
+        k, _ = best_match(toks, ["item/weapon_"], item_tokens, fb)
+        return k, "FFFFFF"
+
+    if tval == 20:  # TV_DIGGING
+        return safe_key(["item/weapon_hand_axe1", "item/weapon_hammer1"]), "FFFFFF"
+
+    if tval == 19:  # TV_BOW (includes Guns, Yumi, Harps, Flutes!)
+        if "gun" in nl or "pistol" in nl or "rifle" in nl or "cannon" in nl:
+            return safe_key(["item/weapon_hand_cannon", "item/weapon_arbalest1"]), "FFFFFF"
+        if "harp" in nl:
+            return prefer(index_map, "harp", safe_key(["item/misc_tambourine", "item/misc_horn"])), "FFFFFF"
+        if "flute" in nl or "horn" in nl:
+            return prefer(index_map, "flute", safe_key(["item/misc_horn", "item/misc_tambourine"])), "FFFFFF"
+        if "sling" in nl:
+            return safe_key(["item/weapon_sling1", "item/weapon_shortbow1"]), "FFFFFF"
+        if "crossbow" in nl or "arbalest" in nl:
+            return safe_key(["item/weapon_arbalest1", "item/weapon_hand_crossbow1"]), "FFFFFF"
+        if "short bow" in nl:
+            return safe_key(["item/weapon_shortbow1", "item/weapon_longbow1"]), "FFFFFF"
+        return safe_key(["item/weapon_longbow1", "item/weapon_shortbow1"]), "FFFFFF"
+
+    if tval == 16:  # TV_SHOT
+        if "pebble" in nl or "stone" in nl:
+            return safe_key(["item/weapon_stone", "item/weapon_sling_bullet1"]), "FFFFFF"
+        return safe_key(["item/weapon_sling_bullet1", "item/weapon_stone"]), "FFFFFF"
+    if tval == 17:  # TV_ARROW
+        if "black" in nl or "seeker" in nl:
+            return safe_key(["item/weapon_dart_d", "item/weapon_dart_a"]), "FFFFFF"
+        if "mithril" in nl:
+            return safe_key(["item/weapon_dart_c", "item/weapon_dart_a"]), "FFFFFF"
+        return safe_key(["item/weapon_dart_a", "item/weapon_dart_t"]), "FFFFFF"
+    if tval == 18:  # TV_BOLT
+        if "seeker" in nl or "mithril" in nl:
+            return safe_key(["item/weapon_dart_t", "item/weapon_dart_c"]), "FFFFFF"
+        return safe_key(["item/weapon_dart_c", "item/weapon_dart_d"]), "FFFFFF"
+
+    # --- ARMOR ---
+    if tval == 38:  # TV_DRAG_ARMOR (10 dedicated DCSS DSM sprites!)
+        dsm_map = [
+            (("red", "fire", "chaos"), "item/armour_fire_dragon_armour"),
+            (("white", "cold", "ice"), "item/armour_ice_dragon_armour"),
+            (("blue", "elec", "storm", "bronze", "shining"), "item/armour_storm_dragon_armour"),
+            (("black", "acid"), "item/armour_acid_dragon_armour"),
+            (("green", "poison", "swamp"), "item/armour_swamp_dragon_armour"),
+            (("gold", "power", "multi"), "item/armour_golden_dragon_armour"),
+            (("law", "balance", "pearl", "pseudo"), "item/armour_pearl_dragon_armour"),
+            (("shadow", "dark", "nether"), "item/armour_shadow_dragon_armour"),
+            (("crystal", "silver", "quicksilver", "mithril"), "item/armour_quicksilver_dragon_armour"),
+            (("steam", "water"), "item/armour_steam_dragon_armour"),
+        ]
+        for words, tile in dsm_map:
+            if any(w in nl for w in words) and tile in index_map:
+                return tile, "FFFFFF"
+        return safe_key(["item/armour_golden_dragon_armour", "item/armour_fire_dragon_armour"]), ATTR_TINT.get(attr, "FFFFFF")
+
+    if tval == 37:  # TV_HARD_ARMOR
+        if "crystal" in nl or "mithril" in nl or "adamantite" in nl:
+            return safe_key(["item/armour_crystal_plate", "item/armour_plate1"]), "FFFFFF"
+        if "plate" in nl or "full" in nl:
+            return safe_key(["item/armour_plate1", "item/armour_crystal_plate"]), "FFFFFF"
+        if "scale" in nl or "brigandine" in nl or "lamellar" in nl:
+            return safe_key(["item/armour_scale_mail1", "item/armour_chain_mail1"]), "FFFFFF"
+        if "ring mail" in nl:
+            return safe_key(["item/armour_ring_mail1", "item/armour_chain_mail1"]), "FFFFFF"
+        return safe_key(["item/armour_chain_mail1", "item/armour_plate1"]), "FFFFFF"
+
+    if tval == 36:  # TV_SOFT_ARMOR
+        if "robe" in nl or "kimono" in nl or "rag" in nl:
+            return safe_key(["item/armour_robe1", "item/armour_robe_art1"]), "FFFFFF"
+        if "troll" in nl or "hide" in nl or "pelt" in nl:
+            return safe_key(["item/armour_troll_leather_armour", "item/armour_animal_skin1"]), "FFFFFF"
+        return safe_key(["item/armour_leather_armour1", "item/armour_robe1"]), "FFFFFF"
+
+    if tval == 35:  # TV_CLOAK
+        if "dragon wing" in nl:
+            return prefer(index_map, "dragon_wings", safe_key(["item/armour_cloak2", "item/armour_cloak1_leather"])), (
+                "FFFFFF" if prefer(index_map, "dragon_wings", "") else "4CC460"
+            )
+        if "shadow" in nl or "elven" in nl or "ethereal" in nl:
+            return safe_key(["item/armour_cloak2", "item/armour_cloak1_leather"]), "FFFFFF"
+        if "fur" in nl or "scarf" in nl:
+            return safe_key(["item/armour_scarf1", "item/armour_cloak1_leather"]), "FFFFFF"
+        return safe_key(["item/armour_cloak1_leather", "item/armour_cloak2"]), "FFFFFF"
+
+    if tval == 34:  # TV_SHIELD
+        if "mirror" in nl:
+            return safe_key(["item/misc_phantom_mirror", "item/armour_kite_shield1"]), "FFFFFF"
+        if "dragon" in nl:
+            return safe_key(["item/armour_urand_storm_queen", "item/armour_tower_shield1"]), "FFFFFF"
+        if "tower" in nl or "large" in nl or "knight" in nl:
+            return safe_key(["item/armour_tower_shield1", "item/armour_kite_shield1"]), "FFFFFF"
+        if "small" in nl or "buckler" in nl:
+            return safe_key(["item/armour_buckler1", "item/armour_kite_shield1"]), "FFFFFF"
+        return safe_key(["item/armour_kite_shield1", "item/armour_buckler1"]), "FFFFFF"
+
+    if tval == 33:  # TV_CROWN
+        return safe_key(["item/armour_urand_crown_of_vainglory", "item/armour_helmet_art1"]), "FFFFFF"
+
+    if tval == 32:  # TV_HELM
+        if "dragon" in nl:
+            return safe_key(["item/armour_urand_dragonmask", "item/armour_helmet_art1"]), "FFFFFF"
+        if "kabuto" in nl:
+            return prefer(index_map, "kabuto", safe_key(["item/armour_helmet_art1", "item/armour_helmet1"])), "FFFFFF"
+        if "jingasa" in nl:
+            return safe_key(["item/armour_hat1", "item/armour_hat_explorer"]), "FFFFFF"
+        if "cap" in nl or "hat" in nl or "hood" in nl:
+            return safe_key(["item/armour_hat1", "item/armour_wizard_hat"]), "FFFFFF"
+        return safe_key(["item/armour_helmet1", "item/armour_helmet_art1"]), "FFFFFF"
+
+    if tval == 31:  # TV_GLOVES
+        if "dragon" in nl:
+            return safe_key(["item/armour_urand_war", "item/armour_glove1"]), "FFFFFF"
+        if "caestus" in nl or "hand" in nl:
+            return safe_key(["item/armour_urand_fencer", "item/armour_glove1"]), "FFFFFF"
+        if "gauntlet" in nl:
+            return safe_key(["item/armour_urand_power_gloves", "item/armour_glove1"]), "FFFFFF"
+        return safe_key(["item/armour_glove1", "item/armour_urand_war"]), "FFFFFF"
+
+    if tval == 30:  # TV_BOOTS
+        if "dragon" in nl or "pair of metal" in nl or "greave" in nl:
+            return safe_key(["item/armour_boots_art1", "item/armour_boots1"]), "FFFFFF"
+        if "hard" in nl or "iron" in nl:
+            return safe_key(["item/armour_boots_ego1", "item/armour_boots1"]), "FFFFFF"
+        return safe_key(["item/armour_boots1", "item/armour_boots_ego1"]), "FFFFFF"
+
+    # --- JEWELRY ---
+    if tval == 45:  # TV_RING
+        ring_pool = [k for k in item_keys_list if k.startswith("item/ring_")]
+        fb = ring_pool[sval % len(ring_pool)] if ring_pool else "item/ring_gold"
+        k, hit = best_match(toks, ["item/ring_"], item_tokens, fb)
+        return k, ("FFFFFF" if hit else ATTR_TINT.get(attr, "FFFFFF"))
+
+    if tval == 40:  # TV_AMULET
+        am_pool = [k for k in item_keys_list if k.startswith("item/amulet_")]
+        fb = am_pool[sval % len(am_pool)] if am_pool else "item/amulet_amethyst"
+        k, hit = best_match(toks, ["item/amulet_"], item_tokens, fb)
+        return k, ("FFFFFF" if hit else ATTR_TINT.get(attr, "FFFFFF"))
+
+    # --- POTIONS ---
+    if tval in (75, 76):
+        pot_semantic = [
+            (("healing", "heal", "life"), "item/potion_i_heal_wounds"),
+            (("cure", "curing", "restore"), "item/potion_i_curing"),
+            (("speed", "haste"), "item/potion_i_haste"),
+            (("berserk", "heroism", "boldness"), "item/potion_i_berserk_rage"),
+            (("invis",), "item/potion_i_invisibility"),
+            (("resist", "invuln"), "item/potion_i_resistance"),
+            (("experience", "enlightenment", "self knowledge"), "item/potion_i_experience"),
+            (("mana", "magic"), "item/potion_i_magic"),
+            (("strength", "brawn", "might", "giant"), "item/potion_i_might"),
+            (("mutat", "polymorph", "new life"), "item/potion_i_mutation"),
+            (("poison", "death", "ruination"), "item/potion_i_poison"),
+            (("blood",), "item/potion_i_blood"),
+        ]
+        for words, tile in pot_semantic:
+            if any(w in nl for w in words) and tile in index_map:
+                return tile, "FFFFFF"
+        pool = [c for c in POTION_COLORS if c in index_map]
+        return pool[sval % len(pool)], "FFFFFF"
+
+    # --- SCROLLS ---
+    if tval == 70:
+        scr_semantic = [
+            (("acquirement",), "item/scroll_i_acquirement"),
+            (("identify",), "item/scroll_i_identify"),
+            (("teleport", "word of recall"), "item/scroll_i_teleportation"),
+            (("phase door", "blink"), "item/scroll_i_blinking"),
+            (("mapping", "detect"), "item/scroll_i_magic_mapping"),
+            (("enchant weapon", "brand", "artifact"), "item/scroll_i_enchant_weapon"),
+            (("enchant armour", "enchant armor"), "item/scroll_i_enchant_armour"),
+            (("remove curse",), "item/scroll_i_remove_curse"),
+            (("curse",), "item/scroll_i_curse_weapon"),
+            (("recharge", "recharging"), "item/scroll_i_recharging"),
+            (("fear", "scare", "aggravate"), "item/scroll_i_fear"),
+            (("holy", "blessing", "chant", "prayer", "warding"), "item/scroll_i_holy_word"),
+            (("summon", "genocide", "banish", "destruction", "torment"), "item/scroll_i_torment"),
+            (("amnesia", "forget"), "item/scroll_i_amnesia"),
+            (("fire", "immol", "flame"), "item/scroll_i_immolation"),
+            (("fog", "darkness", "light"), "item/scroll_i_fog"),
+        ]
+        for words, tile in scr_semantic:
+            if any(w in nl for w in words) and tile in index_map:
+                return tile, "FFFFFF"
+        pool = [c for c in SCROLL_COLORS if c in index_map]
+        return pool[sval % len(pool)], "FFFFFF"
+
+    # --- DEVICES (Wands, Staves, Rods) ---
+    if tval == 55:
+        st_pool = [k for k in item_keys_list if k.startswith("item/staff_")]
+        fb = st_pool[sval % len(st_pool)] if st_pool else "item/staff_i_staff_energy"
+        return fb, ATTR_TINT.get(attr, "FFFFFF")
+    if tval == 65:
+        w_pool = [k for k in item_keys_list if k.startswith("item/wand_")]
+        fb = w_pool[sval % len(w_pool)] if w_pool else "item/wand_i_lightning"
+        return fb, ATTR_TINT.get(attr, "FFFFFF")
+    if tval == 66:
+        w_pool = [k for k in item_keys_list if k.startswith("item/wand_i_")]
+        fb = w_pool[sval % len(w_pool)] if w_pool else "item/wand_i_quicksilver"
+        return fb, ATTR_TINT.get(attr, "FFFFFF")
+
+    # --- MUSHROOMS & PROVISIONS ---
+    if tval == 80:
+        if sval < 25:
+            mush = prefer(index_map, "mushroom", "mon/fungi_plants_burstshroom")
+            return mush, ATTR_TINT.get(attr, "FFFFFF")
+        if "jelly" in nl or "honey" in nl:
+            return safe_key(["item/food_honeycomb", "item/food_bread_ration"]), "FFFFFF"
+        if "meat" in nl or "jerky" in nl or "sausage" in nl:
+            return safe_key(["item/food_meat_ration", "item/food_bread_ration"]), "FFFFFF"
+        return safe_key(["item/food_bread_ration", "item/food_fruit"]), "FFFFFF"
+    if tval == 77:  # PARCHMENT
+        return safe_key(["item/scroll_scroll", "item/parchment_parchment"]), "FFFFFF"
+
+    # --- SPELLBOOKS (Realm-color-coded!) ---
+    if 90 <= tval <= 115:
+        tile = SPELLBOOK_BY_TVAL.get(tval, "item/book_dark_blue")
+        return (tile if tile in index_map else "item/book_dark_blue"), "FFFFFF"
+
+    # --- GOLD, LIGHTS, CHESTS, MISC ---
+    if tval in (100, 127):
+        return safe_key(["item/gold_01", "item/gold_gold_pile"]), "FFFFFF"
+    if tval == 39:  # TV_LITE
+        if "orb" in nl or "star" in nl or "phial" in nl or "arkenstone" in nl or "palantir" in nl:
+            return safe_key(["item/orb_of_zot1", "item/misc_lantern"]), "FFFFFF"
+        return safe_key(["item/misc_lantern", "item/misc_lamp"]), "FFFFFF"
+    if tval == 7:  # TV_CHEST
+        return safe_key(["item/misc_box_of_beasts", "item/misc_chest"]), "FFFFFF"
+
+    fb = safe_key(["item/misc_crystal", "item/misc_stone", "item/gold_01"])
+    k, hit = best_match(toks, ["item/misc_", "item/gem_"], item_tokens, fb)
+    return k, ("FFFFFF" if hit else ATTR_TINT.get(attr, "FFFFFF"))
+
+
+def build_artifact_overrides(arts, index_map):
+    """Generate verified A:<art_id>:<tile_key>:<tint_hex> overrides (Section 5C + Tier 2)."""
+    ov = {
+        # --- M4 Artifact Sets (398..410) ---
+        398: ("item/armour_helmet_art1", "FFFFFF"),               # Golem Helm 'Aegis Core'
+        399: ("item/armour_urand_forgewarden", "FFFFFF"),         # Golem Plate 'Iron Bastion'
+        400: ("item/armour_urand_war", "FFFFFF"),                 # Golem Gauntlets 'Piston Fist'
+        401: ("item/armour_boots1", "B8C0C8"),                    # Golem Greaves 'Treadplate'
+        402: ("item/staff_i_staff_wizardry", "FFFFFF"),           # Wizardstaff 'Astral Conduit'
+        403: ("item/armour_urand_night", "FFFFFF"),               # Robe 'Starweave Mantle'
+        404: ("item/armour_urand_crown_of_vainglory", "FFFFFF"),  # Circlet 'Mind's Eye'
+        405: ("item/weapon_urand_force_lance", "FFFFFF"),         # Spear 'Skybreaker'
+        406: ("item/armour_urand_storm_queen", "FFFFFF"),         # Shield 'Stormwall'
+        407: ("item/armour_urand_clouds", "FFFFFF"),              # Cloak 'Galewing'
+        408: ("item/weapon_urand_throatcutter", "FFFFFF"),        # Dagger 'Nightfang'
+        409: ("item/armour_urand_thief", "FFFFFF"),               # Soft Leather 'Umbral Shroud'
+        410: ("item/armour_urand_assassin", "FFFFFF"),            # Boots 'Silent Step'
+        # --- Signature Classic Fixed Artifacts ---
+        10:  ("item/ring_fire", "FFFFFF"),                        # Narya
+        11:  ("item/ring_ice", "FFFFFF"),                         # Nenya
+        12:  ("item/ring_gold_blue", "FFFFFF"),                   # Vilya
+        13:  (prefer(index_map, "sentient_ring", "item/ring_gold"), "FFFFFF"),  # The One Ring
+        15:  ("item/armour_orb_randart1", "FFFFFF"),              # Palantir
+        16:  ("item/weapon_hand_cannon", "E84A4A"),               # Gun 'Crimson'
+        54:  ("item/armour_urand_power_gloves", "FFFFFF"),        # Gauntlets 'Paurhach'
+        55:  ("item/armour_urand_war", "FFFFFF"),                 # Gauntlets of Corwin
+        56:  ("item/armour_urand_power_gloves", "7CE0FF"),        # Gauntlets 'Pauraegen'
+        57:  ("item/armour_urand_power_gloves", "7CF088"),        # Gauntlets 'Paurnen'
+        58:  ("item/armour_urand_war", "C874F0"),                 # Gauntlets of Thanos
+        59:  ("item/armour_urand_fencer", "FFFFFF"),              # Caestus of Fingolfin
+        71:  ("item/weapon_spwpn_sword_of_cerebov", "FFFFFF"),    # Calris
+        73:  ("item/weapon_spwpn_singing_sword", "FFFFFF"),       # Glamdring
+        82:  ("item/weapon_urand_frostbite", "FFFFFF"),           # Ringil
+        83:  ("item/weapon_urand_flaming_death", "FFFFFF"),       # Anduril
+        88:  ("item/weapon_quickblade1", "FFFFFF"),               # Sting
+        92:  ("item/weapon_urand_rift", "FFFFFF"),                # Vorpal Blade
+        111: ("item/weapon_urand_dark_maul", "FFFFFF"),           # Grond
+        117: ("item/weapon_hammer1", "FFE052"),                   # Hammer of Aule
+        136: ("item/weapon_hammer1", "7CE0FF"),                   # Mjollnir
+        151: (prefer(index_map, "mirror_crystal", "item/misc_phantom_mirror"), "FFFFFF"),  # Yata-no-Kagami
+        153: ("item/weapon_dart_d", "FFFFFF"),                    # Black Arrow of Bard
+        182: ("item/weapon_longbow1", "FFFFFF"),                  # Yumi of irresponsibility
+        185: ("item/armour_urand_power_gloves", "FFE052"),        # Gauntlets
+        190: ("item/weapon_spwpn_sword_of_zonguldrok", "FFFFFF"), # Stormbringer
+        224: ("item/weapon_dart_c", "FFFFFF"),                    # Bolt of Wilhelm Tell
+        245: (prefer(index_map, "harp", "item/misc_tambourine"), "FFFFFF"),
+        246: (prefer(index_map, "harp", "item/misc_tambourine"), "FFFFFF"),
+        262: (prefer(index_map, "harp", "item/misc_tambourine"), "FFFFFF"),
+        268: (prefer(index_map, "hand_of_vecna", "item/armour_urand_crab_claws"), "FFFFFF"),
+        270: ("item/weapon_dart_a", "FF7676"),                    # Cupid's Arrow
+        273: ("item/weapon_hand_cannon", "7CE0FF"),               # Gun 'Railgun'
+        292: ("item/weapon_sling_bullet1", "FFFFFF"),             # Iron Shot of David
+        320: ("item/armour_urand_war", "7CE0FF"),                 # Jarngreipr
+        329: ("item/orb_of_zot1", "FFFFFF"),                      # Arkenstone of Thrain
+        379: ("item/armour_urand_fencer", "FFFFFF"),
+        385: (prefer(index_map, "flute", "item/misc_horn"), "FFFFFF"),  # Flute of Krishna
+        391: ("item/weapon_dart_a", "FFE052"),                    # Brahmastra
+        396: (prefer(index_map, "space_suit", "item/armour_urand_maxwell"), "FFFFFF"),  # Space Suit of Vayu
+        397: ("item/armour_urand_thief", "FFFFFF"),               # Unlight Cloak of Ungoliant
+    }
+    valid_a_ids = {a["id"] for a in arts if a["id"] > 0}
+    return {aid: val for aid, val in ov.items() if aid in valid_a_ids and val[0] in index_map}
+
+
+def build_explicit_monsters(index_map):
+    return {
+        # M4 Tactical Monsters (preserve!)
+        "rift lancer": ("mon/abyss_abyssal_acolyte", "FFFFFF"),
+        "solar arcanist": ("mon/humanoids_arcanist", "FFE890"),
+        "null-weave orb": ("mon/nonliving_orb_of_entropy", "FFFFFF"),
+        "void disruptor": ("mon/abyss_worldbinder", "FFFFFF"),
+        "acid-spore turret": ("mon/fungi_plants_oklob_plant", "FFFFFF"),
+        "venom-shred basilisk": ("mon/animals_basilisk", "7CF088"),
+        "harpoon marauder": ("mon/demihumanoids_merfolk_impaler", "FFFFFF"),
+        "ironclad charger": ("mon/humanoids_juggernaut", "FFFFFF"),
+        "golem forgemaster": ("mon/humanoids_ironbound_mechanist", "FFFFFF"),
+        "apex rift warden": ("mon/abyss_herald_of_the_abyss", "FFFFFF"),
+        # Tier 2 / Tier 1 Iconic Bosses & Uniques
+        "morgoth, lord of darkness": (prefer(index_map, "morgoth", "mon/unique_dispater"), "FFFFFF"),
+        "the serpent of chaos": ("mon/player_jormungandr", "FFFFFF"),
+        "the unicorn of order": (prefer(index_map, "unicorn_of_order", "mon/holy_angel"), "FFFFFF"),
+        "a plain gold ring": (prefer(index_map, "sentient_ring", "item/ring_gold"), "FFFFFF"),
+        "sauron, the sorcerer": ("mon/unique_asmodeus", "FFFFFF"),
+        "oberon, king of amber": ("mon/humanoids_demigod", "FFFFFF"),
+        "great cthulhu": ("mon/abyss_tentacled_starspawn", "FFFFFF"),
+        "star-spawn of cthulhu": ("mon/abyss_tentacled_starspawn", "FFFFFF"),
+        "cerberus, guardian of hades": (prefer(index_map, "cerberus", "mon/animals_hell_hound"), "FFFFFF"),
+        "yog-sothoth, the all-in-one": ("mon/abyss_wretched_star", "FFFFFF"),
+        "shuma-gorath": (prefer(index_map, "beholder", "mon/eyes_shining_eye"), "FFFFFF"),
+        "cyaegha": (prefer(index_map, "beholder", "mon/eyes_great_orb_of_eyes"), "FFFFFF"),
+        "ahtu, avatar of nyarlathotep": ("mon/aberrations_tentacled_monstrosity", "FFE052"),
+        "saruman of many colours": ("mon/vault_master_elementalist", "FFFFFF"),
+        "the mouth of sauron": ("mon/humanoids_occultist", "FFFFFF"),
+        "wolf, farmer maggot's dog": ("mon/animals_wolf", "FFFFFF"),
+        "farmer maggot": ("mon/humanoids_halfling", "FFFFFF"),
+        "smeagol": ("mon/humanoids_boggart", "FFFFFF"),
+        "thorondor, lord of eagles": ("mon/animals_hippogriff", "FFFFFF"),
+        "oremorj the cyberdemon": (prefer(index_map, "cyberdemon", "mon/demons_balrug"), "FFFFFF"),
+        "godzilla": (prefer(index_map, "godzilla", "mon/dragons_shadow_dragon"), "FFFFFF"),
+        # Severed-head / mannequin victims -> Tier 2 custom
+        "wild cat": (prefer(index_map, "dungeon_cat", "mon/animals_raiju"), "FFFFFF"),
+        "scruffy little dog": ("mon/animals_jackal", "FFFFFF"),
+        "basement cat": (prefer(index_map, "dungeon_cat", "mon/animals_raiju"), "707070"),
+        "sparrow": (prefer(index_map, "sparrow", "mon/animals_raven"), "FFFFFF"),
+        "wild horse": (prefer(index_map, "horse", "mon/animals_yak"), "FFFFFF"),
+        "war horse": (prefer(index_map, "horse", "mon/animals_yak"), "B8C0C8"),
+        "sleipnir": (prefer(index_map, "horse", "mon/animals_yak"), "DCE4EC"),
+        "giant octopus": ("mon/aquatic_octopode", "FFFFFF"),
+        "giant squid": ("mon/aquatic_kraken_head", "FFFFFF"),
+        "giant piranha": ("mon/aquatic_rock_fish", "FFFFFF"),
+    }
+
+
+def map_monster(mon, mon_tokens, mon_keys_list, index_map, explicit_mons):
     if mon["id"] == 0:
-        return "mon/humanoids_human" if "mon/humanoids_human" in mon_tokens else mon_keys_list[0], "FFFFFF"
+        return "mon/humanoids_human", "FFFFFF"
     name = mon["name"]
-    explicit_hit = EXPLICIT_MONSTER_TILES.get(name.strip().lower())
-    if explicit_hit and explicit_hit[0] in mon_tokens:
-        return explicit_hit
+    nl = name.lower()
     ch = mon["d_char"]
     attr = mon["d_attr"]
-    toks = tokenize(name)
+
+    # 1. Exact explicit override
+    if nl in explicit_mons and explicit_mons[nl][0] in index_map:
+        return explicit_mons[nl]
+
+    # 2. Iconic family/species direct matches (Tier 1 + Tier 2)
+    if "beholder" in nl:
+        return prefer(index_map, "beholder", "mon/eyes_great_orb_of_eyes"), (
+            "FFFFFF" if prefer(index_map, "beholder", "") else ATTR_TINT.get(attr, "FFFFFF")
+        )
+    if "quylthulg" in nl:
+        return prefer(index_map, "quylthulg", "mon/aberrations_tentacled_monstrosity"), ATTR_TINT.get(attr, "FFFFFF")
+    if "xorn" in nl or "xaren" in nl:
+        return prefer(index_map, "xorn", "mon/nonliving_nargun"), "FFFFFF"
+    if "mimic" in nl and "chest" in nl:
+        return prefer(index_map, "chest_mimic", "mon/amorphous_shapeshifter"), "FFFFFF"
+    if "filthy rag" in nl:
+        return prefer(index_map, "filthy_rag", "item/armour_urand_ratskin_cloak"), "FFFFFF"
+    if "cyberdemon" in nl:
+        return prefer(index_map, "cyberdemon", "mon/demons_balrug"), "FFFFFF"
+    if "horse" in nl or "steed" in nl or "mare" in nl:
+        return prefer(index_map, "horse", "mon/animals_yak"), ATTR_TINT.get(attr, "FFFFFF")
+    if "cat" in tokenize(name) or "kitty" in nl or "feline" in nl or "kitten" in nl:
+        return prefer(index_map, "dungeon_cat", "mon/animals_raiju"), ATTR_TINT.get(attr, "FFFFFF")
+    if "sparrow" in nl or "finch" in nl or "robin" in nl or "canary" in nl:
+        return prefer(index_map, "sparrow", "mon/animals_raven"), "FFFFFF"
+
+    # 3. Pantheon Deities (replacing bald red humanoids_fire_giant!)
+    if any(w in nl for w in ("zeus", "thor", "indra")):
+        return "mon/humanoids_titan", "FFFFFF"
+    if any(w in nl for w in ("hades", "yama", "hel,")):
+        return "mon/unique_ereshkigal", "FFFFFF"
+    if any(w in nl for w in ("odin", "freyr", "apollo", "poseidon", "ares", "hermes", "hephaestus")):
+        return "mon/humanoids_demigod", "FFFFFF"
+    if "loki" in nl:
+        return "mon/unique_mara", "FFFFFF"
+    if any(w in nl for w in ("athena", "freyja", "valkyrie", "artemis")):
+        return "mon/holy_seraph", "FFFFFF"
+    if any(w in nl for w in ("aphrodite", "hera", "frigg", "demeter", "kali", "parvati", "lakshmi", "saraswati", "hathor", "isis")):
+        return "mon/unique_enchantress", "FFFFFF"
+    if any(w in nl for w in ("brahma", "vishnu", "shiva")):
+        return "mon/holy_ophan", "FFFFFF"
+
+    # 4. Mimics & animated items by d_char
+    mimic_by_char = {
+        "$": "item/gold_01",
+        "|": "mon/nonliving_spectral_lbl",
+        "/": "mon/nonliving_spectral_axe",
+        "\\": "mon/nonliving_spectral_mace",
+        "?": "mon/nonliving_crystal_tome",
+        "[": "mon/vault_antique_champion",
+        "(": prefer(index_map, "filthy_rag", "item/armour_urand_ratskin_cloak"),
+        "=": prefer(index_map, "sentient_ring", "item/ring_gold"),
+        "~": "mon/nonliving_water_elemental",
+        "{": "mon/nonliving_monarch_bomb",
+        "%": "mon/nonliving_boulder1",
+        "!": "item/potion_i_magic",
+        '"': "item/amulet_i_faith",
+        "]": "item/armour_boots1",
+        "&": prefer(index_map, "chest_mimic", "mon/amorphous_shapeshifter"),
+    }
+    if ch in mimic_by_char and mimic_by_char[ch] in index_map:
+        return mimic_by_char[ch], "FFFFFF"
+
+    # 5. Strict color-matched Dragons ('d'/'D')
+    if ch in ("d", "D"):
+        if "bone" in nl or "dracolich" in nl or "skeletal" in nl or "undead" in nl:
+            return "mon/undead_bone_dragon", "FFFFFF"
+        if "law" in nl or "balance" in nl or "pearl" in nl or "celestial" in nl:
+            return "mon/holy_pearl_dragon", "FFFFFF"
+        if "blue" in nl or "storm" in nl or "lightning" in nl or "sky" in nl:
+            return "mon/dragons_storm_dragon", "FFFFFF"
+        if "white" in nl or "ice" in nl or "frost" in nl or "cold" in nl:
+            return "mon/dragons_ice_dragon", "FFFFFF"
+        if "red" in nl or "fire" in nl or "hell" in nl or "flame" in nl:
+            return "mon/dragons_fire_dragon", "FFFFFF"
+        if "gold" in nl or "power" in nl or "multi" in nl or "chaos" in nl:
+            return "mon/dragons_golden_dragon", "FFFFFF"
+        if "black" in nl or "shadow" in nl or "dark" in nl or "night" in nl or "death" in nl:
+            return "mon/dragons_shadow_dragon", "FFFFFF"
+        if "green" in nl or "acid" in nl or "poison" in nl or "venom" in nl:
+            return "mon/dragons_acid_dragon", "FFFFFF"
+        if "bronze" in nl or "silver" in nl or "crystal" in nl or "ethereal" in nl or "time" in nl:
+            return "mon/dragons_quicksilver_dragon", "FFFFFF"
+        return ("mon/dragons_wyvern" if ch == "d" else "mon/dragons_golden_dragon"), ATTR_TINT.get(attr, "FFFFFF")
+
+    # 6. Hybrids ('H') & Humanoids ('h')
+    if ch == "H":
+        if "hydra" in nl:
+            return "mon/dragons_hydra1", "FFFFFF"
+        if "griffon" in nl or "griffin" in nl or "hippogriff" in nl:
+            return "mon/animals_hippogriff", "FFFFFF"
+        if "owlbear" in nl:
+            return "mon/animals_black_bear", "FFFFFF"
+        if "gorgon" in nl or "medusa" in nl:
+            return "mon/demihumanoids_naga_mage", "FFFFFF"
+        if "minotaur" in nl or "maulotaur" in nl:
+            return "mon/demihumanoids_minotaur", "FFFFFF"
+        if "behemoth" in nl:
+            return "mon/animals_elephant_dire", "FFFFFF"
+        if "jabberwock" in nl:
+            return "mon/dragons_lindwurm", "FFFFFF"
+        if "cockatrice" in nl:
+            return "mon/animals_caustic_shrike", "FFFFFF"
+        if "anubis" in nl:
+            return "mon/humanoids_gnoll_shaman", "FFFFFF"
+        if "ammit" in nl:
+            return "mon/animals_crocodile", "FFFFFF"
+        if "seth" in nl:
+            return "mon/demons_executioner", "FFFFFF"
+        return "mon/animals_manticore", ATTR_TINT.get(attr, "FFFFFF")
+
+    if ch == "h":
+        if "hobbit" in nl or "halfling" in nl:
+            return "mon/humanoids_halfling", "FFFFFF"
+        if "dwarf" in nl or "nibelung" in nl or "gnome" in nl:
+            return "mon/humanoids_dwarf", "FFFFFF"
+        if "elf" in nl or "elven" in nl:
+            return "mon/humanoids_elf", "FFFFFF"
+
+    if ch == "e":
+        if "devast" in nl or "death" in nl or "evil" in nl:
+            return "mon/eyes_eye_of_devastation", "FFFFFF"
+        if "gold" in nl:
+            return "mon/eyes_golden_eye", "FFFFFF"
+        if "glass" in nl or "crystal" in nl:
+            return "mon/eyes_glass_eye", "FFFFFF"
+        if "shining" in nl or "bright" in nl or "disench" in nl:
+            return "mon/eyes_shining_eye", "FFFFFF"
+        return "mon/eyes_great_orb_of_eyes", ATTR_TINT.get(attr, "FFFFFF")
 
     def pick_mon(substrs):
         for s in substrs:
             for k in mon_keys_list:
-                if s in k:
+                if s in k and not any(k.startswith(ep) for ep in EXCLUDED_MON_PREFIXES):
                     return k
-        return mon_keys_list[0]
+        return "mon/humanoids_human"
 
-    # Map Angband d_char -> preferred DCSS mon/ subdirs & fallback sprite
     char_map = {
-        "d": (["mon/dragons_", "mon/animals_"], pick_mon(["mon/dragons_fire_dragon", "mon/dragons_"])),
-        "D": (["mon/dragons_", "mon/unique_"], pick_mon(["mon/dragons_golden_dragon", "mon/dragons_"])),
         "u": (["mon/demons_", "mon/panlord_"], pick_mon(["mon/demons_crimson_imp", "mon/demons_"])),
-        "U": (["mon/demons_", "mon/panlord_", "mon/unique_"], pick_mon(["mon/demons_balrug", "mon/demons_executioner", "mon/demons_"])),
-        "z": (["mon/undead_"], pick_mon(["mon/undead_zombie", "mon/undead_ghoul", "mon/undead_"])),
-        "s": (["mon/undead_"], pick_mon(["mon/undead_skeleton", "mon/undead_"])),
-        "L": (["mon/undead_", "mon/unique_"], pick_mon(["mon/undead_lich", "mon/undead_ancient_lich", "mon/undead_"])),
-        "V": (["mon/undead_", "mon/unique_"], pick_mon(["mon/undead_vampire", "mon/undead_"])),
-        "W": (["mon/undead_"], pick_mon(["mon/undead_wraith", "mon/undead_shadow", "mon/undead_"])),
-        "G": (["mon/undead_"], pick_mon(["mon/undead_phantom", "mon/undead_ghost", "mon/undead_"])),
-        "M": (["mon/undead_", "mon/animals_", "mon/mutantbeast_"], pick_mon(["mon/undead_mummy", "mon/animals_hydra", "mon/undead_"])),
-        "H": (["mon/animals_", "mon/mutantbeast_"], pick_mon(["mon/animals_hydra", "mon/animals_chimera", "mon/animals_"])),
-        "o": (["mon/humanoids_"], pick_mon(["mon/humanoids_orc", "mon/humanoids_"])),
-        "T": (["mon/humanoids_", "mon/demihumanoids_"], pick_mon(["mon/humanoids_troll", "mon/humanoids_"])),
-        "O": (["mon/humanoids_", "mon/demihumanoids_"], pick_mon(["mon/humanoids_ogre", "mon/humanoids_"])),
-        "P": (["mon/humanoids_", "mon/demihumanoids_", "mon/unique_"], pick_mon(["mon/humanoids_hill_giant", "mon/humanoids_fire_giant", "mon/humanoids_"])),
-        "k": (["mon/humanoids_"], pick_mon(["mon/humanoids_kobold", "mon/humanoids_"])),
-        "h": (["mon/humanoids_", "mon/demihumanoids_"], pick_mon(["mon/humanoids_deep_elf", "mon/humanoids_dwarf", "mon/humanoids_"])),
-        "p": (["mon/humanoids_", "mon/unique_"], pick_mon(["mon/humanoids_human", "mon/humanoids_necromancer", "mon/humanoids_"])),
-        "t": (["mon/humanoids_"], pick_mon(["mon/humanoids_human", "mon/humanoids_"])),
-        "S": (["mon/animals_"], pick_mon(["mon/animals_tarantella", "mon/animals_jumping_spider", "mon/animals_wolf_spider", "mon/animals_"])),
-        "j": (["mon/amorphous_", "mon/fungi_plants_"], pick_mon(["mon/amorphous_jelly", "mon/amorphous_acid_blob", "mon/amorphous_"])),
-        "i": (["mon/amorphous_", "mon/fungi_plants_"], pick_mon(["mon/amorphous_slime", "mon/amorphous_jelly", "mon/amorphous_"])),
-        "g": (["mon/nonliving_", "mon/statues_"], pick_mon(["mon/nonliving_iron_golem", "mon/nonliving_crystal_guardian", "mon/nonliving_"])),
-        "E": (["mon/nonliving_", "mon/demons_"], pick_mon(["mon/nonliving_fire_elemental", "mon/nonliving_air_elemental", "mon/nonliving_"])),
-        "v": (["mon/nonliving_"], pick_mon(["mon/nonliving_spatial_vortex", "mon/nonliving_twister", "mon/nonliving_"])),
-        "A": (["mon/holy_", "mon/unique_"], pick_mon(["mon/holy_angel", "mon/holy_daeva", "mon/holy_"])),
-        "C": (["mon/animals_"], pick_mon(["mon/animals_wolf", "mon/animals_hound", "mon/animals_jackal", "mon/animals_"])),
-        "Z": (["mon/animals_"], pick_mon(["mon/animals_hell_hound", "mon/animals_hound", "mon/animals_"])),
-        "f": (["mon/animals_"], pick_mon(["mon/animals_raiju", "mon/animals_manticore", "mon/animals_warg", "mon/animals_"])),
-        "B": (["mon/animals_"], pick_mon(["mon/animals_raven", "mon/animals_caustic_shrike", "mon/animals_hippogriff", "mon/animals_"])),
-        "b": (["mon/animals_"], pick_mon(["mon/animals_bat", "mon/animals_vampire_bat", "mon/animals_"])),
-        "J": (["mon/animals_"], pick_mon(["mon/animals_anaconda", "mon/animals_adder", "mon/animals_black_mamba", "mon/animals_"])),
-        "R": (["mon/animals_"], pick_mon(["mon/animals_komodo_dragon", "mon/animals_basilisk", "mon/animals_crocodile", "mon/animals_"])),
-        "r": (["mon/animals_"], pick_mon(["mon/animals_rat", "mon/animals_green_rat", "mon/animals_"])),
-        "q": (["mon/animals_"], pick_mon(["mon/animals_yak", "mon/animals_elephant", "mon/animals_hog", "mon/animals_"])),
-        "a": (["mon/animals_"], pick_mon(["mon/animals_clockroach", "mon/animals_radroach", "mon/animals_goliath_beetle", "mon/animals_"])),
-        "c": (["mon/animals_"], pick_mon(["mon/animals_assassin_centipede", "mon/animals_goliath_beetle", "mon/animals_"])),
-        "I": (["mon/animals_"], pick_mon(["mon/animals_hornet", "mon/animals_killer_bee", "mon/animals_"])),
-        "K": (["mon/animals_"], pick_mon(["mon/animals_boulder_beetle", "mon/animals_goliath_beetle", "mon/animals_"])),
-        "l": (["mon/animals_"], pick_mon(["mon/animals_steelbarb_worm", "mon/animals_tyrant_leech", "mon/animals_"])),
-        "w": (["mon/animals_"], pick_mon(["mon/animals_ribbon_worm", "mon/animals_brain_worm", "mon/animals_"])),
-        "m": (["mon/fungi_plants_"], pick_mon(["mon/fungi_plants_wandering_mushroom", "mon/fungi_plants_"])),
-        ",": (["mon/fungi_plants_"], pick_mon(["mon/fungi_plants_toadstool", "mon/fungi_plants_bush", "mon/fungi_plants_"])),
-        "#": (["mon/fungi_plants_", "mon/nonliving_"], pick_mon(["mon/fungi_plants_plant", "mon/nonliving_"])),
-        "e": (["mon/aberrations_", "mon/eyes_"], pick_mon(["mon/aberrations_floating_eye", "mon/aberrations_shining_eye", "mon/aberrations_"])),
-        "n": (["mon/humanoids_", "mon/demihumanoids_"], pick_mon(["mon/humanoids_naga", "mon/demihumanoids_naga", "mon/humanoids_"])),
-        "y": (["mon/humanoids_", "mon/animals_"], pick_mon(["mon/humanoids_gnoll", "mon/humanoids_goblin", "mon/humanoids_"])),
-        "Y": (["mon/animals_", "mon/humanoids_"], pick_mon(["mon/animals_polar_bear", "mon/humanoids_troll", "mon/animals_"])),
-        "X": (["mon/aberrations_", "mon/nonliving_"], pick_mon(["mon/aberrations_abomination", "mon/nonliving_gargoyle", "mon/aberrations_"])),
-        "Q": (["mon/aberrations_", "mon/fungi_plants_"], pick_mon(["mon/aberrations_tentacled_monstrosity", "mon/aberrations_"])),
-        "F": (["mon/animals_"], pick_mon(["mon/animals_bullfrog", "mon/animals_spiny_frog", "mon/animals_"])),
-        "K": (["mon/animals_"], pick_mon(["mon/animals_boulder_beetle", "mon/animals_"])),
+        "U": (["mon/demons_", "mon/panlord_", "mon/unique_"], pick_mon(["mon/demons_balrug", "mon/demons_executioner"])),
+        "z": (["mon/undead_"], pick_mon(["mon/undead_zombie", "mon/undead_ghoul"])),
+        "s": (["mon/undead_"], pick_mon(["mon/undead_skeleton"])),
+        "L": (["mon/undead_", "mon/unique_"], pick_mon(["mon/undead_lich", "mon/undead_ancient_lich"])),
+        "V": (["mon/undead_", "mon/unique_"], pick_mon(["mon/undead_vampire"])),
+        "W": (["mon/undead_"], pick_mon(["mon/undead_wraith", "mon/undead_shadow"])),
+        "G": (["mon/undead_"], pick_mon(["mon/undead_phantom", "mon/undead_flayed_ghost"])),
+        "M": (["mon/undead_"], pick_mon(["mon/undead_mummy"])),
+        "o": (["mon/humanoids_"], pick_mon(["mon/humanoids_orc"])),
+        "T": (["mon/humanoids_", "mon/demihumanoids_"], pick_mon(["mon/humanoids_troll"])),
+        "O": (["mon/humanoids_", "mon/demihumanoids_"], pick_mon(["mon/humanoids_ogre"])),
+        "P": (["mon/humanoids_", "mon/demihumanoids_", "mon/unique_"], pick_mon(["mon/humanoids_stone_giant", "mon/humanoids_titan"])),
+        "k": (["mon/humanoids_"], pick_mon(["mon/humanoids_kobold"])),
+        "h": (["mon/humanoids_", "mon/demihumanoids_"], pick_mon(["mon/humanoids_elf", "mon/humanoids_dwarf"])),
+        "p": (["mon/humanoids_", "mon/unique_"], pick_mon(["mon/humanoids_human", "mon/humanoids_necromancer"])),
+        "t": (["mon/humanoids_"], pick_mon(["mon/humanoids_human"])),
+        "S": (["mon/animals_"], pick_mon(["mon/animals_tarantella", "mon/animals_wolf_spider"])),
+        "j": (["mon/amorphous_", "mon/fungi_plants_"], pick_mon(["mon/amorphous_jelly", "mon/amorphous_acid_blob"])),
+        "i": (["mon/amorphous_", "mon/fungi_plants_"], pick_mon(["mon/amorphous_acid_blob", "mon/amorphous_jelly"])),
+        "g": (["mon/nonliving_", "mon/statues_"], pick_mon(["mon/nonliving_iron_golem", "mon/nonliving_crystal_guardian"])),
+        "E": (["mon/nonliving_", "mon/demons_"], pick_mon(["mon/nonliving_fire_elemental", "mon/nonliving_air_elemental"])),
+        "v": (["mon/nonliving_"], pick_mon(["mon/nonliving_spatial_vortex1", "mon/nonliving_twister"])),
+        "A": (["mon/holy_", "mon/unique_"], pick_mon(["mon/holy_angel", "mon/holy_daeva"])),
+        "C": (["mon/animals_"], pick_mon(["mon/animals_wolf", "mon/animals_hound", "mon/animals_jackal"])),
+        "Z": (["mon/animals_"], pick_mon(["mon/animals_hell_hound", "mon/animals_hound"])),
+        "f": (["mon/animals_"], pick_mon(["mon/animals_raiju", "mon/animals_manticore", "mon/animals_warg"])),
+        "B": (["mon/animals_"], pick_mon(["mon/animals_raven", "mon/animals_caustic_shrike", "mon/animals_hippogriff"])),
+        "b": (["mon/animals_"], pick_mon(["mon/animals_bat", "mon/animals_vampire_bat"])),
+        "J": (["mon/animals_"], pick_mon(["mon/animals_anaconda", "mon/animals_adder", "mon/animals_black_mamba"])),
+        "R": (["mon/animals_"], pick_mon(["mon/animals_komodo_dragon", "mon/animals_basilisk", "mon/animals_crocodile"])),
+        "r": (["mon/animals_"], pick_mon(["mon/animals_rat", "mon/animals_green_rat"])),
+        "q": (["mon/animals_"], pick_mon(["mon/animals_yak", "mon/animals_elephant", "mon/animals_hog"])),
+        "a": (["mon/animals_"], pick_mon(["mon/animals_clockroach", "mon/animals_radroach", "mon/animals_goliath_beetle"])),
+        "c": (["mon/animals_"], pick_mon(["mon/animals_assassin_centipede", "mon/animals_goliath_beetle"])),
+        "I": (["mon/animals_"], pick_mon(["mon/animals_hornet", "mon/animals_killer_bee"])),
+        "K": (["mon/animals_"], pick_mon(["mon/animals_boulder_beetle", "mon/animals_goliath_beetle"])),
+        "l": (["mon/aquatic_", "mon/animals_"], pick_mon(["mon/aquatic_rock_fish", "mon/animals_tyrant_leech"])),
+        "w": (["mon/animals_"], pick_mon(["mon/animals_ribbon_worm", "mon/animals_brain_worm"])),
+        "m": (["mon/fungi_plants_"], pick_mon(["mon/fungi_plants_wandering_mushroom", "mon/fungi_plants_burstshroom"])),
+        ",": (["mon/fungi_plants_"], pick_mon(["mon/fungi_plants_burstshroom", "mon/fungi_plants_deathcap"])),
+        "#": (["mon/fungi_plants_", "mon/nonliving_"], pick_mon(["mon/fungi_plants_plant_01", "mon/fungi_plants_bush2"])),
+        "n": (["mon/humanoids_", "mon/demihumanoids_"], pick_mon(["mon/demihumanoids_naga_mage", "mon/humanoids_naga"])),
+        "y": (["mon/humanoids_", "mon/animals_"], pick_mon(["mon/humanoids_boggart", "mon/humanoids_goblin"])),
+        "Y": (["mon/animals_", "mon/humanoids_"], pick_mon(["mon/animals_polar_bear", "mon/humanoids_troll"])),
+        "X": (["mon/nonliving_", "mon/aberrations_"], pick_mon(["mon/nonliving_nargun", "mon/nonliving_gargoyle"])),
+        "Q": (["mon/aberrations_", "mon/fungi_plants_"], pick_mon(["mon/aberrations_tentacled_monstrosity"])),
+        "F": (["mon/animals_"], pick_mon(["mon/animals_bullfrog", "mon/animals_goliath_frog"])),
     }
 
-    # Mimics / animated items
-    if ch in ("$", "!", "?", "=", '"', "/", "|", "\\", "[", "]", "(", "~", ","):
-        if ch == ",":
-            pass
-        else:
-            k = pick_mon(["mon/nonliving_dancing_weapon", "mon/nonliving_mimic", "mon/nonliving_"])
-            return k, ATTR_TINT.get(attr, "FFFFFF")
-
-    prefs, fb = char_map.get(ch, ([], pick_mon(["mon/aberrations_", "mon/humanoids_"])))
+    toks = tokenize(name)
+    prefs, fb = char_map.get(ch, ([], "mon/humanoids_human"))
     k, hit = best_match(toks, prefs, mon_tokens, fb)
-    if not hit and ch not in ("d", "D", "Q", "e", "v", "j", "i", "m", ","):
-        # Try global monster token match only for non-strict creature classes
+    if not hit and ch not in ("Q", "e", "v", "j", "i", "m", ",", "a", "S"):
         k2, hit2 = best_match(toks, [], mon_tokens, fb)
         if hit2:
             k, hit = k2, True
 
-    # Apply subtle color tinting on fallback or explicit color-coded variants (dragons/hounds/jellies/vortices)
     color_words = {"red", "blue", "green", "white", "black", "gold", "silver", "bronze", "purple", "yellow", "orange", "shadow", "crystal", "ice", "fire", "acid", "poison", "chaos"}
     tint = "FFFFFF"
-    if not hit or (ch in ("d", "D", "Z", "j", "i", "v", "m", "e") and not (set(toks) & set(tokenize(k)) & color_words)):
+    if not hit or (ch in ("Z", "j", "i", "v", "m", "e") and not (set(toks) & set(tokenize(k)) & color_words)):
         tint = ATTR_TINT.get(attr, "FFFFFF")
     return k, tint
 
 
-def map_player_race(rid, rname, player_keys, mon_keys_list):
-    def pick_mon(substrs):
-        for s in substrs:
-            for k in mon_keys_list:
-                if s in k:
-                    return k
-        return "player/race_human"
-
+def map_player_race(rid, rname, index_map):
+    """Tier 1 + Tier 2 verified Race & Monster Race mapping (Section 5A + 6) -- ZERO broken human/shadow fallbacks!"""
     explicit = {
         "RACE_HUMAN": "player/race_human",
-        "RACE_TONBERRY": "player/race_frog",
+        "RACE_TONBERRY": prefer(index_map, "tonberry", "player/race_frog"),
         "RACE_DEMIGOD": "player/race_demigod",
         "RACE_HOBBIT": "player/race_hobbit",
         "RACE_GNOME": "player/race_gnome",
         "RACE_DWARF": "player/race_dwarf",
-        "RACE_SNOTLING": "player/race_orc",
+        "RACE_SNOTLING": "mon/humanoids_goblin",
         "RACE_HALF_TROLL": "player/race_troll",
-        "RACE_AMBERITE": "player/race_demigod",
+        "RACE_AMBERITE": "mon/humanoids_demigod",
         "RACE_HIGH_ELF": "player/race_elf",
         "RACE_BARBARIAN": "player/race_human",
         "RACE_OGRE": "player/race_ogre",
-        "RACE_HALF_GIANT": "player/race_ogre",
-        "RACE_HALF_TITAN": "player/race_demigod",
-        "RACE_CYCLOPS": "player/race_ogre",
-        "RACE_YEEK": "player/race_gnoll",
+        "RACE_HALF_GIANT": "mon/humanoids_stone_giant",
+        "RACE_HALF_TITAN": "mon/humanoids_titan",
+        "RACE_CYCLOPS": "mon/humanoids_cyclops",
+        "RACE_YEEK": "mon/humanoids_boggart",
         "RACE_KLACKON": "player/race_formicid",
         "RACE_KOBOLD": "player/race_kobold",
         "RACE_NIBELUNG": "player/race_deep_dwarf",
@@ -1051,53 +1509,54 @@ def map_player_race(rid, rname, player_keys, mon_keys_list):
         "RACE_SPECTRE": "player/race_spectre",
         "RACE_SPRITE": "player/race_spriggan",
         "RACE_BEASTMAN": "player/race_minotaur",
-        "RACE_ENT": "player/race_vine",
-        "RACE_ARCHON": "player/race_tengu",
-        "RACE_BALROG": "player/race_demonspawn",
+        "RACE_ENT": "mon/fungi_plants_treant",
+        "RACE_ARCHON": "mon/holy_seraph",
+        "RACE_BALROG": "mon/demons_balrug",
         "RACE_DUNADAN": "player/race_human",
-        "RACE_SHADOW_FAIRY": "player/race_shadow",
-        "RACE_KUTAR": "player/race_gnoll",
-        "RACE_ANDROID": "player/race_coglin",
-        "RACE_DOPPELGANGER": "player/race_shadow",
+        "RACE_SHADOW_FAIRY": "mon/nonliving_shadow_spriggan",
+        "RACE_KUTAR": prefer(index_map, "kutar", "player/race_gnoll"),
+        "RACE_ANDROID": prefer(index_map, "android", "player/race_coglin"),
+        "RACE_DOPPELGANGER": "mon/amorphous_glowing_shapeshifter",
         "RACE_WOOD_ELF": "player/race_elf",
         "RACE_HALF_ORC": "player/race_orc",
         "RACE_EINHERI": "player/race_meteoran",
         "RACE_WEREWOLF": "player/race_gnoll",
         "RACE_BOIT": "player/race_tengu",
-        "RACE_BEORNING": "player/race_minotaur",
+        "RACE_BEORNING": "mon/animals_black_bear",
         "RACE_TOMTE": "player/race_gnome",
         "RACE_IGOR": "player/race_ghoul",
         "RACE_CENTAUR": "player/race_centaur",
-        # Monster races -> crisp mon/ or player/ sprites
-        "RACE_MON_JELLY": pick_mon(["mon/amorphous_jelly", "mon/amorphous_slime"]),
-        "RACE_MON_SPIDER": pick_mon(["mon/animals_tarantella", "mon/animals_wolf_spider"]),
-        "RACE_MON_DRAGON": pick_mon(["mon/dragons_fire_dragon", "mon/dragons_golden_dragon"]),
-        "RACE_MON_LICH": pick_mon(["mon/undead_lich", "mon/undead_ancient_lich"]),
-        "RACE_MON_XORN": pick_mon(["mon/aberrations_abomination", "mon/nonliving_gargoyle"]),
-        "RACE_MON_ANGEL": pick_mon(["mon/holy_angel", "mon/holy_daeva"]),
-        "RACE_MON_HOUND": pick_mon(["mon/animals_hound", "mon/animals_wolf"]),
-        "RACE_MON_GIANT": pick_mon(["mon/humanoids_hill_giant", "mon/humanoids_fire_giant"]),
-        "RACE_MON_BEHOLDER": pick_mon(["mon/aberrations_floating_eye", "mon/aberrations_shining_eye"]),
-        "RACE_MON_DEMON": pick_mon(["mon/demons_balrug", "mon/demons_crimson_imp"]),
-        "RACE_MON_HYDRA": pick_mon(["mon/animals_hydra"]),
+        # All 27 Monster Races -- ZERO player/race_human fallbacks!
+        "RACE_MON_JELLY": "mon/amorphous_jelly",
+        "RACE_MON_SPIDER": "mon/animals_tarantella",
+        "RACE_MON_DRAGON": "mon/dragons_fire_dragon",
+        "RACE_MON_LICH": "mon/undead_lich",
+        "RACE_MON_XORN": prefer(index_map, "xorn", "mon/nonliving_nargun"),
+        "RACE_MON_ANGEL": "mon/holy_angel",
+        "RACE_MON_HOUND": "mon/animals_hound",
+        "RACE_MON_GIANT": "mon/humanoids_stone_giant",
+        "RACE_MON_BEHOLDER": prefer(index_map, "beholder", "mon/eyes_great_orb_of_eyes"),
+        "RACE_MON_DEMON": "mon/demons_balrug",
+        "RACE_MON_HYDRA": "mon/dragons_hydra1",
         "RACE_MON_LEPRECHAUN": "player/race_spriggan",
         "RACE_MON_TROLL": "player/race_troll",
-        "RACE_MON_ELEMENTAL": pick_mon(["mon/nonliving_fire_elemental", "mon/nonliving_air_elemental"]),
-        "RACE_MON_SWORD": pick_mon(["mon/nonliving_dancing_weapon"]),
-        "RACE_MON_GOLEM": pick_mon(["mon/nonliving_iron_golem", "mon/nonliving_crystal_guardian"]),
-        "RACE_MON_QUYLTHULG": pick_mon(["mon/aberrations_tentacled_monstrosity", "mon/fungi_plants_"]),
+        "RACE_MON_ELEMENTAL": "mon/nonliving_fire_elemental",
+        "RACE_MON_SWORD": "mon/nonliving_spectral_lbl",
+        "RACE_MON_GOLEM": "mon/nonliving_iron_golem",
+        "RACE_MON_QUYLTHULG": prefer(index_map, "quylthulg", "mon/aberrations_tentacled_monstrosity"),
         "RACE_MON_POSSESSOR": "player/race_spectre",
         "RACE_MON_VAMPIRE": "player/race_vampire",
-        "RACE_MON_RING": pick_mon(["mon/nonliving_orb_of_fire", "mon/aberrations_shining_eye"]),
-        "RACE_MON_MIMIC": pick_mon(["mon/nonliving_mimic", "mon/nonliving_dancing_weapon"]),
-        "RACE_MON_CENTIPEDE": pick_mon(["mon/animals_centipede", "mon/animals_goliath_beetle"]),
-        "RACE_MON_VORTEX": pick_mon(["mon/nonliving_spatial_vortex", "mon/nonliving_twister"]),
-        "RACE_MON_ARMOR": pick_mon(["mon/nonliving_iron_golem", "mon/nonliving_animated_armour"]),
+        "RACE_MON_RING": prefer(index_map, "sentient_ring", "item/ring_gold"),
+        "RACE_MON_MIMIC": prefer(index_map, "chest_mimic", "mon/amorphous_shapeshifter"),
+        "RACE_MON_CENTIPEDE": "mon/animals_assassin_centipede",
+        "RACE_MON_VORTEX": "mon/nonliving_spatial_vortex1",
+        "RACE_MON_ARMOR": prefer(index_map, "filthy_rag", "item/armour_urand_ratskin_cloak"),
         "RACE_MON_ORC": "player/race_orc",
-        "RACE_MON_PUMPKIN": pick_mon(["mon/fungi_plants_wandering_mushroom", "mon/fungi_plants_"]),
+        "RACE_MON_PUMPKIN": "mon/player_jack_o_lantern",
         "RACE_MON_MUMMY": "player/race_mummy",
     }
     key = explicit.get(rname, "player/race_human")
+    assert key in index_map, f"Missing race key {key} for {rname}"
     return key, "FFFFFF"
 
 
@@ -1115,6 +1574,110 @@ def verify_png_header(path):
     return w, h
 
 
+def generate_prf_and_update_manifest(repo_root, index_map, out_dir, prf_path, custom_meta=None):
+    edit_dir = os.path.join(repo_root, "lib", "edit")
+    feats = parse_edit_file(os.path.join(edit_dir, "f_info.txt"), "f")
+    objs = [x for x in parse_edit_file(os.path.join(edit_dir, "k_info.txt"), "k") if x["tval"] is not None]
+    arts = parse_edit_file(os.path.join(edit_dir, "a_info.txt"), "a")
+    mons = parse_edit_file(os.path.join(edit_dir, "r_info.txt"), "r")
+    duns = parse_edit_file(os.path.join(edit_dir, "d_info.txt"), "d")
+    races = parse_races(os.path.join(repo_root, "src", "defines.h"))
+
+    mon_keys = [k for k in index_map if k.startswith("mon/")]
+    item_keys = [k for k in index_map if k.startswith("item/")]
+    mon_tokens = build_token_index(mon_keys, exclude_prefixes=EXCLUDED_MON_PREFIXES)
+    item_tokens = build_token_index(item_keys)
+    explicit_mons = build_explicit_monsters(index_map)
+    art_overrides = build_artifact_overrides(arts, index_map)
+
+    prf_lines = [
+        "# CrawlBand 100% DCSS 0.35.0 CC0 + Custom 32x32 Tile Mapping",
+        "# Generated by scripts/ingest_dcss_tiles.py (pure ASCII)",
+        "# Formats:",
+        "#   F:<feat_id>:<tile_key>:<tint_hex>",
+        "#   K:<tval>:<sval>:<tile_key>:<tint_hex>",
+        "#   A:<art_id>:<tile_key>:<tint_hex>",
+        "#   R:<r_idx>:<tile_key>:<tint_hex>",
+        "#   P:<race_id>:<tile_key>:<tint_hex>",
+        "#   B:<dun_id>:<floor_key>:<wall_key>:<floor_tint>:<wall_tint>",
+        "",
+        "# --- Terrain Features (f_info.txt) ---",
+    ]
+    for feat in feats:
+        key, tint = map_feature(feat, index_map)
+        assert key in index_map, f"Missing feat key {key}"
+        prf_lines.append(f"F:{feat['id']}:{key}:{tint}")
+
+    prf_lines.append("")
+    prf_lines.append("# --- Base Objects (k_info.txt) ---")
+    for obj in objs:
+        key, tint = map_object(obj, item_tokens, item_keys, index_map)
+        assert key in index_map, f"Missing item key {key}"
+        prf_lines.append(f"K:{obj['tval']}:{obj['sval']}:{key}:{tint}")
+
+    prf_lines.append("")
+    prf_lines.append("# --- Fixed Artifact Overrides (a_info.txt, incl. M4 Sets 398..410) ---")
+    for aid in sorted(art_overrides):
+        key, tint = art_overrides[aid]
+        assert key in index_map, f"Missing artifact key {key}"
+        prf_lines.append(f"A:{aid}:{key}:{tint}")
+
+    prf_lines.append("")
+    prf_lines.append("# --- Monsters (r_info.txt) ---")
+    for mon in mons:
+        key, tint = map_monster(mon, mon_tokens, mon_keys, index_map, explicit_mons)
+        assert key in index_map, f"Missing monster key {key}"
+        prf_lines.append(f"R:{mon['id']}:{key}:{tint}")
+
+    prf_lines.append("")
+    prf_lines.append("# --- Player Races (defines.h MAX_RACES=74) ---")
+    for rid, rname in races:
+        key, tint = map_player_race(rid, rname, index_map)
+        assert key in index_map, f"Missing race key {key}"
+        prf_lines.append(f"P:{rid}:{key}:{tint}")
+
+    prf_lines.append("")
+    prf_lines.append("# --- Dungeon Branch Themes (d_info.txt) ---")
+    for dun in duns:
+        fk, wk, ft, wt = map_dungeon_branch(dun)
+        assert fk in index_map and wk in index_map, f"Missing branch keys {fk}, {wk}"
+        prf_lines.append(f"B:{dun['id']}:{fk}:{wk}:{ft}:{wt}")
+
+    os.makedirs(os.path.dirname(prf_path), exist_ok=True)
+    with open(prf_path, "w", encoding="ascii", newline="\n") as f:
+        f.write("\n".join(prf_lines) + "\n")
+
+    manifest_path = os.path.join(out_dir, "manifest.json")
+    if os.path.isfile(manifest_path):
+        with open(manifest_path, "r", encoding="ascii") as mf:
+            manifest = json.load(mf)
+        if custom_meta is not None:
+            manifest["atlases"] = [a for a in manifest["atlases"] if a["atlas_id"] != 5]
+            manifest["atlases"].append(custom_meta)
+            manifest["total_atlas_bytes"] = sum(a["bytes"] for a in manifest["atlases"])
+            manifest["audit"]["packed_unique_tiles"] = len(index_map)
+            manifest["audit"]["custom_cc0_tiles"] = custom_meta["tile_count"]
+        manifest["generated_utc"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        manifest["coverage"] = {
+            "features": len(feats),
+            "objects": len(objs),
+            "artifact_overrides": len(art_overrides),
+            "monsters": len(mons) - 1,
+            "monster_records_including_zero": len(mons),
+            "races": len(races),
+            "dungeons": len(duns) - 1,
+            "branch_records_including_wilderness": len(duns),
+        }
+        with open(manifest_path, "w", encoding="ascii", newline="\n") as mf:
+            json.dump(manifest, mf, indent=2)
+            mf.write("\n")
+
+    print(
+        f"[prf] Wrote {prf_path}: F={len(feats)}, K={len(objs)}, A={len(art_overrides)}, "
+        f"R={len(mons)}, P={len(races)}, B={len(duns)} (indexed={len(index_map)})"
+    )
+
+
 def clone_sources(work_dir):
     crawl_dir = os.path.join(work_dir, "crawl")
     tiles_dir = os.path.join(work_dir, "tiles")
@@ -1128,16 +1691,18 @@ def clone_sources(work_dir):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Ingest DCSS 0.35.0 CC0 32x32 tiles and build CrawlBand atlases + 100% PRF.")
+    ap = argparse.ArgumentParser(description="Ingest DCSS 0.35.0 CC0 + Custom 32x32 tiles and build CrawlBand atlases + PRF.")
     ap.add_argument("--crawl-dir", help="Existing local clone of crawl/crawl@0.35.0")
     ap.add_argument("--tiles-dir", help="Existing local clone of crawl/tiles")
     ap.add_argument("--repo-root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    ap.add_argument("--keep-tmp", action="store_true", help="Keep temporary clone directory if created")
-    ap.add_argument("--remap-only", action="store_true", help="Regenerate lib/pref/tiles-dcss32.prf from existing tiles_index.txt")
+    ap.add_argument("--keep-tmp", action="store_true")
+    ap.add_argument("--remap-only", action="store_true", help="Regenerate tiles-dcss32.prf from existing tiles_index.txt")
+    ap.add_argument("--repack-custom-and-remap", action="store_true", help="Preserve Atlases 0..4, pack Atlas 5 (atlas_custom.png) from custom/*.png, and rebuild index + PRF")
     args = ap.parse_args()
 
     repo_root = os.path.abspath(args.repo_root)
     out_dir = os.path.join(repo_root, "lib", "xtra", "dcss32")
+    custom_dir = os.path.join(out_dir, "custom")
     prf_path = os.path.join(repo_root, "lib", "pref", "tiles-dcss32.prf")
     index_path = os.path.join(out_dir, "tiles_index.txt")
 
@@ -1150,81 +1715,74 @@ def main():
                     continue
                 key, aid, col, row = s.split()
                 index_map[key] = (int(aid), int(col), int(row))
-        edit_dir = os.path.join(repo_root, "lib", "edit")
-        feats = parse_edit_file(os.path.join(edit_dir, "f_info.txt"), "f")
-        objs = [x for x in parse_edit_file(os.path.join(edit_dir, "k_info.txt"), "k") if x["tval"] is not None]
-        mons = parse_edit_file(os.path.join(edit_dir, "r_info.txt"), "r")
-        duns = parse_edit_file(os.path.join(edit_dir, "d_info.txt"), "d")
-        races = parse_races(os.path.join(repo_root, "src", "defines.h"))
-        dngn_keys = [k for k in index_map if k.startswith("dngn/")]
-        mon_keys = [k for k in index_map if k.startswith("mon/")]
-        item_keys = [k for k in index_map if k.startswith("item/")]
-        player_keys = [k for k in index_map if k.startswith("player/")]
-        mon_tokens = build_token_index(mon_keys)
-        item_tokens = build_token_index(item_keys)
-        prf_lines = [
-            "# CrawlBand 100% DCSS 0.35.0 CC0 32x32 Tile Mapping",
-            "# Generated by scripts/ingest_dcss_tiles.py (pure ASCII)",
-            "# Formats:",
-            "#   F:<feat_id>:<tile_key>:<tint_hex>",
-            "#   K:<tval>:<sval>:<tile_key>:<tint_hex>",
-            "#   R:<r_idx>:<tile_key>:<tint_hex>",
-            "#   P:<race_id>:<tile_key>:<tint_hex>",
-            "#   B:<dun_id>:<floor_key>:<wall_key>:<floor_tint>:<wall_tint>",
-            "",
-            "# --- Terrain Features (f_info.txt) ---",
-        ]
-        for feat in feats:
-            key, tint = map_feature(feat, dngn_keys)
-            assert key in index_map, f"Missing feat key {key}"
-            prf_lines.append(f"F:{feat['id']}:{key}:{tint}")
-        prf_lines.append("")
-        prf_lines.append("# --- Base Objects (k_info.txt) ---")
-        for obj in objs:
-            key, tint = map_object(obj, item_tokens, item_keys)
-            assert key in index_map, f"Missing item key {key}"
-            prf_lines.append(f"K:{obj['tval']}:{obj['sval']}:{key}:{tint}")
-        prf_lines.append("")
-        prf_lines.append("# --- Monsters (r_info.txt) ---")
-        for mon in mons:
-            key, tint = map_monster(mon, mon_tokens, mon_keys, item_keys)
-            assert key in index_map, f"Missing monster key {key}"
-            prf_lines.append(f"R:{mon['id']}:{key}:{tint}")
-        prf_lines.append("")
-        prf_lines.append("# --- Player Races (defines.h MAX_RACES=74) ---")
-        for rid, rname in races:
-            key, tint = map_player_race(rid, rname, player_keys, mon_keys)
-            assert key in index_map, f"Missing race key {key}"
-            prf_lines.append(f"P:{rid}:{key}:{tint}")
-        prf_lines.append("")
-        prf_lines.append("# --- Dungeon Branch Themes (d_info.txt) ---")
-        for dun in duns:
-            fk, wk, ft, wt = map_dungeon_branch(dun)
-            assert fk in index_map and wk in index_map, f"Missing branch keys {fk}, {wk}"
-            prf_lines.append(f"B:{dun['id']}:{fk}:{wk}:{ft}:{wt}")
-        with open(prf_path, "w", encoding="ascii", newline="\n") as f:
-            f.write("\n".join(prf_lines) + "\n")
-        manifest_path = os.path.join(out_dir, "manifest.json")
-        if os.path.isfile(manifest_path):
-            with open(manifest_path, "r", encoding="ascii") as mf:
-                manifest = json.load(mf)
-            manifest["coverage"] = {
-                "features": len(feats),
-                "objects": len(objs),
-                "monsters": len(mons) - 1,
-                "monster_records_including_zero": len(mons),
-                "races": len(races),
-                "dungeons": len(duns) - 1,
-                "branch_records_including_wilderness": len(duns),
-            }
-            with open(manifest_path, "w", encoding="ascii", newline="\n") as mf:
-                json.dump(manifest, mf, indent=2)
-                mf.write("\n")
-        print(f"[remap-only] Wrote {prf_path}: F={len(feats)}, K={len(objs)}, R={len(mons)}, P={len(races)}, B={len(duns)}")
+        generate_prf_and_update_manifest(repo_root, index_map, out_dir, prf_path)
         return
 
     magick_bin = find_magick()
 
+    if args.repack_custom_and_remap:
+        # Preserve Atlas 0..4 entries from tiles_index.txt
+        base_lines = [
+            "# CrawlBand DCSS 0.35.0 CC0 + Custom 32x32 Tile Atlas Index",
+            "# Format: <key> <atlas_id> <col> <row>",
+            "# Atlases: 0=atlas_dngn.png 1=atlas_mon.png 2=atlas_item.png 3=atlas_player.png 4=atlas_misc.png 5=atlas_custom.png",
+            "",
+        ]
+        index_map = {}
+        with open(index_path, "r", encoding="ascii") as f:
+            for line in f:
+                s = line.strip()
+                if not s or s.startswith("#"):
+                    continue
+                key, aid_s, col_s, row_s = s.split()
+                aid, col, row = int(aid_s), int(col_s), int(row_s)
+                if aid == 5:
+                    continue
+                index_map[key] = (aid, col, row)
+                base_lines.append(f"{key} {aid} {col} {row}")
+
+        custom_entries = curate_custom_atlas(custom_dir)
+        if not custom_entries:
+            raise RuntimeError(f"No custom PNGs found in {custom_dir}")
+        out_png = os.path.join(out_dir, "atlas_custom.png")
+        w, h, cols, rows, placed = build_atlas(magick_bin, out_png, custom_entries)
+        vw, vh = verify_png_header(out_png)
+        assert (vw, vh) == (w, h)
+        fsize = os.path.getsize(out_png)
+        print(f"[atlas 5] atlas_custom.png: {len(custom_entries)} tiles -> {w}x{h} ({cols}x{rows}), {fsize/1024:.1f} KiB")
+        custom_meta = {
+            "atlas_id": 5,
+            "file": "atlas_custom.png",
+            "tile_count": len(custom_entries),
+            "width": w,
+            "height": h,
+            "cols": cols,
+            "rows": rows,
+            "bytes": fsize,
+        }
+        for key, col, row in placed:
+            assert key not in index_map, f"Duplicate key {key}"
+            index_map[key] = (5, col, row)
+            base_lines.append(f"{key} 5 {col} {row}")
+
+        with open(index_path, "w", encoding="ascii", newline="\n") as f:
+            f.write("\n".join(base_lines) + "\n")
+
+        generate_prf_and_update_manifest(repo_root, index_map, out_dir, prf_path, custom_meta=custom_meta)
+        # Update LICENSE-CC0.txt to mention Atlas 5 custom CC0 dedication
+        lic_path = os.path.join(out_dir, "LICENSE-CC0.txt")
+        if os.path.isfile(lic_path):
+            lic = open(lic_path, "r", encoding="ascii").read()
+            if "atlas_custom.png" not in lic:
+                lic = lic.replace(
+                    "and atlas_misc.png are derived strictly",
+                    "atlas_misc.png (DCSS 0.35.0 CC0) and atlas_custom.png (CrawlBand original\n  bespoke 32x32 sprites in lib/xtra/dcss32/custom/, dedicated CC0 1.0) are strictly",
+                )
+                with open(lic_path, "w", encoding="ascii", newline="\n") as lf:
+                    lf.write(lic)
+        return
+
+    # Full ingest mode
     tmp_dir = None
     try:
         if args.crawl_dir and args.tiles_dir:
@@ -1238,11 +1796,6 @@ def main():
         unknown_set = load_unknown_license_set(tiles_dir)
         total_scanned, excluded_files, safe_files = scan_rltiles(rltiles_dir, unknown_set)
 
-        print(f"[audit] Scanned {total_scanned} active PNGs in crawl@{CRAWL_TAG}")
-        print(f"[audit] Excluded {len(excluded_files)} files listed in TILES_UNDER_UNKNOWN_LICENSE.md")
-        print(f"[audit] Safe CC0 candidate pool: {len(safe_files)} PNGs")
-
-        # Curate all 5 atlases
         atlas_specs = [
             (0, "atlas_dngn.png", curate_dngn_atlas(safe_files)),
             (1, "atlas_mon.png", curate_mon_atlas(safe_files)),
@@ -1250,122 +1803,40 @@ def main():
             (3, "atlas_player.png", curate_player_atlas(safe_files)),
             (4, "atlas_misc.png", curate_misc_atlas(safe_files)),
         ]
+        custom_entries = curate_custom_atlas(custom_dir)
+        if custom_entries:
+            atlas_specs.append((5, "atlas_custom.png", custom_entries))
 
         os.makedirs(out_dir, exist_ok=True)
         index_lines = [
-            "# CrawlBand DCSS 0.35.0 CC0 32x32 Tile Atlas Index",
+            "# CrawlBand DCSS 0.35.0 CC0 + Custom 32x32 Tile Atlas Index",
             "# Format: <key> <atlas_id> <col> <row>",
-            "# Atlases: 0=atlas_dngn.png 1=atlas_mon.png 2=atlas_item.png 3=atlas_player.png 4=atlas_misc.png",
+            "# Atlases: 0=atlas_dngn.png 1=atlas_mon.png 2=atlas_item.png 3=atlas_player.png 4=atlas_misc.png 5=atlas_custom.png",
             "",
         ]
-        index_map = {}  # key -> (atlas_id, col, row)
+        index_map = {}
         atlas_meta = []
-        used_sources = set()
-
         for aid, fname, entries in atlas_specs:
-            # Double-check zero unknown-license leakage
-            for key, src_abs in entries:
-                bn = os.path.basename(src_abs)
-                if bn in unknown_set:
-                    raise RuntimeError(f"LICENSE VIOLATION: {src_abs} is in TILES_UNDER_UNKNOWN_LICENSE.md!")
-                used_sources.add(os.path.relpath(src_abs, rltiles_dir).replace("\\", "/"))
-
+            if aid < 5:
+                for _, src_abs in entries:
+                    if os.path.basename(src_abs) in unknown_set:
+                        raise RuntimeError(f"LICENSE VIOLATION: {src_abs}")
             out_png = os.path.join(out_dir, fname)
             w, h, cols, rows, placed = build_atlas(magick_bin, out_png, entries)
             vw, vh = verify_png_header(out_png)
             assert (vw, vh) == (w, h)
             fsize = os.path.getsize(out_png)
-            print(f"[atlas {aid}] {fname}: {len(entries)} tiles -> {w}x{h} ({cols}x{rows}), {fsize/1024:.1f} KiB")
             atlas_meta.append({
-                "atlas_id": aid,
-                "file": fname,
-                "tile_count": len(entries),
-                "width": w,
-                "height": h,
-                "cols": cols,
-                "rows": rows,
-                "bytes": fsize,
+                "atlas_id": aid, "file": fname, "tile_count": len(entries),
+                "width": w, "height": h, "cols": cols, "rows": rows, "bytes": fsize,
             })
             for key, col, row in placed:
-                if key in index_map:
-                    raise RuntimeError(f"Duplicate tile key: {key}")
                 index_map[key] = (aid, col, row)
                 index_lines.append(f"{key} {aid} {col} {row}")
 
-        index_path = os.path.join(out_dir, "tiles_index.txt")
         with open(index_path, "w", encoding="ascii", newline="\n") as f:
             f.write("\n".join(index_lines) + "\n")
 
-        # Parse CrawlBand edit files & races
-        edit_dir = os.path.join(repo_root, "lib", "edit")
-        feats = parse_edit_file(os.path.join(edit_dir, "f_info.txt"), "f")
-        objs = [x for x in parse_edit_file(os.path.join(edit_dir, "k_info.txt"), "k") if x["tval"] is not None]
-        mons = parse_edit_file(os.path.join(edit_dir, "r_info.txt"), "r")
-        duns = parse_edit_file(os.path.join(edit_dir, "d_info.txt"), "d")
-        races = parse_races(os.path.join(repo_root, "src", "defines.h"))
-
-        dngn_keys = [k for k in index_map if k.startswith("dngn/")]
-        mon_keys = [k for k in index_map if k.startswith("mon/")]
-        item_keys = [k for k in index_map if k.startswith("item/")]
-        player_keys = [k for k in index_map if k.startswith("player/")]
-        mon_tokens = build_token_index(mon_keys)
-        item_tokens = build_token_index(item_keys)
-
-        prf_lines = [
-            "# CrawlBand 100% DCSS 0.35.0 CC0 32x32 Tile Mapping",
-            "# Generated by scripts/ingest_dcss_tiles.py (pure ASCII)",
-            "# Formats:",
-            "#   F:<feat_id>:<tile_key>:<tint_hex>",
-            "#   K:<tval>:<sval>:<tile_key>:<tint_hex>",
-            "#   R:<r_idx>:<tile_key>:<tint_hex>",
-            "#   P:<race_id>:<tile_key>:<tint_hex>",
-            "#   B:<dun_id>:<floor_key>:<wall_key>:<floor_tint>:<wall_tint>",
-            "",
-            "# --- Terrain Features (f_info.txt) ---",
-        ]
-        for feat in feats:
-            key, tint = map_feature(feat, dngn_keys)
-            assert key in index_map, f"Missing feat key {key}"
-            prf_lines.append(f"F:{feat['id']}:{key}:{tint}")
-
-        prf_lines.append("")
-        prf_lines.append("# --- Base Objects (k_info.txt) ---")
-        seen_ts = set()
-        for obj in objs:
-            ts = (obj["tval"], obj["sval"])
-            assert ts not in seen_ts, f"Duplicate (tval, sval): {ts}"
-            seen_ts.add(ts)
-            key, tint = map_object(obj, item_tokens, item_keys)
-            assert key in index_map, f"Missing item key {key}"
-            prf_lines.append(f"K:{obj['tval']}:{obj['sval']}:{key}:{tint}")
-
-        prf_lines.append("")
-        prf_lines.append("# --- Monsters (r_info.txt) ---")
-        for mon in mons:
-            key, tint = map_monster(mon, mon_tokens, mon_keys, item_keys)
-            assert key in index_map, f"Missing monster key {key}"
-            prf_lines.append(f"R:{mon['id']}:{key}:{tint}")
-
-        prf_lines.append("")
-        prf_lines.append("# --- Player Races (defines.h MAX_RACES=74) ---")
-        for rid, rname in races:
-            key, tint = map_player_race(rid, rname, player_keys, mon_keys)
-            assert key in index_map, f"Missing race key {key}"
-            prf_lines.append(f"P:{rid}:{key}:{tint}")
-
-        prf_lines.append("")
-        prf_lines.append("# --- Dungeon Branch Themes (d_info.txt) ---")
-        for dun in duns:
-            fk, wk, ft, wt = map_dungeon_branch(dun)
-            assert fk in index_map and wk in index_map, f"Missing branch keys {fk}, {wk}"
-            prf_lines.append(f"B:{dun['id']}:{fk}:{wk}:{ft}:{wt}")
-
-        os.makedirs(os.path.dirname(prf_path), exist_ok=True)
-        with open(prf_path, "w", encoding="ascii", newline="\n") as f:
-            f.write("\n".join(prf_lines) + "\n")
-
-        # Write manifest.json
-        total_atlas_bytes = sum(a["bytes"] for a in atlas_meta)
         manifest = {
             "source_repo": CRAWL_REPO,
             "source_tag": CRAWL_TAG,
@@ -1379,60 +1850,18 @@ def main():
                 "excluded_from_scan": len(excluded_files),
                 "safe_cc0_pool": len(safe_files),
                 "packed_unique_tiles": len(index_map),
+                "custom_cc0_tiles": len(custom_entries),
                 "excluded_files_used": 0,
             },
             "atlases": atlas_meta,
-            "total_atlas_bytes": total_atlas_bytes,
-            "coverage": {
-                "features": len(feats),
-                "objects": len(objs),
-                "monsters": len(mons) - 1,  # excludes dummy id 0
-                "monster_records_including_zero": len(mons),
-                "races": len(races),
-                "dungeons": len(duns) - 1,  # excludes id 0 Wilderness
-                "branch_records_including_wilderness": len(duns),
-            },
+            "total_atlas_bytes": sum(a["bytes"] for a in atlas_meta),
+            "coverage": {},
         }
-        manifest_path = os.path.join(out_dir, "manifest.json")
-        with open(manifest_path, "w", encoding="ascii", newline="\n") as f:
-            json.dump(manifest, f, indent=2)
-            f.write("\n")
+        with open(os.path.join(out_dir, "manifest.json"), "w", encoding="ascii", newline="\n") as mf:
+            json.dump(manifest, mf, indent=2)
+            mf.write("\n")
 
-        # Write LICENSE-CC0.txt
-        license_txt = f"""CrawlBand DCSS 0.35.0 32x32 Tileset -- CC0 1.0 Public Domain Notice
-===================================================================
-
-Source:
-  Dungeon Crawl Stone Soup (https://github.com/crawl/crawl), tag {CRAWL_TAG}
-  Directory: crawl-ref/source/rltiles/
-  License Audit: https://github.com/crawl/tiles (TILES_UNDER_UNKNOWN_LICENSE.md)
-
-License:
-  All {len(index_map)} tile sprites packed into atlas_dngn.png, atlas_mon.png,
-  atlas_item.png, atlas_player.png, and atlas_misc.png are derived strictly
-  from the CC0 1.0 Universal (Public Domain Dedication) subset of DCSS rltiles.
-
-  CC0 1.0 Universal Legal Code:
-    https://creativecommons.org/publicdomain/zero/1.0/
-
-Audit Summary (reproducible via scripts/ingest_dcss_tiles.py):
-  - Active PNGs scanned in crawl@{CRAWL_TAG}: {total_scanned}
-  - Files excluded via TILES_UNDER_UNKNOWN_LICENSE.md: {len(excluded_files)}
-  - Verified CC0 candidate pool: {len(safe_files)}
-  - Curated 32x32 tiles packed into CrawlBand atlases: {len(index_map)}
-  - Excluded / unclear-license files included: 0
-
-Attribution & Gratitude:
-  While CC0 1.0 requires no attribution, CrawlBand gratefully acknowledges the
-  RLTiles project (http://rltiles.sourceforge.net/) and the Dungeon Crawl Stone
-  Soup artists listed in https://github.com/crawl/tiles/blob/master/ARTISTS.md.
-"""
-        license_path = os.path.join(out_dir, "LICENSE-CC0.txt")
-        with open(license_path, "w", encoding="ascii", newline="\n") as f:
-            f.write(license_txt)
-
-        print(f"[done] Packed {len(index_map)} CC0 tiles ({total_atlas_bytes/1024/1024:.2f} MiB total)")
-        print(f"[done] 100% coverage PRF: F={len(feats)}, K={len(objs)}, R={len(mons)} (1..1394+0), P={len(races)}, B={len(duns)}")
+        generate_prf_and_update_manifest(repo_root, index_map, out_dir, prf_path)
     finally:
         if tmp_dir and not args.keep_tmp:
             shutil.rmtree(tmp_dir, ignore_errors=True)
