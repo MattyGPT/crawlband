@@ -12,6 +12,7 @@
 
 #include "angband.h"
 #include "crawlband_ux.h"
+#include "death_log.h"
 #include <assert.h>
 
 #define TY_CURSE_CHANCE 200
@@ -1679,6 +1680,10 @@ static void process_world_aux_timeout(void)
     {
         (void)set_mimic(p_ptr->tim_mimic - 1, p_ptr->mimic_form, TRUE);
     }
+
+    /* Dispel Magic cooldown */
+    if (p_ptr->tim_dispel_cd > 0)
+        p_ptr->tim_dispel_cd--;
 
     /* Hack -- Hallucinating */
     if (p_ptr->image)
@@ -4299,7 +4304,7 @@ static void _dispatch_command(int old_now_turn)
         }
 
         /* Unified Evoke (Wands / Staves / Rods) */
-        case '\'':
+        case 'h':
         {
             if (!p_ptr->wild_mode)
                 do_cmd_evoke_device();
@@ -4310,6 +4315,21 @@ static void _dispatch_command(int old_now_turn)
         case '|':
         {
             do_cmd_world_travel();
+            break;
+        }
+
+        /* Dualswap Quick-Swap */
+        case 'K':
+        {
+            if (!p_ptr->wild_mode)
+                do_cmd_dualswap();
+            break;
+        }
+
+        /* Sustained Utility Buffs Toggle Menu */
+        case 'P':
+        {
+            do_cmd_sustained_buffs();
             break;
         }
 
@@ -4370,7 +4390,13 @@ static void _dispatch_command(int old_now_turn)
                 do_cmd_list_monsters(MON_LIST_NORMAL);
             break;
 
+        /* DCSS Auto-Explore */
         case KTRL('O'):
+        {
+            do_cmd_auto_explore();
+            break;
+        }
+
         case 'O':
         case ']':
             if (!p_ptr->image)
@@ -4481,14 +4507,10 @@ static void _dispatch_command(int old_now_turn)
             break;
         }
 
-        /* Repeat level feeling */
+        /* DCSS Global Stash Search */
         case KTRL('F'):
         {
-            if (!p_ptr->wild_mode)
-            {
-                do_cmd_feeling();
-                if (p_ptr->pclass == CLASS_DISCIPLE) disciple_feeling();
-            }
+            do_cmd_stash_search();
             break;
         }
 
@@ -4774,7 +4796,10 @@ static void process_player(void)
               && !p_ptr->image
               && !p_ptr->word_recall
               && !p_ptr->alter_reality
-              && p_ptr->food < PY_FOOD_MAX )
+              && !p_ptr->tim_no_spells
+              && !p_ptr->tim_no_device
+              && !p_ptr->tim_dispel_cd
+              && (!py_uses_hunger() || p_ptr->food < PY_FOOD_MAX) )
             {
                 set_action(ACTION_NONE);
             }
@@ -5060,6 +5085,7 @@ static void process_player(void)
 
         /* Assume free turn */
         energy_use = 0;
+        py_retaliated_this_turn = FALSE;
 
         if (p_ptr->inside_battle)
         {
@@ -6461,6 +6487,7 @@ quick_restart_loop:
     p_ptr->teleport_town = FALSE;
     p_ptr->sutemi = FALSE;
     world_monster = FALSE;
+    death_log_clear();
     now_turn = game_turn;
     start_time = time(NULL);
 

@@ -2282,6 +2282,37 @@ static void process_monster(int m_idx)
 
     bool            see_m = mon_show_msg(m_ptr);
 
+    /* BcadrenCrawl Summon Leashing: enemy summons abjure if their summoner dies
+       or they stray > 14 tiles from their summoner. */
+    if ((m_ptr->mflag2 & MFLAG2_SUMMONED) && is_hostile(m_ptr)
+        && !(r_ptr->flags1 & RF1_UNIQUE) && !(m_ptr->mflag2 & MFLAG2_QUESTOR))
+    {
+        bool leash_broken = FALSE;
+        if (m_ptr->parent_m_idx > 0 && m_ptr->parent_m_idx < m_max)
+        {
+            monster_type *parent = &m_list[m_ptr->parent_m_idx];
+            if (!parent->r_idx || distance(m_ptr->fy, m_ptr->fx, parent->fy, parent->fx) > 14)
+                leash_broken = TRUE;
+        }
+        else if (m_ptr->parent_m_idx == 0)
+        {
+            /* Parent was already cleared/killed */
+            leash_broken = TRUE;
+        }
+
+        if (leash_broken)
+        {
+            if (m_ptr->ml)
+            {
+                char m_name[MAX_NLEN];
+                monster_desc(m_name, m_ptr, 0);
+                msg_format("%^s vanishes as its summoning tether breaks!", m_name);
+            }
+            delete_monster_idx(m_idx);
+            return;
+        }
+    }
+
     /* Hack: Trump monsters blink continually for free.
        Note, if you move this code below, the monster actually spawns???  Probably,
        he is just in N places at once.
@@ -3601,6 +3632,11 @@ static void process_monster(int m_idx)
                 /* Move the monster */
                 m_ptr->fy = ny;
                 m_ptr->fx = nx;
+                if (m_ptr->mflag2 & MFLAG2_KNOWN_INVIS)
+                {
+                    m_ptr->mflag2 &= ~MFLAG2_KNOWN_INVIS;
+                    lite_spot(oy, ox);
+                }
                 p_ptr->window |= PW_MONSTER_LIST; /* May have moved in our out of LOS */
 
                 /* Update the monster */

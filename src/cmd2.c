@@ -4298,6 +4298,221 @@ void do_cmd_travel(void)
     travel_begin(TRAVEL_MODE_NORMAL, x, y);
 }
 
+bool py_has_hostile_in_los(void)
+{
+    int i;
+    for (i = 1; i < m_max; i++)
+    {
+        monster_type *m_ptr = &m_list[i];
+        if (!m_ptr->r_idx) continue;
+        if (!is_hostile(m_ptr)) continue;
+        if (!m_ptr->ml) continue;
+        if (los(py, px, m_ptr->fy, m_ptr->fx))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static bool _explore_tile_walkable(int y, int x)
+{
+    cave_type *c_ptr;
+    feature_type *f_ptr;
+
+    if (!in_bounds(y, x)) return FALSE;
+    c_ptr = &cave[y][x];
+    if (!(c_ptr->info & CAVE_AWARE)) return FALSE;
+    if (is_known_trap(c_ptr) && !trap_can_be_ignored(c_ptr->feat)) return FALSE;
+    if (is_jammed_door(c_ptr->feat)) return FALSE;
+    if (is_closed_door(c_ptr->feat)) return easy_open ? TRUE : FALSE;
+
+    f_ptr = &f_info[c_ptr->feat];
+    if (have_flag(f_ptr->flags, FF_WALL) || have_flag(f_ptr->flags, FF_CAN_DIG) || is_hidden_door(c_ptr))
+        return FALSE;
+    if (!have_flag(f_ptr->flags, FF_MOVE) && have_flag(f_ptr->flags, FF_CAN_FLY) && !p_ptr->levitation)
+        return FALSE;
+    if (!player_can_enter(c_ptr->feat, 0))
+        return FALSE;
+    /* Avoid stepping into damaging lava/acid during auto-explore unless immune */
+    if (have_flag(f_ptr->flags, FF_LAVA) && !elemental_is_(ELEMENTAL_FIRE) && res_pct(RES_FIRE) < 100)
+        return FALSE;
+    if (have_flag(f_ptr->flags, FF_ACID) && res_pct(RES_ACID) < 100)
+        return FALSE;
+    return TRUE;
+}
+
+static bool _explore_adj_unseen(int y, int x)
+{
+    int d;
+    for (d = 0; d < 8; d++)
+    {
+        int ny = y + ddy_ddd[d];
+        int nx = x + ddx_ddd[d];
+        if (!in_bounds(ny, nx)) continue;
+        if (!(cave[ny][nx].info & CAVE_MARK))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static void _explore_enqueue(int y, int x, int cost)
+{
+    int old_head = flow_head;
+    if (!in_bounds(y, x)) return;
+    if (travel.cost[y][x] <= cost) return;
+    travel.cost[y][x] = cost;
+    temp2_y[flow_head] = y;
+    temp2_x[flow_head] = x;
+    if (++flow_head == MAX_SHORT) flow_head = 0;
+    if (flow_head == flow_tail) flow_head = old_head;
+}
+
+bool travel_flow_explore(void)
+{
+    int y, x, d, i;
+    int seeds = 0;
+
+    forget_travel_flow();
+    flow_head = flow_tail = 0;
+
+    /* Priority 0: known, unvisited, non-ignored floor items & gold */
+    for (i = 1; i < max_o_idx; i++)
+    {
+        object_type *o_ptr = &o_list[i];
+        int ap_idx;
+        if (!o_ptr->k_idx) continue;
+        if (o_ptr->held_m_idx) continue;
+        if (!(o_ptr->marked & OM_FOUND)) continue;
+        if (o_ptr->marked & OM_TOUCHED) continue;
+        if (!in_bounds(o_ptr->loc.y, o_ptr->loc.x)) continue;
+        if (o_ptr->loc.y == py && o_ptr->loc.x == px) continue;
+        if (!_explore_tile_walkable(o_ptr->loc.y, o_ptr->loc.x)) continue;
+        if (o_ptr->tval != TV_GOLD)
+        {
+            ap_idx = is_autopick(o_ptr);
+            if (ap_idx >= 0 && (autopick_list[ap_idx].action & DO_AUTODESTROY))
+                continue;
+        }
+        _explore_enqueue(o_ptr->loc.y, o_ptr->loc.x, 0);
+        seeds++;
+    }
+
+    /* Priority 1: walkable frontier tiles adjacent to undiscovered terrain & unopened doors */
+    for (y = 1; y < cur_hgt - 1; y++)
+    {
+        for (x = 1; x < cur_wid - 1; x++)
+        {
+            if (y == py && x == px) continue;
+            if (!_explore_tile_walkable(y, x)) continue;
+            if (_explore_adj_unseen(y, x) || is_closed_door(cave[y][x].feat))
+            {
+                _explore_enqueue(y, x, 2);
+                seeds++;
+            }
+        }
+    }
+
+    if (!seeds) return FALSE;
+
+    /* Multi-source Dijkstra/BFS over walkable dungeon tiles */
+    while (flow_head != flow_tail)
+    {
+        y = temp2_y[flow_tail];
+        x = temp2_x[flow_tail];
+        if (++flow_tail == MAX_SHORT) flow_tail = 0;
+
+        for (d = 0; d < 8; d++)
+        {
+            int ny = y + ddy_ddd[d];
+            int nx = x + ddx_ddd[d];
+            int step_cost;
+            if (!in_bounds(ny, nx)) continue;
+            if (ny != py || nx != px)
+            {
+                if (!_explore_tile_walkable(ny, nx)) continue;
+            }
+            step_cost = travel.cost[y][x] + 1 + _travel_flow_bonus(&f_info[cave[ny][nx].feat]);
+            if (step_cost >= TRAVEL_UNABLE) continue;
+            _explore_enqueue(ny, nx, step_cost);
+        }
+    }
+
+    flow_head = flow_tail = 0;
+    return (travel.cost[py][px] < TRAVEL_UNABLE);
+}
+
+static bool _py_needs_explore_rest(void)
+{
+    if (p_ptr->chp < p_ptr->mhp && !mimic_no_regen()) return TRUE;
+    if (p_ptr->csp < p_ptr->msp
+        && p_ptr->pclass != CLASS_RUNE_KNIGHT
+        && p_ptr->pclass != CLASS_RAGE_MAGE
+        && !elemental_is_(ELEMENTAL_WATER)
+        && !mimic_no_regen())
+        return TRUE;
+    if (p_ptr->poisoned || p_ptr->cut || p_ptr->stun || p_ptr->blind
+        || p_ptr->confused || p_ptr->afraid || p_ptr->image || player_slow())
+        return TRUE;
+    return FALSE;
+}
+
+void do_cmd_auto_explore(void)
+{
+    if (p_ptr->wild_mode || !dun_level)
+    {
+        msg_print("Auto-explore is only available inside dungeons.");
+        return;
+    }
+    if (p_ptr->inside_arena || p_ptr->inside_battle)
+    {
+        msg_print("You cannot auto-explore here.");
+        return;
+    }
+    if (py_has_hostile_in_los())
+    {
+        msg_print("You cannot auto-explore while hostile enemies are in sight!");
+        return;
+    }
+    if (p_ptr->blind || no_lite() || p_ptr->confused || p_ptr->paralyzed)
+    {
+        msg_print("You cannot auto-explore right now.");
+        return;
+    }
+    if (explore_auto_rest && _py_needs_explore_rest())
+    {
+        msg_print("Resting to recover before exploring...");
+        resting = -2;
+        set_action(ACTION_REST);
+        p_ptr->redraw |= PR_STATE;
+        return;
+    }
+    {
+        s16b this_o_idx, next_o_idx = 0;
+        for (this_o_idx = cave[py][px].o_idx; this_o_idx; this_o_idx = next_o_idx)
+        {
+            object_type *o_ptr = &o_list[this_o_idx];
+            next_o_idx = o_ptr->next_o_idx;
+            if (o_ptr->marked & OM_FOUND)
+                o_ptr->marked |= OM_TOUCHED;
+        }
+    }
+    if (!travel_flow_explore())
+    {
+        msg_print("Done exploring.");
+        travel_cancel();
+        return;
+    }
+
+    if (p_ptr->special_defense & KATA_MUSOU)
+        set_action(ACTION_NONE);
+
+    travel.mode = TRAVEL_MODE_EXPLORE;
+    travel.run = 255;
+    travel.x = 0;
+    travel.y = 0;
+    travel.dir = 0;
+    p_ptr->redraw |= PR_STATE;
+}
+
 void do_cmd_get_nearest(void)
 {
     int old_y = travel.y;

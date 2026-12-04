@@ -2559,6 +2559,62 @@ void sanity_blast(monster_type *m_ptr, bool necro)
 }
 
 
+int mon_max_burst_vs_player(monster_type *m_ptr)
+{
+    monster_race *r_ptr;
+    int best = 0;
+    int melee_est = 0;
+    int i, g;
+    static const int dmg_groups[] = { MST_BREATH, MST_BALL, MST_BOLT, MST_BEAM, MST_CURSE };
+
+    if (!m_ptr || !m_ptr->r_idx) return 0;
+    r_ptr = &r_info[m_ptr->r_idx];
+
+    if (r_ptr->spells)
+    {
+        for (g = 0; g < 5; g++)
+        {
+            mon_spell_group_ptr group = r_ptr->spells->groups[dmg_groups[g]];
+            if (!group) continue;
+            for (i = 0; i < group->count; i++)
+            {
+                int avg = mon_spell_avg_dam_mon(&group->spells[i], m_ptr, TRUE);
+                int burst = avg * 115 / 100;
+                if (burst > best) best = burst;
+            }
+        }
+    }
+
+    for (i = 0; i < MAX_MON_BLOWS; i++)
+    {
+        mon_blow_ptr blow = &r_ptr->blows[i];
+        int j;
+        if (!blow->method) continue;
+        for (j = 0; j < MAX_MON_BLOW_EFFECTS; j++)
+        {
+            mon_effect_t eff = blow->effects[j];
+            int avg;
+            if (!eff.effect) continue;
+            if (!eff.dd || !eff.ds) continue;
+            avg = eff.dd * (eff.ds + 1) / 2;
+            if (eff.effect == RBE_HURT || eff.effect == RBE_SHATTER)
+                avg = avg * ac_melee_pct(p_ptr->ac + p_ptr->to_a) / 100;
+            else if (eff.effect < GF_COUNT)
+            {
+                gf_info_ptr gf = gf_lookup(eff.effect);
+                if (gf && gf->resist >= RES_BEGIN && gf->resist < RES_END)
+                    avg = res_calc_dam(gf->resist, avg);
+            }
+            melee_est += avg;
+        }
+    }
+    if (m_ptr->mpower && m_ptr->mpower != 1000)
+        melee_est = melee_est * m_ptr->mpower / 1000;
+    if (melee_est > best) best = melee_est;
+
+    return best;
+}
+
 /*
  * This function updates the monster record of the given monster
  *
@@ -2982,8 +3038,11 @@ void update_mon(int m_idx, bool full)
         /* It was previously unseen, or previously fuzzy */
         if (!m_ptr->ml || fuzzy != old_fuzzy)
         {
-            /* Mark as visible */
+            bool first_real_sight = (!fuzzy && !(m_ptr->mflag2 & MFLAG2_KNOWN));
+
+            /* Mark as visible and clear any invisible-ghost marker */
             m_ptr->ml = TRUE;
+            m_ptr->mflag2 &= ~MFLAG2_KNOWN_INVIS;
 
             /* Draw the monster */
             lite_spot(fy, fx);
@@ -3010,6 +3069,25 @@ void update_mon(int m_idx, bool full)
             {
                 fear_update_m(m_ptr);
                 m_ptr->mflag2 |= MFLAG2_KNOWN;
+            }
+
+            /* Proactive DCSS-style lethal threat warning on first real sighting */
+            if (warn_lethal_monster && first_real_sight && is_hostile(m_ptr)
+                && character_dungeon && !p_ptr->leaving && !p_ptr->inside_battle && !p_ptr->inside_arena
+                && player_has_los_bold(fy, fx))
+            {
+                int burst = mon_max_burst_vs_player(m_ptr);
+                bool is_uniq = BOOL(r_ptr->flags1 & RF1_UNIQUE);
+                bool is_lethal = (p_ptr->chp > 0 && burst >= p_ptr->chp * 75 / 100);
+                if (is_uniq || is_lethal)
+                {
+                    char m_name[MAX_NLEN];
+                    monster_desc(m_name, m_ptr, MD_IGNORE_HALLU | MD_ASSUME_VISIBLE);
+                    disturb(1, 0);
+                    cmsg_format(TERM_L_RED, "DANGER: %^s sighted! (Est. max burst: %d vs %d HP)",
+                        m_name, burst, p_ptr->chp);
+                    msg_print(NULL);
+                }
             }
 
             /* Disturb on appearance */
@@ -3555,7 +3633,11 @@ int place_monster_one(int who, int y, int x, int r_idx, int pack_idx, u32b mode)
     if (cloned)
         m_ptr->smart |= (1U << SM_CLONED);
     if ((who > 0) && (!no_summon_mark_hack))
+    {
         m_ptr->smart |= (1U << SM_SUMMONED);
+        if (!(mode & PM_MULTIPLY) && !is_pet_idx(who) && !is_friendly_idx(who) && !(m_list[who].mflag2 & MFLAG2_PLAYER_SUMMONED))
+            m_ptr->mflag2 |= MFLAG2_SUMMONED;
+    }
 
     if (who == SUMMON_WHO_PLAYER)
         m_ptr->mflag2 |= (MFLAG2_PLAYER_SUMMONED | MFLAG2_DIRECT_PY_SUMMON);
@@ -3747,7 +3829,14 @@ int place_monster_one(int who, int y, int x, int r_idx, int pack_idx, u32b mode)
     if (!ironman_nightmare)
     {
         m_ptr->energy_need = ENERGY_NEED() - (s16b)randint0(100);
-        if (who) m_ptr->energy_need = MAX(25, m_ptr->energy_need);
+        if (who > 0)
+        {
+            /* 1-turn summon-spawn cooldown: newly summoned monsters cannot act
+               or breathe before the player gets a reaction turn. */
+            m_ptr->energy_need = ENERGY_NEED() + SPEED_TO_ENERGY(m_ptr->mspeed);
+            m_ptr->mflag |= MFLAG_NICE;
+            repair_monsters = TRUE;
+        }
         if (very_nice_summon_hack)
         {
             m_ptr->energy_need = MIN(184, MAX(88, p_ptr->energy_need + (m_ptr->mspeed * 8 / 7) + 123 - (MIN(144, p_ptr->pspeed)))); /* yes, really */
@@ -4551,6 +4640,20 @@ bool summon_specific(int who, int y1, int x1, int lev, int type, u32b mode)
 
     if (who > 0 && mon_spell_current() && mon_spell_current()->id.type == MST_SUMMON)
         mon_summoned = TRUE;
+
+    /* Anti-cascade: summoned monsters cannot chain-summon high-tier uniques/cyberdemons */
+    if (mon_summoned && who > 0 && who < m_max && (m_list[who].mflag2 & MFLAG2_SUMMONED))
+    {
+        switch (type)
+        {
+        case SUMMON_CYBER:
+        case SUMMON_UNIQUE:
+        case SUMMON_AMBERITE:
+        case SUMMON_PANTHEON:
+        case SUMMON_GUARDIAN:
+            return FALSE;
+        }
+    }
 
     if (type != SUMMON_RING_BEARER)
     {

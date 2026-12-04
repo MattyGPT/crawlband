@@ -453,6 +453,10 @@ extern bool classic_hunger; /* Enable classic generic hunger/starvation clocks *
 extern bool classic_item_destruction; /* Enable classic random elemental inventory destruction */
 extern bool classic_parody_content;   /* Enable classic parody/meme quests and flavor */
 extern bool pet_no_friendly_fire;     /* Prevent player spells/projectiles from harming friendly pets */
+extern bool warn_lethal_monster;      /* Warn with -more- on first sighting of lethal uniques/burst monsters */
+extern bool explore_auto_rest;        /* Auto-rest when injured/debuffed before auto-exploring */
+extern bool classic_sticky_curses;    /* Keep lightly-cursed gear sticky until uncursed (FALSE = Bcadren trade-off curses) */
+extern bool py_retaliated_this_turn;  /* Cap monster melee aura/retaliation triggers to once per player turn */
 extern bool allow_spoilers;
 extern bool power_tele;     /* Use old-style, non-fuzzy telepathy */
 extern bool smart_learn;    /* Monsters learn from their mistakes (*) */
@@ -1067,6 +1071,13 @@ extern void do_cmd_evoke_device(void);
 extern bool py_uses_hunger(void);
 extern bool obj_is_auto_id_gear(obj_ptr obj);
 extern bool wild_fast_travel_to(bool is_town, int idx);
+extern void do_cmd_auto_explore(void);
+extern bool travel_flow_explore(void);
+extern bool py_has_hostile_in_los(void);
+extern int  mon_max_burst_vs_player(monster_type *m_ptr);
+#ifndef TRAVEL_UNABLE
+#define TRAVEL_UNABLE 9999
+#endif
 extern void do_cmd_activate(void);
 extern void command_item_retry_clear(void);
 extern void do_cmd_rerate_aux(void);

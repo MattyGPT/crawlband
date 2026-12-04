@@ -258,6 +258,14 @@ bool make_attack_normal(int m_idx)
     /* Get the "died from" information (i.e. "a kobold") */
     monster_desc(ddesc, m_ptr, MD_IGNORE_HALLU | MD_ASSUME_VISIBLE | MD_INDEF_VISIBLE);
 
+    /* DCSS 0.35: being struck in melee by an unseen monster marks its tile with a ghost '?' */
+    if (!m_ptr->ml && !retaliation_hack)
+    {
+        m_ptr->mflag2 |= MFLAG2_KNOWN_INVIS;
+        lite_spot(m_ptr->fy, m_ptr->fx);
+        p_ptr->window |= PW_MONSTER_LIST;
+    }
+
     if (p_ptr->prace == RACE_MON_RING && ring_dominate_m(m_idx))
         return FALSE;
 

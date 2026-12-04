@@ -2545,7 +2545,21 @@ void obj_create_weapon(object_type *o_ptr, int level, int power, int mode)
         if (_check_rand_art(40, level, power, mode))
             _art_create_random(o_ptr, level, power);
         else
+        {
             _ego_create_weapon(o_ptr, level);
+            /* BcadrenCrawl: 2-handed ego weapons gain a bonus defensive property
+               to help compensate for giving up a shield slot. */
+            if (o_ptr->name2
+                && (o_ptr->weight >= 180
+                    || object_is_(o_ptr, TV_HAFTED, SV_WIZSTAFF)
+                    || object_is_(o_ptr, TV_HAFTED, SV_QUARTERSTAFF)))
+            {
+                int roll = randint0(4);
+                if (roll < 2) one_resistance(o_ptr);
+                else if (roll == 2) one_high_resistance(o_ptr);
+                else one_sustain(o_ptr);
+            }
+        }
         break;
     }
     ego_finalize(o_ptr, level, power, mode);

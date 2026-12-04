@@ -1424,6 +1424,12 @@ void map_info(int y, int x, byte *ap, char *cp, byte *tap, char *tcp)
                 }
             }
         }
+        else if (m_ptr->mflag2 & MFLAG2_KNOWN_INVIS)
+        {
+            /* DCSS 0.35: show a subtle '?' ghost marker for a bumped invisible monster */
+            *ap = TERM_L_BLUE;
+            *cp = '?';
+        }
     }
 
     /* Handle "player" */

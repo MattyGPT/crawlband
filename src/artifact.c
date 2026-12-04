@@ -2351,6 +2351,20 @@ s32b create_artifact(object_type *o_ptr, u32b mode)
 
     powers = _roll_powers(o_ptr, lev);
 
+    /* BcadrenCrawl: 2-handed heavy weapons & staves roll bonus property slots
+       to compensate for occupying both hand slots in the 18-resist endgame. */
+    if (object_is_melee_weapon(o_ptr)
+        && (o_ptr->weight >= 180
+            || object_is_(o_ptr, TV_HAFTED, SV_WIZSTAFF)
+            || object_is_(o_ptr, TV_HAFTED, SV_QUARTERSTAFF)))
+    {
+        powers += randint1(2);
+        if (one_in_(2))
+            one_resistance(o_ptr);
+        else
+            one_sustain(o_ptr);
+    }
+
     /* Playtesting shows that FA, SI and HL are too rare ... let's boost these a bit */
     switch (o_ptr->tval)
     {

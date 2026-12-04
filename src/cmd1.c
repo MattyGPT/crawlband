@@ -1249,6 +1249,17 @@ void touch_zap_player(int m_idx)
     if (p_ptr->prace == RACE_MON_BEHOLDER || p_ptr->lightning_reflexes)
         return;
 
+    /* BcadrenCrawl: cap monster melee aura/retaliations to once per player turn
+       so fast multi-blow / dual-wield builds are not unfairly shredded. */
+    if (py_retaliated_this_turn)
+        return;
+    if ((r_ptr->flags2 & (RF2_AURA_REVENGE | RF2_AURA_FIRE | RF2_AURA_ELEC))
+        || (r_ptr->flags3 & RF3_AURA_COLD)
+        || r_ptr->auras[0].effect)
+    {
+        py_retaliated_this_turn = TRUE;
+    }
+
     if ( (r_ptr->flags2 & RF2_AURA_REVENGE)
       && !retaliation_hack
       && !MON_CONFUSED(m_ptr)
@@ -3968,6 +3979,14 @@ bool py_attack(int y, int x, int mode)
     }
 
     energy_use = 100;
+
+    /* DCSS 0.35: bumping into an invisible monster leaves a ghost '?' marker at its tile */
+    if (!m_ptr->ml && m_ptr->r_idx)
+    {
+        m_ptr->mflag2 |= MFLAG2_KNOWN_INVIS;
+        lite_spot(y, x);
+        p_ptr->window |= PW_MONSTER_LIST;
+    }
 
     if (no_melee_check())
     {
@@ -6728,12 +6747,51 @@ void travel_step(void)
 
     find_prevdir = travel.dir;
 
+    /* DCSS Auto-Explore: strict safety aborts and seamless frontier chaining */
+    if (travel.mode == TRAVEL_MODE_EXPLORE)
+    {
+        if (py_has_hostile_in_los())
+        {
+            disturb(1, 0);
+            return;
+        }
+        if ((hitpoint_warn && p_ptr->chp * 10 <= p_ptr->mhp * hitpoint_warn)
+            || p_ptr->poisoned || p_ptr->cut || p_ptr->stun
+            || p_ptr->blind || p_ptr->confused || p_ptr->afraid)
+        {
+            msg_print("Auto-explore paused due to danger/status.");
+            disturb(1, 0);
+            return;
+        }
+        if (travel.cost[py][px] == 0 || travel.cost[py][px] >= TRAVEL_UNABLE)
+        {
+            if (!travel_flow_explore())
+            {
+                msg_print("Done exploring.");
+                travel_end();
+                return;
+            }
+        }
+    }
+
     if (travel_abort())
     {
-        if (travel.run == 255)
-            msg_print("No route is found!");
-        disturb(0, 0);
-        return;
+        if (travel.mode == TRAVEL_MODE_EXPLORE)
+        {
+            if (!travel_flow_explore() || travel_abort())
+            {
+                msg_print("Done exploring.");
+                travel_end();
+                return;
+            }
+        }
+        else
+        {
+            if (travel.run == 255)
+                msg_print("No route is found!");
+            disturb(0, 0);
+            return;
+        }
     }
 
     energy_use = walking_energy_use(FALSE);
@@ -6799,7 +6857,59 @@ void travel_step(void)
     Term_fresh();
     travel.run = old_run;
 
-    if (((py == travel.y) && (px == travel.x)) || ((py == py_old)&&(px == px_old) && (!door_hack)) || (ongelma))
+    if (travel.mode == TRAVEL_MODE_EXPLORE)
+    {
+        feature_type *cur_f = &f_info[cave[py][px].feat];
+        bool moved = (py != py_old || px != px_old);
+        bool found_new_item = FALSE;
+
+        if (moved)
+        {
+            s16b this_o_idx, next_o_idx = 0;
+            for (this_o_idx = cave[py][px].o_idx; this_o_idx; this_o_idx = next_o_idx)
+            {
+                object_type *o_ptr = &o_list[this_o_idx];
+                next_o_idx = o_ptr->next_o_idx;
+                if (!(o_ptr->marked & OM_FOUND)) continue;
+                if (!(o_ptr->marked & OM_TOUCHED))
+                {
+                    int ap_idx = (o_ptr->tval != TV_GOLD) ? is_autopick(o_ptr) : -1;
+                    if (ap_idx < 0 || !(autopick_list[ap_idx].action & DO_AUTODESTROY))
+                        found_new_item = TRUE;
+                }
+                o_ptr->marked |= OM_TOUCHED;
+            }
+        }
+
+        if ((!moved && !door_hack) || ongelma)
+        {
+            travel_end();
+        }
+        else if (found_new_item)
+        {
+            travel_end();
+        }
+        else if (moved && (have_flag(cur_f->flags, FF_LESS) || have_flag(cur_f->flags, FF_MORE)))
+        {
+            msg_print("Found stairs.");
+            travel_end();
+        }
+        else if (moved && (cave[py][px].info & CAVE_ICKY))
+        {
+            msg_print("Entered a vault!");
+            travel_end();
+        }
+        else if (!travel_flow_explore())
+        {
+            msg_print("Done exploring.");
+            travel_end();
+        }
+        else
+        {
+            travel.run = 255;
+        }
+    }
+    else if (((py == travel.y) && (px == travel.x)) || ((py == py_old)&&(px == px_old) && (!door_hack)) || (ongelma))
     {
         travel_end();
     }

@@ -11,6 +11,8 @@
 /* Purpose: effects of various "objects" */
 
 #include "angband.h"
+#include "death_log.h"
+#include "crawlband_ux.h"
 
 #include <assert.h>
 
@@ -850,114 +852,89 @@ bool disenchant_player(void)
     return result;
 }
 
+static s16b _halve_tim(s16b v)
+{
+    if (v <= 3) return v;
+    return MAX(3, v / 2);
+}
+
 void dispel_player(void)
 {
-    (void)set_fast(0, TRUE);
-    (void)set_lightspeed(0, TRUE);
-    (void)set_slow(0, TRUE);
-    (void)set_shield(0, TRUE);
-    (void)set_blessed(0, TRUE);
-    (void)set_tsuyoshi(0, TRUE);
-    (void)set_hero(0, TRUE);
-    (void)set_shero(0, TRUE);
-    (void)set_protevil(0, TRUE);
-    (void)set_invuln(0, TRUE);
-    (void)set_wraith_form(0, TRUE);
-    (void)set_kabenuke(0, TRUE);
-    (void)set_tim_res_nether(0, TRUE);
-    (void)set_tim_res_time(0, TRUE);
-    (void)set_tim_res_disenchantment(0, TRUE);
-    /* by henkma */
-    (void)set_tim_reflect(0,TRUE);
-    (void)set_multishadow(0,TRUE);
-    (void)set_dustrobe(0,TRUE);
+    int stripped = 0;
+    bool saved;
 
-    (void)set_tim_invis(0, TRUE);
-    (void)set_tim_infra(0, TRUE);
-    (void)set_tim_poet(0, TRUE);
-    (void)set_tim_understanding(0, TRUE);
-    (void)set_tim_esp(0, TRUE);
-    (void)set_tim_esp_magical(0, TRUE);
-    (void)set_tim_regen(0, TRUE);
-    (void)set_tim_stealth(0, TRUE);
-    (void)set_tim_levitation(0, TRUE);
-    (void)set_tim_sh_touki(0, TRUE);
-    (void)set_tim_sh_fire(0, TRUE);
-    (void)set_tim_sh_elements(0, TRUE);
-    set_tim_sh_shards(0, TRUE);
-    set_tim_sh_domination(0, TRUE);
-    (void)set_tim_weaponmastery(0, TRUE);
-    (void)set_tim_sh_holy(0, TRUE);
-    (void)set_tim_eyeeye(0, TRUE);
-    (void)set_magicdef(0, TRUE);
-    (void)set_resist_magic(0, TRUE);
-    (void)set_oppose_base(0, TRUE);
-    (void)set_ultimate_res(0, TRUE);
-    (void)set_spin(0, TRUE);
-    
-    /* Its important that doppelganger gets called correctly and not set_mimic()
-       since we monkey with things like the experience factor! */
-    if (p_ptr->prace == RACE_DOPPELGANGER && p_ptr->mimic_form != MIMIC_NONE && !p_ptr->tim_mimic)
-        mimic_race(MIMIC_NONE, NULL);
-    else
-        (void)set_mimic(0, 0, TRUE);
-        
-    (void)set_ele_attack(0, 0);
-    (void)set_ele_immune(0, 0);
-    set_sanctuary(FALSE);
-
-    set_tim_blood_shield(0, TRUE);
-    set_tim_blood_seek(0, TRUE);
-    set_tim_blood_sight(0, TRUE);
-    set_tim_blood_feast(0, TRUE);
-    set_tim_blood_revenge(0, TRUE);
-
-    set_tim_force(0, TRUE);
-    set_tim_building_up(0, TRUE);
-    set_tim_enlarge_weapon(0, TRUE);
-    set_tim_field(0, TRUE);
-
-    set_tim_spell_reaction(0, TRUE);
-    set_tim_resist_curses(0, TRUE);
-    set_tim_armor_of_fury(0, TRUE);
-    set_tim_spell_turning(0, TRUE);
-
-    set_tim_sustain_str(0, TRUE);
-    set_tim_sustain_int(0, TRUE);
-    set_tim_sustain_wis(0, TRUE);
-    set_tim_sustain_dex(0, TRUE);
-    set_tim_sustain_con(0, TRUE);
-    set_tim_sustain_chr(0, TRUE);
-    set_tim_hold_life(0, TRUE);
-    set_tim_transcendence(0, TRUE);
-    set_tim_inven_prot(0, TRUE);
-    set_tim_inven_prot2(0, TRUE);
-    set_tim_device_power(0, TRUE);
-    set_tim_sh_time(0, TRUE);
-    set_tim_foresight(0, TRUE);
-
-    set_tim_dark_stalker(0, TRUE);
-    set_tim_nimble_dodge(0, TRUE);
-    set_tim_stealthy_snipe(0, TRUE);
-
-    set_tim_killing_spree(0, TRUE);
-    set_tim_slay_sentient(0, TRUE);
-
-    set_tim_spurt(0, TRUE);
-
-    wild_dispel_player();
-    psion_dispel_player();
-    mimic_dispel_player();
-
-    set_filibuster(FALSE);
-
-    /* Cancel glowing hands */
-    if (p_ptr->special_attack & ATTACK_CONFUSE)
+    /* Cooldown prevents consecutive back-to-back dispel loops */
+    if (p_ptr->tim_dispel_cd > 0)
     {
-        p_ptr->special_attack &= ~(ATTACK_CONFUSE);
-        msg_print("Your hands stop glowing.");
+        msg_print("Your arcane ward resists the dispel!");
+        death_log_record("Dispel Magic", "dispel (warded)", 0, 0, p_ptr->chp, p_ptr->chp);
+        return;
     }
-    interrupt_singing(TRUE);
+
+    saved = (randint0(100) < MIN(75, p_ptr->skills.sav * 2 / 3));
+    p_ptr->tim_dispel_cd = 15;
+
+    if (!saved)
+    {
+        /* Strip at most 2 priority combat buffs instead of wiping all 79 effects */
+        if (stripped < 2 && p_ptr->invuln)        { (void)set_invuln(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->wraith_form)   { (void)set_wraith_form(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->lightspeed)    { (void)set_lightspeed(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->fast)          { (void)set_fast(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->ult_res)       { (void)set_ultimate_res(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->magicdef)      { (void)set_magicdef(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->tim_reflect)   { (void)set_tim_reflect(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->shield)        { (void)set_shield(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->hero)          { (void)set_hero(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->shero)         { (void)set_shero(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->blessed)       { (void)set_blessed(0, TRUE); stripped++; }
+        if (stripped < 2 && p_ptr->protevil)      { (void)set_protevil(0, TRUE); stripped++; }
+        death_log_record("Dispel Magic", "dispel", 0, 0, p_ptr->chp, p_ptr->chp);
+    }
+    else
+    {
+        msg_print("You partially resist the dispel! Your magical effects weaken.");
+        death_log_record("Dispel Magic", "dispel (saved)", 0, 0, p_ptr->chp, p_ptr->chp);
+    }
+
+    /* Halve remaining timed buff durations (floored >= 3 turns so player can react) */
+    if (p_ptr->fast)            (void)set_fast(_halve_tim(p_ptr->fast), TRUE);
+    if (p_ptr->lightspeed)      (void)set_lightspeed(_halve_tim(p_ptr->lightspeed), TRUE);
+    if (p_ptr->shield)          (void)set_shield(_halve_tim(p_ptr->shield), TRUE);
+    if (p_ptr->blessed)         (void)set_blessed(_halve_tim(p_ptr->blessed), TRUE);
+    if (p_ptr->tsuyoshi)        (void)set_tsuyoshi(_halve_tim(p_ptr->tsuyoshi), TRUE);
+    if (p_ptr->hero)            (void)set_hero(_halve_tim(p_ptr->hero), TRUE);
+    if (p_ptr->shero)           (void)set_shero(_halve_tim(p_ptr->shero), TRUE);
+    if (p_ptr->protevil)        (void)set_protevil(_halve_tim(p_ptr->protevil), TRUE);
+    if (p_ptr->invuln)          (void)set_invuln(_halve_tim(p_ptr->invuln), TRUE);
+    if (p_ptr->wraith_form)     (void)set_wraith_form(_halve_tim(p_ptr->wraith_form), TRUE);
+    if (p_ptr->kabenuke)        (void)set_kabenuke(_halve_tim(p_ptr->kabenuke), TRUE);
+    if (p_ptr->tim_res_nether)  (void)set_tim_res_nether(_halve_tim(p_ptr->tim_res_nether), TRUE);
+    if (p_ptr->tim_res_time)    (void)set_tim_res_time(_halve_tim(p_ptr->tim_res_time), TRUE);
+    if (p_ptr->tim_res_disenchantment) (void)set_tim_res_disenchantment(_halve_tim(p_ptr->tim_res_disenchantment), TRUE);
+    if (p_ptr->tim_reflect)     (void)set_tim_reflect(_halve_tim(p_ptr->tim_reflect), TRUE);
+    if (p_ptr->multishadow)     (void)set_multishadow(_halve_tim(p_ptr->multishadow), TRUE);
+    if (p_ptr->dustrobe)        (void)set_dustrobe(_halve_tim(p_ptr->dustrobe), TRUE);
+    if (p_ptr->tim_invis)       (void)set_tim_invis(_halve_tim(p_ptr->tim_invis), TRUE);
+    if (p_ptr->tim_infra)       (void)set_tim_infra(_halve_tim(p_ptr->tim_infra), TRUE);
+    if (p_ptr->tim_esp)         (void)set_tim_esp(_halve_tim(p_ptr->tim_esp), TRUE);
+    if (p_ptr->tim_esp_magical) (void)set_tim_esp_magical(_halve_tim(p_ptr->tim_esp_magical), TRUE);
+    if (p_ptr->tim_regen)       (void)set_tim_regen(_halve_tim(p_ptr->tim_regen), TRUE);
+    if (p_ptr->tim_stealth)     (void)set_tim_stealth(_halve_tim(p_ptr->tim_stealth), TRUE);
+    if (p_ptr->tim_levitation)  (void)set_tim_levitation(_halve_tim(p_ptr->tim_levitation), TRUE);
+    if (p_ptr->magicdef)        (void)set_magicdef(_halve_tim(p_ptr->magicdef), TRUE);
+    if (p_ptr->resist_magic)    (void)set_resist_magic(_halve_tim(p_ptr->resist_magic), TRUE);
+    if (p_ptr->ult_res)         (void)set_ultimate_res(_halve_tim(p_ptr->ult_res), TRUE);
+    if (p_ptr->oppose_acid)     (void)set_oppose_acid(_halve_tim(p_ptr->oppose_acid), TRUE);
+    if (p_ptr->oppose_elec)     (void)set_oppose_elec(_halve_tim(p_ptr->oppose_elec), TRUE);
+    if (p_ptr->oppose_fire)     (void)set_oppose_fire(_halve_tim(p_ptr->oppose_fire), TRUE);
+    if (p_ptr->oppose_cold)     (void)set_oppose_cold(_halve_tim(p_ptr->oppose_cold), TRUE);
+    if (p_ptr->oppose_pois)     (void)set_oppose_pois(_halve_tim(p_ptr->oppose_pois), TRUE);
+    if (p_ptr->tim_inven_prot)  (void)set_tim_inven_prot(_halve_tim(p_ptr->tim_inven_prot), TRUE);
+    if (p_ptr->tim_inven_prot2) (void)set_tim_inven_prot2(_halve_tim(p_ptr->tim_inven_prot2), TRUE);
+    if (p_ptr->tim_device_power)(void)set_tim_device_power(_halve_tim(p_ptr->tim_device_power), TRUE);
+    if (p_ptr->tim_foresight)   (void)set_tim_foresight(_halve_tim(p_ptr->tim_foresight), TRUE);
+
     p_ptr->redraw |= PR_EFFECTS;
     handle_stuff();
 }
@@ -6714,6 +6691,23 @@ int take_hit(int damage_type, int damage, cptr hit_from)
         p_ptr->chp = 0;
     }
 
+    if (damage > 0)
+    {
+        cptr dtype_str = "attack";
+        switch (damage_type)
+        {
+        case DAMAGE_ATTACK:   dtype_str = "attack"; break;
+        case DAMAGE_FORCE:    dtype_str = "force"; break;
+        case DAMAGE_GENO:     dtype_str = "genocide"; break;
+        case DAMAGE_LOSELIFE: dtype_str = "life drain"; break;
+        case DAMAGE_USELIFE:  dtype_str = "blood cost"; break;
+        case DAMAGE_NOESCAPE: dtype_str = "direct"; break;
+        case DAMAGE_CASTING:  dtype_str = "casting"; break;
+        }
+        death_log_record(hit_from ? hit_from : "unknown", dtype_str,
+            damage, old_chp - p_ptr->chp, old_chp, p_ptr->chp);
+    }
+
     fear_hurt_p(old_chp, p_ptr->chp);
 
     if (p_ptr->prace == RACE_MON_POSSESSOR)
@@ -6795,6 +6789,8 @@ int take_hit(int damage_type, int damage, cptr hit_from)
             msg_add_tiny_screenshot(50, 24);
 
             flush();
+
+            crawlband_show_death_recap();
 
             {
                 int death_cmd = can_resurrect ? _death_resurrection_prompt() : 'n';
@@ -6887,25 +6883,35 @@ int take_hit(int damage_type, int damage, cptr hit_from)
         shuffling_hack_hp = 0;
     }
 
-    /* Hitpoint warning */
-    if (p_ptr->chp < warning && !world_monster)
+    /* Hitpoint & heavy burst warning */
+    if (!world_monster && p_ptr->mhp > 0)
     {
-        if ((warning_hack_hp) && (warning_hack_hp < p_ptr->chp))
-        {
-        }
-        else
-        {
-            sound(SOUND_WARN);
+        bool heavy_burst = (damage * 100 >= p_ptr->mhp * 35);
+        bool low_hp = (p_ptr->chp < warning);
+        bool repeat_low_hit = (low_hp && old_chp < warning && damage * 10 >= p_ptr->mhp);
 
-            /* Hack -- stop the player on first crossing the threshold */
-            if (old_chp >= warning) 
+        if (low_hp || heavy_burst)
+        {
+            if ((warning_hack_hp) && (warning_hack_hp < p_ptr->chp) && !heavy_burst)
             {
-                msg_prompt("<color:v>*** LOW HITPOINT WARNING! ***</color> Press <color:y>Space</color> to continue.", " ", PROMPT_FORCE_CHOICE);
             }
             else
             {
-                cmsg_print(TERM_VIOLET, "*Ouch!*");
-                flush();
+                sound(SOUND_WARN);
+
+                if (heavy_burst && !low_hp)
+                {
+                    msg_prompt("<color:r>*** HEAVY BURST DAMAGE! ***</color> Press <color:y>Space</color> to continue.", " ", PROMPT_FORCE_CHOICE);
+                }
+                else if (old_chp >= warning || repeat_low_hit || heavy_burst)
+                {
+                    msg_prompt("<color:v>*** LOW HITPOINT WARNING! ***</color> Press <color:y>Space</color> to continue.", " ", PROMPT_FORCE_CHOICE);
+                }
+                else
+                {
+                    cmsg_print(TERM_VIOLET, "*Ouch!*");
+                    flush();
+                }
             }
         }
     }
