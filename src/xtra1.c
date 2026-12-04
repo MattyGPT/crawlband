@@ -11,6 +11,7 @@
 /* Purpose: misc code */
 
 #include "angband.h"
+#include "crawlband_sets.h"
 #include "equip.h"
 #include "equip_sim.h"
 #include "z-doc.h"
@@ -4287,6 +4288,7 @@ static void calc_hitpoints(void)
     if (hex_spelling(HEX_BUILDING)) mmhp += 60;
     if (p_ptr->tim_building_up) mmhp += 10 + p_ptr->lev/2;
     if (mut_present(MUT_UNYIELDING)) mmhp += p_ptr->lev;
+    if (crawlband_set_count_worn(CRAWLBAND_SET_GOLEM) >= 4) mmhp += 100;
 
     mhp = mmhp;
     mhp -= mhp*(1000 - p_ptr->clp)/2000;
@@ -4937,7 +4939,24 @@ void calc_bonuses(void)
     }
 
     mut_calc_bonuses();  /* Process before equip for MUT_FLESH_ROT */
-    equip_calc_bonuses();
+    {
+        obj_ptr sup_obj = NULL;
+        u32b sup_marked = 0;
+        if (p_ptr->tim_slot_suppress > 0
+            && p_ptr->suppressed_slot >= 1
+            && p_ptr->suppressed_slot <= equip_max())
+        {
+            sup_obj = equip_obj(p_ptr->suppressed_slot);
+            if (sup_obj)
+            {
+                sup_marked = sup_obj->marked;
+                sup_obj->marked |= OM_SLIPPING;
+            }
+        }
+        equip_calc_bonuses();
+        if (sup_obj)
+            sup_obj->marked = sup_marked;
+    }
     pack_calc_bonuses();
 
     if (p_ptr->special_defense & KAMAE_MASK)
@@ -4960,6 +4979,8 @@ void calc_bonuses(void)
      * for py_info to call */
     if ((race_ptr->calc_stats) && (!prace_is_(RACE_IGOR)))
         race_ptr->calc_stats(stats);
+
+    crawlband_sets_calc_bonuses(stats);
 
     for (i = 0; i < MAX_STATS; i++)
         p_ptr->stat_add[i] += stats[i];

@@ -1759,6 +1759,10 @@ static void _ego_create_bow(object_type *o_ptr, int level)
                     one_high_resistance(o_ptr);
             }
             break;
+        case EGO_SLING_RICOCHET:
+            if (o_ptr->sval != SV_SLING)
+                done = FALSE;
+            break;
         case EGO_BOW_HARADRIM:
             if (o_ptr->sval != SV_HEAVY_XBOW)
                 done = FALSE;
@@ -2761,6 +2765,16 @@ static void _ego_create_gloves(object_type *o_ptr, int level)
         if (one_in_(20))
             add_flag(o_ptr->flags, OF_SPEED);
         break;
+    case EGO_GLOVES_CLAWED:
+    {
+        static const int brands[9] = {
+            OF_BRAND_FIRE, OF_BRAND_COLD, OF_BRAND_ELEC, OF_BRAND_ACID,
+            OF_BRAND_POIS, OF_BRAND_VAMP, OF_SLAY_EVIL, OF_SLAY_UNDEAD,
+            OF_SLAY_DEMON
+        };
+        add_flag(o_ptr->flags, brands[randint0(9)]);
+        break;
+    }
     case EGO_GLOVES_BERSERKER:
         o_ptr->to_h = -10;
         o_ptr->to_d = 10;
@@ -3164,6 +3178,9 @@ static void _ego_create_shield(object_type *o_ptr, int level)
         case EGO_SHIELD_ENDURANCE:
             if (one_in_(3))
                 add_flag(o_ptr->flags, OF_SUST_CON);
+            break;
+        case EGO_SHIELD_BUNKER:
+            effect_add(o_ptr, EFFECT_BUNKER_WALL);
             break;
         }
     }

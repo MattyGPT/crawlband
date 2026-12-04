@@ -794,6 +794,7 @@ static bool _can_slay_pois(monster_race *r_ptr, monster_type *m_ptr, bool update
 {
     if (!update_lore)
     {
+        if (m_ptr && m_ptr->venom_shred > 0) return TRUE;
         return (r_ptr->flagsr & RFR_EFF_IM_POIS_MASK) ? FALSE : TRUE;
     }
     if (r_ptr->flagsr & RFR_EFF_IM_POIS_MASK) mon_lore_r(m_ptr, RFR_EFF_IM_POIS_MASK);
@@ -906,6 +907,11 @@ s16b tot_dam_aux(object_type *o_ptr, int tdam, monster_type *m_ptr, s16b hand, i
     if (mode == PY_ATTACK_ACID)
     {
         add_flag(flgs, OF_BRAND_ACID);
+    }
+
+    if (have_flag(flgs, OF_BRAND_POIS) && m_ptr && m_ptr->venom_shred < 3)
+    {
+        m_ptr->venom_shred++;
     }
 
     /* Some "weapons" and "ammo" do extra damage */

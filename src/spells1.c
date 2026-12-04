@@ -997,6 +997,44 @@ static bool project_f(int who, int r, int y, int x, int dam, int typ)
         }
     }
 
+    /* Clean-room Dynamic Elemental Terrain Bridges (Bcadren + Kimchi):
+     * Player cold/ice freezes water into walkable ice; player water/cold cools lava into stone. */
+    if (who == PROJECT_WHO_PLAYER && !have_flag(f_ptr->flags, FF_PERMANENT))
+    {
+        static s32b last_ice_turn = -1;
+        static s32b last_lava_turn = -1;
+
+        if ((typ == GF_COLD || typ == GF_ICE) && dam >= 40 && have_flag(f_ptr->flags, FF_WATER))
+        {
+            cave_set_feat(y, x, feat_ice_floor);
+            if (known || (c_ptr->info & CAVE_MARK))
+            {
+                obvious = TRUE;
+                if (last_ice_turn != game_turn)
+                {
+                    msg_print("The water freezes into an ice bridge!");
+                    last_ice_turn = game_turn;
+                }
+            }
+            f_ptr = &f_info[c_ptr->feat];
+        }
+        else if ((typ == GF_WATER || typ == GF_WATER2 || typ == GF_COLD || typ == GF_ICE)
+            && dam >= 60 && have_flag(f_ptr->flags, FF_LAVA))
+        {
+            cave_set_feat(y, x, floor_type[randint0(100)]);
+            if (known || (c_ptr->info & CAVE_MARK))
+            {
+                obvious = TRUE;
+                if (last_lava_turn != game_turn)
+                {
+                    msg_print("The lava cools into solid stone!");
+                    last_lava_turn = game_turn;
+                }
+            }
+            f_ptr = &f_info[c_ptr->feat];
+        }
+    }
+
     /* Analyze the type */
     switch (typ)
     {

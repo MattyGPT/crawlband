@@ -2313,6 +2313,33 @@ static void process_monster(int m_idx)
         }
     }
 
+    /* Clean-room Telegraphed 1-Turn Wind-Up Beam release (CrawlBand M4) */
+    if (m_ptr->mflag2 & MFLAG2_WINDUP)
+    {
+        int ty = m_ptr->windup_y;
+        int tx = m_ptr->windup_x;
+        int gf = m_ptr->windup_gf ? m_ptr->windup_gf : GF_MANA;
+        m_ptr->mflag2 &= ~MFLAG2_WINDUP;
+        m_ptr->windup_timer = 0;
+        if (in_bounds(ty, tx))
+            lite_spot(ty, tx);
+
+        if (!MON_CSLEEP(m_ptr) && !MON_STUNNED(m_ptr) && !MON_CONFUSED(m_ptr)
+            && !MON_MONFEAR(m_ptr) && is_hostile(m_ptr) && in_bounds(ty, tx))
+        {
+            int dam = MAX(40, r_ptr->level * 5 / 2);
+            if (m_ptr->ml || player_has_los_bold(ty, tx))
+            {
+                char m_name[MAX_NLEN];
+                monster_desc(m_name, m_ptr, 0);
+                cmsg_format(TERM_L_RED, "%^s unleashes its charged beam!", m_name);
+            }
+            project(m_idx, 0, ty, tx, dam, gf,
+                PROJECT_BEAM | PROJECT_KILL | PROJECT_PLAYER);
+            return;
+        }
+    }
+
     /* Hack: Trump monsters blink continually for free.
        Note, if you move this code below, the monster actually spawns???  Probably,
        he is just in N places at once.

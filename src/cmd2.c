@@ -2912,6 +2912,9 @@ static s16b tot_dam_aux_shot(object_type *o_ptr, int tdam, monster_type *m_ptr)
     /* Extract the flags */
     missile_flags(o_ptr, flgs);
 
+    if (have_flag(flgs, OF_BRAND_POIS) && m_ptr && m_ptr->venom_shred < 3)
+        m_ptr->venom_shred++;
+
     /* Some "weapons" and "ammo" do extra damage */
     switch (o_ptr->tval)
     {
@@ -3771,6 +3774,39 @@ void do_cmd_fire_aux2(obj_ptr bow, obj_ptr arrows, int sx, int sy, int tx, int t
                                 y = ny;
                                 cur_dis++;
                                 n--;
+                            }
+                        }
+                    }
+
+                    /* Clean-room Ricochet Sling: 40% chance to bounce for 75% damage to nearest visible foe within 4 tiles */
+                    if (bow && bow->name2 == EGO_SLING_RICOCHET && tdam > 0 && randint0(100) < 40)
+                    {
+                        int mi, best_idx = 0, best_dist = 99;
+                        for (mi = 1; mi < m_max; mi++)
+                        {
+                            monster_type *m2 = &m_list[mi];
+                            int d;
+                            if (m2 == m_ptr || !m2->r_idx || !m2->ml) continue;
+                            if (!is_hostile(m2)) continue;
+                            d = distance(ny, nx, m2->fy, m2->fx);
+                            if (d > 4 || d >= best_dist) continue;
+                            if (!projectable(ny, nx, m2->fy, m2->fx)) continue;
+                            best_dist = d;
+                            best_idx = mi;
+                        }
+                        if (best_idx)
+                        {
+                            monster_type *m2 = &m_list[best_idx];
+                            char m2_name[MAX_NLEN];
+                            bool ric_fear = FALSE;
+                            int ric_dam = MAX(1, tdam * 75 / 100);
+                            monster_desc(m2_name, m2, 0);
+                            msg_format("Your shot ricochets into %s!", m2_name);
+                            if (!mon_take_hit(best_idx, ric_dam, DAM_TYPE_ARCHERY, &ric_fear, NULL)
+                                && m2->r_idx)
+                            {
+                                message_pain(best_idx, ric_dam);
+                                anger_monster(m2);
                             }
                         }
                     }

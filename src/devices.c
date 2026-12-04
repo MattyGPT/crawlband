@@ -2446,6 +2446,7 @@ static _effect_info_t _effect_info[] =
     {"PIERCING_SHOT",   EFFECT_PIERCING_SHOT,       30, 100,  0, BIAS_ARCHER},
     {"CHARGE",          EFFECT_CHARGE,              15, 100,  0, 0},
     {"WALL_BUILDING",   EFFECT_WALL_BUILDING,       90, 750,  0, 0},
+    {"BUNKER_WALL",     EFFECT_BUNKER_WALL,         25,  35,  0, 0},
     {"SLEEP_MONSTER",   EFFECT_SLEEP_MONSTER,        5, 100,  1, 0},
     {"SLOW_MONSTER",    EFFECT_SLOW_MONSTER,         5, 100,  1, 0},
     {"CONFUSE_MONSTER", EFFECT_CONFUSE_MONSTER,      5, 100,  1, 0},
@@ -6985,6 +6986,49 @@ cptr do_effect(effect_t *effect, int mode, int boost)
         {
             if (!get_aim_dir(&dir)) return NULL;
             fire_beam(GF_MAKE_WALL, dir, 0);
+            device_noticed = TRUE;
+        }
+        break;
+    case EFFECT_BUNKER_WALL:
+        if (name) return "Deploy Barricade";
+        if (desc) return "Raises a stone barricade on an adjacent empty floor tile without boxing you in.";
+        if (value) return format("%d", 1500);
+        if (color) return format("%d", TERM_UMBER);
+        if (cast)
+        {
+            int ny, nx, d, open_adj = 0;
+            if (!get_rep_dir(&dir, FALSE)) return NULL;
+            if (dir == 5)
+            {
+                msg_print("Choose an adjacent direction to deploy your barricade.");
+                return NULL;
+            }
+            ny = py + ddy[dir];
+            nx = px + ddx[dir];
+            if (!in_bounds(ny, nx) || cave[ny][nx].m_idx || cave[ny][nx].o_idx
+                || !cave_clean_bold(ny, nx)
+                || have_flag(f_info[cave[ny][nx].feat].flags, FF_PERMANENT))
+            {
+                msg_print("You need an empty floor tile to deploy a barricade.");
+                return NULL;
+            }
+            for (d = 0; d < 8; d++)
+            {
+                int ty = py + ddy_ddd[d];
+                int tx = px + ddx_ddd[d];
+                if (ty == ny && tx == nx) continue;
+                if (!in_bounds(ty, tx)) continue;
+                if (player_can_enter(cave[ty][tx].feat, 0))
+                    open_adj++;
+            }
+            if (open_adj == 0)
+            {
+                msg_print("Deploying a barricade there would trap you completely!");
+                return NULL;
+            }
+            cave_set_feat(ny, nx, feat_granite);
+            p_ptr->update |= (PU_VIEW | PU_LITE | PU_FLOW | PU_MONSTERS);
+            msg_print("You slam down a stone barricade!");
             device_noticed = TRUE;
         }
         break;

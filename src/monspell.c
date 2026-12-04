@@ -1436,6 +1436,76 @@ bool mon_spell_cast(mon_ptr mon, mon_spell_ai ai)
     if (!_can_cast(mon)) return FALSE;
     if (mon->cdis > MAX_RANGE && !mon->target_y) return FALSE;
 
+    /* Clean-room Telegraphed 1-Turn Wind-Up Beams (CrawlBand M4) */
+    if ((mon_race(mon)->flags7 & RF7_TACTICAL_WINDUP)
+        && is_hostile(mon)
+        && !(mon->mflag2 & MFLAG2_WINDUP)
+        && !MON_CONFUSED(mon)
+        && !MON_STUNNED(mon)
+        && projectable(mon->fy, mon->fx, py, px)
+        && one_in_(3))
+    {
+        char m_name[MAX_NLEN];
+        monster_desc(m_name, mon, 0);
+        mon->mflag2 |= MFLAG2_WINDUP;
+        mon->windup_timer = 1;
+        mon->windup_y = (byte)py;
+        mon->windup_x = (byte)px;
+        mon->windup_gf = (mon_race(mon)->d_attr == TERM_YELLOW) ? GF_LITE : GF_MANA;
+        lite_spot(py, px);
+        disturb(1, 0);
+        cmsg_format(TERM_YELLOW, "%^s charges a devastating beam aimed at your square! Sidestep to dodge!", m_name);
+        return TRUE;
+    }
+
+    /* Clean-room Temporary Slot-Suppression Aura (non-destructive, 6-10 turns) */
+    if ((mon_race(mon)->flags7 & RF7_SLOT_SUPPRESS)
+        && is_hostile(mon)
+        && p_ptr->tim_slot_suppress == 0
+        && !MON_CONFUSED(mon)
+        && mon->cdis <= 10
+        && projectable(mon->fy, mon->fx, py, px)
+        && one_in_(3))
+    {
+        int cand[EQUIP_MAX];
+        int ct = 0, slot;
+        for (slot = 1; slot <= equip_max() && ct < EQUIP_MAX; slot++)
+        {
+            int st = equip_slot_type(slot);
+            if ((st == EQUIP_SLOT_RING || st == EQUIP_SLOT_AMULET || st == EQUIP_SLOT_CLOAK)
+                && equip_obj(slot))
+            {
+                cand[ct++] = slot;
+            }
+        }
+        if (ct > 0)
+        {
+            int chosen = cand[randint0(ct)];
+            obj_ptr o_ptr = equip_obj(chosen);
+            char m_name[MAX_NLEN];
+            int save_chance = MIN(75, p_ptr->skills.sav * 2 / 3);
+            monster_desc(m_name, mon, 0);
+            if (randint0(100) < save_chance)
+            {
+                msg_format("%^s attempts to suppress your gear, but you resist!", m_name);
+            }
+            else if (o_ptr)
+            {
+                char o_name[MAX_NLEN];
+                object_desc(o_name, o_ptr, OD_OMIT_PREFIX | OD_NAME_ONLY);
+                p_ptr->tim_slot_suppress = (s16b)(6 + randint0(5));
+                p_ptr->suppressed_slot = (byte)chosen;
+                p_ptr->update |= PU_BONUS;
+                p_ptr->redraw |= PR_EQUIPPY | PR_STATUS;
+                p_ptr->window |= PW_EQUIP;
+                disturb(1, 0);
+                cmsg_format(TERM_VIOLET, "%^s temporarily suppresses your %s for %d turns!",
+                    m_name, o_name, p_ptr->tim_slot_suppress);
+            }
+            return TRUE;
+        }
+    }
+
     if (!ai)
     {
         if (1 && p_ptr->wizard && mon->id == target_who) ai = mon_spell_ai_wizard;

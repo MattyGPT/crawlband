@@ -1685,6 +1685,20 @@ static void process_world_aux_timeout(void)
     if (p_ptr->tim_dispel_cd > 0)
         p_ptr->tim_dispel_cd--;
 
+    /* Temporary Slot-Suppression timeout */
+    if (p_ptr->tim_slot_suppress > 0)
+    {
+        p_ptr->tim_slot_suppress--;
+        if (p_ptr->tim_slot_suppress == 0)
+        {
+            p_ptr->suppressed_slot = 0;
+            p_ptr->update |= PU_BONUS;
+            p_ptr->redraw |= PR_EQUIPPY | PR_STATUS;
+            p_ptr->window |= PW_EQUIP;
+            msg_print("Your suppressed equipment hums back to life.");
+        }
+    }
+
     /* Hack -- Hallucinating */
     if (p_ptr->image)
     {
@@ -4799,6 +4813,7 @@ static void process_player(void)
               && !p_ptr->tim_no_spells
               && !p_ptr->tim_no_device
               && !p_ptr->tim_dispel_cd
+              && !p_ptr->tim_slot_suppress
               && (!py_uses_hunger() || p_ptr->food < PY_FOOD_MAX) )
             {
                 set_action(ACTION_NONE);

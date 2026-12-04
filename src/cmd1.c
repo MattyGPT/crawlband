@@ -478,6 +478,28 @@ s16b tot_dam_aux_monk(int tdam, monster_type *m_ptr, int mode, int hand)
 
     weapon_flags(hand, flgs);
 
+    /* CrawlBand M4: Clawed Gauntlets imbue unarmed martial arts with weapon brands/slays */
+    {
+        int slot;
+        for (slot = 1; slot <= equip_max(); slot++)
+        {
+            obj_ptr g_ptr = equip_obj(slot);
+            if (g_ptr && g_ptr->tval == TV_GLOVES && g_ptr->name2 == EGO_GLOVES_CLAWED)
+            {
+                u32b gflgs[OF_ARRAY_SIZE];
+                int f;
+                obj_flags(g_ptr, gflgs);
+                for (f = 0; f < OF_ARRAY_SIZE; f++)
+                    flgs[f] |= gflgs[f];
+            }
+        }
+    }
+
+    if (have_flag(flgs, OF_BRAND_VAMP) && monster_living(r_ptr))
+    {
+        mult = MAX(mult, 15);
+    }
+
     if (have_flag(flgs, OF_BRAND_ACID) || mode == MYSTIC_ACID || mode == DRACONIAN_STRIKE_ACID)
     {
         if (r_ptr->flagsr & RFR_EFF_IM_ACID_MASK)
@@ -560,9 +582,13 @@ s16b tot_dam_aux_monk(int tdam, monster_type *m_ptr, int mode, int hand)
 
     if (have_flag(flgs, OF_BRAND_POIS) || mode == MYSTIC_POIS || mode == DRACONIAN_STRIKE_POIS)
     {
+        if (m_ptr->venom_shred < 3)
+            m_ptr->venom_shred++;
         if (r_ptr->flagsr & RFR_EFF_IM_POIS_MASK)
         {
             mon_lore_r(m_ptr, RFR_EFF_IM_POIS_MASK);
+            if (m_ptr->venom_shred > 0)
+                mult = MAX(mult, 13 + m_ptr->venom_shred);
         }
         else if (mode == MYSTIC_POIS)
         {
@@ -3133,6 +3159,33 @@ static bool py_attack_aux(int y, int x, bool *fear, bool *mdeath, s16b hand, int
             if (mon_take_hit(c_ptr->m_idx, k, DAM_TYPE_MELEE, fear, NULL))
             {
                 *mdeath = TRUE;
+
+                /* Clean-room Blunt Knockback-Bowling: heavy hafted kill slams foe behind */
+                if (o_ptr && o_ptr->tval == TV_HAFTED && o_ptr->weight >= 120 && k > 0)
+                {
+                    int bdy = (y > py) ? 1 : ((y < py) ? -1 : 0);
+                    int bdx = (x > px) ? 1 : ((x < px) ? -1 : 0);
+                    int by = y + bdy;
+                    int bx = x + bdx;
+                    if ((bdy || bdx) && in_bounds(by, bx) && cave[by][bx].m_idx > 0)
+                    {
+                        int m2_idx = cave[by][bx].m_idx;
+                        monster_type *m2_ptr = &m_list[m2_idx];
+                        if (m2_ptr->r_idx && is_hostile(m2_ptr))
+                        {
+                            char m2_name[MAX_NLEN];
+                            bool bowl_fear = FALSE;
+                            int bowl_dam = MAX(1, k / 4);
+                            monster_desc(m2_name, m2_ptr, 0);
+                            msg_format("The heavy blow bowls %s into %s!", m_name_object, m2_name);
+                            if (!mon_take_hit(m2_idx, bowl_dam, DAM_TYPE_MELEE, &bowl_fear, NULL)
+                                && m2_ptr->r_idx)
+                            {
+                                (void)set_monster_stunned(m2_idx, MON_STUNNED(m2_ptr) + randint1(15));
+                            }
+                        }
+                    }
+                }
 
                 if (mauler_get_toggle() == MAULER_TOGGLE_SPLATTER)
                 {

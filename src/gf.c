@@ -1466,6 +1466,21 @@ int charm_pow_modify(int dam, monster_type *mon)
                 break; \
             }
 
+static bool _player_wields_flayed_staff(void)
+{
+    int i;
+    for (i = 0; i < MAX_HANDS; i++)
+    {
+        if (p_ptr->weapon_info[i].wield_how != WIELD_NONE)
+        {
+            obj_ptr o = equip_obj(p_ptr->weapon_info[i].slot);
+            if (o && o->name2 == EGO_WIZSTAFF_FLAYED)
+                return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 bool gf_affect_m(int who, mon_ptr mon, int type, int dam, int flags)
 {
     int tmp;
@@ -1645,6 +1660,23 @@ bool gf_affect_m(int who, mon_ptr mon, int type, int dam, int flags)
         ash_changed = TRUE;
     }
 
+    /* Clean-room Elemental Immunity Shredding (KimchiCrawl inspiration):
+     * Player poison hits or Flayed Wizardstaff strikes build venom_shred (up to 3),
+     * piercing 1 resistance tier on Poison and Acid damage. */
+    if (who == GF_WHO_PLAYER && dam > 0
+        && (type == GF_POIS || _player_wields_flayed_staff()))
+    {
+        if (mon->venom_shred < 3)
+        {
+            mon->venom_shred++;
+            if (mon->venom_shred == 1 && seen_msg
+                && (race->flagsr & (RFR_IM_POIS | RFR_RES_POIS | RFR_IM_ACID | RFR_RES_ACID)))
+            {
+                msg_format("%^s's elemental defenses begin to corrode!", m_name);
+            }
+        }
+    }
+
     /* Analyze the damage type */
     switch (type)
     {
@@ -1672,14 +1704,30 @@ bool gf_affect_m(int who, mon_ptr mon, int type, int dam, int flags)
         _BABBLE_HACK()
         if (race->flagsr & RFR_IM_ACID)
         {
-            note = " is immune.";
-            dam = 0;
+            if (mon->venom_shred > 0)
+            {
+                note = " is corroded!";
+                dam = dam * (20 + 10 * mon->venom_shred) / 100;
+            }
+            else
+            {
+                note = " is immune.";
+                dam = 0;
+            }
             mon_lore_r(mon, RFR_IM_ACID);
         }
         else if (race->flagsr & RFR_RES_ACID)
         {
-            note = " resists.";
-            dam /= 3;
+            if (mon->venom_shred > 0)
+            {
+                note = " resists poorly.";
+                dam = dam * (60 + 10 * mon->venom_shred) / 100;
+            }
+            else
+            {
+                note = " resists.";
+                dam /= 3;
+            }
             mon_lore_r(mon, RFR_RES_ACID);
         }
         break;
@@ -1747,21 +1795,36 @@ bool gf_affect_m(int who, mon_ptr mon, int type, int dam, int flags)
         }
         break;
     case GF_POIS:
-        if (touch && seen_msg && !(race->flagsr & RFR_IM_POIS))
+        if (touch && seen_msg && (!(race->flagsr & RFR_IM_POIS) || mon->venom_shred > 0))
             msg_format("%^s is <color:G>poisoned</color>!", m_name);
         if (seen) obvious = TRUE;
         _BABBLE_HACK()
         if (race->flagsr & RFR_IM_POIS)
         {
-            if (!touch)
-                note = " is immune.";
-            dam = 0;
+            if (mon->venom_shred > 0)
+            {
+                if (!touch) note = " is corroded!";
+                dam = dam * (20 + 10 * mon->venom_shred) / 100;
+            }
+            else
+            {
+                if (!touch) note = " is immune.";
+                dam = 0;
+            }
             mon_lore_r(mon, RFR_IM_POIS);
         }
         else if (race->flagsr & RFR_RES_POIS)
         {
-            note = " resists.";
-            dam /= 3;
+            if (mon->venom_shred > 0)
+            {
+                note = " resists poorly.";
+                dam = dam * (60 + 10 * mon->venom_shred) / 100;
+            }
+            else
+            {
+                note = " resists.";
+                dam /= 3;
+            }
             mon_lore_r(mon, RFR_RES_POIS);
         }
         break;
@@ -1771,14 +1834,30 @@ bool gf_affect_m(int who, mon_ptr mon, int type, int dam, int flags)
         _BABBLE_HACK()
         if (race->flagsr & RFR_IM_POIS)
         {
-            note = " is immune.";
-            dam = 0;
+            if (mon->venom_shred > 0)
+            {
+                note = " is corroded!";
+                dam = dam * (20 + 10 * mon->venom_shred) / 100;
+            }
+            else
+            {
+                note = " is immune.";
+                dam = 0;
+            }
             mon_lore_r(mon, RFR_IM_POIS);
         }
         else if (race->flagsr & RFR_RES_POIS)
         {
-            note = " resists.";
-            dam /= 2;
+            if (mon->venom_shred > 0)
+            {
+                note = " resists poorly.";
+                dam = dam * (60 + 10 * mon->venom_shred) / 100;
+            }
+            else
+            {
+                note = " resists.";
+                dam /= 2;
+            }
             mon_lore_r(mon, RFR_RES_POIS);
         }
         else if (one_in_(3)) do_poly = TRUE;
