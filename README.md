@@ -1,28 +1,34 @@
 # CrawlBand
 
-**CrawlBand** is a modern, desktop-first roguelike uniting **FrogComposband's maximalist sandbox** — **74 races & monster races, 52 classes, 113 body templates, 7 towns, and 43 themed dungeons** — with **modern Dungeon Crawl Stone Soup (0.35)-inspired anti-tedium ergonomics**, crash-safe engineering, and a native **HiDPI SDL2 desktop client**.
+**CrawlBand (`v7.3.pipari.4`)** is a modern, desktop-first roguelike uniting **FrogComposband's maximalist sandbox** — **74 races (47 standard + 27 monster races), 52 classes, 113 body templates, 7 towns, 43 themed dungeons, 1,404 monsters, and 405 fixed artifacts** — with **Dungeon Crawl Stone Soup (`0.35.0`)-inspired anti-tedium ergonomics**, crash-safe engineering, and a native **HiDPI 5-pane SDL2 desktop client + 2,199 audited CC0 32×32 tiles**.
 
 > *Keep the glorious kitchen-sink buildcraft and sprawling world. Cut the un-fun tedium.*
 
+**[Website: crawlband.org](https://crawlband.org)** · **[Live Compendium & Catalog](https://crawlband.org/catalog)** · **[First 30 Minutes Tutorial](docs/TUTORIAL.md)** · **[Full Change List](docs/CHANGELOG.md)** · **[Releases](https://github.com/MattyGPT/crawlband/releases)**
+
+![CrawlBand 5-Pane HiDPI SDL2 Workstation in 32x32 CC0 Layered Tile Mode](docs/screenshots/crawlband-tiles.png)
+
 ---
 
-## Vision & Roadmap
+## Documentation
 
-CrawlBand is built incrementally on top of the battle-tested `FrogComposband` → `FroxComposband` v7.3 codebase (retaining full v7 savefile compatibility across the foundation phase):
+| Guide | What You'll Find |
+|---|---|
+| **[What Is CrawlBand & Provenance](docs/WHAT_IS_CRAWLBAND.md)** | Vision, Angband → FrogComposband → FroxComposband lineage, external credits & licensing boundaries |
+| **[How to Play (First 30 Minutes)](docs/TUTORIAL.md)** | SDL2 workstation controls (`F10` Tiles ↔ ASCII, mouse hybrid), starter builds, keybinding cheat sheet & survival fundamentals |
+| **[Organized Change List](docs/CHANGELOG.md)** | Complete breakdown of everything added or modernized from FroxComposband `v7.3.2`, organized by source & category |
+| **[Community Launch Kit](docs/LAUNCH_ANNOUNCEMENT.md)** | Ready-to-share overview, screenshots & veteran FAQ |
+| **[Live Web Compendium](https://crawlband.org/catalog)** | Searchable, Spoiler-Shielded catalog of all 1,404 monsters, 405 artifacts, 4 Artifact Sets, 169 egos, 43 dungeons, and 74 races × 52 classes |
 
-- **Milestone 0 — Solid Foundation *(Live Now)***
-  - **FroxComposband base**: 323 upstream bugfixes, UI/pet/Mogaminator/journey-travel QoL upgrades, and clean LF history.
-  - **Crash-safe atomic saves & signals**: Saves write to `.tmp` + `fsync` + `.bak` backup + atomic `rename()`, truncated-save `EOF` checks, and strictly async-signal-safe crash handling (no more `SIGSEGV` save corruption).
-  - **Security & logic fixes**: Removed legacy `system()` shell-out sound hooks, added HTML `<meta>` escaping on character dumps, removed `easy_damage`/`easy_id` score penalties, and fixed confirmed C precedence/copy-paste bugs.
-  - **Modern build & validation**: Flagship out-of-tree **CMake** build (`-O2` Release default, optional ASan+UBSan), compiling **HiDPI SDL2 + SDL2_ttf** desktop skeleton (`-msdl2`), first-class ncurses (`-mgcu`), and `scripts/validate_data.py` data/keymap integrity validator.
-- **Milestone 1 — Anti-Tedium Gameplay & Full SDL2 Multi-Pane Desktop**
-  - Remove generic hunger clocks (preserving fun racial mechanics like Vampires/Ents/Androids), eliminate random elemental pack destruction, streamline single-step ID, add safe discovered-world fast-travel, and ship the full 5-pane docked HiDPI SDL2 workstation with live zoom and dynamic resize.
-- **Milestone 2 — DCSS 0.35-Style Exploration, Search & Tactical Polish**
-  - Smart auto-explore (`o`), unified stash/Home/Museum/floor search (`Ctrl-F`), simulated equipment comparison deltas, lethal-threat safeguards & death recaps, zero-turn pet orders, and tamed `DISPEL_MAGIC`/summon leashing.
-- **Milestone 3 — Modern CC0 32×32 Visuals & Hybrid Mouse UX**
-  - Audited upstream CC0 32×32 PNG alpha tiles with 100% monster/object coverage, rich status overlays, invisible-foe tracking, and optional GPU-composited hover tooltips + click-to-travel/target that never slow down keyboard play.
-- **Milestone 4 — Kitchen-Sink Expansion & Cross-Platform Releases**
-  - Multi-piece artifact sets, deployable cover & elemental terrain tactics, opt-in `classic_parody_content` birth toggle, and automated Linux/Windows/macOS (Universal) releases.
+---
+
+## Highlights (`v7.3.pipari.4`)
+
+- **Native 5-Pane HiDPI SDL2 Workstation (`-msdl2`) + Instant `F10` Tiles ↔ ASCII Toggle**: Docked 5-pane desktop layout (Dungeon, Monsters, Objects, Equipment, Messages), draggable splitters, live `Ctrl+`/`Ctrl-`/`Ctrl+Wheel` zoom, `F11` fullscreen, bundled SIL OFL `LiberationMono-Regular.ttf`, floating GPU hover tooltips, click-to-travel/inspect, and first-class `ncurses` (`-mgcu`) terminal play.
+- **100% Audited CC0 32×32 Layered Visuals**: 2,199 sprites reproducibly ingested (`scripts/ingest_dcss_tiles.py`) strictly from DCSS `0.35.0`'s CC0 1.0 `rltiles/` subset (`0` unclear-license tiles), covering 100% of all 1,404 monsters, 536 object kinds, 188 terrain features, 74 player races, and 43 dungeon branches — with paperdoll hero gear, 2px monster HP bars, status icons, invisible-foe ghosts, and red **Wind-Up Beam** danger telegraphs.
+- **DCSS 0.35.0-Inspired Anti-Tedium Ergonomics**: Smart BFS Auto-Explore (`^O`), Global Stash Search (`^F`), Safe World Fast-Travel Atlas (`|` / `X`) with `H:` theme/resist hints & `R:` capstone rewards on all 43 dungeons, Simulated Equipment Comparison Deltas (`[LOSES COVERAGE]` warnings), zero generic hunger clocks (racial diets stay!), zero random elemental pack destruction, Unified Evoke (`h`/`x`), Sustained Utility Buffs (`P`), Dualswap (`K`), 0-turn Pet Orders & Recall (`p`), Smart Rest (`R&`), One-Key Ignore (`!`), Ego Glossary (`~g`), Resistance `%` HUD (`C`), and Death Recaps.
+- **Clean-Room Tactical Kitchen-Sink Pack**: **4 Multi-Piece Artifact Sets** (`398..410`, 13 pieces), **6 Branded Caster Wizardstaves** (`270..275`), **3 Tactical Egos** (`of Bunkering`, `Clawed`, `of Ricochet`), **10 Tactical Monsters** (`1395..1404`) with 1-turn dodgeable Wind-Up Beams & non-destructive Slot-Suppression auras, **Venom Shredding**, **Heavy Blunt Knockback-Bowling**, and **Ice/Obsidian Terrain Bridges**.
+- **Crash-Safe Engineering & Automated QA**: Atomic `.tmp` + `fsync` + `.bak` + `rename()` saves (preserving Frox/Frog `7.3.x` compatibility), async-signal-safe crash handling, Clang ASan/UBSan CI, cross-platform Linux/Windows/macOS releases, and a 7-check, 29,233-token C-table data/keymap validator (`scripts/validate_data.py`).
 
 ---
 
@@ -49,14 +55,14 @@ cmake --build build -j
 Run directly from the repository root (uses `./lib/`):
 
 ```sh
-# Launch the SDL2 desktop client (auto-selected when DISPLAY / WAYLAND_DISPLAY is set)
+# Launch the 5-pane HiDPI SDL2 desktop client (auto-selected when DISPLAY / WAYLAND_DISPLAY is set)
 ./build/crawlband
 
 # Explicitly choose SDL2 or Curses
 ./build/crawlband -msdl2
 ./build/crawlband -mgcu
 
-# Run the standalone data & keymap integrity validator
+# Run the standalone 7-check data, C-flag & CC0 tile validator
 python3 scripts/validate_data.py
 ```
 
@@ -72,7 +78,7 @@ cmake --build build-asan -j
 | Option | Default | Description |
 |---|---|---|
 | `-DENABLE_SDL2=ON\|OFF` | `ON` | Flagship HiDPI SDL2 + SDL2_ttf desktop client |
-| `-DENABLE_GCU=ON\|OFF` | `ON` | ncurses (`ncursesw`) terminal frontend |
+| `-DENABLE_GCU=ON\|OFF` | `ON` *(Linux/macOS)* | ncurses (`ncursesw`) terminal frontend (`OFF` by default on `WIN32`) |
 | `-DENABLE_X11=ON\|OFF` | `OFF` | Opt-in legacy X11 frontend |
 | `-DENABLE_NO_INSTALL=ON\|OFF` | `ON` | Run in-place from repo root (`./lib/`); set `OFF` for system install |
 | `-DENABLE_PRIVATE_DIRS=ON\|OFF` | `OFF` | Store user data in `$XDG_DATA_HOME/CrawlBand` (`~/.local/share/CrawlBand`) |
@@ -81,7 +87,7 @@ cmake --build build-asan -j
 ### SDL2 & Curses Launch Tips
 
 ```sh
-# Customize SDL2 font & grid size (M0 environment overrides)
+# Override the bundled LiberationMono-Regular.ttf font or grid dimensions
 CRAWLBAND_FONT=/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf \
 CRAWLBAND_FONT_SIZE=18 CRAWLBAND_COLS=120 CRAWLBAND_ROWS=40 \
 ./build/crawlband -msdl2
@@ -102,20 +108,20 @@ make -j
 
 ---
 
-## Lineage, Attribution & Inspiration
+## Lineage, Attribution & Licensing
 
 CrawlBand stands gratefully on the shoulders of decades of open-source roguelike developers:
 
 - **[FrogComposband](https://github.com/sulkasormi/frogcomposband)** by *sulkasormi* (Antero Sulka)
-- **[FroxComposband](https://github.com/Gliktch/froxcomposband)** by *Gliktch* (base v7.3.2 bugfix/QoL fork)
+- **[FroxComposband](https://github.com/Gliktch/froxcomposband)** by *Gliktch* (base `v7.3.2` bugfix/QoL fork)
 - **PosChengband** by *Chris Robertson* (`z-doc`, `inv`/`equip`, `class_t`/`race_t`, monster races, wilderness)
 - **Composband** (*Gwilim Owen* / Gwarl), **Chengband**, **Hengband**, **ZAngband**, **Angband** (*Ben Harrison*, *James E. Wilson*, and contributors), and **Moria** (*Robert A. Koeneke*)
-- **Clean-room design inspiration** from **[Dungeon Crawl Stone Soup](https://github.com/crawl/crawl)** (`0.35.0`), **BcadrenCrawl**, and **KimchiCrawl** *(no GPLv2+ DCSS code or data is copied into CrawlBand; future tiles will use only upstream audited CC0 assets).*
+- **[Dungeon Crawl Stone Soup](https://github.com/crawl/crawl) (`0.35.0`)**, **BcadrenCrawl**, and **KimchiCrawl**: Clean-room UX & gameplay inspiration (**zero GPLv2+ DCSS code or data is copied**) plus **2,199 strictly audited CC0 1.0 Public Domain `rltiles/` sprites** (`lib/xtra/dcss32/LICENSE-CC0.txt`).
 
-See [`COPYING`](COPYING) for full licensing and provenance details.
+See [`COPYING`](COPYING) and [`docs/WHAT_IS_CRAWLBAND.md`](docs/WHAT_IS_CRAWLBAND.md) for full licensing and provenance details.
 
 ---
 
 ## In-Game Help & Save Compatibility
 
-Press `?` in-game to open the built-in rich-text help browser (`a` for General Information, `c` for Commands). Existing FroxComposband 7.3 / FrogComposband 7.x savefiles remain compatible in Milestone 0, and CrawlBand automatically offers to import prior FroxComposband / FrogComposband user directories when running with private paths.
+Press `?` in-game to open the built-in rich-text help browser (`a` for General Information, `c` for Commands). Existing FroxComposband `7.3.x` / FrogComposband `7.x` savefiles remain backward-compatible through `v7.3.pipari.4`, and CrawlBand automatically offers to import prior FroxComposband / FrogComposband user directories when running with private paths.

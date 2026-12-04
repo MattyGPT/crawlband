@@ -1,0 +1,94 @@
+# CrawlBand Change List & Source Attribution
+
+**Engine Version:** `7.3.pipari.4` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
+
+This document organizes every major change in CrawlBand by **category and source attribution** rather than raw commit spam, so both FrogComposband veterans and newcomers can see exactly what changed and why.
+
+---
+
+## 1. Inherited Base: FroxComposband (`v7.3.2`)
+
+CrawlBand builds directly on **Gliktch's [FroxComposband](https://github.com/Gliktch/froxcomposband)** (`v7.3.2`), preserving all **323 upstream bugfixes, UI/pet/Mogaminator/journey-travel QoL improvements, and clean LF history** on top of **sulkasormi's [FrogComposband](https://github.com/sulkasormi/frogcomposband)** (`PosChengband -> Composband -> FrogComposband`).
+
+Retained 100% intact:
+- **74 playable races** (47 Standard + **27 Monster Races**) and **52 active classes**
+- **113 equipment body templates**, **7 towns**, **43 themed dungeons**, **92 quests**
+- **Backward savefile compatibility** with FroxComposband / FrogComposband `7.3.x` savefiles (cleanly version-gated up through `v7.3.4`)
+
+---
+
+## 2. Desktop Client & Visuals *(Original CrawlBand + DCSS 0.35.0 CC0 Tiles)*
+
+- **Full-Window HiDPI 5-Pane SDL2 Workstation (`-msdl2`)**:
+  - Single docked desktop window with **5 live panes** (Main Dungeon, Monsters, Objects, Equipment, Messages), dynamic resize, draggable pane splitters, and `u16b` extended `z-term` glyph support.
+  - **`F10`** instant toggle between **32×32 CC0 Layered Tiles** and **Crisp 32-Color ASCII**; **`F11`** borderless fullscreen; **`Ctrl+` / `Ctrl-` / `Ctrl+Wheel`** live HiDPI zoom.
+  - Bundled **SIL OFL 1.1 `LiberationMono-Regular.ttf`** (`lib/xtra/font/`) with portable executable-relative asset discovery across Linux, Windows, and macOS.
+  - First-class **`ncurses` (`-mgcu`)** terminal support preserved alongside SDL2.
+- **2,199 Audited DCSS `0.35.0` CC0 32×32 PNG Tiles**:
+  - Reproducibly ingested (`scripts/ingest_dcss_tiles.py`) strictly from the **CC0 1.0 Public Domain** subset of DCSS `0.35.0` `rltiles/`, excluding all 112 files listed in `TILES_UNDER_UNKNOWN_LICENSE.md` (`0` excluded files shipped).
+  - Packed into 5 compact RGBA atlases (`1,296.7 KB` total) with **100% coverage** across all **1,404 monsters**, **536 object kinds**, **188 terrain features**, **74 player races**, and **43 dungeon branches**.
+- **5-Layer GPU Tile Renderer & Hybrid Mouse UX**:
+  - Layered compositing: Branch-themed terrain → Items & stack `+` badges → Paperdoll hero (weapon/shield/armor/cloak/helm/boots overlays) & monsters with 2px HP bars → Status badges (sleep, unaware, fleeing, confused, blind, haste, slow, friendly, summoned, poison, stun, invisible-foe ghost) → Red/amber **Wind-Up Beam** danger overlays (rendered in both Tile and ASCII modes; steady non-flashing mode when `no_screen_flash` is enabled).
+  - Optional **floating GPU hover tooltips** (monster HP, speed delta, max burst vs. player resists, `VenomShred` stacks, Wind-Up danger warning, Artifact Set cards), **left-click smart travel**, and **right-click inspect** — never slowing down pure keyboard play.
+
+---
+
+## 3. Anti-Tedium & QoL Modernizations *(DCSS 0.26–0.35.0 Clean-Room Inspirations)*
+
+*(Zero GPLv2+ DCSS code or data is copied into CrawlBand; every feature is implemented clean-room in CrawlBand's C engine.)*
+
+- **Smart BFS Auto-Explore (`^O`)**: Explores nearest reachable unseen tiles, unopened doors, and wanted floor loot; halts immediately on hostiles, damage, traps, stairs, vaults, or `hitpoint_warn`; auto-rests first when hurt (`explore_auto_rest`).
+- **Global Stash Search (`^F`)**: Live search across inventory, Home, Museum, town shops, and seen dungeon floors in one filterable menu.
+- **World Fast-Travel Atlas (`|` / Original `X`)**: Tabbed Atlas of all 7 towns and 43 dungeons showing depth ranges, `H:` theme/resist hints, `R:` capstone rewards, and conquered/guardian state; safe zero-ambush fast-travel from town/surface (with pets intact) and read-only route planning underground.
+- **Zero Generic Hunger Clocks**: Removed tedious calorie/starvation busywork while preserving tactical food items (mushrooms, Waybread) and fun racial feeding mechanics (Vampires, Ents, Androids, etc.).
+- **Zero Random Elemental Pack Destruction**: Eliminated random fire/acid/cold/elec destruction of backpack potions, scrolls, and spellbooks (tactical equipment wear and gameplay balance remain intact).
+- **Hybrid Streamlined Identification & `Scroll of Warding`**: Smooth single-step identification without busywork ID chores, plus `Scroll of Warding` (`tval 70, sval 63`) and `Quiver of Conservation` (`e_info 266`).
+- **Unified Evoke (`h` / Original `x`, Roguelike `\h`) & Pruned Devices**: Single evoke menu for Wands, Staves, and Rods, deduplicated device clutter, unified Magic-Eater, and sharpened Devicemaster identity.
+- **Simulated Equipment Comparison Deltas (`equip_sim_diff`)**: Live inspection/wielding diffs powered by the real stats engine (`calc_bonuses()`), surfacing AC, Speed, HP, Damage, Active Artifact Set changes, and bright **`[LOSES COVERAGE]`** warnings before swapping gear.
+- **Sustained Utility Buffs (`P`) & Dualswap (`K`)**: Toggleable auto-maintained utility buff menu (`P`) and 1-key primary/secondary weapon/shield loadout swap (`K`).
+- **Smart Status-Clearing Rest (`R&`) & One-Key Ignore (`!`)**: `R` defaults to `&` (clears HP, SP, and all temporary negative statuses including slot suppression); `!` ignores unwanted item types directly inside menus.
+- **DCSS 0.35 Targeting Burst Readouts, Invisible-Foe Ghost & Death Recap**: Live max burst damage vs. your resists on targeting/recall, persistent last-known ghost marker for invisible attackers, searchable **Ego Glossary (`~g`)**, live **Resistance `%` HUD** on `C`, `no_screen_flash` accessibility toggle, and structured **Death Recaps** (last 10 events + unused escape items).
+- **Modern Birth Onboarding**: Beginner Mode (`b`), color-coded `[Starter]` / `[Exotic]` / `[Challenge]` / `[Monster]` badges, live Race+Class synergy notes, and opt-in `classic_parody_content` birth toggle (default ON).
+
+---
+
+## 4. Combat Fairness, Gear & Pet Systems *(BcadrenCrawl & KimchiCrawl Clean-Room Inspirations)*
+
+- **Multi-Piece Artifact Sets (`src/crawlband_sets.{h,c}`)**: Data-driven set registry integrated directly into `calc_bonuses()`, `calc_hitpoints()`, `equip_sim_diff()`, item inspection cards (`obj_info.c`), and `C` character sheets (`py_info.c`).
+- **Telegraphed 1-Turn Wind-Up Beams (`RF7_TACTICAL_WINDUP`)**: Hostile planar foes lock a target corridor for 1 turn (`MFLAG2_WINDUP`), highlight the exact beam path in red/amber, and fire on the next turn — sidestepping out of the highlight dodges cleanly.
+- **Temporary Slot-Suppression Aura (`RF7_SLOT_SUPPRESS`)**: Non-destructive tactical disruption that briefly silences 1 worn ring/amulet/cloak for 6–10 turns (magic-saveable, `R&`-restable, persisted in v7.3.4 saves) instead of permanently destroying gear.
+- **Elemental Immunity Shredding**: Player `GF_POIS` hits, `OF_BRAND_POIS` melee/ammo/martial-arts strikes, and wielded `of the Flayed` Wizardstaves stack `venom_shred` (up to `3`), piercing Poison & Acid immunity/resistance by 1 tier and letting poison slays land through immunity.
+- **Signature Tactical Egos & Melee Physics**:
+  - **`of Bunkering` Shields (`276`)**: Activates `EFFECT_BUNKER_WALL` to raise a stone barricade on an adjacent floor tile (with box-in safety guard).
+  - **`Clawed` Gauntlets (`277`)**: Rolls a random melee brand/slay and merges into unarmed martial arts (`tot_dam_aux_monk()`).
+  - **`of Ricochet` Slings (`278`)**: `SV_SLING`-only ego giving a 40% chance on hit to ricochet for 75% damage to the nearest visible hostile within 4 tiles.
+  - **Heavy Blunt Knockback-Bowling**: Killing a foe with a heavy `TV_HAFTED` weapon (`weight >= 120`) slams any hostile directly behind it along the attack vector for 25% killing-blow damage + brief stun.
+  - **2H Bonus Property Slots & Trade-Off Curses**: Meaningful two-handed weapon incentives and high-risk/high-reward trade-off curses.
+- **Dynamic Elemental Terrain Bridges**: Player `GF_COLD`/`GF_ICE` (power `>= 40`) freezes non-permanent water into walkable ice floor; `GF_WATER`/`GF_COLD`/`GF_ICE` (power `>= 60`) cools non-permanent lava into walkable stone floor.
+- **Fairer Late-Game Magic & Pets**: Tamed `DISPEL_MAGIC` / summon leashing / retaliation fairness, **0-turn pet orders & Recall (`p`)**, and `pet_no_friendly_fire` ON by default.
+
+---
+
+## 5. Kitchen-Sink Content Pack (`lib/edit/`)
+
+- **4 Multi-Piece Artifact Sets (`a_info.txt`, IDs `398..410`, 13 pieces)**:
+  - **Golem Mech-Panoply (4 pcs, `398..401`)**: Golem Helm `'Aegis Core'`, Golem Plate `'Iron Bastion'`, Golem Gauntlets `'Piston Fist'`, Golem Greaves `'Treadplate'` *(2pc: +25 AC, rShards; 3pc: +3 STR/CON, Free Action; 4pc: +60 AC, +100 Max HP, Stun/Cut Immunity, +5 Speed)*.
+  - **Archmage's Regalia (3 pcs, `402..404`)**: Wizardstaff `'Astral Conduit'`, Robe `'Starweave Mantle'`, Circlet `'Mind's Eye'` *(2pc: +2 INT/WIS, DEC_MANA; 3pc: +2 Spellpower, Mana Regen, rDisen)*.
+  - **Olympian Aegis (3 pcs, `405..407`)**: Spear `'Skybreaker'`, Shield `'Stormwall'`, Cloak `'Galewing'` *(2pc: +10 To-Hit/To-Dam, rElec; 3pc: +8 Speed, Reflection, Telepathy, Hold Life)*.
+  - **Shadowstalker's Kit (3 pcs, `408..410`)**: Dagger `'Nightfang'`, Soft Leather Armour `'Umbral Shroud'`, Pair of Boots `'Silent Step'` *(2pc: +5 Stealth, See Invisible; 3pc: +6 Speed, rDark, rBlind, +15 To-Hit, +30 thn/thb)*.
+- **6 Branded Caster Wizardstaves (`e_info.txt`, IDs `270..275`)**: `of the Warped`, `of the Energetic`, `of the Flayed`, `of Shielding`, `of the Archmage`, `of Chaos-Weaving`.
+- **3 Tactical Egos (`e_info.txt`, IDs `276..278`)**: `of Bunkering` (Shield), `Clawed` (Gloves), `of Ricochet` (Sling).
+- **10 Clean-Room Tactical Monsters (`r_info.txt`, IDs `1395..1404`)**: Rift Lancer, Solar Arcanist, Null-Weave Orb, Void Disruptor, Acid-Spore Turret, Venom-Shred Basilisk, Harpoon Marauder, Ironclad Charger, **Golem Forgemaster** (`UNIQUE | GUARDIAN`), and **Apex Rift Warden** (`UNIQUE | TACTICAL_WINDUP | SLOT_SUPPRESS`).
+- **All 43 Dungeons Annotated (`d_info.txt`)**: Added `H:` theme/recommended-resistance hints and `R:` capstone reward summaries across all 43 dungeons, plus 5 new capstone rewards on previously rewardless dungeons (`Castle`, `Anti-magic cave`, `Mount Olympus`, `Pyramidal mound`, `Asgard`).
+- **Expanded Safe Caps (`misc.txt`)**: Raised headroom cleanly (`R:1800`, `K:900`, `F:320`, `A:512`, `D:64`) for future expansions.
+
+---
+
+## 6. Engineering, Safety & CI Foundations
+
+- **Crash-Safe Atomic Savefiles & Signals**: Saves write `.tmp` + `fsync` + `.bak` + atomic `rename()`, check `EOF` on load, persist M2–M4 fields cleanly in `v7.3.3` / `v7.3.4` format without breaking `v7.3.2` saves, and use strictly async-signal-safe crash handling.
+- **Security & Correctness Fixes**: Removed legacy `system()` shell-out sound hooks, added HTML `<meta>` escaping on character dumps, removed `easy_damage`/`easy_id` score penalties, fixed `monfear.txt` 1059/1060 label swap and spoilers UBSan issues, and enforced strict pure-ASCII across all C sources, help docs, and edited `lib/edit/` files.
+- **Modern Build, Validator & Automated Releases**:
+  - Out-of-tree **CMake** build (`-O2` Release default, optional `-DENABLE_SANITIZERS=ON` ASan/UBSan).
+  - **7-Check Data & Keymap Integrity Validator (`scripts/validate_data.py`)**: Validates `misc.txt` headroom, 102 `d_info.txt` cross-refs, 982 `MON()`/141 `ART()` quest refs, `mon*.txt` IDs, `dungeon.c` ↔ `pref-key.prf` keymap reachability, **29,233 `F:`/`M:` flag tokens** & `B:`/`A:`/`S:` monster spells directly against live `src/init1.c`/`gf.c`/`monspell.c` tables, pure-ASCII guards, and 100% CC0 tile coverage (`R:1404/1404`, `K:536/536`, `F:188/188`, `P:74/74`, `B:43/43`).
+  - **Cross-Platform CI & Release Matrix (`.github/workflows/ci-and-release.yml`)**: Automated GCC Release, Clang ASan/UBSan + headless SDL2 smoke tests, and tagged Linux/Windows/macOS release bundles.
