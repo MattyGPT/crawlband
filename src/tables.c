@@ -2175,6 +2175,9 @@ option_type option_info[] =
     { &auto_get_objects,            TRUE,  OPT_PAGE_INPUT, 6, 7,
     "auto_get_objects",             "Ctrl-G automatically gets nearby wanted objects" },
 
+    { &explore_auto_rest,           TRUE,  OPT_PAGE_INPUT, 5, 22,
+    "explore_auto_rest",            "Auto-explore rests first when injured or low on SP" },
+
     { &limit_shop_prompts,          TRUE, OPT_PAGE_INPUT, 6, 0,
     "limit_shop_prompts",           "Limit shop quantity prompts by money available" },
 
@@ -2446,6 +2449,9 @@ option_type option_info[] =
     { &alert_poison,                TRUE,  OPT_PAGE_DISTURBANCE, 2, 2,
     "alert_poison",                 "Alert: Dangerously high poison counter" },
 
+    { &warn_lethal_monster,         TRUE,  OPT_PAGE_DISTURBANCE, 5, 21,
+    "warn_lethal_monster",          "Warn and pause on spotting a lethal-burst monster" },
+
     /*** Birth Options ***/
 
 //	{ &coffee_break,		FALSE, OPT_PAGE_BIRTH, 6, 3,
@@ -2471,6 +2477,9 @@ option_type option_info[] =
 
     { &classic_parody_content,      TRUE,  OPT_PAGE_BIRTH, 5, 19,
     "classic_parody_content",       "Enable classic parody quests & humor content" },
+
+    { &classic_sticky_curses,       FALSE, OPT_PAGE_BIRTH, 5, 24,
+    "classic_sticky_curses",        "Classic sticky light curses (cannot unequip until uncursed)" },
 
 	{ &allow_spoilers,		FALSE, OPT_PAGE_BIRTH, 6, 29,
 	"allow_spoilers",		"Allow spoilers" },

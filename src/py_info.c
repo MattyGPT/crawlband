@@ -1,4 +1,5 @@
 #include "angband.h"
+#include "crawlband_ux.h"
 
 #include <stdlib.h>
 #include <assert.h>
@@ -2961,6 +2962,8 @@ void py_display_character_sheet(doc_ptr doc)
     _build_home(doc);
     _build_museum(doc);
     _build_statistics(doc);
+    if (p_ptr->is_dead)
+        crawlband_append_death_recap(doc);
     _build_messages(doc);
     _build_options(doc);
 

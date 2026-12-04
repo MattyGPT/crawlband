@@ -1,5 +1,6 @@
 #include "angband.h"
 #include "crawlband_ux.h"
+#include "equip_sim.h"
 
 #include <stdlib.h>
 #include <assert.h>
@@ -1508,6 +1509,163 @@ static void _lite_display_doc(object_type *o_ptr, doc_ptr doc)
         doc_insert(doc, "It provides light for much longer time.\n");
 }
 
+static void _display_equip_comparison(object_type *o_ptr, int slot, int slot_idx, int slot_ct, doc_ptr doc)
+{
+    equip_sim_diff_t diff;
+    int i;
+    bool any_stat = FALSE;
+    bool any_res = FALSE;
+    bool any_util = FALSE;
+    bool any_warn = FALSE;
+
+    if (!o_ptr || !o_ptr->k_idx) return;
+    if (!character_dungeon) return;
+    if (!obj_is_identified(o_ptr)) return;
+    if (!object_is_wearable(o_ptr)) return;
+    if (equip_is_worn(o_ptr)) return;
+    if (!slot) return;
+
+    if (!equip_sim_diff(o_ptr, slot, &diff)) return;
+
+    doc_newline(doc);
+    if (diff.replaced)
+    {
+        char rep_name[MAX_NLEN];
+        object_desc(rep_name, diff.replaced, OD_NAME_ONLY | OD_OMIT_PREFIX);
+        doc_printf(doc, "<color:B>Comparison vs. %s</color> (<color:w>%s</color>)",
+            rep_name, diff.slot_desc);
+    }
+    else
+    {
+        doc_printf(doc, "<color:B>Comparison if equipped in empty %s</color>", diff.slot_desc);
+    }
+    if (slot_ct > 1)
+        doc_printf(doc, " <color:D>[%d/%d, Tab/c: next slot]</color>", slot_idx + 1, slot_ct);
+    doc_newline(doc);
+
+    /* Melee DPS / Blows / To-Hit */
+    if (diff.has_melee || diff.before.melee_dps != diff.after.melee_dps || diff.before.melee_blows != diff.after.melee_blows)
+    {
+        int d_dps = diff.after.melee_dps - diff.before.melee_dps;
+        int d_blows = diff.after.melee_blows - diff.before.melee_blows;
+        int d_hit = diff.after.melee_to_h - diff.before.melee_to_h;
+        char c_dps = (d_dps > 0) ? 'G' : ((d_dps < 0) ? 'r' : 'w');
+        char c_blw = (d_blows > 0) ? 'G' : ((d_blows < 0) ? 'r' : 'w');
+        char c_hit = (d_hit > 0) ? 'G' : ((d_hit < 0) ? 'r' : 'w');
+
+        doc_printf(doc, "  Melee   : DPS %d -> <color:%c>%d (%+d)</color>  Blows %d.%d -> <color:%c>%d.%d</color>  Hit %+d -> <color:%c>%+d</color>\n",
+            diff.before.melee_dps, c_dps, diff.after.melee_dps, d_dps,
+            diff.before.melee_blows / 100, (diff.before.melee_blows % 100) / 10,
+            c_blw, diff.after.melee_blows / 100, (diff.after.melee_blows % 100) / 10,
+            diff.before.melee_to_h, c_hit, diff.after.melee_to_h);
+    }
+
+    /* Shooter DPS */
+    if (diff.has_shooter || diff.before.shooter_dps != diff.after.shooter_dps)
+    {
+        int d_dps = diff.after.shooter_dps - diff.before.shooter_dps;
+        char c_dps = (d_dps > 0) ? 'G' : ((d_dps < 0) ? 'r' : 'w');
+        doc_printf(doc, "  Archery : DPS %d -> <color:%c>%d (%+d)</color>  Shots %d.%d -> %d.%d\n",
+            diff.before.shooter_dps, c_dps, diff.after.shooter_dps, d_dps,
+            diff.before.shooter_shots / 100, (diff.before.shooter_shots % 100) / 10,
+            diff.after.shooter_shots / 100, (diff.after.shooter_shots % 100) / 10);
+    }
+
+    /* AC / Speed / HP / SP */
+    if (diff.before.ac != diff.after.ac || diff.before.speed != diff.after.speed
+        || diff.before.mhp != diff.after.mhp || diff.before.msp != diff.after.msp)
+    {
+        int d_ac = diff.after.ac - diff.before.ac;
+        int d_sp = diff.after.speed - diff.before.speed;
+        int d_hp = diff.after.mhp - diff.before.mhp;
+        int d_mp = diff.after.msp - diff.before.msp;
+
+        doc_insert(doc, "  Core    :");
+        if (d_ac != 0)
+            doc_printf(doc, " AC %d-><color:%c>%d(%+d)</color>", diff.before.ac, d_ac > 0 ? 'G' : 'r', diff.after.ac, d_ac);
+        if (d_sp != 0)
+            doc_printf(doc, " Spd %+d-><color:%c>%+d(%+d)</color>", diff.before.speed, d_sp > 0 ? 'G' : 'r', diff.after.speed, d_sp);
+        if (d_hp != 0)
+            doc_printf(doc, " HP %d-><color:%c>%d(%+d)</color>", diff.before.mhp, d_hp > 0 ? 'G' : 'r', diff.after.mhp, d_hp);
+        if (d_mp != 0)
+            doc_printf(doc, " SP %d-><color:%c>%d(%+d)</color>", diff.before.msp, d_mp > 0 ? 'G' : 'r', diff.after.msp, d_mp);
+        doc_newline(doc);
+    }
+
+    /* Stats */
+    for (i = 0; i < 6; i++)
+    {
+        if (diff.after.stats[i] != diff.before.stats[i])
+        {
+            int d = diff.after.stats[i] - diff.before.stats[i];
+            if (!any_stat) { doc_insert(doc, "  Stats   :"); any_stat = TRUE; }
+            doc_printf(doc, " <color:%c>%s %+d</color>", d > 0 ? 'G' : 'r', stat_names[i], d);
+        }
+    }
+    if (any_stat) doc_newline(doc);
+
+    /* Resistances */
+    for (i = RES_BEGIN; i < RES_END; i++)
+    {
+        int b = diff.before.res_pct[i];
+        int a = diff.after.res_pct[i];
+        if (a == b) continue;
+        if (!any_res) { doc_insert(doc, "  Resists : <indent>"); any_res = TRUE; }
+        else doc_insert(doc, ", ");
+        if (b > 0 && a <= 0)
+            doc_printf(doc, "<color:R>-%s (%d%%->%d%%! LOSES COVERAGE)</color>", res_name(i), b, a);
+        else if (a > b)
+            doc_printf(doc, "<color:G>+%s (%d%%->%d%%)</color>", res_name(i), b, a);
+        else
+            doc_printf(doc, "<color:y>-%s (%d%%->%d%%)</color>", res_name(i), b, a);
+    }
+    if (any_res) doc_insert(doc, "</indent>\n");
+
+    /* Utility flags */
+    {
+        static const struct { cptr name; int idx; } _uflags[] = {
+            { "Free Action", 0 }, { "See Invisible", 1 }, { "Telepathy", 2 },
+            { "Hold Life", 3 }, { "Reflection", 4 }, { "Levitation", 5 }, { "Regen", 6 }
+        };
+        bool bf[7], af[7];
+        bf[0] = diff.before.free_act;    af[0] = diff.after.free_act;
+        bf[1] = diff.before.see_inv;     af[1] = diff.after.see_inv;
+        bf[2] = diff.before.telepathy;   af[2] = diff.after.telepathy;
+        bf[3] = diff.before.hold_life;   af[3] = diff.after.hold_life;
+        bf[4] = diff.before.reflect;     af[4] = diff.after.reflect;
+        bf[5] = diff.before.levitation;  af[5] = diff.after.levitation;
+        bf[6] = diff.before.regenerate;  af[6] = diff.after.regenerate;
+
+        for (i = 0; i < 7; i++)
+        {
+            if (bf[i] == af[i]) continue;
+            if (!any_util) { doc_insert(doc, "  Flags   : <indent>"); any_util = TRUE; }
+            else doc_insert(doc, ", ");
+            if (af[i])
+                doc_printf(doc, "<color:G>+%s</color>", _uflags[i].name);
+            else
+                doc_printf(doc, "<color:R>-%s</color>", _uflags[i].name);
+        }
+        if (any_util) doc_insert(doc, "</indent>\n");
+    }
+
+    /* Encumbrance / Wield Warnings */
+    if ((diff.after.cumber_armor && !diff.before.cumber_armor)
+        || (diff.after.cumber_glove && !diff.before.cumber_glove)
+        || (diff.after.heavy_wield && !diff.before.heavy_wield)
+        || (diff.after.icky_wield && !diff.before.icky_wield))
+    {
+        doc_insert(doc, "  Warning :");
+        if (diff.after.cumber_armor && !diff.before.cumber_armor) { doc_insert(doc, " <color:r>+Armor Spell Encumbrance</color>"); any_warn = TRUE; }
+        if (diff.after.cumber_glove && !diff.before.cumber_glove) { doc_insert(doc, " <color:r>+Glove Spell Encumbrance</color>"); any_warn = TRUE; }
+        if (diff.after.heavy_wield && !diff.before.heavy_wield)   { doc_insert(doc, " <color:r>+Heavy Weapon Penalty</color>"); any_warn = TRUE; }
+        if (diff.after.icky_wield && !diff.before.icky_wield)     { doc_insert(doc, " <color:r>+Icky Weapon Penalty</color>"); any_warn = TRUE; }
+        if (any_warn) doc_newline(doc);
+    }
+}
+
+static void _obj_display_doc_with_slot(object_type *o_ptr, doc_ptr doc, int slot, int slot_idx, int slot_ct);
+
 /* Public Interface */
 void obj_display(object_type *o_ptr)
 {
@@ -1519,7 +1677,10 @@ void obj_display(object_type *o_ptr)
 void obj_display_inspect(object_type *o_ptr)
 {
     rect_t display = ui_menu_rect();
-    doc_ptr doc = doc_alloc(MIN(display.cx, 72));
+    doc_ptr doc;
+    int slots[EQUIP_MAX];
+    int slot_ct = 0;
+    int slot_idx = 0;
 
     object_track(o_ptr);
     spellbook_track(o_ptr);
@@ -1527,30 +1688,53 @@ void obj_display_inspect(object_type *o_ptr)
     if (display.cx > 80)
         display.cx = 80;
 
-    if (_obj_needs_inspect_fallback(o_ptr))
-        _obj_display_inspect_fallback_doc(o_ptr, doc);
-    else
-        obj_display_doc(o_ptr, doc);
+    if (character_dungeon && obj_is_identified(o_ptr) && object_is_wearable(o_ptr) && !equip_is_worn(o_ptr))
+        slot_ct = equip_sim_find_slots(o_ptr, slots, EQUIP_MAX);
 
+    doc = doc_alloc(MIN(display.cx, 72));
     screen_save();
-    if (doc_cursor(doc).y < display.cy - 3)
+    for (;;)
     {
-        doc_insert(doc, "\n<color:B>[Press <color:y>Any Key</color> to Continue]</color>\n\n");
-        doc_sync_term(doc, doc_range_all(doc), doc_pos_create(display.x, display.y));
-        inkey();
-    }
-    else
-    {
-        doc_display_aux_ex(doc, "Object Info", 0, display, DOC_DISPLAY_NO_SEARCH);
+        doc_clear(doc);
+        if (_obj_needs_inspect_fallback(o_ptr))
+            _obj_display_inspect_fallback_doc(o_ptr, doc);
+        else
+            _obj_display_doc_with_slot(o_ptr, doc, slot_ct ? slots[slot_idx] : 0, slot_idx, slot_ct);
+
+        if (doc_cursor(doc).y < display.cy - 3)
+        {
+            int cmd;
+            if (slot_ct > 1)
+                doc_insert(doc, "\n<color:B>[Press <color:y>Tab</color>/<color:y>c</color> to switch slot, or <color:y>Any Key</color> to Continue]</color>\n\n");
+            else
+                doc_insert(doc, "\n<color:B>[Press <color:y>Any Key</color> to Continue]</color>\n\n");
+            screen_load();
+            screen_save();
+            doc_sync_term(doc, doc_range_all(doc), doc_pos_create(display.x, display.y));
+            cmd = inkey();
+            if (slot_ct > 1 && (cmd == '\t' || cmd == 'c' || cmd == 'C'))
+            {
+                slot_idx = (slot_idx + 1) % slot_ct;
+                continue;
+            }
+            break;
+        }
+        else
+        {
+            doc_display_aux_ex(doc, "Object Info", 0, display, DOC_DISPLAY_NO_SEARCH);
+            break;
+        }
     }
     screen_load();
-
     doc_free(doc);
 }
 
 void obj_display_rect(object_type *o_ptr, rect_t display)
 {
-    doc_ptr doc = doc_alloc(MIN(display.cx, 72));
+    doc_ptr doc;
+    int slots[EQUIP_MAX];
+    int slot_ct = 0;
+    int slot_idx = 0;
 
     object_track(o_ptr);
     spellbook_track(o_ptr);
@@ -1558,25 +1742,54 @@ void obj_display_rect(object_type *o_ptr, rect_t display)
     if (display.cx > 80)
         display.cx = 80;
 
-    obj_display_doc(o_ptr, doc);
+    if (character_dungeon && obj_is_identified(o_ptr) && object_is_wearable(o_ptr) && !equip_is_worn(o_ptr))
+        slot_ct = equip_sim_find_slots(o_ptr, slots, EQUIP_MAX);
 
+    doc = doc_alloc(MIN(display.cx, 72));
     screen_save();
-    if (doc_cursor(doc).y < display.cy - 3)
+    for (;;)
     {
-        doc_insert(doc, "\n<color:B>[Press <color:y>Any Key</color> to Continue]</color>\n\n");
-        doc_sync_term(doc, doc_range_all(doc), doc_pos_create(display.x, display.y));
-        inkey();
-    }
-    else
-    {
-        doc_display_aux_ex(doc, "Object Info", 0, display, DOC_DISPLAY_NO_SEARCH);
+        doc_clear(doc);
+        _obj_display_doc_with_slot(o_ptr, doc, slot_ct ? slots[slot_idx] : 0, slot_idx, slot_ct);
+
+        if (doc_cursor(doc).y < display.cy - 3)
+        {
+            int cmd;
+            if (slot_ct > 1)
+                doc_insert(doc, "\n<color:B>[Press <color:y>Tab</color>/<color:y>c</color> to switch slot, or <color:y>Any Key</color> to Continue]</color>\n\n");
+            else
+                doc_insert(doc, "\n<color:B>[Press <color:y>Any Key</color> to Continue]</color>\n\n");
+            screen_load();
+            screen_save();
+            doc_sync_term(doc, doc_range_all(doc), doc_pos_create(display.x, display.y));
+            cmd = inkey();
+            if (slot_ct > 1 && (cmd == '\t' || cmd == 'c' || cmd == 'C'))
+            {
+                slot_idx = (slot_idx + 1) % slot_ct;
+                continue;
+            }
+            break;
+        }
+        else
+        {
+            doc_display_aux_ex(doc, "Object Info", 0, display, DOC_DISPLAY_NO_SEARCH);
+            break;
+        }
     }
     screen_load();
-
     doc_free(doc);
 }
 
 void obj_display_doc(object_type *o_ptr, doc_ptr doc)
+{
+    int slots[EQUIP_MAX];
+    int slot_ct = 0;
+    if (character_dungeon && obj_is_identified(o_ptr) && object_is_wearable(o_ptr) && !equip_is_worn(o_ptr))
+        slot_ct = equip_sim_find_slots(o_ptr, slots, EQUIP_MAX);
+    _obj_display_doc_with_slot(o_ptr, doc, slot_ct ? slots[0] : 0, 0, slot_ct);
+}
+
+static void _obj_display_doc_with_slot(object_type *o_ptr, doc_ptr doc, int slot, int slot_idx, int slot_ct)
 {
     u32b flgs[OF_ARRAY_SIZE];
 
@@ -1638,6 +1851,8 @@ void obj_display_doc(object_type *o_ptr, doc_ptr doc)
         }
     }
     _display_autopick(o_ptr, doc);
+    if (slot)
+        _display_equip_comparison(o_ptr, slot, slot_idx, slot_ct, doc);
 
     doc_insert(doc, "</style></indent>\n");
 }

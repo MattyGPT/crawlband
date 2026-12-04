@@ -497,6 +497,7 @@ static void _display(obj_prompt_context_ptr context)
         doc_printf(context->doc, "<color:y>%s</color> ", context->prompt->prompt);
     else
         doc_insert(context->doc, "<color:y>Choice</color>: ");
+    doc_insert(context->doc, "<color:D>[A-Z:Inspect  !:Rule  /:Tab  ?:Help]</color>");
 
     doc_insert(context->doc, "</style>");
     _sync_doc(context->doc);
@@ -602,6 +603,27 @@ static int _basic_cmd(obj_prompt_context_ptr context, int cmd)
                     REPEAT_PUSH('a');
                     return OP_CMD_DISMISS;
                 }
+            }
+        }
+        return OP_CMD_HANDLED; }
+    case '!': {
+        obj_prompt_tab_ptr tab = vec_get(context->tabs, context->tab);
+        int ch;
+        slot_t slot;
+        Term_load();
+        doc_sync_menu(context->doc);
+        prt("Quick ignore/autopick rule for which item [a-z, ESC]? ", 0, 0);
+        ch = inkey();
+        prt("", 0, 0);
+        if (ch == ESCAPE) return OP_CMD_HANDLED;
+        slot = inv_label_slot(tab->inv, tolower(ch));
+        if (slot)
+        {
+            obj_ptr obj = inv_obj(tab->inv, slot);
+            if (obj)
+            {
+                Term_load();
+                autopick_quick_rule_ui(obj);
             }
         }
         return OP_CMD_HANDLED; }

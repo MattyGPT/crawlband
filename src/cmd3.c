@@ -759,6 +759,7 @@ struct _mon_list_info_s
     bool target; /* Current target is in this group, in which case, m_idx is the target.
                     Otherwise, m_idx is the monster in this group that is closest to
                     the player. */
+    bool dangerous; /* Max burst vs player >= 60% of current HP */
 };
 
 typedef struct _mon_list_info_s _mon_list_info_t, *_mon_list_info_ptr;
@@ -777,6 +778,7 @@ struct _mon_list_s
     int     ct_los;
     int     ct_awake;
     int     ct_level;
+    int     ct_invis;
 };
 
 typedef struct _mon_list_s _mon_list_t, *_mon_list_ptr;
@@ -902,7 +904,12 @@ static _mon_list_ptr _create_monster_list(int mode)
         _mon_list_info_ptr  info_ptr;
 
         if (!r_idx) continue;
-        if (!m_ptr->ml) continue;
+        if (!m_ptr->ml)
+        {
+            if ((m_ptr->mflag2 & MFLAG2_KNOWN_INVIS) && !is_pet(m_ptr) && !is_friendly(m_ptr))
+                result->ct_invis++;
+            continue;
+        }
         if (m_ptr->mflag2 & MFLAG2_FUZZY) continue; /* XXX */
         if (p_ptr->image)
         {
@@ -971,6 +978,13 @@ static _mon_list_ptr _create_monster_list(int mode)
         info_ptr->ct_total++;
         result->ct_total++;
         result->ct_level += r_info[r_idx].level;
+
+        if (warn_lethal_monster && !is_pet(m_ptr) && !is_friendly(m_ptr) && p_ptr->chp > 0)
+        {
+            int burst = mon_max_burst_vs_player(m_ptr);
+            if (burst >= (p_ptr->chp * 60) / 100)
+                info_ptr->dangerous = TRUE;
+        }
 
         if (target_who == i)
         {
@@ -1101,21 +1115,24 @@ static int _draw_monster_list(_mon_list_ptr list, int top, rect_t rect, int mode
         {
             if (info_ptr->group == _GROUP_LOS)
             {
+                cptr invis_note = list->ct_invis ? " [Unseen hostile!]" : "";
                 if (mode == MON_LIST_SUBWINDOW)
-                    c_put_str(TERM_WHITE,
-                          format("%d monster%s seen, %d awake:",
+                    c_put_str(list->ct_invis ? TERM_YELLOW : TERM_WHITE,
+                          format("%d monster%s seen, %d awake:%s",
                                  info_ptr->ct_los,
                                  info_ptr->ct_los != 1 ? "s" : "",
-                                 info_ptr->ct_awake),
+                                 info_ptr->ct_awake,
+                                 invis_note),
                           rect.y + i, rect.x);
                 else
-                    c_put_str(TERM_WHITE,
-                          format("You %s %d monster%s, %d %s awake:",
+                    c_put_str(list->ct_invis ? TERM_YELLOW : TERM_WHITE,
+                          format("You %s %d monster%s, %d %s awake:%s",
                                  mode == MON_LIST_PROBING ? "probe" : "see",
                                  info_ptr->ct_los,
                                  info_ptr->ct_los != 1 ? "s" : "",
                                  info_ptr->ct_awake,
-                                 info_ptr->ct_awake == 1 ? "is" : "are"),
+                                 info_ptr->ct_awake == 1 ? "is" : "are",
+                                 invis_note),
                           rect.y + i, rect.x);
             }
             else if (info_ptr->group == _GROUP_AWARE)
@@ -1177,32 +1194,39 @@ static int _draw_monster_list(_mon_list_ptr list, int top, rect_t rect, int mode
             {
                 attr = (!info_ptr->ct_awake) ? TERM_ORANGE : TERM_YELLOW;
             }
-
-            if (info_ptr->ct_total == 1)
+            else if (info_ptr->dangerous)
             {
-                if (zzz)
-                    sprintf(buf, "Zzz %s", r_name + r_ptr->name);
-                else
-                    sprintf(buf, "%s", r_name + r_ptr->name);
-                if (monlist_range_all || (info_ptr->los && monlist_range))
-                {
-                    sprintf(loc, "Rng %2d", info_ptr->dis);
-                }
-                else
-                {
-                    sprintf(loc, "%c %2d %c%3d",
-                            (info_ptr->dy > 0) ? 'S' : 'N', abs(info_ptr->dy),
-                            (info_ptr->dx > 0) ? 'E' : 'W', abs(info_ptr->dx));
-                }
+                attr = TERM_L_RED;
             }
-            else if (zzz)
-                sprintf(buf, "Zzz %s (%d)", r_name + r_ptr->name, info_ptr->ct_total);
-            else if (info_ptr->ct_awake == info_ptr->ct_total)
-                sprintf(buf, "%s (%d)", r_name + r_ptr->name, info_ptr->ct_total);
-            else
+
             {
-                sprintf(buf, "%s (%d/%d awake)", r_name + r_ptr->name,
-                    info_ptr->ct_awake, info_ptr->ct_total);
+                cptr danger_pfx = (info_ptr->dangerous && info_ptr->status == 0) ? "[!] " : "";
+                if (info_ptr->ct_total == 1)
+                {
+                    if (zzz)
+                        sprintf(buf, "%sZzz %s", danger_pfx, r_name + r_ptr->name);
+                    else
+                        sprintf(buf, "%s%s", danger_pfx, r_name + r_ptr->name);
+                    if (monlist_range_all || (info_ptr->los && monlist_range))
+                    {
+                        sprintf(loc, "Rng %2d", info_ptr->dis);
+                    }
+                    else
+                    {
+                        sprintf(loc, "%c %2d %c%3d",
+                                (info_ptr->dy > 0) ? 'S' : 'N', abs(info_ptr->dy),
+                                (info_ptr->dx > 0) ? 'E' : 'W', abs(info_ptr->dx));
+                    }
+                }
+                else if (zzz)
+                    sprintf(buf, "%sZzz %s (%d)", danger_pfx, r_name + r_ptr->name, info_ptr->ct_total);
+                else if (info_ptr->ct_awake == info_ptr->ct_total)
+                    sprintf(buf, "%s%s (%d)", danger_pfx, r_name + r_ptr->name, info_ptr->ct_total);
+                else
+                {
+                    sprintf(buf, "%s%s (%d/%d awake)", danger_pfx, r_name + r_ptr->name,
+                        info_ptr->ct_awake, info_ptr->ct_total);
+                }
             }
 
             Term_queue_bigchar(rect.x + 1, rect.y + i, r_ptr->x_attr, r_ptr->x_char, 0, 0);
@@ -1223,7 +1247,10 @@ static int _draw_monster_list(_mon_list_ptr list, int top, rect_t rect, int mode
     if (!i && rect.cy > 0)
     {
         Term_erase(rect.x, rect.y, rect.cx);
-        c_put_str(TERM_WHITE, "You see no monsters.", rect.y, rect.x);
+        if (list->ct_invis > 0)
+            c_put_str(TERM_YELLOW, "Unseen hostile nearby!", rect.y, rect.x);
+        else
+            c_put_str(TERM_WHITE, "You see no monsters.", rect.y, rect.x);
         i++;
     }
     return i;

@@ -3114,6 +3114,129 @@ int autopick_autoregister(object_type *o_ptr)
     return 1;
 }
 
+/*
+ * CrawlBand Milestone 2A: One-Key Ignore / Autopick UI
+ * Allows adding a clean Mogaminator rule directly from obj_prompt ('!')
+ * without opening the full-screen '_' text editor.
+ */
+bool autopick_quick_rule_ui(object_type *o_ptr)
+{
+    char pref_file[1024];
+    char buf[1024];
+    char item_name[MAX_NLEN];
+    char ch;
+    FILE *pref_fff;
+    autopick_type entry_body;
+    autopick_type *entry = &entry_body;
+    string_ptr line;
+    bool has_header = FALSE;
+
+    if (!o_ptr || !o_ptr->k_idx) return FALSE;
+
+    object_desc(item_name, o_ptr, OD_NAME_ONLY | OD_OMIT_PREFIX | OD_SINGULAR);
+    ch = msg_prompt(
+        format("Rule for <color:y>%s</color>: <color:G>[1]</color> Destroy all  <color:G>[2]</color> Destroy nameless  <color:G>[3]</color> Auto-pickup  <color:D>[ESC]</color> Cancel",
+            item_name),
+        "123\x1b",
+        PROMPT_DEFAULT);
+
+    if (ch != '1' && ch != '2' && ch != '3')
+        return FALSE;
+
+    path_build(pref_file, sizeof(pref_file), ANGBAND_DIR_USER, pickpref_filename(PT_WITH_PREFNAME, NULL));
+    pref_fff = my_fopen(pref_file, "r");
+    if (!pref_fff)
+    {
+        if (!prepare_default_pickpref(TRUE))
+        {
+            /* Create a minimal user pickpref if default copy failed */
+            pref_fff = my_fopen(pref_file, "w");
+            if (pref_fff)
+            {
+                fprintf(pref_fff, "# CrawlBand Mogaminator Rules\n");
+                my_fclose(pref_fff);
+            }
+        }
+        pref_fff = my_fopen(pref_file, "r");
+    }
+
+    if (pref_fff)
+    {
+        while (!my_fgets(pref_fff, buf, sizeof(buf)))
+        {
+            if (streq(buf, autoregister_header))
+            {
+                has_header = TRUE;
+                break;
+            }
+        }
+        my_fclose(pref_fff);
+    }
+
+    pref_fff = my_fopen(pref_file, "a");
+    if (!pref_fff)
+    {
+        msg_format("Failed to open %s.", pref_file);
+        return FALSE;
+    }
+
+    if (!has_header)
+    {
+        fprintf(pref_fff, "\n%s\n", autoregister_header);
+        p_ptr->autopick_autoregister = TRUE;
+    }
+
+    autopick_entry_from_object(entry, o_ptr);
+    if (entry->insc)
+    {
+        z_string_free(entry->insc);
+        entry->insc = NULL;
+    }
+
+    if (ch == '1')
+    {
+        entry->action = DO_AUTODESTROY;
+        REM_FLG(FLG_EGO);
+        REM_FLG(FLG_ARTIFACT);
+        REM_FLG(FLG_NAMELESS);
+        REM_FLG(FLG_UNIDENTIFIED);
+        REM_FLG(FLG_IDENTIFIED);
+        REM_FLG(FLG_UNAWARE);
+        REM_FLG(FLG_AVERAGE);
+        REM_FLG(FLG_GOOD);
+        REM_FLG(FLG_CURSED);
+        REM_FLG(FLG_BOOSTED);
+    }
+    else if (ch == '2')
+    {
+        entry->action = DO_AUTODESTROY;
+        REM_FLG(FLG_EGO);
+        REM_FLG(FLG_ARTIFACT);
+        REM_FLG(FLG_UNIDENTIFIED);
+        REM_FLG(FLG_IDENTIFIED);
+        REM_FLG(FLG_AVERAGE);
+        REM_FLG(FLG_GOOD);
+        ADD_FLG(FLG_NAMELESS);
+    }
+    else
+    {
+        entry->action = DO_AUTOPICK;
+        REM_FLG(FLG_UNIDENTIFIED);
+        REM_FLG(FLG_IDENTIFIED);
+        REM_FLG(FLG_UNAWARE);
+    }
+
+    line = autopick_line_from_entry(entry, 0);
+    fprintf(pref_fff, "%s\n", string_buffer(line));
+    my_fclose(pref_fff);
+
+    add_autopick_list(entry);
+    autopick_load_pref(0);
+    msg_format("<color:G>Added Mogaminator rule:</color> %s", string_buffer(line));
+    string_free(line);
+    return TRUE;
+}
+
 
 /* Noun for the auto-destroy registration message, matching the category
  * the rule editor uses for the entry. */

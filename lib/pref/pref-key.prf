@@ -49,8 +49,8 @@ C:0:^C
 A:|
 C:0:X
 
-# CrawlBand Unified Evoke Device (' works in all keysets; x is Original alias)
-A:'
+# CrawlBand Unified Evoke Device (h works in Original; x is Original alias)
+A:h
 C:0:x
 
 ##### Roguelike Keyset Mappings #####
