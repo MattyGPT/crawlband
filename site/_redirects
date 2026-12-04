@@ -1,0 +1,6 @@
+# Clean extensionless routes for crawlband.org
+/catalog   /catalog.html   200
+/guide     /guide.html     200
+/changes   /changes.html   200
+/docs      /guide.html     301
+/download  https://github.com/MattyGPT/crawlband/releases 302
