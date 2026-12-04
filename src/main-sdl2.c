@@ -1188,6 +1188,39 @@ static void sdl2_handle_event(const SDL_Event *ev)
         }
         break;
 
+    case SDL_MOUSEWHEEL:
+    {
+        int dy = ev->wheel.y;
+        Uint16 mod = SDL_GetModState();
+
+        if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED)
+            dy = -dy;
+        if (dy == 0) break;
+
+        if (mod & KMOD_CTRL)
+        {
+            sdl2_change_font_size(sdl2.logical_pt + ((dy > 0) ? 1 : -1));
+        }
+        else if (character_icky > 0)
+        {
+            /* Scroll overlays/menus/docs (z-doc, help, stash search, world atlas)
+             * cleanly without ever moving the player on the dungeon map. */
+            if (mod & KMOD_SHIFT)
+            {
+                Term_keypress((dy > 0) ? '-' : ' ');
+            }
+            else
+            {
+                int steps = 3;
+                int ch = (dy > 0) ? '8' : '2';
+                int k;
+                for (k = 0; k < steps; k++)
+                    Term_keypress(ch);
+            }
+        }
+        break;
+    }
+
     case SDL_WINDOWEVENT:
         switch (ev->window.event)
         {

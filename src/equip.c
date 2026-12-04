@@ -1,7 +1,22 @@
 #include "angband.h"
 #include "equip.h"
+#include "equip_sim.h"
 
 #include <assert.h>
+
+/*
+ * CrawlBand (BcadrenCrawl Trade-Off Curses):
+ * When classic_sticky_curses is FALSE (default), lightly cursed gear
+ * (OFC_CURSED only) keeps all of its stat/flag penalties while worn, but
+ * can be unequipped freely. Heavy, permanent, and ancient foul curses
+ * remain sticky until uncursed.
+ */
+static bool _obj_is_sticky_cursed(obj_ptr obj)
+{
+    if (!obj || !object_is_cursed(obj)) return FALSE;
+    if (classic_sticky_curses) return TRUE;
+    return BOOL(obj->curse_flags & (OFC_HEAVY_CURSE | OFC_PERMA_CURSE | OFC_TY_CURSE));
+}
 
 /* Slots on the equipment template now *match* slots in our inventory. */
 static equip_template_ptr _template = NULL;
@@ -604,7 +619,7 @@ static bool _wield_confirm(obj_ptr obj, slot_t slot)
         return FALSE;
     }
 
-    if (old_obj && object_is_cursed(old_obj) && !mummy_can_remove(old_obj))
+    if (old_obj && _obj_is_sticky_cursed(old_obj) && !mummy_can_remove(old_obj))
     {
         object_desc(o_name, old_obj, OD_OMIT_PREFIX | OD_NAME_ONLY | OD_COLOR_CODED);
         msg_format("The %s you are wearing appears to be cursed.", o_name);
@@ -852,7 +867,7 @@ bool _unwield_verify(obj_ptr obj)
         energy_use = 0;
         return FALSE;
     }
-    if (object_is_cursed(obj) && obj->loc.where == INV_EQUIP)
+    if (_obj_is_sticky_cursed(obj) && obj->loc.where == INV_EQUIP)
     {
         if ((p_ptr->prace == RACE_MON_MUMMY) && (mummy_can_remove(obj)))
         {
@@ -2033,14 +2048,14 @@ void _ring_finger_swap_aux(object_type *o_ptr, slot_t f1, slot_t f2)
     p = (_accept[_template->slots[f2].type]);
     if (!p(o_ptr)) return;
     t_ptr = equip_obj(f1);
-    if ((t_ptr) && (t_ptr->tval) && (object_is_cursed(t_ptr)) && (!mummy_can_remove(t_ptr)))
+    if ((t_ptr) && (t_ptr->tval) && (_obj_is_sticky_cursed(t_ptr)) && (!mummy_can_remove(t_ptr)))
     {
         msg_print("A dark curse prevents you from switching ring fingers!");
         t_ptr->ident |= IDENT_SENSE;
         return;
     }
     t_ptr = equip_obj(f2);
-    if ((t_ptr) && (t_ptr->tval) && (object_is_cursed(t_ptr)) && (!mummy_can_remove(t_ptr)))
+    if ((t_ptr) && (t_ptr->tval) && (_obj_is_sticky_cursed(t_ptr)) && (!mummy_can_remove(t_ptr)))
     {
         msg_print("A dark curse prevents you from switching ring fingers!");
         t_ptr->ident |= IDENT_SENSE;
@@ -2090,8 +2105,8 @@ void _ring_finger_sanity_check(void)
 
         /* Auto-confirm when a cursed ring blocks the swap so the existing
          * refusal path runs and reveals the curse without prompting */
-        if (((r1) && object_is_cursed(r1) && !mummy_can_remove(r1)) ||
-            ((r2) && object_is_cursed(r2) && !mummy_can_remove(r2)))
+        if (((r1) && _obj_is_sticky_cursed(r1) && !mummy_can_remove(r1)) ||
+            ((r2) && _obj_is_sticky_cursed(r2) && !mummy_can_remove(r2)))
             _ring_finger_swap_aux(o_ptr, tyhja, hukattu);
         else if (get_check("Switch ring fingers so combat bonuses can apply to a weapon?"))
             _ring_finger_swap_aux(o_ptr, tyhja, hukattu);
@@ -2153,4 +2168,154 @@ void ring_finger_swap_ui(slot_t f1, slot_t f2)
         _ring_finger_swap_aux(o_ptr, f1, f2);
         return;
     }
+}
+
+/************************************************************************
+ * CrawlBand Simulated Equipment Comparison Engine (Milestone 2A)
+ ***********************************************************************/
+static void _equip_sim_capture(equip_sim_snapshot_t *snap)
+{
+    int i;
+    int total_dps = 0;
+    int primary_hand = -1;
+
+    WIPE(snap, equip_sim_snapshot_t);
+
+    for (i = 0; i < MAX_HANDS; i++)
+    {
+        if (p_ptr->weapon_info[i].wield_how != WIELD_NONE)
+        {
+            int dps = combat_calc_melee_dps(i);
+            total_dps += dps;
+            if (primary_hand < 0)
+                primary_hand = i;
+        }
+    }
+
+    snap->melee_dps = total_dps;
+    if (primary_hand >= 0)
+    {
+        object_type *w_ptr = equip_obj(p_ptr->weapon_info[primary_hand].slot);
+        snap->melee_blows = NUM_BLOWS(primary_hand);
+        snap->melee_to_h = p_ptr->weapon_info[primary_hand].dis_to_h
+            + ((w_ptr && object_is_known(w_ptr)) ? w_ptr->to_h : 0);
+    }
+
+    snap->shooter_dps = combat_calc_shooter_dps();
+    {
+        slot_t bow_slot = equip_find_obj(TV_BOW, SV_ANY);
+        object_type *bow = bow_slot ? equip_obj(bow_slot) : NULL;
+        if (bow && bow->sval != SV_HARP)
+        {
+            snap->shooter_shots = NUM_SHOTS;
+            snap->shooter_to_h = p_ptr->shooter_info.dis_to_h
+                + (object_is_known(bow) ? bow->to_h : 0);
+        }
+    }
+
+    snap->ac = p_ptr->dis_ac + p_ptr->dis_to_a;
+    snap->speed = p_ptr->pspeed - 110;
+    for (i = 0; i < 6; i++)
+        snap->stats[i] = p_ptr->stat_use[i];
+    snap->mhp = p_ptr->mhp;
+    snap->msp = p_ptr->msp;
+    for (i = 0; i < RES_MAX; i++)
+        snap->res_pct[i] = res_pct(i);
+
+    snap->free_act = BOOL(p_ptr->free_act);
+    snap->see_inv = BOOL(p_ptr->see_inv);
+    snap->telepathy = BOOL(p_ptr->telepathy);
+    snap->hold_life = BOOL(p_ptr->hold_life);
+    snap->reflect = BOOL(p_ptr->reflect);
+    snap->levitation = BOOL(p_ptr->levitation);
+    snap->regenerate = (p_ptr->regen > 100) ? TRUE : FALSE;
+    snap->cumber_armor = p_ptr->cumber_armor;
+    snap->cumber_glove = p_ptr->cumber_glove;
+
+    for (i = 0; i < MAX_HANDS; i++)
+    {
+        if (p_ptr->weapon_info[i].heavy_wield) snap->heavy_wield = TRUE;
+        if (p_ptr->weapon_info[i].icky_wield) snap->icky_wield = TRUE;
+    }
+}
+
+int equip_sim_find_slots(object_type *o_ptr, int *slots, int max_slots)
+{
+    int count = 0;
+    slot_t slot;
+
+    if (!o_ptr || !slots || max_slots <= 0) return 0;
+    if (!character_generated || !_inv || !_template) return 0;
+
+    for (slot = equip_first_slot(o_ptr);
+         slot && count < max_slots;
+         slot = equip_next_slot(o_ptr, slot))
+    {
+        slots[count++] = slot;
+    }
+    return count;
+}
+
+bool equip_sim_diff(object_type *o_ptr, int slot, equip_sim_diff_t *out)
+{
+    inv_ptr saved_inv;
+    inv_ptr sim_inv;
+    player_type saved_player;
+    object_type copy;
+
+    if (!o_ptr || !out || !character_generated || !_inv || !_template)
+        return FALSE;
+    if (!equip_is_valid_slot(slot) || !equip_verify_slot(slot, o_ptr))
+        return FALSE;
+
+    WIPE(out, equip_sim_diff_t);
+    out->slot = slot;
+    my_strcpy(out->slot_desc, equip_describe_slot(slot), sizeof(out->slot_desc));
+    out->replaced = equip_obj(slot);
+
+    /* Snapshot live player state and capture baseline metrics */
+    saved_player = *p_ptr;
+    saved_inv = _inv;
+
+    /* Ensure baseline snapshot reflects up-to-date bonuses silently */
+    calc_bonuses_for_sim();
+    _equip_sim_capture(&out->before);
+
+    /* Deep-copy equipment inventory and swap in a single-item copy of o_ptr */
+    sim_inv = inv_copy(saved_inv);
+    if (!sim_inv)
+    {
+        *p_ptr = saved_player;
+        return FALSE;
+    }
+
+    copy = *o_ptr;
+    copy.number = 1;
+    copy.loc.where = INV_EQUIP;
+    copy.loc.slot = slot;
+    inv_remove(sim_inv, slot);
+    inv_add_at(sim_inv, &copy, slot);
+
+    /* Run silent bonus/HP/SP recalculation against simulated equipment */
+    _inv = sim_inv;
+    calc_bonuses_for_sim();
+    _equip_sim_capture(&out->after);
+
+    /* Restore exact live state and free simulated inventory */
+    _inv = saved_inv;
+    *p_ptr = saved_player;
+    inv_free(sim_inv);
+
+    out->has_melee = (object_is_melee_weapon(o_ptr)
+        || (out->replaced && object_is_melee_weapon(out->replaced))
+        || out->before.melee_dps != out->after.melee_dps
+        || out->before.melee_blows != out->after.melee_blows
+        || out->before.melee_to_h != out->after.melee_to_h) ? TRUE : FALSE;
+
+    out->has_shooter = (o_ptr->tval == TV_BOW
+        || (out->replaced && out->replaced->tval == TV_BOW)
+        || out->before.shooter_dps != out->after.shooter_dps
+        || out->before.shooter_shots != out->after.shooter_shots) ? TRUE : FALSE;
+
+    return TRUE;
 }

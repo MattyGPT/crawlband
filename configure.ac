@@ -2,7 +2,7 @@ dnl Process this file with autoconf to produce a configure script.
 dnl CrawlBand: descended from FroxComposband (Gliktch) and FrogComposband
 dnl (sulkasormi). CMakeLists.txt is the primary/flagship build (SDL2 desktop
 dnl client); this autotools build remains supported for curses/X11/MinGW.
-AC_INIT(CrawlBand, 7.3.pipari.2)
+AC_INIT(CrawlBand, 7.3.pipari.3)
 AC_CONFIG_SRCDIR(src)
 
 AC_CANONICAL_HOST

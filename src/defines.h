@@ -27,7 +27,7 @@
 #define VER_MAJOR 7
 #define VER_MINOR 3
 #define VER_PATCH "pipari"
-#define VER_EXTRA 2
+#define VER_EXTRA 3
 #define VERSION_IS_DEVELOPMENT (TRUE)
 #define FROX_BUILD_STAMP " 2026-08-30.18"
 
@@ -2841,6 +2841,39 @@ enum summon_specific_e {
 #define MFLAG2_SPAWN            0x00400000   /* Monster was randomly spawned mid-level */
 #define MFLAG2_NATIVE           0x00800000   /* Monster is a quest native */
 #define MFLAG2_KNOWN            0x01000000   /* Player is or has been aware of monster's identity */
+#define MFLAG2_SUMMONED         0x02000000   /* Monster was summoned by a monster (anti-cascade / leashing) */
+#define MFLAG2_KNOWN_INVIS      0x04000000   /* Unseen invisible monster recently bumped/meleed */
+
+/*
+ * Sustained utility buff bitmask flags (stored in p_ptr->sustained_buffs).
+ * Each active bit reserves flat SP in calc_mana() and grants its bonus in calc_bonuses().
+ */
+#define SUSTAIN_RES_ACID        0x00000001
+#define SUSTAIN_RES_ELEC        0x00000002
+#define SUSTAIN_RES_FIRE        0x00000004
+#define SUSTAIN_RES_COLD        0x00000008
+#define SUSTAIN_RES_POIS        0x00000010
+#define SUSTAIN_HERO            0x00000020
+#define SUSTAIN_BLESSED         0x00000040
+#define SUSTAIN_SHIELD          0x00000080
+#define SUSTAIN_PROT_EVIL       0x00000100
+#define SUSTAIN_ESP             0x00000200
+#define SUSTAIN_SEE_INVIS       0x00000400
+#define SUSTAIN_LEVITATE        0x00000800
+#define SUSTAIN_REGEN           0x00001000
+#define SUSTAIN_ALL_MASK        0x00001FFF
+
+/* Flat SP reservation cost per sustained utility buff */
+#define SUSTAIN_SP_RES_ELEM     8
+#define SUSTAIN_SP_RES_POIS     10
+#define SUSTAIN_SP_HERO         10
+#define SUSTAIN_SP_BLESSED      8
+#define SUSTAIN_SP_SHIELD       12
+#define SUSTAIN_SP_PROT_EVIL    10
+#define SUSTAIN_SP_ESP          15
+#define SUSTAIN_SP_SEE_INVIS    8
+#define SUSTAIN_SP_LEVITATE     8
+#define SUSTAIN_SP_REGEN        10
 
 /*
  * Object Flags (OF_*)
@@ -5235,22 +5268,22 @@ enum mon_save_fields_e {
 #define IS_FAST() (p_ptr->fast || music_singing(MUSIC_SPEED) || music_singing(MUSIC_SHERO) || wild_has_power(WILD_SPEED))
 #define IS_LIGHT_SPEED() (p_ptr->lightspeed || wild_has_power(WILD_LIGHT_SPEED))
 #define IS_INVULN() ((p_ptr->invuln || music_singing(MUSIC_INVULN) || wild_has_power(WILD_INVULN) || (p_ptr->special_defense & DEFENSE_SANCTUARY)) && (!p_ptr->ignore_invuln))
-#define IS_HERO() (p_ptr->hero || music_singing(MUSIC_HERO) || music_singing(MUSIC_SHERO) || p_ptr->constant_hero || player_is_monster_king())
-#define IS_BLESSED() (p_ptr->blessed || music_singing(MUSIC_BLESS) || hex_spelling(HEX_BLESS) || wild_has_power(WILD_BLESS))
+#define IS_HERO() (p_ptr->hero || (p_ptr->sustained_buffs & SUSTAIN_HERO) || music_singing(MUSIC_HERO) || music_singing(MUSIC_SHERO) || p_ptr->constant_hero || player_is_monster_king())
+#define IS_BLESSED() (p_ptr->blessed || (p_ptr->sustained_buffs & SUSTAIN_BLESSED) || music_singing(MUSIC_BLESS) || hex_spelling(HEX_BLESS) || wild_has_power(WILD_BLESS))
 #define IS_SHERO() (p_ptr->shero || p_ptr->pclass == CLASS_BERSERKER || wild_has_power(WILD_BERSERK))
-#define IS_OPPOSE_ACID() (p_ptr->oppose_acid || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
-#define IS_OPPOSE_ELEC() (p_ptr->oppose_elec || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
-#define IS_OPPOSE_FIRE() (p_ptr->oppose_fire || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
-#define IS_OPPOSE_COLD() (p_ptr->oppose_cold || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
-#define IS_OPPOSE_POIS() (p_ptr->oppose_pois || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
+#define IS_OPPOSE_ACID() (p_ptr->oppose_acid || (p_ptr->sustained_buffs & SUSTAIN_RES_ACID) || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
+#define IS_OPPOSE_ELEC() (p_ptr->oppose_elec || (p_ptr->sustained_buffs & SUSTAIN_RES_ELEC) || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
+#define IS_OPPOSE_FIRE() (p_ptr->oppose_fire || (p_ptr->sustained_buffs & SUSTAIN_RES_FIRE) || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
+#define IS_OPPOSE_COLD() (p_ptr->oppose_cold || (p_ptr->sustained_buffs & SUSTAIN_RES_COLD) || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
+#define IS_OPPOSE_POIS() (p_ptr->oppose_pois || (p_ptr->sustained_buffs & SUSTAIN_RES_POIS) || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
 #define IS_SPINNING() (p_ptr->spin > 0)
-#define IS_RESIST() ((p_ptr->oppose_acid && p_ptr->oppose_elec && p_ptr->oppose_fire && p_ptr->oppose_cold && p_ptr->oppose_pois) || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
-#define IS_TIM_ESP() (p_ptr->tim_esp || music_singing(MUSIC_MIND) || (p_ptr->concent >= CONCENT_TELE_THRESHOLD) || wild_has_power(WILD_ESP))
+#define IS_RESIST() ((IS_OPPOSE_ACID() && IS_OPPOSE_ELEC() && IS_OPPOSE_FIRE() && IS_OPPOSE_COLD() && IS_OPPOSE_POIS()) || music_singing(MUSIC_RESIST) || (p_ptr->special_defense & KATA_MUSOU) || wild_has_power(WILD_RESIST))
+#define IS_TIM_ESP() (p_ptr->tim_esp || (p_ptr->sustained_buffs & SUSTAIN_ESP) || music_singing(MUSIC_MIND) || (p_ptr->concent >= CONCENT_TELE_THRESHOLD) || wild_has_power(WILD_ESP))
 #define IS_TIM_STEALTH() (p_ptr->tim_stealth || music_singing(MUSIC_STEALTH))
 #define IS_TIM_INFRA() (p_ptr->tim_infra || wild_has_power(WILD_INFRAVISION))
-#define IS_PROT_EVIL() (p_ptr->protevil || wild_has_power(WILD_PROT_EVIL))
+#define IS_PROT_EVIL() (p_ptr->protevil || (p_ptr->sustained_buffs & SUSTAIN_PROT_EVIL) || wild_has_power(WILD_PROT_EVIL))
 #define IS_RESIST_MAGIC() (p_ptr->resist_magic || wild_has_power(WILD_MAGIC_RESIST))
-#define IS_STONE_SKIN() (p_ptr->shield || wild_has_power(WILD_STONE_SKIN))
+#define IS_STONE_SKIN() (p_ptr->shield || (p_ptr->sustained_buffs & SUSTAIN_SHIELD) || wild_has_power(WILD_STONE_SKIN))
 #define IS_PASSWALL() (p_ptr->kabenuke || wild_has_power(WILD_PASSWALL))
 #define IS_REVENGE() ((!melee_challenge) && (p_ptr->tim_eyeeye || hex_spelling(HEX_EYE_FOR_EYE) || wild_has_power(WILD_REVENGE) || weaponmaster_get_toggle() == TOGGLE_SHIELD_REVENGE || psion_backlash()))
 #define IS_WRAITH() (p_ptr->wraith_form || wild_has_power(WILD_WRAITH))

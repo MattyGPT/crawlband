@@ -12,9 +12,33 @@
 
 #include "angband.h"
 #include "equip.h"
+#include "equip_sim.h"
 #include "z-doc.h"
 
 #include <assert.h>
+
+bool equip_simulating_bonuses = FALSE;
+
+int sustained_buffs_sp_cost(u32b mask)
+{
+    int cost = 0;
+
+    if (mask & SUSTAIN_RES_ACID)  cost += SUSTAIN_SP_RES_ELEM;
+    if (mask & SUSTAIN_RES_ELEC)  cost += SUSTAIN_SP_RES_ELEM;
+    if (mask & SUSTAIN_RES_FIRE)  cost += SUSTAIN_SP_RES_ELEM;
+    if (mask & SUSTAIN_RES_COLD)  cost += SUSTAIN_SP_RES_ELEM;
+    if (mask & SUSTAIN_RES_POIS)  cost += SUSTAIN_SP_RES_POIS;
+    if (mask & SUSTAIN_HERO)      cost += SUSTAIN_SP_HERO;
+    if (mask & SUSTAIN_BLESSED)   cost += SUSTAIN_SP_BLESSED;
+    if (mask & SUSTAIN_SHIELD)    cost += SUSTAIN_SP_SHIELD;
+    if (mask & SUSTAIN_PROT_EVIL) cost += SUSTAIN_SP_PROT_EVIL;
+    if (mask & SUSTAIN_ESP)       cost += SUSTAIN_SP_ESP;
+    if (mask & SUSTAIN_SEE_INVIS) cost += SUSTAIN_SP_SEE_INVIS;
+    if (mask & SUSTAIN_LEVITATE)  cost += SUSTAIN_SP_LEVITATE;
+    if (mask & SUSTAIN_REGEN)     cost += SUSTAIN_SP_REGEN;
+
+    return cost;
+}
 
 /*** Screen Locations ***/
 
@@ -889,13 +913,13 @@ static void prt_status(void)
     if (p_ptr->poisoned) ADD_FLG(BAR_POISONED);*/
 
     /* Times see-invisible */
-    if (p_ptr->tim_invis) ADD_FLG(BAR_SENSEUNSEEN);
+    if (p_ptr->tim_invis || (p_ptr->sustained_buffs & SUSTAIN_SEE_INVIS)) ADD_FLG(BAR_SENSEUNSEEN);
 
     /* Timed esp */
     if (IS_TIM_ESP()) ADD_FLG(BAR_TELEPATHY);
 
     /* Timed regenerate */
-    if (p_ptr->tim_regen) ADD_FLG(BAR_REGENERATION);
+    if (p_ptr->tim_regen || (p_ptr->sustained_buffs & SUSTAIN_REGEN)) ADD_FLG(BAR_REGENERATION);
 
     /* Timed infra-vision */
     if (IS_TIM_INFRA()) ADD_FLG(BAR_INFRAVISION);
@@ -980,7 +1004,7 @@ static void prt_status(void)
     if (p_ptr->ult_res) ADD_FLG(BAR_ULTIMATE);
 
     /* tim levitation */
-    if (p_ptr->tim_levitation) ADD_FLG(BAR_LEVITATE);
+    if (p_ptr->tim_levitation || (p_ptr->sustained_buffs & SUSTAIN_LEVITATE)) ADD_FLG(BAR_LEVITATE);
 
     if (p_ptr->tim_res_disenchantment) ADD_FLG(BAR_RES_DISENCHANTMENT);
 
@@ -3426,8 +3450,8 @@ static void calc_spells(void)
     /* Hack -- wait for creation */
     if (!character_generated) return;
 
-    /* Hack -- handle "xtra" mode */
-    if (character_xtra) return;
+    /* Hack -- handle "xtra" mode or equipment comparison simulation */
+    if (character_xtra || equip_simulating_bonuses) return;
 
     if ( p_ptr->pclass == CLASS_SORCERER
       || p_ptr->pclass == CLASS_RED_MAGE
@@ -3845,7 +3869,7 @@ static void _calc_encumbrance(void)
 
 static void _report_encumbrance(void)
 {
-    if (character_xtra) return;
+    if (character_xtra || equip_simulating_bonuses) return;
 
     if (p_ptr->old_cumber_glove != p_ptr->cumber_glove)
     {
@@ -3890,18 +3914,30 @@ static void calc_mana(void)
 
     if (!caster_ptr)
     {
+        if (equip_simulating_bonuses)
+        {
+            p_ptr->msp = 0;
+            return;
+        }
         if (p_ptr->msp) /* Possessor shifted from Caster body to non-caster body ... */
         {
             p_ptr->msp = 0;
             p_ptr->csp = 0;
             p_ptr->redraw |= (PR_MANA);
         }
+        if (p_ptr->sustained_buffs)
+        {
+            p_ptr->sustained_buffs = 0;
+            p_ptr->update |= PU_BONUS;
+        }
         return;
     }
 
     if (elemental_is_(ELEMENTAL_WATER))
     {
-        p_ptr->msp = 1000;
+        int w_msp = 1000;
+        int w_res = sustained_buffs_sp_cost(p_ptr->sustained_buffs);
+        p_ptr->msp = MAX(0, w_msp - w_res);
         return;
     }
 
@@ -3909,8 +3945,16 @@ static void calc_mana(void)
       || p_ptr->lev < caster_ptr->min_level)
     {
         p_ptr->msp = 0;
-        p_ptr->csp = 0;
-        p_ptr->redraw |= (PR_MANA);
+        if (!equip_simulating_bonuses)
+        {
+            p_ptr->csp = 0;
+            p_ptr->redraw |= (PR_MANA);
+            if (p_ptr->sustained_buffs)
+            {
+                p_ptr->sustained_buffs = 0;
+                p_ptr->update |= PU_BONUS;
+            }
+        }
 
         if (p_ptr->pclass == CLASS_BLOOD_MAGE)
         {
@@ -3966,6 +4010,50 @@ static void calc_mana(void)
 
     if (msp < 0) msp = 0;
     msp = spell_cap(msp);
+
+    /* CrawlBand: deduct flat SP reservation for active sustained utility buffs */
+    if (p_ptr->sustained_buffs)
+    {
+        int reserve = sustained_buffs_sp_cost(p_ptr->sustained_buffs);
+
+        if (!equip_simulating_bonuses && reserve > msp)
+        {
+            static const u32b drop_order[] = {
+                SUSTAIN_REGEN, SUSTAIN_LEVITATE, SUSTAIN_SEE_INVIS, SUSTAIN_ESP,
+                SUSTAIN_PROT_EVIL, SUSTAIN_SHIELD, SUSTAIN_BLESSED, SUSTAIN_HERO,
+                SUSTAIN_RES_POIS, SUSTAIN_RES_COLD, SUSTAIN_RES_FIRE,
+                SUSTAIN_RES_ELEC, SUSTAIN_RES_ACID
+            };
+            int k;
+            bool dropped = FALSE;
+
+            for (k = 0; k < (int)(sizeof(drop_order) / sizeof(drop_order[0])) && reserve > msp; k++)
+            {
+                if (p_ptr->sustained_buffs & drop_order[k])
+                {
+                    p_ptr->sustained_buffs &= ~drop_order[k];
+                    reserve = sustained_buffs_sp_cost(p_ptr->sustained_buffs);
+                    dropped = TRUE;
+                }
+            }
+            if (dropped)
+            {
+                if (!character_xtra)
+                    msg_print("Insufficient mana; some sustained utility buffs fade.");
+                p_ptr->update |= PU_BONUS;
+                p_ptr->redraw |= PR_STATUS;
+            }
+        }
+
+        msp -= reserve;
+        if (msp < 0) msp = 0;
+    }
+
+    if (equip_simulating_bonuses)
+    {
+        p_ptr->msp = msp;
+        return;
+    }
 
     if (p_ptr->msp != msp)
     {
@@ -4202,6 +4290,12 @@ static void calc_hitpoints(void)
 
     mhp = mmhp;
     mhp -= mhp*(1000 - p_ptr->clp)/2000;
+    if (equip_simulating_bonuses)
+    {
+        p_ptr->mmhp = mmhp;
+        p_ptr->mhp = mhp;
+        return;
+    }
     if (p_ptr->mmhp != mmhp)
     {
         p_ptr->mmhp = mmhp;
@@ -5029,13 +5123,13 @@ void calc_bonuses(void)
             res_add_immune(RES_COLD);
     }
 
-    if (p_ptr->tim_invis)
+    if (p_ptr->tim_invis || (p_ptr->sustained_buffs & SUSTAIN_SEE_INVIS))
         p_ptr->see_inv++;
 
     if (IS_TIM_INFRA())
         p_ptr->see_infra+=3;
 
-    if (p_ptr->tim_regen)
+    if (p_ptr->tim_regen || (p_ptr->sustained_buffs & SUSTAIN_REGEN))
         p_ptr->regen += 100;
 
     /* Repurpose Slow/Fast Digestion when generic hunger is off: Metabolic Efficiency */
@@ -5047,7 +5141,7 @@ void calc_bonuses(void)
             p_ptr->regen = MAX(25, p_ptr->regen - 25);
     }
 
-    if (p_ptr->tim_levitation)
+    if (p_ptr->tim_levitation || (p_ptr->sustained_buffs & SUSTAIN_LEVITATE))
         p_ptr->levitation = TRUE;
 
     if (p_ptr->tim_reflect)
@@ -5951,8 +6045,8 @@ void calc_bonuses(void)
         }
     }
 
-    /* Hack -- handle "xtra" mode */
-    if (character_xtra) return;
+    /* Hack -- handle "xtra" mode or equipment comparison simulation */
+    if (character_xtra || equip_simulating_bonuses) return;
 
     /* Take note when "heavy bow" changes */
     if (p_ptr->old_heavy_shoot != p_ptr->shooter_info.heavy_shoot)
@@ -6127,6 +6221,21 @@ void notice_stuff(void)
     }
 }
 
+
+/*
+ * Run a silent bonus/HP/SP recalculation for equipment comparison simulation.
+ * Caller is responsible for snapshotting and restoring *p_ptr.
+ */
+void calc_bonuses_for_sim(void)
+{
+    bool prev = equip_simulating_bonuses;
+
+    equip_simulating_bonuses = TRUE;
+    calc_bonuses();
+    calc_hitpoints();
+    calc_mana();
+    equip_simulating_bonuses = prev;
+}
 
 /*
  * Handle "p_ptr->update"

@@ -38,6 +38,7 @@ extern void     shop_ui(shop_ptr shop);
 extern void     shop_reset(shop_ptr shop); /* for dungeon shops */
 extern bool     shop_common_cmd_handler(int cmd); /* shared with home_ui */
 extern void     shop_display_inv(doc_ptr doc, inv_ptr inv, slot_t top, int page_size);
+extern void     shop_for_each(shop_ptr shop, obj_f f);
 extern void     shop_save(shop_ptr shop, savefile_ptr file);
 
 

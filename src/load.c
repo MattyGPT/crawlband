@@ -755,6 +755,16 @@ static void rd_extra(savefile_ptr file)
     p_ptr->tim_inven_prot = savefile_read_s16b(file);
     if (!savefile_is_older_than(file, 7,0,6,6)) p_ptr->tim_inven_prot2 = savefile_read_s16b(file);
     else p_ptr->tim_inven_prot2 = 0;
+    if (!savefile_is_older_than(file, 7,3,0,3))
+    {
+        p_ptr->sustained_buffs = savefile_read_u32b(file) & SUSTAIN_ALL_MASK;
+        p_ptr->tim_dispel_cd = savefile_read_s16b(file);
+    }
+    else
+    {
+        p_ptr->sustained_buffs = 0;
+        p_ptr->tim_dispel_cd = 0;
+    }
     p_ptr->tim_device_power = savefile_read_s16b(file);
     p_ptr->tim_sh_time = savefile_read_s16b(file);
     p_ptr->free_turns = savefile_read_s16b(file);

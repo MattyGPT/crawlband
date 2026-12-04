@@ -1216,6 +1216,8 @@ struct player_type
     s16b tim_transcendence;
     s16b tim_inven_prot;
     s16b tim_inven_prot2;
+    u32b sustained_buffs;   /* CrawlBand: sustained utility buff bitmask (SUSTAIN_*) */
+    s16b tim_dispel_cd;     /* CrawlBand: post-dispel grace cooldown (turns) */
     s16b tim_device_power;
     s16b tim_sh_time;
     s16b free_turns;
@@ -1867,6 +1869,7 @@ typedef struct
 #define TRAVEL_MODE_NORMAL   0
 #define TRAVEL_MODE_AMMO     1
 #define TRAVEL_MODE_AUTOPICK 2
+#define TRAVEL_MODE_EXPLORE  3
 typedef struct {
     int run;
     int cost[MAX_HGT][MAX_WID];

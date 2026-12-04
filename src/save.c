@@ -818,6 +818,8 @@ static void wr_extra(savefile_ptr file)
     savefile_write_s16b(file, 0);
     savefile_write_s16b(file, p_ptr->tim_inven_prot);
     savefile_write_s16b(file, p_ptr->tim_inven_prot2);
+    savefile_write_u32b(file, p_ptr->sustained_buffs);
+    savefile_write_s16b(file, p_ptr->tim_dispel_cd);
     savefile_write_s16b(file, p_ptr->tim_device_power);
     savefile_write_s16b(file, p_ptr->tim_sh_time);
     savefile_write_s16b(file, p_ptr->free_turns);

@@ -2378,3 +2378,108 @@ void display_shooter_info(doc_ptr doc)
         inv_free(floor);
     }
 }
+
+/**********************************************************************
+ * CrawlBand Equipment Comparison Simulation Helpers (Read-Only, Zero RNG)
+ **********************************************************************/
+int combat_calc_melee_dps(int hand)
+{
+    weapon_info_t *info;
+    object_type *o_ptr;
+    int blows;
+    int dd, ds;
+    int to_d;
+    int avg_dice_x2;
+    int per_blow_x2;
+
+    if (hand < 0 || hand >= MAX_HANDS) return 0;
+    info = &p_ptr->weapon_info[hand];
+    if (info->wield_how == WIELD_NONE) return 0;
+
+    o_ptr = equip_obj(info->slot);
+    if (!o_ptr) return 0;
+
+    blows = NUM_BLOWS(hand);
+    if (blows <= 0) return 0;
+
+    dd = o_ptr->dd + info->to_dd;
+    ds = o_ptr->ds + info->to_ds;
+    if (dd < 1) dd = 1;
+    if (ds < 1) ds = 1;
+
+    to_d = info->dis_to_d;
+    if (object_is_known(o_ptr))
+        to_d += o_ptr->to_d;
+
+    /* Expected damage per blow (x2 to avoid integer rounding loss on dice) */
+    avg_dice_x2 = dd * (ds + 1);
+    per_blow_x2 = avg_dice_x2 + to_d * 2;
+    if (per_blow_x2 < 2) per_blow_x2 = 2;
+
+    return (int)(((s32b)per_blow_x2 * (s32b)blows) / 200L);
+}
+
+int combat_calc_shooter_dps(void)
+{
+    slot_t slot = equip_find_obj(TV_BOW, SV_ANY);
+    object_type *bow_ptr;
+    object_type *ammo = NULL;
+    slot_t ammo_slot;
+    int shots;
+    int mult;
+    int dd = 1, ds = 4, ammo_to_d = 0;
+    int bow_to_d = 0;
+    int base_x2;
+    int per_shot_x2;
+
+    if (!slot) return 0;
+    bow_ptr = equip_obj(slot);
+    if (!bow_ptr || bow_ptr->sval == SV_HARP) return 0;
+
+    shots = NUM_SHOTS;
+    if (shots <= 0) return 0;
+
+    mult = bow_mult(bow_ptr);
+    if (mult < 100) mult = 100;
+
+    /* Prefer first compatible ammo in quiver, then pack, else baseline dice */
+    ammo_slot = quiver_find_first(obj_can_shoot);
+    if (ammo_slot)
+        ammo = quiver_obj(ammo_slot);
+    else
+    {
+        ammo_slot = pack_find_first(obj_can_shoot);
+        if (ammo_slot)
+            ammo = pack_obj(ammo_slot);
+    }
+
+    if (ammo)
+    {
+        dd = MAX(1, (int)ammo->dd);
+        ds = MAX(1, (int)ammo->ds);
+        if (object_is_known(ammo))
+            ammo_to_d = ammo->to_d;
+    }
+    else
+    {
+        switch (p_ptr->shooter_info.tval_ammo)
+        {
+        case TV_SHOT:  dd = 1; ds = 4; break;
+        case TV_ARROW: dd = 1; ds = 4; break;
+        case TV_BOLT:  dd = 1; ds = 5; break;
+        default:       dd = 1; ds = 4; break;
+        }
+    }
+
+    if (object_is_known(bow_ptr))
+        bow_to_d = bow_ptr->to_d;
+
+    base_x2 = dd * (ds + 1) + ammo_to_d * 2;
+    if (base_x2 < 2) base_x2 = 2;
+
+    per_shot_x2 = (int)(((s32b)base_x2 * (s32b)mult) / 100L)
+                + (p_ptr->shooter_info.dis_to_d + bow_to_d) * 2;
+    if (per_shot_x2 < 2) per_shot_x2 = 2;
+
+    return (int)(((s32b)per_shot_x2 * (s32b)shots) / 200L);
+}

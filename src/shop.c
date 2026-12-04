@@ -1350,6 +1350,12 @@ void shop_reset(shop_ptr shop)
     shop->last_prune = 0;
 }
 
+void shop_for_each(shop_ptr shop, obj_f f)
+{
+    if (shop && shop->inv && f)
+        inv_for_each(shop->inv, f);
+}
+
 void shop_save(shop_ptr shop, savefile_ptr file)
 {
     savefile_write_s16b(file, shop->type->id);
