@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(CrawlBand
-    VERSION 7.3.3
+    VERSION 7.3.4
     LANGUAGES C
 )
 
 set(CRAWLBAND_PACKAGE "crawlband")
-set(CRAWLBAND_VERSION_STR "7.3.pipari.3")
+set(CRAWLBAND_VERSION_STR "7.3.pipari.4")
 
 # Default to Release (-O2) for single-config generators if not specified
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
@@ -21,8 +21,14 @@ include(GNUInstallDirs)
 # ----------------------------------------------------------------------------
 # Build Options
 # ----------------------------------------------------------------------------
+if(WIN32)
+    set(_crawlband_default_gcu OFF)
+else()
+    set(_crawlband_default_gcu ON)
+endif()
+
 option(ENABLE_SDL2         "Build the flagship SDL2 desktop frontend" ON)
-option(ENABLE_GCU          "Build the ncurses (GCU) terminal frontend" ON)
+option(ENABLE_GCU          "Build the ncurses (GCU) terminal frontend" ${_crawlband_default_gcu})
 option(ENABLE_X11          "Build the legacy X11 frontend (opt-in)" OFF)
 option(ENABLE_XTRA_COLOURS "Enable 32-color palette support" ON)
 option(ENABLE_NO_INSTALL   "Run in-place from repository root using ./lib/" ON)
@@ -280,6 +286,7 @@ set(CRAWLBAND_CORE_SOURCES
     src/cmd6.c
     src/combat.c
     src/corny.c
+    src/crawlband_sets.c
     src/crawlband_ux.c
     src/death_log.c
     src/demigod.c

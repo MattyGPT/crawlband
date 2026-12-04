@@ -1,0 +1,262 @@
+name: CrawlBand CI & Cross-Platform Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release version tag for manual packaging runs
+        required: false
+        default: v7.3.4
+
+concurrency:
+  group: crawlband-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+
+jobs:
+  validate-data:
+    name: Data, ASCII & CC0 Tileset Validator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run scripts/validate_data.py (Checks 1-7)
+        run: python3 scripts/validate_data.py
+
+  build-linux-gcc:
+    name: Linux GCC Release (SDL2 + GCU)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake ninja-build pkg-config \
+            libsdl2-dev libsdl2-ttf-dev libpng-dev libncursesw5-dev
+      - name: Configure & build Release
+        run: |
+          cmake -S . -B build-gcc -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_SDL2=ON \
+            -DENABLE_GCU=ON \
+            -DENABLE_NO_INSTALL=ON
+          cmake --build build-gcc --parallel
+          test -x build-gcc/crawlband
+
+  build-linux-clang-asan:
+    name: Linux Clang Debug + ASan/UBSan + SDL2 Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang and SDL2 dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang cmake ninja-build pkg-config \
+            libsdl2-dev libsdl2-ttf-dev libpng-dev libncursesw5-dev
+      - name: Configure & build Clang ASan/UBSan
+        run: |
+          cmake -S . -B build-asan -G Ninja \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DENABLE_SDL2=ON \
+            -DENABLE_GCU=ON \
+            -DENABLE_NO_INSTALL=ON \
+            -DENABLE_SANITIZERS=ON
+          cmake --build build-asan --parallel
+      - name: Headless SDL2 ASan/UBSan smoke test
+        run: |
+          rm -rf /tmp/cb-smoke
+          mkdir -p /tmp/cb-smoke
+          cp -a lib /tmp/cb-smoke/lib
+          cp build-asan/crawlband /tmp/cb-smoke/crawlband
+          cd /tmp/cb-smoke
+          set +e
+          SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software \
+            ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 \
+            UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
+            ./crawlband -msdl2 -t=/tmp/cb-smoke/smoke.log > /tmp/cb-smoke/out.log 2>&1
+          status=$?
+          set -e
+          cat /tmp/cb-smoke/out.log
+          test -f /tmp/cb-smoke/smoke.log
+          cat /tmp/cb-smoke/smoke.log
+          grep -q "Frontend: sdl2" /tmp/cb-smoke/smoke.log
+          grep -q "Frontend final render: completed" /tmp/cb-smoke/smoke.log
+          if grep -Eq "AddressSanitizer|UndefinedBehaviorSanitizer|runtime error:" /tmp/cb-smoke/out.log; then
+            echo "Sanitizer failure detected!"
+            exit 1
+          fi
+          rm -rf /tmp/cb-smoke
+
+  package-linux:
+    name: Package Linux x86_64 Portable Tarball
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: [validate-data, build-linux-gcc, build-linux-clang-asan]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake ninja-build pkg-config \
+            libsdl2-dev libsdl2-ttf-dev libpng-dev libncursesw5-dev
+      - name: Build portable Linux binary
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_SDL2=ON \
+            -DENABLE_GCU=ON \
+            -DENABLE_NO_INSTALL=ON
+          cmake --build build --parallel
+      - name: Stage & archive Linux portable tarball
+        run: |
+          pkg="crawlband-${RELEASE_TAG}-linux-x86_64"
+          stage="dist/${pkg}"
+          rm -rf dist
+          mkdir -p "${stage}"
+          cp build/crawlband "${stage}/crawlband"
+          cp -a lib "${stage}/lib"
+          cp README.md COPYING "${stage}/"
+          cat > "${stage}/play-crawlband.sh" << 'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$0")"
+          exec ./crawlband -msdl2 "$@"
+          EOF
+          chmod +x "${stage}/play-crawlband.sh" "${stage}/crawlband"
+          tar -C dist -czf "dist/${pkg}.tar.gz" "${pkg}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crawlband-linux-x86_64-${{ env.RELEASE_TAG }}
+          path: dist/*.tar.gz
+
+  package-windows:
+    name: Package Windows x64 Portable Zip
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: [validate-data, build-linux-gcc, build-linux-clang-asan]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up MSYS2 MINGW64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-SDL2
+            mingw-w64-x86_64-SDL2_ttf
+            mingw-w64-x86_64-libpng
+            zip
+      - name: Build & bundle Windows x64 SDL2 zip
+        shell: msys2 {0}
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_SDL2=ON \
+            -DENABLE_GCU=OFF \
+            -DENABLE_NO_INSTALL=ON
+          cmake --build build --parallel
+          pkg="crawlband-${RELEASE_TAG}-windows-x86_64"
+          stage="dist/${pkg}"
+          rm -rf dist
+          mkdir -p "${stage}"
+          cp build/crawlband.exe "${stage}/crawlband.exe"
+          ldd build/crawlband.exe | awk '/\/mingw64\/bin\// {print $3}' | sort -u | while read -r dll; do
+            cp -f "${dll}" "${stage}/"
+          done
+          cp -a lib "${stage}/lib"
+          cp README.md COPYING "${stage}/"
+          (cd dist && zip -rq "${pkg}.zip" "${pkg}")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crawlband-windows-x86_64-${{ env.RELEASE_TAG }}
+          path: dist/*.zip
+
+  package-macos:
+    name: Package macOS arm64 Portable Bundle
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: [validate-data, build-linux-gcc, build-linux-clang-asan]
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Homebrew dependencies
+        run: brew install cmake ninja pkg-config sdl2 sdl2_ttf libpng
+      - name: Build & bundle macOS arm64 CrawlBand.app
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_SDL2=ON \
+            -DENABLE_GCU=ON \
+            -DENABLE_NO_INSTALL=ON
+          cmake --build build --parallel
+          pkg="crawlband-${RELEASE_TAG}-macos-arm64"
+          app="dist/${pkg}/CrawlBand.app"
+          rm -rf dist
+          mkdir -p "${app}/Contents/MacOS" "${app}/Contents/Resources"
+          cp build/crawlband "${app}/Contents/MacOS/crawlband-bin"
+          cp -a lib "${app}/Contents/Resources/lib"
+          cp README.md COPYING "dist/${pkg}/"
+          cat > "${app}/Contents/MacOS/CrawlBand" << 'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          HERE="$(cd "$(dirname "$0")" && pwd)"
+          cd "${HERE}/../Resources"
+          exec "${HERE}/crawlband-bin" -msdl2 "$@"
+          EOF
+          chmod +x "${app}/Contents/MacOS/CrawlBand" "${app}/Contents/MacOS/crawlband-bin"
+          cat > "${app}/Contents/Info.plist" << 'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>CrawlBand</string>
+            <key>CFBundleDisplayName</key><string>CrawlBand</string>
+            <key>CFBundleIdentifier</key><string>org.crawlband.desktop</string>
+            <key>CFBundleExecutable</key><string>CrawlBand</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          EOF
+          tar -C dist -czf "dist/${pkg}.tar.gz" "${pkg}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crawlband-macos-arm64-${{ env.RELEASE_TAG }}
+          path: dist/*.tar.gz
+
+  publish-release:
+    name: Publish GitHub Release Assets
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    needs: [package-linux, package-windows, package-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download packaged archives
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/release
+          merge-multiple: true
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/release/*

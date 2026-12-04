@@ -756,6 +756,11 @@ struct monster_type
     s16b mana;
 
     s32b pexp;    /* player experience gained (x100). kept <= r_ptr->mexp */
+    byte venom_shred;   /* CrawlBand M4: poison/acid immunity shred stacks (0..3) */
+    byte windup_timer;  /* CrawlBand M4: turns until telegraphed beam fires */
+    byte windup_y;      /* CrawlBand M4: telegraphed beam target Y */
+    byte windup_x;      /* CrawlBand M4: telegraphed beam target X */
+    s16b windup_gf;     /* CrawlBand M4: telegraphed beam GF_* type */
 };
 
 enum {
@@ -1218,6 +1223,8 @@ struct player_type
     s16b tim_inven_prot2;
     u32b sustained_buffs;   /* CrawlBand: sustained utility buff bitmask (SUSTAIN_*) */
     s16b tim_dispel_cd;     /* CrawlBand: post-dispel grace cooldown (turns) */
+    s16b tim_slot_suppress; /* CrawlBand M4: turns remaining on temporary slot suppression */
+    byte suppressed_slot;   /* CrawlBand M4: equipment slot index temporarily suppressed (0=none) */
     s16b tim_device_power;
     s16b tim_sh_time;
     s16b free_turns;
@@ -1739,6 +1746,8 @@ struct dungeon_info_type {
     int  id;
     u32b name;        /* Name */
     u32b text;        /* Description */
+    u32b hint_offset;   /* CrawlBand M4: d_text offset for H: theme/resist hint */
+    u32b reward_offset; /* CrawlBand M4: d_text offset for R: capstone reward summary */
 
     byte dy;
     byte dx;

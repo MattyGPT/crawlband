@@ -765,6 +765,16 @@ static void rd_extra(savefile_ptr file)
         p_ptr->sustained_buffs = 0;
         p_ptr->tim_dispel_cd = 0;
     }
+    if (!savefile_is_older_than(file, 7,3,0,4))
+    {
+        p_ptr->tim_slot_suppress = savefile_read_s16b(file);
+        p_ptr->suppressed_slot = savefile_read_byte(file);
+    }
+    else
+    {
+        p_ptr->tim_slot_suppress = 0;
+        p_ptr->suppressed_slot = 0;
+    }
     p_ptr->tim_device_power = savefile_read_s16b(file);
     p_ptr->tim_sh_time = savefile_read_s16b(file);
     p_ptr->free_turns = savefile_read_s16b(file);

@@ -27,7 +27,7 @@
 #define VER_MAJOR 7
 #define VER_MINOR 3
 #define VER_PATCH "pipari"
-#define VER_EXTRA 3
+#define VER_EXTRA 4
 #define VERSION_IS_DEVELOPMENT (TRUE)
 #define FROX_BUILD_STAMP " 2026-08-30.18"
 
@@ -2844,6 +2844,7 @@ enum summon_specific_e {
 #define MFLAG2_KNOWN            0x01000000   /* Player is or has been aware of monster's identity */
 #define MFLAG2_SUMMONED         0x02000000   /* Monster was summoned by a monster (anti-cascade / leashing) */
 #define MFLAG2_KNOWN_INVIS      0x04000000   /* Unseen invisible monster recently bumped/meleed */
+#define MFLAG2_WINDUP           0x08000000   /* Charging a 1-turn telegraphed wind-up beam */
 
 /*
  * Sustained utility buff bitmask flags (stored in p_ptr->sustained_buffs).
@@ -3442,6 +3443,8 @@ enum {
 #define RF7_RANGED_MELEE        0x00200000  /* Monster has ranged melee */
 #define RF7_NASTY_GLYPH         0x00400000  /* Monster has nasty glyph */
 #define RF7_SILVER              0x00800000  /* Made of silver */
+#define RF7_TACTICAL_WINDUP     0x01000000  /* Uses 1-turn telegraphed wind-up beams */
+#define RF7_SLOT_SUPPRESS       0x02000000  /* Can temporarily suppress a worn equipment slot */
 
 /*
  * Monster race flags
@@ -5824,6 +5827,11 @@ enum ego_type_e {
     EGO_WIZSTAFF_SHIELDED,
     EGO_WIZSTAFF_ARCHMAGE,
     EGO_WIZSTAFF_CHAOTIC,
+
+    /* Fork-inspired tactical egos (M4) */
+    EGO_SHIELD_BUNKER = 276,
+    EGO_GLOVES_CLAWED = 277,
+    EGO_SLING_RICOCHET = 278,
 };
 
 #define EGO_DEVICE_START   EGO_DEVICE_RESISTANCE
@@ -6103,6 +6111,7 @@ enum effect_e
     EFFECT_STUNNING_KICK,
     EFFECT_RAMA_ARROW,
     EFFECT_UNFOCUS_RAGE,
+    EFFECT_BUNKER_WALL,
 
     EFFECT_MAX
 };

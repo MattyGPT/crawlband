@@ -111,6 +111,7 @@ typedef struct tile_cell_t
     byte threat_tier;       /* 0=normal/pet, 1=caution, 2=danger, 3=lethal */
     bool is_target;
     bool is_travel_dest;
+    bool windup_danger;     /* TRUE when targeted by a 1-turn MFLAG2_WINDUP beam */
 } tile_cell_t;
 
 /* Pure read-only hover tooltip payload (strict ASCII) */
@@ -131,6 +132,9 @@ extern bool map_viewport_active(void);
 
 /* Safe Term 0 map rectangle (does not depend on currently active Term) */
 extern rect_t ui_main_map_rect(void);
+
+/* Returns TRUE iff (cy, cx) lies on an active monster MFLAG2_WINDUP beam */
+extern bool ui_tile_has_windup_danger(int cy, int cx);
 
 /* 5-layer query by cave coordinates (cy, cx) or Term 0 screen (col, row) */
 extern bool map_tile_query_cave(int cy, int cx, tile_cell_t *out);

@@ -42,6 +42,9 @@
 
 #ifdef USE_SDL2
 
+#ifndef SDL_MAIN_HANDLED
+#define SDL_MAIN_HANDLED
+#endif
 #include <SDL.h>
 #include <SDL_ttf.h>
 #include "message.h"
@@ -239,12 +242,47 @@ static bool sdl2_find_font(char *buf, size_t max)
 
     if (ANGBAND_DIR_XTRA)
     {
-        path_build(dir, sizeof(dir), ANGBAND_DIR_XTRA, "font");
-        path_build(path, sizeof(path), dir, "crawlband-mono.ttf");
-        if (sdl2_file_readable(path))
+        static cptr bundled_fonts[] =
         {
-            my_strcpy(buf, path, max);
-            return TRUE;
+            "crawlband-mono.ttf",
+            "LiberationMono-Regular.ttf",
+            NULL
+        };
+        path_build(dir, sizeof(dir), ANGBAND_DIR_XTRA, "font");
+        for (i = 0; bundled_fonts[i]; i++)
+        {
+            path_build(path, sizeof(path), dir, bundled_fonts[i]);
+            if (sdl2_file_readable(path))
+            {
+                my_strcpy(buf, path, max);
+                return TRUE;
+            }
+        }
+    }
+
+    /* Portable executable-relative bundled OFL font fallback (Windows/macOS/Linux bundles) */
+    {
+        char *base = SDL_GetBasePath();
+        if (base)
+        {
+            static cptr rel_paths[] =
+            {
+                "lib/xtra/font/LiberationMono-Regular.ttf",
+                "../lib/xtra/font/LiberationMono-Regular.ttf",
+                "../Resources/lib/xtra/font/LiberationMono-Regular.ttf",
+                NULL
+            };
+            for (i = 0; rel_paths[i]; i++)
+            {
+                strnfmt(path, sizeof(path), "%s%s", base, rel_paths[i]);
+                if (sdl2_file_readable(path))
+                {
+                    my_strcpy(buf, path, max);
+                    SDL_free(base);
+                    return TRUE;
+                }
+            }
+            SDL_free(base);
         }
     }
 
@@ -964,6 +1002,43 @@ static void sdl2_draw_hover_tooltip(void)
     }
 }
 
+static void sdl2_draw_ascii_windup_overlay(sdl2_pane *p)
+{
+    rect_t mr;
+    int sx, sy;
+
+    if (!p || p->idx != 0) return;
+    if (sdl2.tile_mode && sdl2_tiles_available()) return;
+    if (!map_viewport_active()) return;
+
+    mr = ui_main_map_rect();
+    for (sy = mr.y; sy < mr.y + mr.cy; sy++)
+    {
+        int cy = viewport_origin.y + (sy - mr.y);
+        if (cy < 0 || cy >= cur_hgt) continue;
+
+        for (sx = mr.x; sx < mr.x + mr.cx; sx++)
+        {
+            int cx = viewport_origin.x + (sx - mr.x);
+            SDL_Rect r;
+
+            if (cx < 0 || cx >= cur_wid) continue;
+            if (!ui_tile_has_windup_danger(cy, cx)) continue;
+
+            r.x = p->body_rect.x + sx * sdl2.cw;
+            r.y = p->body_rect.y + sy * sdl2.ch;
+            r.w = sdl2.cw;
+            r.h = sdl2.ch;
+
+            SDL_SetRenderDrawBlendMode(sdl2.renderer, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(sdl2.renderer, 235, 36, 36, no_screen_flash ? 88 : 112);
+            SDL_RenderFillRect(sdl2.renderer, &r);
+            SDL_SetRenderDrawColor(sdl2.renderer, 255, 200, 68, 225);
+            SDL_RenderDrawRect(sdl2.renderer, &r);
+        }
+    }
+}
+
 static void sdl2_present_all(void)
 {
     int i;
@@ -980,7 +1055,11 @@ static void sdl2_present_all(void)
         for (i = 0; i < SDL2_NUM_PANES; i++)
         {
             sdl2_draw_pane(&sdl2.panes[i]);
-            if (i == 0) sdl2_draw_tile_map(&sdl2.panes[0]);
+            if (i == 0)
+            {
+                sdl2_draw_tile_map(&sdl2.panes[0]);
+                sdl2_draw_ascii_windup_overlay(&sdl2.panes[0]);
+            }
         }
 
         /* Draw splitters / dividers */

@@ -219,6 +219,52 @@ rect_t ui_main_map_rect(void)
     return rect(0, 1, MAX(1, wid - 12 - 1), MAX(1, hgt - 1 - 1));
 }
 
+bool ui_tile_has_windup_danger(int cy, int cx)
+{
+    int i;
+
+    if (!map_viewport_active()) return FALSE;
+    if (!in_bounds2(cy, cx)) return FALSE;
+
+    for (i = 1; i < m_max; i++)
+    {
+        monster_type *m_ptr = &m_list[i];
+        int fx, fy, wx, wy;
+        int dx, dy, minx, maxx, miny, maxy, adx, ady, cross;
+
+        if (!m_ptr->r_idx) continue;
+        if (!(m_ptr->mflag2 & MFLAG2_WINDUP)) continue;
+        if (m_ptr->windup_timer == 0) continue;
+        if (!m_ptr->ml) continue;
+
+        fx = (int)m_ptr->fx;
+        fy = (int)m_ptr->fy;
+        wx = (int)m_ptr->windup_x;
+        wy = (int)m_ptr->windup_y;
+
+        if (cx == wx && cy == wy) return TRUE;
+        if (cx == fx && cy == fy) continue;
+
+        minx = (fx < wx) ? fx : wx;
+        maxx = (fx > wx) ? fx : wx;
+        miny = (fy < wy) ? fy : wy;
+        maxy = (fy > wy) ? fy : wy;
+        if (cx < minx || cx > maxx || cy < miny || cy > maxy) continue;
+
+        dx = wx - fx;
+        dy = wy - fy;
+        adx = (dx < 0) ? -dx : dx;
+        ady = (dy < 0) ? -dy : dy;
+        cross = (cx - fx) * dy - (cy - fy) * dx;
+        if (cross < 0) cross = -cross;
+
+        if (cross * 2 <= MAX(adx, ady))
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
 bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
 {
     cave_type *c_ptr;
@@ -370,6 +416,8 @@ bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
                     else if (p_ptr->mhp > 0 && burst >= p_ptr->mhp / 4)
                         out->threat_tier = 1;
                 }
+                if ((m_ptr->mflag2 & MFLAG2_WINDUP) && m_ptr->windup_timer > 0)
+                    out->threat_tier = 3;
             }
         }
         else if (m_ptr->r_idx > 0 && (m_ptr->mflag2 & MFLAG2_KNOWN_INVIS))
@@ -389,6 +437,8 @@ bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
 
     if (travel.run > 0 && travel.y == cy && travel.x == cx)
         out->is_travel_dest = TRUE;
+
+    out->windup_danger = ui_tile_has_windup_danger(cy, cx);
 
     return TRUE;
 }
@@ -490,8 +540,17 @@ bool ui_hover_inspect_cave(int cy, int cx, hover_tooltip_t *out)
         if (cell.status_mask & TILE_STAT_SLOWED)    my_strcat(tags, "Slowed ", sizeof(tags));
         if (MON_INVULNER(m_ptr) > 0)                my_strcat(tags, "Invuln ", sizeof(tags));
         if (cell.status_mask & TILE_STAT_SUMMONED)  my_strcat(tags, "Summoned ", sizeof(tags));
+        if (m_ptr->venom_shred > 0)
+        {
+            char vbuf[24];
+            strnfmt(vbuf, sizeof(vbuf), "VenomShred:%d ", (int)m_ptr->venom_shred);
+            my_strcat(tags, vbuf, sizeof(tags));
+        }
         if (tags[0])
             ui_tooltip_add(out, TERM_L_UMBER, "Status: %s", tags);
+
+        if ((m_ptr->mflag2 & MFLAG2_WINDUP) && m_ptr->windup_timer > 0)
+            ui_tooltip_add(out, TERM_L_RED, "CHARGING WIND-UP BEAM! Sidestep line to dodge!");
 
         if (!is_pet(m_ptr) && !is_friendly(m_ptr))
         {
@@ -552,6 +611,8 @@ bool ui_hover_inspect_cave(int cy, int cx, hover_tooltip_t *out)
             (int)p_ptr->csp, (int)p_ptr->msp,
             (int)(p_ptr->ac + p_ptr->to_a),
             (int)p_ptr->pspeed - 110);
+        if (cell.windup_danger)
+            ui_tooltip_add(out, TERM_L_RED, "DANGER: Targeted by wind-up beam! Sidestep!");
         if (o_ptr)
         {
             char o_name[80];
@@ -634,6 +695,8 @@ bool ui_hover_inspect_cave(int cy, int cx, hover_tooltip_t *out)
         }
 
         ui_tooltip_add(out, col, "%s", feat_name);
+        if (cell.windup_danger)
+            ui_tooltip_add(out, TERM_L_RED, "DANGER: Wind-up beam line! Sidestep to dodge!");
         if (cell.dim_fog)
             ui_tooltip_add(out, TERM_L_DARK, "Out of sight (remembered)");
         ui_tooltip_add(out, TERM_SLATE, "%s", hint);

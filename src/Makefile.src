@@ -5,7 +5,7 @@
 # across a range of different makefiles, to cut down on maintenance.
 #
 
-VERSION = 7.3.pipari.3
+VERSION = 7.3.pipari.4
 COPYRIGHT = (c) 1995-2020 Angband contributors
 PROGNAME = crawlband
 
@@ -42,7 +42,7 @@ ANGFILES = \
     alky.o archer.o arky.o artifact.o autopick.o virtue.o bard.o \
     beastmaster.o beorning.o berserker.o birth.o bldg.o blood_knight.o blood_mage.o bluemage.o \
     cavalry.o cave.o chaoswar.o classes.o cmd1.o cmd2.o cmd3.o cmd4.o cmd5.o cmd6.o combat.o \
-    corny.o crawlband_ux.o death_log.o demigod.o devicemaster.o devices.o disciple.o do-spell.o doppelganger.o duelist.o dungeon.o \
+    corny.o crawlband_sets.o crawlband_ux.o death_log.o demigod.o devicemaster.o devices.o disciple.o do-spell.o doppelganger.o duelist.o dungeon.o \
     ego.o effects.o equip.o fear.o files.o flavor.o floors.o force_trainer.o generate.o gf.o graymage.o \
     grid.o hex.o highmage.o hissatsu.o home.o igor.o init1.o init2.o int-map.o inv.o karrot.o lawyer.o \
     load.o mage.o magic_eater.o mauler.o melee1.o melee2.o menu.o message.o mindcrafter.o mirror_master.o \

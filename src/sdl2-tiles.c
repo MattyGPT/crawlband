@@ -1041,6 +1041,37 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
             SDL_RenderDrawRect(renderer, dst);
         }
     }
+
+    /* M4 Telegraphed 1-turn wind-up beam danger zone overlay */
+    if (cell->windup_danger)
+    {
+        SDL_Rect inner = *dst;
+        byte fill_a = 96;
+
+        if (!no_screen_flash)
+        {
+            Uint32 phase = (SDL_GetTicks() / 60u) & 15u;
+            int wave = (phase < 8u) ? (int)phase : (int)(15u - phase);
+            fill_a = (byte)(76 + wave * 7);
+        }
+
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(renderer, 235, 36, 36, fill_a);
+        SDL_RenderFillRect(renderer, dst);
+
+        SDL_SetRenderDrawColor(renderer, 255, 88, 64, 235);
+        SDL_RenderDrawRect(renderer, dst);
+
+        if (inner.w > 4 && inner.h > 4)
+        {
+            inner.x += 1;
+            inner.y += 1;
+            inner.w -= 2;
+            inner.h -= 2;
+            SDL_SetRenderDrawColor(renderer, 255, 212, 76, 210);
+            SDL_RenderDrawRect(renderer, &inner);
+        }
+    }
 }
 
 void sdl2_tiles_draw_cursor(SDL_Renderer *renderer, const SDL_Rect *dst, bool is_target, bool is_hover)
