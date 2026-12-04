@@ -1,0 +1,27 @@
+CrawlBand DCSS 0.35.0 32x32 Tileset -- CC0 1.0 Public Domain Notice
+===================================================================
+
+Source:
+  Dungeon Crawl Stone Soup (https://github.com/crawl/crawl), tag 0.35.0
+  Directory: crawl-ref/source/rltiles/
+  License Audit: https://github.com/crawl/tiles (TILES_UNDER_UNKNOWN_LICENSE.md)
+
+License:
+  All 2199 tile sprites packed into atlas_dngn.png, atlas_mon.png,
+  atlas_item.png, atlas_player.png, and atlas_misc.png are derived strictly
+  from the CC0 1.0 Universal (Public Domain Dedication) subset of DCSS rltiles.
+
+  CC0 1.0 Universal Legal Code:
+    https://creativecommons.org/publicdomain/zero/1.0/
+
+Audit Summary (reproducible via scripts/ingest_dcss_tiles.py):
+  - Active PNGs scanned in crawl@0.35.0: 8351
+  - Files excluded via TILES_UNDER_UNKNOWN_LICENSE.md: 112
+  - Verified CC0 candidate pool: 8239
+  - Curated 32x32 tiles packed into CrawlBand atlases: 2199
+  - Excluded / unclear-license files included: 0
+
+Attribution & Gratitude:
+  While CC0 1.0 requires no attribution, CrawlBand gratefully acknowledges the
+  RLTiles project (http://rltiles.sourceforge.net/) and the Dungeon Crawl Stone
+  Soup artists listed in https://github.com/crawl/tiles/blob/master/ARTISTS.md.

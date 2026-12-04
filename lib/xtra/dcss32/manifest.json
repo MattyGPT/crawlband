@@ -1,0 +1,78 @@
+{
+  "source_repo": "https://github.com/crawl/crawl.git",
+  "source_tag": "0.35.0",
+  "audit_repo": "https://github.com/crawl/tiles.git",
+  "license": "CC0-1.0",
+  "tile_size": 32,
+  "generated_utc": "2026-12-04T19:47:07Z",
+  "audit": {
+    "total_active_pngs_scanned": 8351,
+    "unknown_license_list_entries": 1262,
+    "excluded_from_scan": 112,
+    "safe_cc0_pool": 8239,
+    "packed_unique_tiles": 2199,
+    "excluded_files_used": 0
+  },
+  "atlases": [
+    {
+      "atlas_id": 0,
+      "file": "atlas_dngn.png",
+      "tile_count": 101,
+      "width": 1024,
+      "height": 128,
+      "cols": 32,
+      "rows": 4,
+      "bytes": 105556
+    },
+    {
+      "atlas_id": 1,
+      "file": "atlas_mon.png",
+      "tile_count": 1125,
+      "width": 1024,
+      "height": 1152,
+      "cols": 32,
+      "rows": 36,
+      "bytes": 837617
+    },
+    {
+      "atlas_id": 2,
+      "file": "atlas_item.png",
+      "tile_count": 886,
+      "width": 1024,
+      "height": 896,
+      "cols": 32,
+      "rows": 28,
+      "bytes": 357332
+    },
+    {
+      "atlas_id": 3,
+      "file": "atlas_player.png",
+      "tile_count": 55,
+      "width": 1024,
+      "height": 64,
+      "cols": 32,
+      "rows": 2,
+      "bytes": 18272
+    },
+    {
+      "atlas_id": 4,
+      "file": "atlas_misc.png",
+      "tile_count": 32,
+      "width": 1024,
+      "height": 32,
+      "cols": 32,
+      "rows": 1,
+      "bytes": 9003
+    }
+  ],
+  "total_atlas_bytes": 1327780,
+  "coverage": {
+    "features": 188,
+    "objects": 536,
+    "monsters": 1394,
+    "monster_records_including_zero": 1395,
+    "races": 74,
+    "dungeons": 43,
+    "branch_records_including_wilderness": 44
+  }
+}
