@@ -11,6 +11,7 @@
 /* Purpose: Object code, part 2 */
 
 #include "angband.h"
+#include "sprint.h"
 
 #include "int-map.h"
 
@@ -2132,6 +2133,11 @@ bool apply_magic(object_type *o_ptr, int lev, u32b mode)
         f1 += (5 * coffee_break) - 2;
         f2 += (5 * coffee_break) - 2;
     }
+    if (sprint_active())
+    {
+        f1 += 8;
+        f2 += 5;
+    }
 
     f1 += virtue_current(VIRTUE_CHANCE) / 50;
     f2 += virtue_current(VIRTUE_CHANCE) / 100;
@@ -4000,6 +4006,8 @@ bool make_gold(object_type *j_ptr, bool mined)
     }
     if (personality_is_(PERS_NOBLE)) au += (au / 4);
     if (coffee_break == SPEED_INSTA_COFFEE) au += (au * 2 / 3);
+    if (sprint_active() && sprint_gold_mult() != 100)
+        au = au * sprint_gold_mult() / 100;
     if (au > MAX_SHORT)
         au = MAX_SHORT - randint0(1000);
     j_ptr->pval = au;

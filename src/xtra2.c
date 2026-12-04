@@ -11,6 +11,7 @@
 /* Purpose: effects of various "objects" */
 
 #include "angband.h"
+#include "sprint.h"
 
 #include <assert.h>
 
@@ -947,6 +948,8 @@ void monster_death(int m_idx, bool drop_item)
     }
 
     quests_on_kill_mon(m_ptr);
+    if (sprint_active())
+        sprint_on_mon_kill(m_ptr);
 
     /* Handle the possibility of player vanquishing arena combatant -KMW- */
     if (p_ptr->inside_arena && !is_pet(m_ptr))
@@ -2763,6 +2766,12 @@ static void get_exp_from_mon(int dam, monster_type *m_ptr, bool mon_dead)
     }
 
     if ((new_exp > 0) && (mon_dead)) p_ptr->lv_kills++;
+
+    if (sprint_active() && sprint_xp_mult() != 100 && new_exp > 0)
+    {
+        s64b_mul(&new_exp, &new_exp_frac, 0, sprint_xp_mult());
+        s64b_div(&new_exp, &new_exp_frac, 0, 100);
+    }
 
     /* Gain experience */
     gain_exp_64(new_exp, new_exp_frac);

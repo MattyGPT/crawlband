@@ -27,7 +27,7 @@
 #define VER_MAJOR 7
 #define VER_MINOR 3
 #define VER_PATCH "pipari"
-#define VER_EXTRA 4
+#define VER_EXTRA 5
 #define VERSION_IS_DEVELOPMENT (TRUE)
 #define FROX_BUILD_STAMP " 2026-08-30.18"
 
@@ -2804,6 +2804,7 @@ enum summon_specific_e {
 #define OM_DELAYED_MSG     0x0800    /* Describe inventory slot *after* resorting */
 #define OM_BEING_SHUFFLED  0x1000
 #define OM_SLIPPING        0x2000    /* Object has slipped off */
+#define OM_SPRINT_DRAFT    0x4000    /* Sprint Draft Pedestal item (pick 1 of 3) */
 
 
 /*

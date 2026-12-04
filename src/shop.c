@@ -1,4 +1,5 @@
 #include "angband.h"
+#include "sprint.h"
 
 #include <assert.h>
 
@@ -440,6 +441,8 @@ static int _get_k_idx(_k_idx_p p, int lvl)
 
 static int _mod_lvl(int lvl)
 {
+    if (sprint_active() && sprint_shop_tier() > 0)
+        lvl += sprint_shop_tier() * 8;
     if (dun_level > lvl)
         return (dun_level - lvl)/3 + lvl;
     return lvl;

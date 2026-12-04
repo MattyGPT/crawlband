@@ -1,4 +1,5 @@
 #include "angband.h"
+#include "sprint.h"
 #include "crawlband_ux.h"
 #include "crawlband_sets.h"
 
@@ -2965,6 +2966,11 @@ void py_display_character_sheet(doc_ptr doc)
     {
         _build_resist_summary(doc);
         _build_active_sets(doc);
+        if (sprint_active())
+        {
+            sprint_dump_summary(doc);
+            doc_newline(doc);
+        }
     }
     if (p_ptr->personality == PERS_SPLIT) split_dump(doc, 1);
     _build_equipment(doc);

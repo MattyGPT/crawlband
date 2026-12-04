@@ -5,7 +5,7 @@
 # across a range of different makefiles, to cut down on maintenance.
 #
 
-VERSION = 7.3.pipari.4
+VERSION = 7.3.pipari.5
 COPYRIGHT = (c) 1995-2020 Angband contributors
 PROGNAME = crawlband
 
@@ -57,7 +57,7 @@ ANGFILES = \
     r_ring.o r_sword.o r_troll.o r_vamp.o r_vortex.o \
     r_xorn.o racial.o ragemage.o randname.o ranger.o rect.o red_mage.o \
     resist.o rogue.o rooms.o rune_kt.o samurai.o save.o savefile.o scores.o scout.o shop.o skillmaster.o \
-    skills.o sniper.o sorcerer.o spells.o spells1.o spells2.o spells3.o spells_a.o \
+    skills.o sniper.o sorcerer.o spells.o spells1.o spells2.o spells3.o spells_a.o sprint.o \
     spells_c.o spells_h.o spells_m.o spells_s.o spoilers.o str-map.o streams.o \
     tables.o timelord.o tourist.o troika.o ui-tile-query.o util.o variable.o variant.o warlock.o warrior.o \
     warrior_mage.o weaponmaster.o weaponsmith.o werewolf.o wild.o wild_realm.o wild_talent.o \

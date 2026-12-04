@@ -16,6 +16,7 @@
 */
 
 #include "angband.h"
+#include "sprint.h"
 
 #define SPEAK_CHANCE 8
 #define GRINDNOISE 20
@@ -4785,6 +4786,8 @@ void monster_gain_exp(int m_idx, int s_idx)
         }
 
         exp = new_exp / div;
+        if (sprint_active() && sprint_xp_mult() != 100)
+            exp = exp * sprint_xp_mult() / 100;
         gain_exp(exp * pmult);
         p_ptr->pet_lv_kills++;
         if (penalty)

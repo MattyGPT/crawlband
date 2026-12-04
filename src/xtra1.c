@@ -12,6 +12,7 @@
 
 #include "angband.h"
 #include "crawlband_sets.h"
+#include "sprint.h"
 #include "equip.h"
 #include "equip_sim.h"
 #include "z-doc.h"
@@ -1652,7 +1653,25 @@ static void prt_depth(void)
     _depth_width = 0;
     r = ui_status_bar_rect();
 
-    if (!dun_level)
+    if (sprint_active())
+    {
+        const sprint_def_t *sd = sprint_current();
+        attr = TERM_L_BLUE;
+        if (sd->mode == SPRINT_MODE_WAVES)
+            snprintf(buf, sizeof(buf), "%s W%d/%d", sd->name, sprint_current_wave(), sd->win_target);
+        else if (sd->mode == SPRINT_MODE_STAGES)
+            snprintf(buf, sizeof(buf), "%s S%d/%d", sd->name, sprint_current_stage(), sd->win_target);
+        else if (sd->mode == SPRINT_MODE_TOWER)
+        {
+            if (!dun_level)
+                snprintf(buf, sizeof(buf), "Pocket Hub Town");
+            else
+                snprintf(buf, sizeof(buf), "Pocket Band F%d (L%d)", sprint_current_floor(), dun_level);
+        }
+        else
+            snprintf(buf, sizeof(buf), "%s", sd->name);
+    }
+    else if (!dun_level)
     {
         if (p_ptr->wild_mode)
         {

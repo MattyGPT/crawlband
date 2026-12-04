@@ -1,4 +1,5 @@
 #include "angband.h"
+#include "sprint.h"
 #include "randname.h"
 
 #include <assert.h>
@@ -434,6 +435,21 @@ static int _welcome_ui(void)
         if (_quick_start_ui() == UI_OK) return UI_OK;
     }
 
+    if (sprint_get_cli_slug())
+    {
+        char slug[SPRINT_SLUG_LEN];
+        my_strcpy(slug, sprint_get_cli_slug(), sizeof(slug));
+        sprint_set_cli_slug(NULL);
+        if (sprint_select(slug))
+        {
+            _set_mode(sprint_race_filter() == SPRINT_RACE_MONSTER_ONLY
+                ? GAME_MODE_MONSTER : GAME_MODE_NORMAL);
+            if (_race_class_ui() == UI_OK)
+                return UI_OK;
+            sprint_clear();
+        }
+    }
+
     for (;;)
     {
         int cmd;
@@ -459,6 +475,7 @@ static int _welcome_ui(void)
         doc_insert(_doc, "  <color:y>n</color>) Normal (7 Towns / 43 Dungeons -- Recommended)\n");
         doc_insert(_doc, "  <color:y>b</color>) Beginner (Curated Starter Races & Classes)\n");
         doc_insert(_doc, "  <color:y>m</color>) Monster (Play as a Monster Race)\n");
+        doc_insert(_doc, "  <color:y>p</color>) Sprint / Micro-Game (15-30 Min Modes -- 8 Built-In)\n");
         doc_newline(_doc);
         if (previous_char.quick_ok)
             doc_insert(_doc, "  <color:y>q</color>) Quick Start\n");
@@ -497,6 +514,7 @@ static int _welcome_ui(void)
             doc_display_help("birth.txt", "QuickStart");
         else if (cmd == 'b')
         {
+            sprint_clear();
             _set_mode(GAME_MODE_BEGINNER);
             if (_race_class_ui() == UI_OK)
                 return UI_OK;
@@ -505,6 +523,7 @@ static int _welcome_ui(void)
             doc_display_help("birth.txt", "BeginnerMode");
         else if (cmd == 'n')
         {
+            sprint_clear();
             _set_mode(GAME_MODE_NORMAL);
             if (_race_class_ui() == UI_OK)
                 return UI_OK;
@@ -513,12 +532,27 @@ static int _welcome_ui(void)
             doc_display_help("birth.txt", "NormalMode");
         else if (cmd == 'm')
         {
+            sprint_clear();
             _set_mode(GAME_MODE_MONSTER);
             if (_race_class_ui() == UI_OK)
                 return UI_OK;
         }
         else if (cmd == 'M')
             doc_display_help("birth.txt", "MonsterMode");
+        else if (cmd == 'p' || cmd == 'P')
+        {
+            if (sprint_birth_ui())
+            {
+                const sprint_def_t *sd = sprint_current();
+                if (sd && !arg_lock_name)
+                    snprintf(player_name, sizeof(player_name), "sprint_%s", sd->slug);
+                _set_mode(sprint_race_filter() == SPRINT_RACE_MONSTER_ONLY
+                    ? GAME_MODE_MONSTER : GAME_MODE_NORMAL);
+                if (_race_class_ui() == UI_OK)
+                    return UI_OK;
+                sprint_clear();
+            }
+        }
         else if (cmd == 's')
         {
             vec_ptr scores = scores_load(NULL);

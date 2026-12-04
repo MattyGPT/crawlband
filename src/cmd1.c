@@ -11,6 +11,7 @@
 /* Purpose: Movement commands (part 1) */
 
 #include "angband.h"
+#include "sprint.h"
 #include "equip.h"
 #include <assert.h>
 
@@ -4943,6 +4944,8 @@ bool move_player_effect(int ny, int nx, u32b mpe_mode)
         {
             check_useless_pickup_hack = (always_pickup && check_full_pack);
             pack_get_floor();
+            if (sprint_active())
+                sprint_on_turn();
         }
         else
         {

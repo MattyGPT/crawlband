@@ -99,6 +99,7 @@
  */
 
 #include "angband.h"
+#include "sprint.h"
 #include "generate.h"
 #include "grid.h"
 #include "str-map.h"
@@ -1928,6 +1929,11 @@ void generate_cave(void)
             quests_generate(enter_quest);
             enter_quest = 0;
         }
+        /* CrawlBand Sprint / Micro-Game handcrafted level (MAP / WAVES / STAGES) */
+        else if (sprint_active() && !sprint_uses_procedural_cave())
+        {
+            sprint_generate_level();
+        }
         /* Build the town */
         else if (!dun_level)
         {
@@ -1950,6 +1956,8 @@ void generate_cave(void)
                 okay = level_gen(&why);
                 if (okay && q)
                     okay = quest_post_generate(q);
+                if (okay && sprint_active() && sprint_uses_procedural_cave())
+                    sprint_post_tower_generate();
             }
         }
 

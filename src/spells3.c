@@ -11,6 +11,7 @@
 /* Purpose: Spell code (part 3) */
 
 #include "angband.h"
+#include "sprint.h"
 #include <assert.h>
 
 /* Maximum number of tries for teleporting */
@@ -734,7 +735,7 @@ void teleport_level(int m_idx)
     }
 
     /* No effect in some case */
-    if (TELE_LEVEL_IS_INEFF(m_idx))
+    if (TELE_LEVEL_IS_INEFF(m_idx) || (sprint_active() && !sprint_allow_teleport_level()))
     {
         if (see_m) msg_print("There is no effect.");
 

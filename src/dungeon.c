@@ -13,6 +13,7 @@
 #include "angband.h"
 #include "crawlband_ux.h"
 #include "death_log.h"
+#include "sprint.h"
 #include <assert.h>
 
 #define TY_CURSE_CHANCE 200
@@ -1699,6 +1700,9 @@ static void process_world_aux_timeout(void)
         }
     }
 
+    if (sprint_active())
+        sprint_on_turn();
+
     /* Hack -- Hallucinating */
     if (p_ptr->image)
     {
@@ -2688,6 +2692,12 @@ static void process_world_aux_recharge(void)
 void process_world_aux_movement(void)
 {
     /* Delayed Word-of-Recall */
+    if (p_ptr->word_recall && sprint_active() && !sprint_allow_recall())
+    {
+        p_ptr->word_recall = 0;
+        p_ptr->redraw |= (PR_STATUS);
+        msg_print("Recall is sealed in this Sprint!");
+    }
     if (p_ptr->word_recall)
     {
         /*
@@ -3851,6 +3861,8 @@ static void _dispatch_command(int old_now_turn)
         /* Go up staircase */
         case '<':
         {
+            if (sprint_active() && sprint_handle_upstairs())
+                break;
             if (p_ptr->wild_mode)
                 change_wild_mode();
             else if (py_on_surface())
@@ -3865,6 +3877,8 @@ static void _dispatch_command(int old_now_turn)
         /* Go down staircase */
         case '>':
         {
+            if (sprint_active() && sprint_handle_downstairs())
+                break;
             if (p_ptr->wild_mode)
                 change_wild_mode();
             else
@@ -6447,6 +6461,8 @@ quick_restart_loop:
 
         /* After the last opportunity to modify birth options... */
         birth_location();
+        if (sprint_active())
+            sprint_on_birth();
     }
     else
     {

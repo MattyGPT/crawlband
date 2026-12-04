@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(CrawlBand
-    VERSION 7.3.4
+    VERSION 7.3.5
     LANGUAGES C
 )
 
 set(CRAWLBAND_PACKAGE "crawlband")
-set(CRAWLBAND_VERSION_STR "7.3.pipari.4")
+set(CRAWLBAND_VERSION_STR "7.3.pipari.5")
 
 # Default to Release (-O2) for single-config generators if not specified
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
@@ -297,6 +297,7 @@ set(CRAWLBAND_CORE_SOURCES
     src/combat.c
     src/corny.c
     src/crawlband_sets.c
+    src/sprint.c
     src/crawlband_ux.c
     src/death_log.c
     src/demigod.c

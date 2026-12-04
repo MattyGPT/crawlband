@@ -15,6 +15,7 @@
 #endif
 
 #include "angband.h"
+#include "sprint.h"
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -826,6 +827,7 @@ static void wr_extra(savefile_ptr file)
     savefile_write_s16b(file, p_ptr->tim_dispel_cd);
     savefile_write_s16b(file, p_ptr->tim_slot_suppress);
     savefile_write_byte(file, p_ptr->suppressed_slot);
+    sprint_save(file);
     savefile_write_s16b(file, p_ptr->tim_device_power);
     savefile_write_s16b(file, p_ptr->tim_sh_time);
     savefile_write_s16b(file, p_ptr->free_turns);

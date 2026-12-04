@@ -13,6 +13,7 @@
 #endif
 
 #include "angband.h"
+#include "sprint.h"
 
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
@@ -596,8 +597,29 @@ int main(int argc, char *argv[])
 			case 'u':
 			case 'U':
 			{
-				if (!argv[i][2]) goto usage;
-				strcpy(player_name, &argv[i][2]);
+				cptr uname = NULL;
+				if (argv[i][2])
+					uname = &argv[i][2];
+				else if (i + 1 < argc)
+					uname = argv[++i];
+				else
+					goto usage;
+				my_strcpy(player_name, uname, sizeof(player_name));
+				break;
+			}
+
+			case 'S':
+			{
+				cptr slug = NULL;
+				if (argv[i][2])
+					slug = &argv[i][2];
+				else if (i + 1 < argc)
+					slug = argv[++i];
+				else
+					goto usage;
+				sprint_set_cli_slug(slug);
+				if (!player_name[0])
+					snprintf(player_name, sizeof(player_name), "sprint_%s", slug);
 				break;
 			}
 
