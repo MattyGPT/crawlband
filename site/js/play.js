@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.1.0';
+  const ASSET_VER = '1.1.1';
   const PERSIST_ROOT = '/persist';
   const PERSIST_SUBDIRS = ['user', 'save', 'apex', 'bone', 'data', 'script'];
 

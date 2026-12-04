@@ -1581,6 +1581,52 @@ def check_dcss32_tiles(repo, data):
     if f_map.get(2) == "dngn/trap_generic":
         c.fail("tiles-dcss32.prf: F:2 INVIS regressed to visible dngn/trap_generic")
 
+    # v1.1.1 Guard: forbid DCSS *_i_* corner inventory overlay badges in PRF & catalog JSON
+    for tag_lbl, mapping in (("F", f_map), ("K", k_map), ("A", a_map), ("R", r_map), ("P", p_map)):
+        for k_id, tkey in mapping.items():
+            if "_i_" in tkey:
+                c.fail("tiles-dcss32.prf: %s:%s uses DCSS inventory overlay badge %r" % (tag_lbl, k_id, tkey))
+    for did, (fk, wk) in b_map.items():
+        if "_i_" in fk or "_i_" in wk:
+            c.fail("tiles-dcss32.prf: B:%d uses DCSS inventory overlay badge (%r, %r)" % (did, fk, wk))
+
+    # Cross-check site/data/*.json sprites against *_i_* overlays
+    overlay_coords = {coords: key for key, coords in index.items() if "_i_" in key}
+    catalog_checks = (
+        (("site", "data", "builds.json"), ("classes", "races")),
+        (("site", "data", "egos.json"), None),
+        (("site", "data", "items.json"), None),
+        (("site", "data", "weapons.json"), None),
+        (("site", "data", "armor.json"), None),
+        (("site", "data", "artifacts.json"), ("items",)),
+        (("site", "data", "monsters.json"), None),
+    )
+    for rel_json, list_keys in catalog_checks:
+        if not repo.exists(*rel_json):
+            continue
+        try:
+            with open(repo.path(*rel_json), encoding="utf-8") as jf:
+                jdata = json.load(jf)
+        except (OSError, ValueError) as e:
+            c.fail("%s: invalid JSON (%s)" % ("/".join(rel_json), e))
+            continue
+        buckets = (
+            [(lk, jdata.get(lk, [])) for lk in list_keys]
+            if isinstance(jdata, dict) and list_keys
+            else [("entries", jdata if isinstance(jdata, list) else [])]
+        )
+        for lk, rows in buckets:
+            for item in rows:
+                if not isinstance(item, dict):
+                    continue
+                sp = item.get("sprite")
+                if not isinstance(sp, dict):
+                    continue
+                coord = (sp.get("a"), sp.get("c"), sp.get("r"))
+                if coord in overlay_coords:
+                    c.fail("%s: %s %r uses DCSS inventory overlay badge %r"
+                           % ("/".join(rel_json), lk, item.get("name", item.get("id")), overlay_coords[coord]))
+
     c.stat("atlases=%d (%.1f KB)  indexed_tiles=%d  A:%d  R:%d/%d  K:%d/%d  F:%d/%d  P:%d/%d  B:%d/%d"
            % (len(atlas_dims), total_bytes / 1024.0, len(index), len(a_map),
               len(real_r) - len(miss_r), len(real_r),

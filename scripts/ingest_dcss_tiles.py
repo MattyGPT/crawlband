@@ -818,17 +818,20 @@ def best_match(name_tokens, preferred_prefixes, key_tokens, fallback_key, boost_
     return fallback_key, False
 
 
-# Distinct potion & scroll color pools so base consumables look vivid and varied
+# Distinct full-size 32x32 potion & scroll color pools (NEVER *_i_* corner overlays!)
 POTION_COLORS = [
     "item/potion_ruby", "item/potion_emerald", "item/potion_brilliant_blue",
     "item/potion_golden", "item/potion_cyan", "item/potion_magenta",
     "item/potion_silver", "item/potion_white", "item/potion_orange",
-    "item/potion_purple", "item/potion_yellow", "item/potion_pink",
+    "item/potion_purple_red", "item/potion_yellow", "item/potion_pink",
+    "item/potion_sky_blue", "item/potion_bubbly", "item/potion_effervescent",
+    "item/potion_fizzy", "item/potion_dark", "item/potion_cloudy",
+    "item/potion_brown", "item/potion_murky", "item/potion_black",
 ]
 SCROLL_COLORS = [
     "item/scroll_scroll", "item/scroll_scroll_blue", "item/scroll_scroll_red",
     "item/scroll_scroll_green", "item/scroll_scroll_purple", "item/scroll_scroll_yellow",
-    "item/scroll_scroll_cyan", "item/scroll_scroll_brown",
+    "item/scroll_scroll_cyan", "item/scroll_scroll_brown", "item/scroll_scroll_grey",
 ]
 SPELLBOOK_BY_TVAL = {
     90: "item/book_white",             # Life
@@ -868,7 +871,9 @@ def map_object(obj, item_tokens, item_keys_list, index_map):
 
     # --- WEAPONS ---
     if tval == 23:  # TV_SWORD
-        if "katana" in nl or "wakizashi" in nl or "ninjato" in nl or "blade of chaos" in nl:
+        if "blade" in nl and "chaos" in nl:
+            return safe_key(["item/weapon_spwpn_sword_of_cerebov", "item/weapon_long_sword1"]), "FFFFFF"
+        if "katana" in nl or "wakizashi" in nl or "ninjato" in nl:
             return safe_key(["item/weapon_urand_katana", "item/weapon_long_sword1"]), "FFFFFF"
         if "rapier" in nl or "sabre" in nl or "main gauche" in nl:
             return safe_key(["item/weapon_rapier1", "item/weapon_short_sword1"]), "FFFFFF"
@@ -904,8 +909,10 @@ def map_object(obj, item_tokens, item_keys_list, index_map):
     if tval == 21:  # TV_HAFTED
         if "nunchaku" in nl or "sansetsukon" in nl:
             return prefer(index_map, "nunchaku", safe_key(["item/weapon_flail1", "item/weapon_mace1"])), "FFFFFF"
-        if "wizardstaff" in nl or "quarterstaff" in nl or "bo staff" in nl or "staff" in nl:
-            return safe_key(["item/staff_i_staff_wizardry", "item/weapon_quarterstaff1"]), "FFFFFF"
+        if "wizardstaff" in nl:
+            return safe_key(["item/staff_staff_artefact1", "item/weapon_spwpn_wucad_mu"]), "FFFFFF"
+        if "quarterstaff" in nl or "bo staff" in nl or "jo staff" in nl or "staff" in nl:
+            return safe_key(["item/weapon_quarterstaff", "item/staff_staff00"]), "FFFFFF"
         if "morningstar" in nl:
             return safe_key(["item/weapon_morningstar1", "item/weapon_mace1"]), "FFFFFF"
         if "two-handed flail" in nl or "great flail" in nl:
@@ -1057,21 +1064,21 @@ def map_object(obj, item_tokens, item_keys_list, index_map):
         k, hit = best_match(toks, ["item/amulet_"], item_tokens, fb)
         return k, ("FFFFFF" if hit else ATTR_TINT.get(attr, "FFFFFF"))
 
-    # --- POTIONS ---
+    # --- POTIONS (full 32x32 bottles only; never *_i_* corner overlay badges) ---
     if tval in (75, 76):
         pot_semantic = [
-            (("healing", "heal", "life"), "item/potion_i_heal_wounds"),
-            (("cure", "curing", "restore"), "item/potion_i_curing"),
-            (("speed", "haste"), "item/potion_i_haste"),
-            (("berserk", "heroism", "boldness"), "item/potion_i_berserk_rage"),
-            (("invis",), "item/potion_i_invisibility"),
-            (("resist", "invuln"), "item/potion_i_resistance"),
-            (("experience", "enlightenment", "self knowledge"), "item/potion_i_experience"),
-            (("mana", "magic"), "item/potion_i_magic"),
-            (("strength", "brawn", "might", "giant"), "item/potion_i_might"),
-            (("mutat", "polymorph", "new life"), "item/potion_i_mutation"),
-            (("poison", "death", "ruination"), "item/potion_i_poison"),
-            (("blood",), "item/potion_i_blood"),
+            (("mana", "magic"), "item/potion_brilliant_blue"),
+            (("healing", "heal", "life"), "item/potion_ruby"),
+            (("cure", "curing", "restore"), "item/potion_emerald"),
+            (("speed", "haste"), "item/potion_golden"),
+            (("berserk", "heroism", "boldness"), "item/potion_orange"),
+            (("invis",), "item/potion_silver"),
+            (("resist", "invuln"), "item/potion_cyan"),
+            (("experience", "enlightenment", "self knowledge"), "item/potion_white"),
+            (("strength", "brawn", "might", "giant"), "item/potion_magenta"),
+            (("mutat", "polymorph", "new life"), "item/potion_fizzy"),
+            (("poison", "death", "ruination"), "item/potion_dark"),
+            (("blood",), "item/potion_purple_red"),
         ]
         for words, tile in pot_semantic:
             if any(w in nl for w in words) and tile in index_map:
@@ -1079,25 +1086,25 @@ def map_object(obj, item_tokens, item_keys_list, index_map):
         pool = [c for c in POTION_COLORS if c in index_map]
         return pool[sval % len(pool)], "FFFFFF"
 
-    # --- SCROLLS ---
+    # --- SCROLLS (full 32x32 scrolls only; never *_i_* corner overlay badges) ---
     if tval == 70:
         scr_semantic = [
-            (("acquirement",), "item/scroll_i_acquirement"),
-            (("identify",), "item/scroll_i_identify"),
-            (("teleport", "word of recall"), "item/scroll_i_teleportation"),
-            (("phase door", "blink"), "item/scroll_i_blinking"),
-            (("mapping", "detect"), "item/scroll_i_magic_mapping"),
-            (("enchant weapon", "brand", "artifact"), "item/scroll_i_enchant_weapon"),
-            (("enchant armour", "enchant armor"), "item/scroll_i_enchant_armour"),
-            (("remove curse",), "item/scroll_i_remove_curse"),
-            (("curse",), "item/scroll_i_curse_weapon"),
-            (("recharge", "recharging"), "item/scroll_i_recharging"),
-            (("fear", "scare", "aggravate"), "item/scroll_i_fear"),
-            (("holy", "blessing", "chant", "prayer", "warding"), "item/scroll_i_holy_word"),
-            (("summon", "genocide", "banish", "destruction", "torment"), "item/scroll_i_torment"),
-            (("amnesia", "forget"), "item/scroll_i_amnesia"),
-            (("fire", "immol", "flame"), "item/scroll_i_immolation"),
-            (("fog", "darkness", "light"), "item/scroll_i_fog"),
+            (("acquirement",), "item/scroll_scroll_yellow"),
+            (("identify",), "item/scroll_scroll_cyan"),
+            (("teleport", "word of recall"), "item/scroll_scroll_blue"),
+            (("phase door", "blink"), "item/scroll_scroll_cyan"),
+            (("mapping", "detect"), "item/scroll_scroll_green"),
+            (("enchant weapon", "brand", "artifact"), "item/scroll_scroll_red"),
+            (("enchant armour", "enchant armor"), "item/scroll_scroll_blue"),
+            (("remove curse",), "item/scroll_scroll"),
+            (("curse",), "item/scroll_scroll_grey"),
+            (("recharge", "recharging"), "item/scroll_scroll_yellow"),
+            (("fear", "scare", "aggravate"), "item/scroll_scroll_purple"),
+            (("holy", "blessing", "chant", "prayer", "warding"), "item/scroll_scroll_yellow"),
+            (("summon", "genocide", "banish", "destruction", "torment"), "item/scroll_scroll_purple"),
+            (("amnesia", "forget"), "item/scroll_scroll_grey"),
+            (("fire", "immol", "flame"), "item/scroll_scroll_red"),
+            (("fog", "darkness", "light"), "item/scroll_scroll_brown"),
         ]
         for words, tile in scr_semantic:
             if any(w in nl for w in words) and tile in index_map:
@@ -1105,19 +1112,17 @@ def map_object(obj, item_tokens, item_keys_list, index_map):
         pool = [c for c in SCROLL_COLORS if c in index_map]
         return pool[sval % len(pool)], "FFFFFF"
 
-    # --- DEVICES (Wands, Staves, Rods) ---
+    # --- DEVICES (Wands, Staves, Rods -- full 32x32 sprites only) ---
     if tval == 55:
-        st_pool = [k for k in item_keys_list if k.startswith("item/staff_")]
-        fb = st_pool[sval % len(st_pool)] if st_pool else "item/staff_i_staff_energy"
+        st_pool = [k for k in item_keys_list if k.startswith("item/staff_") and "_i_" not in k]
+        fb = st_pool[sval % len(st_pool)] if st_pool else "item/staff_staff00"
         return fb, ATTR_TINT.get(attr, "FFFFFF")
     if tval == 65:
-        w_pool = [k for k in item_keys_list if k.startswith("item/wand_")]
-        fb = w_pool[sval % len(w_pool)] if w_pool else "item/wand_i_lightning"
+        w_pool = [k for k in item_keys_list if k.startswith("item/wand_gem_")]
+        fb = w_pool[sval % len(w_pool)] if w_pool else "item/wand_gem_gold"
         return fb, ATTR_TINT.get(attr, "FFFFFF")
     if tval == 66:
-        w_pool = [k for k in item_keys_list if k.startswith("item/wand_i_")]
-        fb = w_pool[sval % len(w_pool)] if w_pool else "item/wand_i_quicksilver"
-        return fb, ATTR_TINT.get(attr, "FFFFFF")
+        return safe_key(["item/misc_lightning_rod", "item/wand_gem_silver"]), ATTR_TINT.get(attr, "FFFFFF")
 
     # --- MUSHROOMS & PROVISIONS ---
     if tval == 80:
@@ -1160,7 +1165,7 @@ def build_artifact_overrides(arts, index_map):
         399: ("item/armour_urand_forgewarden", "FFFFFF"),         # Golem Plate 'Iron Bastion'
         400: ("item/armour_urand_war", "FFFFFF"),                 # Golem Gauntlets 'Piston Fist'
         401: ("item/armour_boots1", "B8C0C8"),                    # Golem Greaves 'Treadplate'
-        402: ("item/staff_i_staff_wizardry", "FFFFFF"),           # Wizardstaff 'Astral Conduit'
+        402: ("item/weapon_spwpn_wucad_mu", "FFFFFF"),            # Wizardstaff 'Astral Conduit'
         403: ("item/armour_urand_night", "FFFFFF"),               # Robe 'Starweave Mantle'
         404: ("item/armour_urand_crown_of_vainglory", "FFFFFF"),  # Circlet 'Mind's Eye'
         405: ("item/weapon_urand_force_lance", "FFFFFF"),         # Spear 'Skybreaker'
@@ -1328,8 +1333,8 @@ def map_monster(mon, mon_tokens, mon_keys_list, index_map, explicit_mons):
         "~": "mon/nonliving_water_elemental",
         "{": "mon/nonliving_monarch_bomb",
         "%": "mon/nonliving_boulder1",
-        "!": "item/potion_i_magic",
-        '"': "item/amulet_i_faith",
+        "!": "item/potion_brilliant_blue",
+        '"': "item/amulet_golden",
         "]": "item/armour_boots1",
         "&": prefer(index_map, "chest_mimic", "mon/amorphous_shapeshifter"),
     }
@@ -1584,7 +1589,7 @@ def generate_prf_and_update_manifest(repo_root, index_map, out_dir, prf_path, cu
     races = parse_races(os.path.join(repo_root, "src", "defines.h"))
 
     mon_keys = [k for k in index_map if k.startswith("mon/")]
-    item_keys = [k for k in index_map if k.startswith("item/")]
+    item_keys = [k for k in index_map if k.startswith("item/") and "_i_" not in k]
     mon_tokens = build_token_index(mon_keys, exclude_prefixes=EXCLUDED_MON_PREFIXES)
     item_tokens = build_token_index(item_keys)
     explicit_mons = build_explicit_monsters(index_map)
@@ -1605,42 +1610,42 @@ def generate_prf_and_update_manifest(repo_root, index_map, out_dir, prf_path, cu
     ]
     for feat in feats:
         key, tint = map_feature(feat, index_map)
-        assert key in index_map, f"Missing feat key {key}"
+        assert key in index_map and "_i_" not in key, f"Invalid or overlay feat key {key}"
         prf_lines.append(f"F:{feat['id']}:{key}:{tint}")
 
     prf_lines.append("")
     prf_lines.append("# --- Base Objects (k_info.txt) ---")
     for obj in objs:
         key, tint = map_object(obj, item_tokens, item_keys, index_map)
-        assert key in index_map, f"Missing item key {key}"
+        assert key in index_map and "_i_" not in key, f"Invalid or overlay item key {key}"
         prf_lines.append(f"K:{obj['tval']}:{obj['sval']}:{key}:{tint}")
 
     prf_lines.append("")
     prf_lines.append("# --- Fixed Artifact Overrides (a_info.txt, incl. M4 Sets 398..410) ---")
     for aid in sorted(art_overrides):
         key, tint = art_overrides[aid]
-        assert key in index_map, f"Missing artifact key {key}"
+        assert key in index_map and "_i_" not in key, f"Invalid or overlay artifact key {key}"
         prf_lines.append(f"A:{aid}:{key}:{tint}")
 
     prf_lines.append("")
     prf_lines.append("# --- Monsters (r_info.txt) ---")
     for mon in mons:
         key, tint = map_monster(mon, mon_tokens, mon_keys, index_map, explicit_mons)
-        assert key in index_map, f"Missing monster key {key}"
+        assert key in index_map and "_i_" not in key, f"Invalid or overlay monster key {key}"
         prf_lines.append(f"R:{mon['id']}:{key}:{tint}")
 
     prf_lines.append("")
     prf_lines.append("# --- Player Races (defines.h MAX_RACES=74) ---")
     for rid, rname in races:
         key, tint = map_player_race(rid, rname, index_map)
-        assert key in index_map, f"Missing race key {key}"
+        assert key in index_map and "_i_" not in key, f"Invalid or overlay race key {key}"
         prf_lines.append(f"P:{rid}:{key}:{tint}")
 
     prf_lines.append("")
     prf_lines.append("# --- Dungeon Branch Themes (d_info.txt) ---")
     for dun in duns:
         fk, wk, ft, wt = map_dungeon_branch(dun)
-        assert fk in index_map and wk in index_map, f"Missing branch keys {fk}, {wk}"
+        assert fk in index_map and wk in index_map and "_i_" not in fk and "_i_" not in wk, f"Invalid branch keys {fk}, {wk}"
         prf_lines.append(f"B:{dun['id']}:{fk}:{wk}:{ft}:{wt}")
 
     os.makedirs(os.path.dirname(prf_path), exist_ok=True)

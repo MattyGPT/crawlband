@@ -51,13 +51,13 @@ CLASS_SPRITE_KEYS = {
     "Scout": "item/armour_urand_assassin",
     "Archaeologist": "item/armour_hat_explorer",
     "Mage": "item/armour_wizard_hat",
-    "High-Mage": "item/staff_i_staff_wizardry",
+    "High-Mage": "item/weapon_spwpn_wucad_mu",
     "Sorcerer": "item/book_purple",
     "Necromancer": "item/book_book_of_the_dead",
     "Priest": "item/book_white",
     "Monk": "item/armour_urand_fencer",
     "Force-Trainer": "item/orb_of_zot1",
-    "Mystic": "item/staff_i_staff_energy",
+    "Mystic": "item/staff_staff_artefact1",
     "Mindcrafter": "item/armour_orb",
     "Psion": "mon/aberrations_glowing_orange_brain",
     "Mirror-Master": "item/misc_phantom_mirror",
@@ -67,16 +67,16 @@ CLASS_SPRITE_KEYS = {
     "Blue-Mage": "item/book_dark_blue",
     "Gray-Mage": "item/book_light_gray",
     "Yellow-Mage": "item/book_yellow",
-    "Blood-Mage": "item/potion_i_blood",
-    "Rage-Mage": "item/potion_i_berserk_rage",
+    "Blood-Mage": "item/potion_ruby",
+    "Rage-Mage": "item/weapon_spwpn_wrath_of_trog",
     "Warrior-Mage": "item/weapon_urand_spellbinder",
-    "Magic-Eater": "item/wand_i_quicksilver",
-    "Devicemaster": "item/wand_i_lightning",
+    "Magic-Eater": "item/wand_gem_silver",
+    "Devicemaster": "item/misc_lightning_rod",
     "Alchemist": "item/potion_emerald",
     "Bard": "item/misc_horn",
     "Beastmaster": "item/misc_box_of_beasts",
-    "Disciple": "item/amulet_i_faith",
-    "Wild-Talent": "item/weapon_i_chaos",
+    "Disciple": "item/amulet_diamond",
+    "Wild-Talent": "item/rune_abyss",
     "Skillmaster": "item/book_manual1",
     "Tourist": "item/misc_voucher",
     "Lawyer": "item/scroll_scroll",
@@ -210,6 +210,7 @@ def load_tile_maps(repo_root):
 
 
 def sprite_by_key(tile_maps, key, tint="FFFFFF"):
+    assert "_i_" not in key, f"Inventory overlay badge forbidden as standalone sprite: {key}"
     a, c, r = tile_maps["idx"][key]
     return {"a": a, "c": c, "r": r, "tint": tint}
 
@@ -220,17 +221,17 @@ def map_ego_sprite(e, tile_maps):
     slots = set(e["slots"])
     flags = set(e["flags"])
 
-    # CrawlBand 9 signature new egos (270..278)
+    # CrawlBand 9 signature new egos (270..278) -- full 32x32 sprites only!
     new_ego_map = {
-        270: "item/staff_i_staff_conjuration",   # of the Warped
-        271: "item/staff_i_staff_energy",        # of the Energetic
-        272: "item/staff_i_staff_death",         # of the Flayed
-        273: "item/armour_i_reflection",         # of Shielding
-        274: "item/staff_i_staff_wizardry",      # of the Archmage
-        275: "item/weapon_i_chaos",              # of Chaos-Weaving
-        276: "item/armour_i_protection",         # of Bunkering
-        277: "item/armour_urand_war",            # Clawed
-        278: "item/armour_i_archery",            # of Ricochet
+        270: "item/rune_abyss",                       # of the Warped
+        271: "item/misc_lightning_rod",               # of the Energetic
+        272: "item/weapon_spwpn_scythe_of_curses",    # of the Flayed
+        273: "item/armour_urand_boreal_bulwark",      # of Shielding
+        274: "item/weapon_spwpn_wucad_mu",            # of the Archmage
+        275: "item/weapon_spwpn_mace_of_variability", # of Chaos-Weaving
+        276: "item/armour_urand_forgewarden",         # of Bunkering
+        277: "item/armour_urand_war",                 # Clawed
+        278: "item/weapon_urand_storm_bow",           # of Ricochet
     }
     if eid in new_ego_map and new_ego_map[eid] in tile_maps["idx"]:
         return sprite_by_key(tile_maps, new_ego_map[eid])
@@ -238,57 +239,70 @@ def map_ego_sprite(e, tile_maps):
     is_weapon_like = bool(slots & {"WEAPON", "BOW", "AMMO", "DIGGER"})
     if is_weapon_like:
         rules = [
-            (("fire", "flame", "burn", "brand_fire"), "item/weapon_i_flaming"),
-            (("cold", "frost", "ice", "freez"), "item/weapon_i_freezing"),
-            (("elec", "shock", "lightning", "storm"), "item/weapon_i_electrocution"),
-            (("acid", "melt", "corro"), "item/weapon_i_acid"),
-            (("pois", "venom", "viper"), "item/weapon_i_venom"),
-            (("vamp", "blood", "drain"), "item/weapon_i_vampirism"),
-            (("chaos", "chaotic", "trump"), "item/weapon_i_chaos"),
-            (("holy", "bless", "western", "gondolin", "slay_evil", "slay_demon", "slay_undead"), "item/weapon_i_holy_wrath"),
-            (("speed", "quick", "extra attack", "blows"), "item/weapon_i_speed"),
-            (("anti", "mage", "dispel"), "item/weapon_i_antimagic"),
-            (("vorpal", "sharp", "slay", "kill"), "item/weapon_i_sundering"),
-            (("defend", "protect", "parry"), "item/weapon_i_protection"),
-            (("heavy", "might", "morgul", "force"), "item/weapon_i_heavy"),
-            (("return", "velocity", "accura", "sniper"), "item/weapon_i_returning"),
+            (("chaos", "chaotic", "trump"), "item/weapon_spwpn_sword_of_cerebov"),
+            (("fire", "flame", "burn", "brand_fire"), "item/weapon_urand_flaming_death"),
+            (("cold", "frost", "ice", "freez"), "item/weapon_urand_frostbite"),
+            (("elec", "shock", "lightning", "storm"), "item/weapon_urand_arc_blade"),
+            (("acid", "melt", "corro", "digg"), "item/weapon_urand_plutonium"),
+            (("pois", "venom", "viper", "morgul"), "item/weapon_urand_snakebite"),
+            (("vamp", "blood", "drain", "death"), "item/weapon_spwpn_vampires_tooth"),
+            (("holy", "bless", "western", "gondolin", "crusade", "life", "slay_evil", "slay_demon", "slay_undead"), "item/weapon_blessed_blade"),
+            (("speed", "quick", "extra attack", "blows", "daemon"), "item/weapon_quickblade1"),
+            (("anti", "mage", "dispel", "armageddon"), "item/weapon_urand_spellbinder"),
+            (("vorpal", "sharp", "slay", "kill", "nature", "lance"), "item/weapon_urand_wyrmbane"),
+            (("defend", "protect", "parry"), "item/weapon_urand_guard"),
+            (("heavy", "might", "force"), "item/weapon_urand_dark_maul"),
+            (("return", "velocity", "accura", "sniper"), "item/weapon_urand_sniper"),
         ]
         for words, key in rules:
             if (any(w in nl for w in words) or any(any(w.upper() in fl for w in words) for fl in flags)) and key in tile_maps["idx"]:
                 return sprite_by_key(tile_maps, key)
         if "BOW" in slots or "AMMO" in slots:
-            return sprite_by_key(tile_maps, "item/armour_i_archery")
-        return sprite_by_key(tile_maps, "item/weapon_i_valour")
+            return sprite_by_key(tile_maps, "item/weapon_urand_zephyr")
+        return sprite_by_key(tile_maps, "item/weapon_urand_order")
 
     if "DEVICE" in slots or "WAND" in slots or "STAFF" in slots or "ROD" in slots:
-        return sprite_by_key(tile_maps, "item/wand_i_quicksilver")
+        if "STAFF" in slots:
+            return sprite_by_key(tile_maps, "item/staff_staff_artefact1")
+        return sprite_by_key(tile_maps, "item/wand_gem_gold")
     if "LITE" in slots:
-        return sprite_by_key(tile_maps, "item/armour_i_light")
+        return sprite_by_key(tile_maps, "item/misc_lantern")
     if "RING" in slots or "AMULET" in slots or "JEWELRY" in slots:
-        return sprite_by_key(tile_maps, "item/amulet_i_faith")
+        if "RING" in slots and "AMULET" not in slots:
+            return sprite_by_key(tile_maps, "item/ring_four_colour")
+        return sprite_by_key(tile_maps, "item/amulet_diamond")
 
-    # Armor / Shield / Helm / Cloak / Gloves / Boots egos
+    # Armor / Shield / Helm / Cloak / Gloves / Boots egos (full 32x32 sprites only)
     armor_rules = [
-        (("resist", "permanence", "elvenkind", "aman"), "item/armour_i_resistance"),
-        (("stealth", "shadow", "quiet", "bat"), "item/armour_i_stealth"),
-        (("magi", "archmagi", "lordliness", "intel", "wisdom", "mana"), "item/armour_i_archmagi"),
-        (("speed", "haste", "sprint", "stride"), "item/armour_i_running"),
-        (("fly", "levit", "air", "wind"), "item/armour_i_flying"),
-        (("reflect", "mirror"), "item/armour_i_reflection"),
-        (("invis", "see"), "item/armour_i_see_invis"),
-        (("fire", "flame"), "item/armour_i_fire_res"),
-        (("cold", "frost", "ice"), "item/armour_i_cold_res"),
-        (("pois", "venom"), "item/armour_i_poison_res"),
-        (("acid", "corro"), "item/armour_i_corrosion_res"),
-        (("power", "might", "strength", "giant", "ogre", "troll"), "item/armour_i_strength"),
-        (("dex", "agil", "free action", "slay"), "item/armour_i_dexterity"),
-        (("telep", "esp", "sight", "aware", "search"), "item/armour_i_see_invis"),
-        (("regen", "life", "health"), "item/armour_i_positive_energy"),
+        (("resist", "permanence", "elvenkind", "aman"), "item/armour_urand_resistance"),
+        (("stealth", "shadow", "quiet", "bat"), "item/armour_urand_night"),
+        (("magi", "archmagi", "lordliness", "intel", "wisdom", "mana"), "item/armour_urand_high_council"),
+        (("speed", "haste", "sprint", "stride"), "item/armour_urand_seven_league_boots"),
+        (("fly", "levit", "air", "wind"), "item/armour_urand_clouds"),
+        (("reflect", "mirror"), "item/misc_phantom_mirror"),
+        (("invis", "see", "telep", "esp", "sight", "aware", "search"), "item/armour_urand_scarf_invisibility"),
+        (("fire", "flame"), "item/armour_urand_salamander"),
+        (("cold", "frost", "ice"), "item/armour_urand_ice_dragon_arcanist_scales"),
+        (("pois", "venom"), "item/armour_urand_swamp_witch_scales"),
+        (("acid", "corro"), "item/armour_acid_dragon_armour"),
+        (("power", "might", "strength", "giant", "ogre", "troll"), "item/armour_urand_power_gloves"),
+        (("dex", "agil", "free action", "slay"), "item/armour_urand_fencer"),
+        (("regen", "life", "health"), "item/armour_urand_justicars_regalia"),
     ]
     for words, key in armor_rules:
         if any(w in nl for w in words) and key in tile_maps["idx"]:
             return sprite_by_key(tile_maps, key)
-    return sprite_by_key(tile_maps, "item/armour_i_protection")
+    if "SHIELD" in slots:
+        return sprite_by_key(tile_maps, "item/armour_urand_storm_queen")
+    if "HELM" in slots or "CROWN" in slots:
+        return sprite_by_key(tile_maps, "item/armour_urand_crown_of_vainglory")
+    if "CLOAK" in slots:
+        return sprite_by_key(tile_maps, "item/armour_urand_thief")
+    if "GLOVES" in slots:
+        return sprite_by_key(tile_maps, "item/armour_urand_war")
+    if "BOOTS" in slots:
+        return sprite_by_key(tile_maps, "item/armour_urand_assassin")
+    return sprite_by_key(tile_maps, "item/armour_urand_arcane_splint")
 
 
 def parse_k_info(path):
