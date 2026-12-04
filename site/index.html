@@ -346,7 +346,7 @@
               <span class="badge badge-cyan">FroxComposband Base</span>
               <span class="badge badge-violet">2,199 CC0 Tiles</span>
               <span class="badge badge-emerald">Zero Hunger Tedium</span>
-              <span class="badge badge-gold">v1.0.0 Desktop Releases</span>
+              <span class="badge badge-gold">v1.0.1 Desktop Releases</span>
             </div>
           </div>
         </div>
@@ -355,35 +355,75 @@
 
     <!-- Download & Build Quickstart -->
     <section class="section section-alt" id="download">
-      <div class="container card-grid-2">
-        <div class="card">
-          <div class="card-tag"><span class="badge badge-gold">Prebuilt Releases &mdash; v1.0.0</span></div>
-          <h3>Ready-to-Play Desktop Packages</h3>
-          <p>
-            Download a portable 1-click bundle for your OS &mdash; pre-packed with the HiDPI SDL2 client,
-            all 2,199 CC0 32&times;32 layered tiles, and the bundled SIL OFL Liberation Mono font.
-          </p>
-          <div class="download-os-grid">
-            <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.0.0-linux-x86_64.tar.gz">
-              <span>Linux x86_64</span>
-              <span class="btn-os-sub">Portable .tar.gz</span>
-            </a>
-            <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.0.0-windows-x86_64.zip">
-              <span>Windows x64</span>
-              <span class="btn-os-sub">SDL2 Portable .zip</span>
-            </a>
-            <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.0.0-macos-arm64.tar.gz">
-              <span>macOS arm64</span>
-              <span class="btn-os-sub">CrawlBand.app .tar.gz</span>
-            </a>
+      <div class="container">
+        <div class="card-grid-2">
+          <!-- Omarchy / Arch Linux Seamless Install Panel -->
+          <div class="card card-omarchy">
+            <div class="card-tag"><span class="badge badge-emerald">Omarchy &amp; Arch Linux</span></div>
+            <h3>Seamless Arch &amp; Omarchy Install</h3>
+            <p>
+              Install cleanly with automatic <code>crawlband.desktop</code> + vector icon integration for Omarchy's
+              <kbd>Super</kbd>+<kbd>Space</kbd> app launcher.
+            </p>
+            <div class="install-method-list">
+              <div class="install-method">
+                <div class="install-method-head">
+                  <strong>1-Line Install &amp; Update (No <code>sudo</code>)</strong>
+                  <span class="badge badge-emerald">Recommended</span>
+                </div>
+                <pre class="install-cmd">curl -fsSL https://crawlband.org/install.sh | sh</pre>
+              </div>
+              <div class="install-method">
+                <div class="install-method-head">
+                  <strong>Direct Arch Package (<a href="https://github.com/MattyGPT/crawlband/releases/latest" target="_blank" rel="noopener noreferrer">.pkg.tar.zst</a>)</strong>
+                  <span class="badge badge-cyan">pacman</span>
+                </div>
+                <pre class="install-cmd">sudo pacman -U crawlband-bin-*.pkg.tar.zst</pre>
+              </div>
+              <div class="install-method">
+                <div class="install-method-head">
+                  <strong>AUR Auto-Updates (<code>omarchy-update</code> / <code>yay -Syu</code>)</strong>
+                  <span class="badge badge-violet">Coming via AUR</span>
+                </div>
+                <pre class="install-cmd">omarchy-pkg-aur-add crawlband-bin</pre>
+              </div>
+            </div>
           </div>
-          <div class="hero-ctas">
-            <a class="btn btn-secondary btn-sm" href="https://github.com/MattyGPT/crawlband/releases/latest" target="_blank" rel="noopener noreferrer">All Releases &amp; Source</a>
-            <a class="btn btn-ghost btn-sm" href="guide.html">Read First 30 Minutes</a>
+
+          <!-- Direct 1-Click Desktop Packages -->
+          <div class="card">
+            <div class="card-tag"><span class="badge badge-gold">Prebuilt Releases &mdash; v1.0.1</span></div>
+            <h3>Ready-to-Play Desktop Packages</h3>
+            <p>
+              Download a portable 1-click bundle for your OS &mdash; pre-packed with the HiDPI SDL2 client,
+              all 2,199 CC0 32&times;32 layered tiles, and the bundled SIL OFL Liberation Mono font.
+            </p>
+            <div class="download-os-grid">
+              <a class="btn-os btn-os-arch" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-bin-1.0.1-1-x86_64.pkg.tar.zst">
+                <span>Arch / Omarchy</span>
+                <span class="btn-os-sub">Native .pkg.tar.zst</span>
+              </a>
+              <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.0.1-linux-x86_64.tar.gz">
+                <span>Linux x86_64</span>
+                <span class="btn-os-sub">Portable .tar.gz</span>
+              </a>
+              <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.0.1-windows-x86_64.zip">
+                <span>Windows x64</span>
+                <span class="btn-os-sub">SDL2 Portable .zip</span>
+              </a>
+              <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.0.1-macos-arm64.tar.gz">
+                <span>macOS arm64</span>
+                <span class="btn-os-sub">CrawlBand.app .tar.gz</span>
+              </a>
+            </div>
+            <div class="hero-ctas">
+              <a class="btn btn-secondary btn-sm" href="https://github.com/MattyGPT/crawlband/releases/latest" target="_blank" rel="noopener noreferrer">All Releases &amp; Source</a>
+              <a class="btn btn-ghost btn-sm" href="guide.html">Read First 30 Minutes</a>
+            </div>
           </div>
         </div>
 
-        <div class="card">
+        <div class="card download-source-wrap">
           <div class="card-tag"><span class="badge badge-cyan">Build From Source</span></div>
           <h3>CMake Quickstart (Linux / macOS / MSYS2)</h3>
           <p>Requires CMake, a C99 compiler, SDL2, SDL2_ttf, libpng, and optional ncurses for terminal mode (<kbd>-mgcu</kbd>).</p>

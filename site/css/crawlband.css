@@ -829,10 +829,10 @@ kbd {
   gap: 0.45rem;
 }
 
-/* Per-OS 1-Click Download Grid */
+/* Per-OS 1-Click Download Grid & Omarchy/Arch Install Panel */
 .download-os-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
   margin: 1.15rem 0 1rem;
 }
@@ -858,11 +858,68 @@ kbd {
   transform: translateY(-1px);
 }
 
+.btn-os-arch {
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  border-color: #86efac;
+  color: #06140c;
+}
+
+.btn-os-arch:hover {
+  background: linear-gradient(180deg, #6ee7b7, #22c55e);
+  color: #041009;
+}
+
 .btn-os-sub {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
-  opacity: 0.82;
+  opacity: 0.85;
+}
+
+.card-omarchy {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: linear-gradient(160deg, rgba(52, 211, 153, 0.08), var(--bg-surface) 58%);
+}
+
+.install-method-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.install-method {
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+}
+
+.install-method-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.install-cmd {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  background: #070a10;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--emerald);
+  overflow-x: auto;
+}
+
+.download-source-wrap {
+  margin-top: 1.25rem;
 }
 
 /* Code / Quickstart block */
