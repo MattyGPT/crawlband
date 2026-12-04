@@ -82,11 +82,13 @@ typedef struct tile_cell_t
     bool translucent_water; /* FF_WATER: alpha-blend over floor */
     bool translucent_lava;  /* FF_LAVA: glow/blend over floor */
     bool has_trap;          /* FF_TRAP overlay */
+    bool needs_floor_underlay; /* doors, trees, shops, mirrors, glyphs, stairs */
 
     /* Layer 2: Floor items */
     bool has_item;
     bool item_stack_plus;   /* TRUE when 2+ known items share this tile */
     s16b obj_k_idx;
+    s16b obj_name1;         /* fixed artifact id (a_info.txt) for A: overrides */
     byte obj_tval;
     byte obj_sval;
     byte obj_tier_attr;     /* 0, TERM_L_BLUE, TERM_VIOLET, or TERM_YELLOW */

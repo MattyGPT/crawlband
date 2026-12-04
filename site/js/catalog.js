@@ -166,7 +166,13 @@
       if (cat === 'Spellbooks') return { ch: '?', color: '#c084fc' };
       return { ch: ',', color: '#34d399' };
     }
-    if (tab === 'builds') return { ch: '@', color: item.group === 'Monster' ? '#c084fc' : '#f5c542' };
+    if (tab === 'egos') {
+      return { ch: '+', color: item.crawlband_new ? '#38bdf8' : '#f5c542' };
+    }
+    if (tab === 'builds') {
+      if (item._kind === 'Class') return { ch: '@', color: '#38bdf8' };
+      return { ch: '@', color: item.group === 'Monster' ? '#c084fc' : '#f5c542' };
+    }
     return { ch: '*', color: '#f5c542' };
   }
 

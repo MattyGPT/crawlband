@@ -24,11 +24,11 @@
 #endif
 
 #define TILE_CELL_PX     32
-#define TILE_ATLAS_COUNT 5
 
 #define TILE_MAX_FEAT    512
 #define TILE_MAX_TVAL    128
 #define TILE_MAX_SVAL    128
+#define TILE_MAX_ART     1024
 #define TILE_MAX_MON     2048
 #define TILE_MAX_RACE    128
 #define TILE_MAX_BRANCH  64
@@ -65,6 +65,7 @@ typedef struct sdl2_tiles_state_t
     /* O(1) mapping tables populated from lib/pref/tiles-dcss32.prf */
     tile_map_entry_t *feat_map;    /* [TILE_MAX_FEAT] */
     tile_map_entry_t *item_map;    /* [TILE_MAX_TVAL * TILE_MAX_SVAL] */
+    tile_map_entry_t *art_map;     /* [TILE_MAX_ART] */
     tile_map_entry_t *mon_map;     /* [TILE_MAX_MON] */
     tile_map_entry_t *race_map;    /* [TILE_MAX_RACE] */
     branch_theme_t   *branch_map;  /* [TILE_MAX_BRANCH] */
@@ -119,7 +120,8 @@ static cptr tile_atlas_names[TILE_ATLAS_COUNT] =
     "atlas_mon.png",
     "atlas_item.png",
     "atlas_player.png",
-    "atlas_misc.png"
+    "atlas_misc.png",
+    "atlas_custom.png"
 };
 
 
@@ -405,6 +407,44 @@ static bool load_tiles_prf(cptr path, str_map_ptr idx_map, const tile_ref_t *poo
                 mapped++;
             }
         }
+        else if (ntok >= 4 && tok[0][0] == 'A' && tok[0][1] == '\0')
+        {
+            int a_idx = atoi(tok[1]);
+            if (a_idx > 0 && a_idx < TILE_MAX_ART)
+            {
+                if (ntok >= 5 && isdigit((unsigned char)tok[2][0]))
+                {
+                    /* Numeric form: A:<id>:<atlas>:<col>:<row>[:<tint_hex>] */
+                    int aid = atoi(tok[2]);
+                    int col = atoi(tok[3]);
+                    int row = atoi(tok[4]);
+                    if (aid >= 0 && aid < TILE_ATLAS_COUNT && col >= 0 && row >= 0 &&
+                        (col + 1) * TILE_CELL_PX <= ts.atlas_w[aid] &&
+                        (row + 1) * TILE_CELL_PX <= ts.atlas_h[aid])
+                    {
+                        ts.art_map[a_idx].ref.valid = 1;
+                        ts.art_map[a_idx].ref.atlas_id = (byte)aid;
+                        ts.art_map[a_idx].ref.col = (u16b)col;
+                        ts.art_map[a_idx].ref.row = (u16b)row;
+                        parse_hex_rgb(ntok >= 6 ? tok[5] : "FFFFFF",
+                            &ts.art_map[a_idx].r, &ts.art_map[a_idx].g, &ts.art_map[a_idx].b);
+                        mapped++;
+                    }
+                }
+                else
+                {
+                    /* Standard key form: A:<id>:<tile_key>:<tint_hex> */
+                    tile_ref_t ref = lookup_tile_key(idx_map, pool, pool_len, tok[2]);
+                    if (ref.valid)
+                    {
+                        ts.art_map[a_idx].ref = ref;
+                        parse_hex_rgb(tok[3],
+                            &ts.art_map[a_idx].r, &ts.art_map[a_idx].g, &ts.art_map[a_idx].b);
+                        mapped++;
+                    }
+                }
+            }
+        }
         else if (ntok >= 4 && tok[0][0] == 'R' && tok[0][1] == '\0')
         {
             int r_idx = atoi(tok[1]);
@@ -464,7 +504,7 @@ static void bind_canonical_keys(str_map_ptr idx_map, const tile_ref_t *pool, int
     /* Fallbacks */
     ts.fallback_floor  = lookup_tile_key(idx_map, pool, pool_len, "dngn/floor_stone");
     ts.fallback_wall   = lookup_tile_key(idx_map, pool, pool_len, "dngn/wall_stone");
-    ts.fallback_item   = lookup_tile_key(idx_map, pool, pool_len, "item/gold");
+    ts.fallback_item   = lookup_tile_key(idx_map, pool, pool_len, "item/gold_01");
     ts.fallback_mon    = lookup_tile_key(idx_map, pool, pool_len, "misc/invis_ghost");
     ts.fallback_player = ts.race_map ? ts.race_map[0].ref : ts.fallback_mon;
 
@@ -542,6 +582,7 @@ void sdl2_tiles_shutdown(void)
 
     free(ts.feat_map);   ts.feat_map = NULL;
     free(ts.item_map);   ts.item_map = NULL;
+    free(ts.art_map);    ts.art_map = NULL;
     free(ts.mon_map);    ts.mon_map = NULL;
     free(ts.race_map);   ts.race_map = NULL;
     free(ts.branch_map); ts.branch_map = NULL;
@@ -569,7 +610,7 @@ bool sdl2_tiles_init(SDL_Renderer *renderer)
     {
         path_build(path, sizeof(path), dcss_dir, tile_atlas_names[i]);
         ts.atlases[i] = sdl2_load_png_texture(renderer, path, &ts.atlas_w[i], &ts.atlas_h[i]);
-        if (!ts.atlases[i])
+        if (!ts.atlases[i] && i != TILE_ATLAS_CUSTOM)
         {
             sdl2_tiles_shutdown();
             return FALSE;
@@ -578,12 +619,13 @@ bool sdl2_tiles_init(SDL_Renderer *renderer)
 
     ts.feat_map   = (tile_map_entry_t *)calloc(TILE_MAX_FEAT, sizeof(tile_map_entry_t));
     ts.item_map   = (tile_map_entry_t *)calloc(TILE_MAX_TVAL * TILE_MAX_SVAL, sizeof(tile_map_entry_t));
+    ts.art_map    = (tile_map_entry_t *)calloc(TILE_MAX_ART, sizeof(tile_map_entry_t));
     ts.mon_map    = (tile_map_entry_t *)calloc(TILE_MAX_MON, sizeof(tile_map_entry_t));
     ts.race_map   = (tile_map_entry_t *)calloc(TILE_MAX_RACE, sizeof(tile_map_entry_t));
     ts.branch_map = (branch_theme_t *)calloc(TILE_MAX_BRANCH, sizeof(branch_theme_t));
     idx_map = str_map_alloc(NULL);
 
-    if (!ts.feat_map || !ts.item_map || !ts.mon_map || !ts.race_map || !ts.branch_map || !idx_map)
+    if (!ts.feat_map || !ts.item_map || !ts.art_map || !ts.mon_map || !ts.race_map || !ts.branch_map || !idx_map)
     {
         if (idx_map) str_map_free(idx_map);
         sdl2_tiles_shutdown();
@@ -809,8 +851,8 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
     }
     else
     {
-        /* Draw floor underlay first when feature may have alpha transparency (traps/doors/stairs) */
-        if (cell->has_trap)
+        /* Draw floor underlay first when feature may have alpha transparency (traps/doors/stairs/trees/shops/mirrors/glyphs) */
+        if (cell->has_trap || cell->needs_floor_underlay)
             draw_floor_underlay(renderer, cell, dst);
 
         apply_light_mod(cell, tr, tg, tb,
@@ -824,7 +866,15 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
         tile_ref_t iref = ts.fallback_item;
         byte ir = 255, ig = 255, ib = 255;
 
-        if (cell->obj_tval < TILE_MAX_TVAL && cell->obj_sval < TILE_MAX_SVAL)
+        if (cell->obj_name1 > 0 && cell->obj_name1 < TILE_MAX_ART &&
+            ts.art_map[cell->obj_name1].ref.valid)
+        {
+            iref = ts.art_map[cell->obj_name1].ref;
+            ir = ts.art_map[cell->obj_name1].r;
+            ig = ts.art_map[cell->obj_name1].g;
+            ib = ts.art_map[cell->obj_name1].b;
+        }
+        else if (cell->obj_tval < TILE_MAX_TVAL && cell->obj_sval < TILE_MAX_SVAL)
         {
             int slot = (int)cell->obj_tval * TILE_MAX_SVAL + (int)cell->obj_sval;
             if (ts.item_map[slot].ref.valid)
@@ -891,21 +941,30 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
             pb = ts.race_map[cell->player_race].b;
         }
 
-        blit_tile_tinted(renderer, pref, dst, pr, pg, pb, 255);
+        if (pref.atlas_id == TILE_ATLAS_PLAYER)
+        {
+            /* Modular DCSS humanoid paperdoll: cloak behind body, gear in front */
+            if (cell->pd_cloak > 0 && cell->pd_cloak < 3 && ts.pd_cloak[cell->pd_cloak].valid)
+                blit_tile_tinted(renderer, ts.pd_cloak[cell->pd_cloak], dst, 255, 255, 255, 255);
 
-        /* Modular DCSS paperdoll equipment overlays */
-        if (cell->pd_boots > 0 && cell->pd_boots < 2 && ts.pd_boots[cell->pd_boots].valid)
-            blit_tile_tinted(renderer, ts.pd_boots[cell->pd_boots], dst, 255, 255, 255, 255);
-        if (cell->pd_cloak > 0 && cell->pd_cloak < 3 && ts.pd_cloak[cell->pd_cloak].valid)
-            blit_tile_tinted(renderer, ts.pd_cloak[cell->pd_cloak], dst, 255, 255, 255, 255);
-        if (cell->pd_armor > 0 && cell->pd_armor < 6 && ts.pd_armor[cell->pd_armor].valid)
-            blit_tile_tinted(renderer, ts.pd_armor[cell->pd_armor], dst, 255, 255, 255, 255);
-        if (cell->pd_helm > 0 && cell->pd_helm < 4 && ts.pd_helm[cell->pd_helm].valid)
-            blit_tile_tinted(renderer, ts.pd_helm[cell->pd_helm], dst, 255, 255, 255, 255);
-        if (cell->pd_weapon > 0 && cell->pd_weapon < 7 && ts.pd_weapon[cell->pd_weapon].valid)
-            blit_tile_tinted(renderer, ts.pd_weapon[cell->pd_weapon], dst, 255, 255, 255, 255);
-        if (cell->pd_shield > 0 && cell->pd_shield < 4 && ts.pd_shield[cell->pd_shield].valid)
-            blit_tile_tinted(renderer, ts.pd_shield[cell->pd_shield], dst, 255, 255, 255, 255);
+            blit_tile_tinted(renderer, pref, dst, pr, pg, pb, 255);
+
+            if (cell->pd_boots > 0 && cell->pd_boots < 2 && ts.pd_boots[cell->pd_boots].valid)
+                blit_tile_tinted(renderer, ts.pd_boots[cell->pd_boots], dst, 255, 255, 255, 255);
+            if (cell->pd_armor > 0 && cell->pd_armor < 6 && ts.pd_armor[cell->pd_armor].valid)
+                blit_tile_tinted(renderer, ts.pd_armor[cell->pd_armor], dst, 255, 255, 255, 255);
+            if (cell->pd_helm > 0 && cell->pd_helm < 4 && ts.pd_helm[cell->pd_helm].valid)
+                blit_tile_tinted(renderer, ts.pd_helm[cell->pd_helm], dst, 255, 255, 255, 255);
+            if (cell->pd_weapon > 0 && cell->pd_weapon < 7 && ts.pd_weapon[cell->pd_weapon].valid)
+                blit_tile_tinted(renderer, ts.pd_weapon[cell->pd_weapon], dst, 255, 255, 255, 255);
+            if (cell->pd_shield > 0 && cell->pd_shield < 4 && ts.pd_shield[cell->pd_shield].valid)
+                blit_tile_tinted(renderer, ts.pd_shield[cell->pd_shield], dst, 255, 255, 255, 255);
+        }
+        else
+        {
+            /* Non-humanoid monster, item, or custom race: render clean base sprite */
+            blit_tile_tinted(renderer, pref, dst, pr, pg, pb, 255);
+        }
     }
     else if (cell->actor_kind == TILE_ACTOR_MONSTER)
     {

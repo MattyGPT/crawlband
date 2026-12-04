@@ -316,6 +316,23 @@ bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
         out->translucent_water = have_flag(f_ptr->flags, FF_WATER) ? TRUE : FALSE;
         out->translucent_lava = have_flag(f_ptr->flags, FF_LAVA) ? TRUE : FALSE;
         out->has_trap = have_flag(f_ptr->flags, FF_TRAP) ? TRUE : FALSE;
+        out->needs_floor_underlay = (
+            have_flag(f_ptr->flags, FF_TRAP) ||
+            have_flag(f_ptr->flags, FF_DOOR) ||
+            have_flag(f_ptr->flags, FF_STAIRS) ||
+            have_flag(f_ptr->flags, FF_SHAFT) ||
+            have_flag(f_ptr->flags, FF_TREE) ||
+            have_flag(f_ptr->flags, FF_PLANT) ||
+            have_flag(f_ptr->flags, FF_STORE) ||
+            have_flag(f_ptr->flags, FF_BLDG) ||
+            have_flag(f_ptr->flags, FF_MIRROR) ||
+            have_flag(f_ptr->flags, FF_GLYPH) ||
+            have_flag(f_ptr->flags, FF_MON_TRAP) ||
+            have_flag(f_ptr->flags, FF_WEB) ||
+            have_flag(f_ptr->flags, FF_QUEST_ENTER) ||
+            have_flag(f_ptr->flags, FF_ENTRANCE) ||
+            have_flag(f_ptr->flags, FF_TOWN)
+        ) ? TRUE : FALSE;
     }
     else
     {
@@ -331,6 +348,7 @@ bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
         out->has_item = TRUE;
         out->item_stack_plus = (item_ct >= 2) ? TRUE : FALSE;
         out->obj_k_idx = top_obj->k_idx;
+        out->obj_name1 = top_obj->name1;
         out->obj_tval = top_obj->tval;
         out->obj_sval = top_obj->sval;
         out->obj_tier_attr = crawlband_obj_tier_attr(top_obj);

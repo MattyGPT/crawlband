@@ -15,7 +15,8 @@
     'assets/tiles/atlas_mon.png',
     'assets/tiles/atlas_item.png',
     'assets/tiles/atlas_player.png',
-    'assets/tiles/atlas_misc.png'
+    'assets/tiles/atlas_misc.png',
+    'assets/tiles/atlas_custom.png'
   ];
 
   const atlasPromises = new Map();

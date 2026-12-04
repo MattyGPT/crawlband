@@ -9,6 +9,7 @@
   <meta property="og:description" content="Every major CrawlBand system organized by pillar and credited cleanly to its upstream and clean-room inspirations.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://crawlband.org/changes">
+  <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
   <link rel="stylesheet" href="css/crawlband.css">
 </head>
 <body>
@@ -31,8 +32,8 @@
       </nav>
 
       <div class="nav-actions">
-        <span class="pill-soon">Play in Browser &mdash; Coming in M6</span>
-        <a class="btn btn-primary btn-sm" href="https://github.com/MattyGPT/crawlband/releases" target="_blank" rel="noopener noreferrer">Download</a>
+        <a class="btn btn-primary btn-sm" href="play.html">Play in Browser</a>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/MattyGPT/crawlband/releases" target="_blank" rel="noopener noreferrer">Download</a>
       </div>
     </div>
   </header>
@@ -76,6 +77,21 @@
             </ul>
           </article>
         </div>
+
+        <!-- Release v1.1.0: Browser WASM & Visual Sprite Polish -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v1.1.0 &mdash; Browser Web Edition (WASM) &amp; Visual Sprite Polish</h2>
+            <span class="badge badge-emerald">Latest Release &bull; WebAssembly + Atlas 5</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Browser-Playable CrawlBand (<a href="play.html">crawlband.org/play</a>):</strong> Full client-side WebAssembly (Emscripten + Asyncify + SDL2) build of the 5-pane HiDPI workstation with zero server latency, live viewport reflow, instant <kbd>F10</kbd> Tiles &harr; ASCII HUD toggle, and persistent IndexedDB (IDBFS) saves with one-click backup export &amp; import.</li>
+            <li><strong>250 Verified Tier 1 CC0 Sprite Remaps:</strong> Resolved major sprite collisions &amp; fallbacks across races, monsters, items, and terrain &mdash; fixing Beholder, Hydra, Death-Sword, and Mimic monster races, <code>player/race_shadow</code>, all 50 <code>item/amulet_amethyst</code> fallback leaks, monster hijacks, and <code>TRAP_TRAPDOOR</code> / <code>MIRROR</code> / <code>INVIS</code> terrain, plus richer variety across Mushrooms, Potions, Scrolls, Spellbooks, Dragon Scale Mails, Pantheon Deities, and all 43 dungeon branches.</li>
+            <li><strong>28 Bespoke DCSS-Matched 32&times;32 CC0 Sprites (Atlas 5):</strong> Original CC0 1.0 pixel art packed into <code>atlas_custom.png</code> with dedicated <code>A:&lt;art_id&gt;</code> per-artifact overrides for CrawlBand's signature artifacts and Multi-Piece Artifact Sets.</li>
+            <li><strong>In-Game SDL2 Layered Tile Engine Fixes:</strong> Added Atlas 5 and <code>A:&lt;art_id&gt;</code> artifact rendering, skipped humanoid paperdoll overlays on non-humanoid monster-race base sprites, fixed cloak Z-order (behind base body), added branch floor underlays behind transparent doors/trees/shops/mirrors/glyphs, and fixed the <code>item/gold_01</code> fallback key.</li>
+            <li><strong>Full Catalog Visual Parity &amp; Seamless Omarchy/Arch Packaging:</strong> Synced <code>atlas_custom.png</code>, per-artifact art, and tailored 32&times;32 thumbnails across all <strong>52 Classes</strong> and <strong>169 Egos</strong> in <a href="catalog.html">the Compendium</a>, alongside 1-line no-<code>sudo</code> Omarchy/Linux installs (<code>crawlband.org/install.sh</code>) and native Arch <code>.pkg.tar.zst</code> releases.</li>
+          </ul>
+        </article>
 
         <!-- Pillar 1: Inherited Base -->
         <article class="changelog-group">

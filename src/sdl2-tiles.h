@@ -12,12 +12,20 @@
 #include "ui-tile-query.h"
 
 /*
- * CrawlBand M3: SDL2 5-Layer CC0 32x32 Tile Atlas Loader & GPU Renderer
+ * CrawlBand M3 / v1.1.0: SDL2 5-Layer CC0 32x32 Tile Atlas Loader & GPU Renderer
  *
- * Loads lib/xtra/dcss32/atlas_{dngn,mon,item,player,misc}.png via libpng,
+ * Loads lib/xtra/dcss32/atlas_{dngn,mon,item,player,misc,custom}.png via libpng,
  * indexes lib/xtra/dcss32/tiles_index.txt, and maps lib/pref/tiles-dcss32.prf
- * into fast O(1) lookup tables for 5-layer GPU compositing.
+ * (F:, K:, A:, R:, P:, B:) into fast O(1) lookup tables for 5-layer compositing.
  */
+
+#define TILE_ATLAS_DNGN   0
+#define TILE_ATLAS_MON    1
+#define TILE_ATLAS_ITEM   2
+#define TILE_ATLAS_PLAYER 3
+#define TILE_ATLAS_MISC   4
+#define TILE_ATLAS_CUSTOM 5
+#define TILE_ATLAS_COUNT  6
 
 /* Initialize atlases and mappings for the given SDL_Renderer.
  * Returns TRUE if all atlases and mappings loaded cleanly; FALSE falls back
