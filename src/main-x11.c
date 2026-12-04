@@ -2623,8 +2623,6 @@ static void init_sound(void)
  */
 static errr Term_xtra_x11_sound(int v)
 {
-	char buf[1024];
-	
 	/* Sound disabled */
 	if (!use_sound) return (1);
 	
@@ -2634,11 +2632,11 @@ static errr Term_xtra_x11_sound(int v)
 	/* Unknown sound */
 	if (!sound_file[v]) return (1);
 	
-	sprintf(buf,"./playwave.sh %s\n", sound_file[v]);
-    if (system(buf) == EXIT_SUCCESS)
-        return (0);
-    return -1;
-	
+	/* The old implementation ran system("./playwave.sh <file>"), building a
+	 * shell command from a file name (shell-injection hazard, and dependent
+	 * on a helper script in the current directory). Sound playback will
+	 * return via the SDL2 frontend's audio layer. */
+	return (1);
 }
 #endif /* USE_SOUND */
 

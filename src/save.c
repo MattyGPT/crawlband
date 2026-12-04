@@ -1391,7 +1391,10 @@ static bool wr_savefile_new(savefile_ptr file)
 static bool save_player_aux(char *name)
 {
     bool ok = FALSE;
-    savefile_ptr file = savefile_open_write(name);
+    /* Atomic write: data goes to "<name>.tmp" and only replaces "<name>"
+       (keeping the previous one as "<name>.bak") once fully on disk. On any
+       failure the previous savefile is left untouched. */
+    savefile_ptr file = savefile_open_write_backup(name);
 
     if (file)
     {
@@ -1400,15 +1403,12 @@ static bool save_player_aux(char *name)
         ok = wr_savefile_new(file);
         handle_tmp_indices(FALSE, TRUE);
 
-        if (!savefile_close(file)) ok = FALSE;
-    }
-
-    /* Remove "broken" files */
-    if (!ok)
-    {
-        safe_setuid_grab();
-        fd_kill(name);
-        safe_setuid_drop();
+        if (ok)
+        {
+            if (!savefile_close(file)) ok = FALSE;
+        }
+        else
+            savefile_discard(file);
     }
 
     if (!ok) return FALSE;
@@ -1427,8 +1427,6 @@ bool save_player(void)
 {
     int             result = FALSE;
 
-    char    safe[1024];
-
 
 #ifdef SET_UID
 
@@ -1442,60 +1440,11 @@ bool save_player(void)
 #endif
 
 
-    /* New savefile */
-    strcpy(safe, savefile);
-    strcat(safe, ".new");
-
-#ifdef VM
-    /* Hack -- support "flat directory" usage on VM/ESA */
-    strcpy(safe, savefile);
-    strcat(safe, "n");
-#endif /* VM */
-
-    /* Grab permissions */
-    safe_setuid_grab();
-
-    /* Remove it */
-    fd_kill(safe);
-
-    /* Drop permissions */
-    safe_setuid_drop();
-
     update_playtime();
 
-    /* Attempt to save the player */
-    if (save_player_aux(safe))
+    /* Attempt to save the player (atomically, see save_player_aux) */
+    if (save_player_aux(savefile))
     {
-        char temp[1024];
-
-        /* Old savefile */
-        strcpy(temp, savefile);
-        strcat(temp, ".old");
-
-#ifdef VM
-        /* Hack -- support "flat directory" usage on VM/ESA */
-        strcpy(temp, savefile);
-        strcat(temp, "o");
-#endif /* VM */
-
-        /* Grab permissions */
-        safe_setuid_grab();
-
-        /* Remove it */
-        fd_kill(temp);
-
-        /* Preserve old savefile */
-        fd_move(savefile, temp);
-
-        /* Activate new savefile */
-        fd_move(safe, savefile);
-
-        /* Remove preserved savefile */
-        fd_kill(temp);
-
-        /* Drop permissions */
-        safe_setuid_drop();
-
         /* Hack -- Pretend the character was loaded */
         character_loaded = TRUE;
 
@@ -1503,6 +1452,8 @@ bool save_player(void)
 
         if (!arg_protected_session)
         {
+            char temp[1024];
+
             /* Lock on savefile */
             strcpy(temp, savefile);
             strcat(temp, ".lok");
@@ -2819,7 +2770,12 @@ bool save_floor(saved_floor_type *sf_ptr, u32b mode)
     if (file)
     {
         ok = save_floor_aux(file, sf_ptr);
-        if (!savefile_close(file)) ok = FALSE;
+        if (ok)
+        {
+            if (!savefile_close(file)) ok = FALSE;
+        }
+        else
+            savefile_discard(file);
     }
 
     /* Remove "broken" files */

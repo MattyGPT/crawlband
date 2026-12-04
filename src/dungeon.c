@@ -2290,7 +2290,7 @@ static void process_world_aux_curse(void)
         }
 
         /* Allergy */
-        if ((p_ptr->cursed & OFC_ALLERGY) && (!p_ptr->unwell) && (one_in_(888)) && (!get_race()->flags & RACE_IS_NONLIVING))
+        if ((p_ptr->cursed & OFC_ALLERGY) && (!p_ptr->unwell) && (one_in_(888)) && (!(get_race()->flags & RACE_IS_NONLIVING)))
         {
             msg_print("Your eyes suddenly feel very itchy...");
             disturb(0,0);
@@ -5564,6 +5564,9 @@ static void dungeon(bool load_game)
     /* Main loop */
     while (TRUE)
     {
+        /* Deferred SIGTERM/SIGHUP: save and quit from a safe context */
+        signals_handle_pending();
+
         /* Hack -- Compact the monster list occasionally */
         if ((m_cnt + 32 > max_m_idx) && !p_ptr->inside_battle) compact_monsters(64);
 

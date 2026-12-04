@@ -2738,9 +2738,10 @@ static bool _is_retired(void)
 
 int oook_score(void)
 {
-    int tulos = p_ptr->max_max_exp;
-    if ((easy_damage) && ((p_ptr->total_winner) || (tulos > 6500000L))) tulos = ((tulos - 6500000L) / 3) + 6500000L;
-    return tulos;
+    /* Note: the old easy_damage adjustment here was both a penalty for a pure
+       information option and buggy (it *raised* the score of winners below
+       6.5M exp toward 6.5M). Ladder score is now simply max experience. */
+    return p_ptr->max_max_exp;
 }
 
 s32b hof_score(void)
@@ -2759,6 +2760,35 @@ char *version_modifier(void)
     return format("%s%s%s", coffee_break ? (coffee_break == SPEED_INSTA_COFFEE ? " (insta-coffee)" : " (coffee)") : "", thrall_mode ? " (thrall)" : "", wacky_rooms ? " (wacky)" : "");
 }
 
+/* Append text, escaping characters that are special inside HTML attribute
+   values. Names and killers are player/monster controlled strings (e.g.
+   "Farmer Maggot's Dog") and must not break out of the <meta> tags. */
+static void _string_append_html_escaped(string_ptr s, cptr text)
+{
+    if (!text) return;
+    for (; *text; text++)
+    {
+        switch (*text)
+        {
+        case '&':  string_append_s(s, "&amp;"); break;
+        case '<':  string_append_s(s, "&lt;"); break;
+        case '>':  string_append_s(s, "&gt;"); break;
+        case '"':  string_append_s(s, "&quot;"); break;
+        case '\'': string_append_s(s, "&#39;"); break;
+        default:   string_append_c(s, *text); break;
+        }
+    }
+}
+
+/* <meta name='NAME' value='VALUE'> with an escaped VALUE. The quote style is
+   kept per field so existing ladder parsers see the exact same layout. */
+static void _meta_str(string_ptr header, char quote, cptr name, cptr value)
+{
+    string_printf(header, " <meta name=%c%s%c value=%c", quote, name, quote, quote);
+    _string_append_html_escaped(header, value);
+    string_printf(header, "%c>\n", quote);
+}
+
 static void _add_html_header(doc_ptr doc)
 {
     string_ptr s = string_alloc_format("%s.html", player_base);
@@ -2768,11 +2798,11 @@ static void _add_html_header(doc_ptr doc)
 
     string_append_s(header, "<head>\n");
     string_append_s(header, " <meta name='filetype' value='character dump'>\n");
-    string_printf(header,  " <meta name='variant' value='%s'>\n", VERSION_NAME);
-    string_printf(header,  " <meta name='variant_version' value='%d.%d.%s%s'>\n", VER_MAJOR, VER_MINOR, VER_PATCH, version_modifier());
-    string_printf(header,  " <meta name=\"character_name\" value=\"%s\">\n", player_name);
-    string_printf(header,  " <meta name='race' value='%s'>\n", get_true_race()->name);
-    string_printf(header,  " <meta name='class' value='%s'>\n", get_class()->name);
+    _meta_str(header, '\'', "variant", VERSION_NAME);
+    _meta_str(header, '\'', "variant_version", format("%d.%d.%s%s", VER_MAJOR, VER_MINOR, VER_PATCH, version_modifier()));
+    _meta_str(header, '"', "character_name", player_name);
+    _meta_str(header, '\'', "race", get_true_race()->name);
+    _meta_str(header, '\'', "class", get_class()->name);
     string_printf(header,  " <meta name='level' value='%d'>\n", p_ptr->max_plv);
     string_printf(header,  " <meta name='experience' value='%d'>\n", oook_score());
     string_printf(header,  " <meta name='turncount' value='%d'>\n", turn_real(game_turn));
@@ -2791,7 +2821,7 @@ static void _add_html_header(doc_ptr doc)
     string_printf(header,  " <meta name='retired' value='%d'>\n", _is_retired() ? 1 : 0);
 
     if (p_ptr->is_dead)
-        string_printf(header,  " <meta name='killer' value='%s'>\n", p_ptr->died_from);
+        _meta_str(header, '\'', "killer", p_ptr->died_from);
     string_append_s(header, "</head>");
 
     doc_change_html_header(doc, string_buffer(header));

@@ -821,8 +821,13 @@ static errr Term_xtra_gcu_event(int v)
       /* Get a keypress */
       i = getch();
 
-      /* Mega-Hack -- allow graceful "suspend" */
-      for (k = 0; (k < 10) && (i == ERR); k++) i = getch();
+      /* Mega-Hack -- allow graceful "suspend". A termination signal
+         (SIGTERM/SIGHUP) interrupts getch(); save and quit safely here. */
+      for (k = 0; (k < 10) && (i == ERR); k++)
+      {
+         signals_handle_pending();
+         i = getch();
+      }
 
       /* Broken input is special */
       if (i == ERR) exit_game_panic();
@@ -956,8 +961,6 @@ static errr Term_xtra_gcu_event(int v)
  */
 static errr Term_xtra_gcu_sound(int v)
 {
-   char buf[1024];
-
    /* Sound disabled */
    if (!use_sound) return (1);
 
@@ -967,42 +970,11 @@ static errr Term_xtra_gcu_sound(int v)
    /* Unknown sound */
    if (!sound_file[v]) return (1);
 
-   sprintf(buf,"./gcusound.sh %s\n", sound_file[v]);
-   if (system(buf) == EXIT_SUCCESS)
-     return (0);
-   return -1;
-
-#if 0
-   char *argv[4];
-   pid_t pid;
-
-   /* Sound disabled */
-   if (!use_sound) return (1);
-
-   /* Illegal sound */
-   if ((v < 0) || (v >= SOUND_MAX)) return (1);
-
-   /* Unknown sound */
-   if (!sound_file[v]) return (1);
-
-   pid=fork();
-
-   /* cannot fork? */
-   if (pid==-1) return (1);
-
-   if (pid==0)
-   {
-      char *argv[4];
-      argv[0]="sh";
-      argv[1]="-c";
-      argv[2]="./gcusound.sh";
-      strcpy(argv[3],sound_file[v]);
-      execvp(argv[0], argv);
-      exit(0);
-   }
-#endif
-   return (0);
-
+   /* The old implementation built a shell command from the sound file name
+    * and ran it with system("./gcusound.sh ..."), which was a shell-injection
+    * hazard and depended on a helper script in the current directory.
+    * Sound playback will return via the SDL2 frontend's audio layer. */
+   return (1);
 }
 #endif
 

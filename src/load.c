@@ -1605,6 +1605,11 @@ errr rd_savefile_new(void)
 
     err = rd_savefile_new_aux(file);
     if (ferror(file->file)) err = -1;
+    if (savefile_is_eof(file))
+    {
+        note("Savefile is truncated");
+        err = -1;
+    }
 
     savefile_close(file);
     return err;
@@ -1659,6 +1664,7 @@ bool load_floor(saved_floor_type *sf_ptr, u32b mode)
 
     ok = load_floor_aux(file, sf_ptr);
     if (ferror(file->file)) ok = FALSE;
+    if (savefile_is_eof(file)) ok = FALSE;
 
     savefile_close(file);
 

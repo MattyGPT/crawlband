@@ -23,11 +23,23 @@ typedef struct savefile_s {
     u32b      x_check;
     version_t version;
     int       pos;
+    bool      eof;      /* READ: tried to read past the end (truncated file) */
+    bool      keep_backup;    /* WRITE: preserve previous file as "<path>.bak" */
+    char      path[1024];     /* WRITE: final (parsed) destination path */
+    char      tmp_path[1024]; /* WRITE: temporary path we actually write to */
 } savefile_t, *savefile_ptr;
 
 extern savefile_ptr savefile_open_read(const char *name);
+
+/* Writing is atomic: savefile_open_write(name) writes to "<name>.tmp".
+ * savefile_close() flushes + fsyncs it, keeps the previous "<name>" as
+ * "<name>.bak", and then renames "<name>.tmp" over "<name>". If anything
+ * fails (or savefile_discard() is called instead), "<name>" is left untouched. */
 extern savefile_ptr savefile_open_write(const char *name);
+extern savefile_ptr savefile_open_write_backup(const char *name);
 extern bool         savefile_close(savefile_ptr file);
+extern void         savefile_discard(savefile_ptr file);
+extern bool         savefile_is_eof(savefile_ptr file);
 
 extern bool         savefile_is_older_than(savefile_ptr file, byte major, byte minor, byte patch, byte extra);
 

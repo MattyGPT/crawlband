@@ -2,6 +2,14 @@
 #include "savefile.h"
 
 #include <assert.h>
+#include <errno.h>
+
+#if defined(WINDOWS) || defined(_WIN32)
+# include <io.h>
+# define _SAVEFILE_WINDOWS
+#else
+# include <unistd.h>
+#endif
 
 int version_compare(version_ptr left, version_ptr right)
 {
@@ -38,6 +46,7 @@ savefile_ptr savefile_open_read(const char *name)
 {
     savefile_ptr result = NULL;
     FILE *fff;
+    int   hdr[4], i;
     
     safe_setuid_grab();
     fff = my_fopen(name, "rb");
@@ -45,15 +54,27 @@ savefile_ptr savefile_open_read(const char *name)
 
     if (!fff) return NULL;
 
+    /* A truncated/empty file has no valid header: refuse it up front rather
+       than treating EOF (-1) as version 255.255.255.255 */
+    for (i = 0; i < 4; i++)
+    {
+        hdr[i] = getc(fff);
+        if (hdr[i] == EOF)
+        {
+            my_fclose(fff);
+            return NULL;
+        }
+    }
+
     result = malloc(sizeof(savefile_t));
     memset(result, 0, sizeof(savefile_t));
     result->file = fff;
     result->type = SAVEFILE_READ;
 
-    result->version.major = getc(result->file);
-    result->version.minor = getc(result->file);
-    result->version.patch = getc(result->file);
-    result->version.extra = getc(result->file);
+    result->version.major = (byte)hdr[0];
+    result->version.minor = (byte)hdr[1];
+    result->version.patch = (byte)hdr[2];
+    result->version.extra = (byte)hdr[3];
     result->xor_byte = 0;
     savefile_read_byte(result);
     result->pos = 4;
@@ -63,34 +84,120 @@ savefile_ptr savefile_open_read(const char *name)
     return result;
 }
 
-savefile_ptr savefile_open_write(const char *name)
+/* Flush stdio buffers *and* the OS cache so that a later rename() can never
+   expose a zero-length or partially written file after a crash/power loss. */
+static bool _sync_file(FILE *fff)
+{
+    if (fflush(fff) == EOF) return FALSE;
+    if (ferror(fff)) return FALSE;
+#ifdef _SAVEFILE_WINDOWS
+    if (_commit(_fileno(fff)) != 0) return FALSE;
+#else
+    if (fsync(fileno(fff)) != 0)
+    {
+        /* Some filesystems (pipes, certain network mounts) cannot fsync */
+# ifdef ENOTSUP
+        if (errno != EINVAL && errno != ENOTSUP) return FALSE;
+# else
+        if (errno != EINVAL) return FALSE;
+# endif
+    }
+#endif
+    return TRUE;
+}
+
+#ifndef _SAVEFILE_WINDOWS
+/* Best effort: make the rename itself durable by syncing the directory. */
+static void _sync_parent_dir(const char *path)
+{
+    char dir[1024];
+    char *slash;
+    int fd;
+
+    my_strcpy(dir, path, sizeof(dir));
+    slash = strrchr(dir, '/');
+    if (!slash) my_strcpy(dir, ".", sizeof(dir));
+    else if (slash == dir) dir[1] = '\0';
+    else *slash = '\0';
+
+    fd = open(dir, O_RDONLY);
+    if (fd >= 0)
+    {
+        (void)fsync(fd);
+        (void)close(fd);
+    }
+}
+#endif
+
+/* Keep the previous good savefile as "<path>.bak" without ever leaving a
+   moment where "<path>" itself is missing (POSIX). */
+static void _make_backup(const char *path)
+{
+    char bak[1024];
+    FILE *test;
+
+    test = fopen(path, "rb");
+    if (!test) return; /* First save: nothing to back up */
+    fclose(test);
+
+    strnfmt(bak, sizeof(bak), "%s.bak", path);
+    (void)remove(bak);
+#ifdef _SAVEFILE_WINDOWS
+    /* Windows rename() cannot replace an existing file; the old save is moved
+       aside here and restored by savefile_close() if the final rename fails. */
+    (void)rename(path, bak);
+#else
+    /* A hard link is instant and keeps <path> in place; fall back to a copy
+       on filesystems without hard links. */
+    if (link(path, bak) != 0)
+        (void)fd_copy(path, bak);
+#endif
+}
+
+static savefile_ptr _open_write(const char *name, bool keep_backup)
 {
     savefile_ptr result = NULL;
     FILE *fff = NULL;
     int   fd = -1;
-    
+    char  path[1024];
+    char  tmp_path[1024];
+
+    if (path_parse(path, sizeof(path), name)) return NULL;
+    strnfmt(tmp_path, sizeof(tmp_path), "%s.tmp", path);
+
+    /* Note: we never touch <name> itself here. A stale temp file from an
+       earlier crash is simply discarded. */
     safe_setuid_grab();
-    fd_kill(name);
+    fd_kill(tmp_path);
     safe_setuid_drop();
 
     FILE_TYPE(FILE_TYPE_SAVE);
     safe_setuid_grab();
-    fd = fd_make(name, 0644); /* WTF is 0644? */
+    fd = fd_make(tmp_path, 0644); /* rw-r--r-- */
     safe_setuid_drop();
     if (fd < 0) return NULL;
 
     fd_close(fd);
 
     safe_setuid_grab();
-    fff = my_fopen(name, "wb");
+    fff = fopen(tmp_path, "wb");
     safe_setuid_drop();
 
-    if (!fff) return NULL;
+    if (!fff)
+    {
+        safe_setuid_grab();
+        fd_kill(tmp_path);
+        safe_setuid_drop();
+        return NULL;
+    }
 
     result = malloc(sizeof(savefile_t));
     memset(result, 0, sizeof(savefile_t));
     result->file = fff;
     result->type = SAVEFILE_WRITE;
+    result->keep_backup = keep_backup;
+    my_strcpy(result->path, path, sizeof(result->path));
+    my_strcpy(result->tmp_path, tmp_path, sizeof(result->tmp_path));
 
     /* Dump the file header */
     putc(VER_MAJOR, result->file);
@@ -109,24 +216,116 @@ savefile_ptr savefile_open_write(const char *name)
     return result;
 }
 
+savefile_ptr savefile_open_write(const char *name)
+{
+    return _open_write(name, FALSE);
+}
+
+/* Same as savefile_open_write(), but the previous "<name>" is preserved as
+   "<name>.bak" when the new file is committed. Used for the main savefile. */
+savefile_ptr savefile_open_write_backup(const char *name)
+{
+    return _open_write(name, TRUE);
+}
+
+void savefile_discard(savefile_ptr file)
+{
+    if (!file) return;
+    if (file->file) (void)fclose(file->file);
+    if (file->type == SAVEFILE_WRITE && file->tmp_path[0])
+    {
+        safe_setuid_grab();
+        (void)remove(file->tmp_path);
+        safe_setuid_drop();
+    }
+    free(file);
+}
+
+bool savefile_is_eof(savefile_ptr file)
+{
+    return (file->type == SAVEFILE_READ) && file->eof;
+}
+
 bool savefile_close(savefile_ptr file)
 {
-    errr err = -1;
-    if (file->file)
-        err = my_fclose(file->file);
+    bool ok = TRUE;
+
+    if (file->type != SAVEFILE_WRITE)
+    {
+        errr err = -1;
+        if (file->file)
+            err = my_fclose(file->file);
+        free(file);
+        return err ? FALSE : TRUE;
+    }
+
+    /* Writing: commit <tmp> -> <path> only if every byte made it to disk */
+    if (!file->file) ok = FALSE;
+    else
+    {
+        if (!_sync_file(file->file)) ok = FALSE;
+        if (fclose(file->file) == EOF) ok = FALSE;
+        file->file = NULL;
+    }
+
+    safe_setuid_grab();
+    if (!ok)
+    {
+        /* Leave the previous good savefile untouched */
+        (void)remove(file->tmp_path);
+    }
+    else
+    {
+        if (file->keep_backup)
+            _make_backup(file->path);
+
+#ifdef _SAVEFILE_WINDOWS
+        if (rename(file->tmp_path, file->path) != 0)
+        {
+            /* Destination may still exist (no backup requested): replace it */
+            (void)remove(file->path);
+            if (rename(file->tmp_path, file->path) != 0)
+            {
+                char bak[1024];
+                strnfmt(bak, sizeof(bak), "%s.bak", file->path);
+                if (file->keep_backup) (void)rename(bak, file->path);
+                (void)remove(file->tmp_path);
+                ok = FALSE;
+            }
+        }
+#else
+        /* POSIX rename() atomically replaces the old file */
+        if (rename(file->tmp_path, file->path) != 0)
+        {
+            (void)remove(file->tmp_path);
+            ok = FALSE;
+        }
+        else
+            _sync_parent_dir(file->path);
+#endif
+    }
+    safe_setuid_drop();
 
     free(file);
-    return err ? FALSE : TRUE;
+    return ok;
 }
 
 byte savefile_read_byte(savefile_ptr file)
 {
     byte c, v;
+    int  ch;
 
     assert(file->type == SAVEFILE_READ);
 
-    c = getc(file->file);
-    c = c & 0xFF;
+    ch = getc(file->file);
+    if (ch == EOF)
+    {
+        /* Truncated or corrupt file: remember it so the loader can bail out,
+           and feed 0 (not 0xFF) to keep string/loop readers terminating. */
+        file->eof = TRUE;
+        ch = 0;
+    }
+    c = (byte)(ch & 0xFF);
     v = c ^ file->xor_byte;
     file->xor_byte = c;
     file->v_check += v;

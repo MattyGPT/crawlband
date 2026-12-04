@@ -2387,8 +2387,8 @@ bool show_file(bool show_version, cptr name, cptr what, int line, int mode)
         if (show_version)
         {
             prt(format(
-                "[FroxComposband %d.%d.%s, %s, Line %d/%d]",
-               VER_MAJOR, VER_MINOR, VER_PATCH,
+                "[%s %d.%d.%s, %s, Line %d/%d]",
+               VERSION_NAME, VER_MAJOR, VER_MINOR, VER_PATCH,
                caption, line, size), 0, 0);
         }
         else
@@ -2882,12 +2882,12 @@ static bool _frox_save_file(cptr name)
     return !_frox_has_suffix(name, ".lok");
 }
 
-static bool _frox_old_user_dir(char *buf, int max)
+static bool _frox_old_user_dir_for(char *buf, int max, cptr variant_name)
 {
     char temp[1024];
     char *sep;
 
-    if (!buf || max <= 0) return FALSE;
+    if (!buf || max <= 0 || !variant_name || !variant_name[0]) return FALSE;
 
     my_strcpy(temp, ANGBAND_DIR_USER, sizeof(temp));
     sep = strrchr(temp, PATH_SEP[0]);
@@ -2895,14 +2895,16 @@ static bool _frox_old_user_dir(char *buf, int max)
     if (!streq(sep + 1, VERSION_NAME)) return FALSE;
 
     *sep = '\0';
-    path_build(buf, max, temp, "FrogComposband");
+    path_build(buf, max, temp, variant_name);
     return !streq(buf, ANGBAND_DIR_USER);
 }
 
-static bool _frox_legacy_angband_user_dir(char *buf, int max)
+static bool _frox_legacy_angband_user_dir_for(char *buf, int max, cptr variant_name)
 {
     cptr home = getenv("HOME");
     char base[1024];
+
+    if (!buf || max <= 0 || !variant_name || !variant_name[0]) return FALSE;
 
 #if defined(HAVE_UNISTD_H) && !defined(WINDOWS)
     if (!home || !home[0])
@@ -2916,7 +2918,7 @@ static bool _frox_legacy_angband_user_dir(char *buf, int max)
     if (!home || !home[0]) return FALSE;
 
     path_build(base, sizeof(base), home, ".angband");
-    path_build(buf, max, base, "FrogComposband");
+    path_build(buf, max, base, variant_name);
     return !streq(buf, ANGBAND_DIR_USER);
 }
 
@@ -3196,16 +3198,21 @@ static bool _frox_old_data_pending_aux(cptr old_user)
 
 static bool _frox_old_data_pending(void)
 {
+    static cptr const sources[] = { "FroxComposband", "FrogComposband" };
     char old_user[1024];
     char legacy_user[1024];
+    int i;
 
-    if (_frox_old_user_dir(old_user, sizeof(old_user))
-        && _frox_old_data_pending_aux(old_user))
-        return TRUE;
+    for (i = 0; i < 2; i++)
+    {
+        if (_frox_old_user_dir_for(old_user, sizeof(old_user), sources[i])
+            && _frox_old_data_pending_aux(old_user))
+            return TRUE;
 
-    if (_frox_legacy_angband_user_dir(legacy_user, sizeof(legacy_user))
-        && _frox_old_data_pending_aux(legacy_user))
-        return TRUE;
+        if (_frox_legacy_angband_user_dir_for(legacy_user, sizeof(legacy_user), sources[i])
+            && _frox_old_data_pending_aux(legacy_user))
+            return TRUE;
+    }
 
     return FALSE;
 }
@@ -3235,31 +3242,37 @@ static void _frox_import_suppress(bool suppress)
 
 static void _frox_import_copy_all(_frox_import_result_t *result)
 {
-    char old_user[1024];
-    char legacy_user[1024];
-    bool have_old_user = FALSE;
+    static cptr const sources[] = { "FroxComposband", "FrogComposband" };
+    int i;
 
     _frox_import_result_init(result);
 
-    if (_frox_old_user_dir(old_user, sizeof(old_user)))
+    for (i = 0; i < 2 && !result->cancelled; i++)
     {
-        char old_save[1024];
+        char old_user[1024];
+        char legacy_user[1024];
+        bool have_old_user = FALSE;
 
-        have_old_user = TRUE;
-        path_build(old_save, sizeof(old_save), old_user, "save");
-        _frox_copy_dir_files(old_user, ANGBAND_DIR_USER, _frox_root_file, FALSE, result);
-        _frox_copy_dir_files(old_save, ANGBAND_DIR_SAVE, _frox_save_file, TRUE, result);
-    }
+        if (_frox_old_user_dir_for(old_user, sizeof(old_user), sources[i]))
+        {
+            char old_save[1024];
 
-    if (!result->cancelled
-        && _frox_legacy_angband_user_dir(legacy_user, sizeof(legacy_user))
-        && (!have_old_user || !streq(legacy_user, old_user)))
-    {
-        char legacy_save[1024];
+            have_old_user = TRUE;
+            path_build(old_save, sizeof(old_save), old_user, "save");
+            _frox_copy_dir_files(old_user, ANGBAND_DIR_USER, _frox_root_file, FALSE, result);
+            _frox_copy_dir_files(old_save, ANGBAND_DIR_SAVE, _frox_save_file, TRUE, result);
+        }
 
-        path_build(legacy_save, sizeof(legacy_save), legacy_user, "save");
-        _frox_copy_dir_files(legacy_user, ANGBAND_DIR_USER, _frox_root_file, FALSE, result);
-        _frox_copy_dir_files(legacy_save, ANGBAND_DIR_SAVE, _frox_save_file, TRUE, result);
+        if (!result->cancelled
+            && _frox_legacy_angband_user_dir_for(legacy_user, sizeof(legacy_user), sources[i])
+            && (!have_old_user || !streq(legacy_user, old_user)))
+        {
+            char legacy_save[1024];
+
+            path_build(legacy_save, sizeof(legacy_save), legacy_user, "save");
+            _frox_copy_dir_files(legacy_user, ANGBAND_DIR_USER, _frox_root_file, FALSE, result);
+            _frox_copy_dir_files(legacy_save, ANGBAND_DIR_SAVE, _frox_save_file, TRUE, result);
+        }
     }
 
     if (result->copied || result->replaced || result->renamed || result->skipped_existing)
@@ -3269,18 +3282,18 @@ static void _frox_import_copy_all(_frox_import_result_t *result)
 static void _frox_import_report_result(_frox_import_result_t *result)
 {
     if (result->copied)
-        msg_format("Imported %d FrogComposband file%s into FroxComposband.", result->copied, result->copied == 1 ? "" : "s");
+        msg_format("Imported %d Frox/FrogComposband file%s into %s.", result->copied, result->copied == 1 ? "" : "s", VERSION_NAME);
     else
-        msg_print("No FrogComposband save or preference files were imported.");
+        msg_print("No FroxComposband or FrogComposband save or preference files were imported.");
 
     if (result->replaced)
-        msg_format("Replaced %d existing FroxComposband file%s.", result->replaced, result->replaced == 1 ? "" : "s");
+        msg_format("Replaced %d existing %s file%s.", result->replaced, VERSION_NAME, result->replaced == 1 ? "" : "s");
     if (result->renamed)
-        msg_format("Imported %d conflicting FrogComposband file%s under new names.", result->renamed, result->renamed == 1 ? "" : "s");
+        msg_format("Imported %d conflicting Frox/FrogComposband file%s under new names.", result->renamed, result->renamed == 1 ? "" : "s");
     if (result->skipped_existing)
-        msg_format("Kept %d existing FroxComposband file%s.", result->skipped_existing, result->skipped_existing == 1 ? "" : "s");
+        msg_format("Kept %d existing %s file%s.", result->skipped_existing, VERSION_NAME, result->skipped_existing == 1 ? "" : "s");
     if (result->cancelled)
-        msg_print("FrogComposband import cancelled.");
+        msg_print("Save/preference import cancelled.");
 }
 
 bool frox_import_available(void)
@@ -3302,7 +3315,7 @@ void frox_import_startup_prompt(void)
     if (!_frox_import_should_prompt()) return;
 
     c = msg_prompt(
-        "FroxComposband uses a new user directory and can copy your existing FrogComposband saves and preference files into it now. Import them? <color:y>[Y/n]</color>",
+        format("%s uses a new user directory and can copy your existing FroxComposband/FrogComposband saves and preference files into it now. Import them? <color:y>[Y/n]</color>", VERSION_NAME),
         "nY",
         PROMPT_NEW_LINE | PROMPT_ESCAPE_DEFAULT | PROMPT_CASE_SENSITIVE);
 
@@ -3323,12 +3336,12 @@ bool frox_import_manual(void)
 
     if (!frox_import_available())
     {
-        msg_print("No FrogComposband saves or preference files are waiting to be imported.");
+        msg_print("No FroxComposband or FrogComposband saves or preference files are waiting to be imported.");
         return FALSE;
     }
 
     c = msg_prompt(
-        "Copy your existing FrogComposband saves and preference files into FroxComposband now? <color:y>[Y/n]</color>",
+        format("Copy your existing FroxComposband/FrogComposband saves and preference files into %s now? <color:y>[Y/n]</color>", VERSION_NAME),
         "nY",
         PROMPT_NEW_LINE | PROMPT_ESCAPE_DEFAULT | PROMPT_CASE_SENSITIVE);
 
@@ -3338,7 +3351,7 @@ bool frox_import_manual(void)
     _frox_import_report_result(&result);
     if (result.copied)
     {
-        msg_print("Imported savefiles will be available the next time you start FroxComposband.");
+        msg_format("Imported savefiles will be available the next time you start %s.", VERSION_NAME);
         return TRUE;
     }
 
@@ -3544,7 +3557,7 @@ s32b score_mult(void)
     s32b mult = 10000;
     if (p_ptr->personality == PERS_MUNCHKIN) return 1;
     if (!smart_learn) mult -= 1500;
-    if (easy_id) mult -= 1500;
+    /* easy_id is a pure anti-tedium option in CrawlBand: no score penalty */
     if (power_tele) mult -= 500;
     if ((p_ptr->pclass == CLASS_BERSERKER) && ((p_ptr->prace == RACE_SPECTRE) || (p_ptr->start_race == RACE_SPECTRE) || (p_ptr->old_race1 & (1L << RACE_SPECTRE))))
         mult -= 2000;
@@ -3653,10 +3666,8 @@ s32b score_mult(void)
         mult += MAX(7500, mult);
         if (thrall_mode) mult += (p_ptr->personality == PERS_SEXY) ? 15000 : 3000;
     }
-    if (easy_damage)
-    {
-       mult -= (mult / 4);
-    }
+    /* easy_damage only reveals information (damage numbers, monster HP):
+       no score penalty in CrawlBand */
     return mult;
 }
 
@@ -4446,6 +4457,34 @@ errr counts_write(int where, u32b count)
 
 #include <signal.h>
 
+/*
+ * Install a signal handler. Uses sigaction() where available (POSIX) so the
+ * handler stays installed and its semantics are well defined; falls back to
+ * signal() elsewhere. "restart" selects SA_RESTART for interrupted syscalls.
+ */
+static void _set_signal(int sig, void (*handler)(int), bool restart)
+{
+#if defined(SA_RESTART) && !defined(WINDOWS)
+    struct sigaction sa;
+
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = handler;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = restart ? SA_RESTART : 0;
+    (void)sigaction(sig, &sa, NULL);
+#else
+    (void)restart;
+    (void)signal(sig, handler);
+#endif
+}
+
+/*
+ * Pending termination request (SIGTERM, SIGHUP, ...). The handler only sets
+ * this flag; the actual save happens later from normal program context via
+ * signals_handle_pending(), never from inside the signal handler.
+ */
+static volatile sig_atomic_t signal_term_pending = 0;
+
 
 /*
  * Handle signals -- suspend
@@ -4455,7 +4494,7 @@ errr counts_write(int where, u32b count)
 static void handle_signal_suspend(int sig)
 {
     /* Disable handler */
-    (void)signal(sig, SIG_IGN);
+    _set_signal(sig, SIG_IGN, TRUE);
 
 #ifdef SIGSTOP
 
@@ -4480,7 +4519,7 @@ static void handle_signal_suspend(int sig)
 #endif
 
     /* Restore handler */
-    (void)signal(sig, handle_signal_suspend);
+    _set_signal(sig, handle_signal_suspend, TRUE);
 }
 
 
@@ -4501,7 +4540,7 @@ static void handle_signal_suspend(int sig)
 static void handle_signal_simple(int sig)
 {
     /* Disable handler */
-    (void)signal(sig, SIG_IGN);
+    _set_signal(sig, SIG_IGN, TRUE);
 
 
     /* Nothing to save, just quit */
@@ -4583,76 +4622,74 @@ static void handle_signal_simple(int sig)
     }
 
     /* Restore handler */
-    (void)signal(sig, handle_signal_simple);
+    _set_signal(sig, handle_signal_simple, TRUE);
 }
 
 
 /*
- * Handle signal -- abort, kill, etc
+ * Handle signal -- fatal crash (SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT, ...)
+ *
+ * When one of these fires the heap and game state may already be corrupt, so
+ * we must NOT touch the terminal, allocate memory, open files or try to save
+ * (doing so can deadlock, or worse, overwrite a good savefile with garbage).
+ * Thanks to atomic savefile writes, the last savefile on disk is intact.
+ * We print a short note with write() (async-signal-safe), restore the default
+ * action and re-raise so the OS can produce a core dump / notify a debugger.
  */
-static void handle_signal_abort(int sig)
+static void handle_signal_crash(int sig)
 {
-    int wid, hgt;
+    static const char msg[] =
+        "\n\nA gruesome software bug LEAPS out at you! (fatal signal)\n"
+        "The game was NOT saved; your last savefile on disk is untouched.\n"
+        "If your terminal looks garbled, type 'reset' and press Enter.\n";
+    long n;
 
-    Term_get_size(&wid, &hgt);
+#ifdef STDERR_FILENO
+    n = (long)write(STDERR_FILENO, msg, sizeof(msg) - 1);
+#else
+    n = (long)write(2, msg, sizeof(msg) - 1);
+#endif
+    (void)n;
 
-    /* Disable handler */
-    (void)signal(sig, SIG_IGN);
+    (void)signal(sig, SIG_DFL);
+    (void)raise(sig);
+}
 
+
+/*
+ * Handle signal -- termination request (SIGTERM, SIGHUP, SIGXCPU, SIGPWR, ...)
+ *
+ * The process is healthy, so a proper save is desirable, but it must happen
+ * outside the handler. We just record the request; the main loop and the
+ * input-wait loop call signals_handle_pending(). A second request while one
+ * is still pending terminates immediately (the savefile on disk is intact).
+ */
+static void handle_signal_term(int sig)
+{
+    if (signal_term_pending)
+    {
+        (void)signal(sig, SIG_DFL);
+        (void)raise(sig);
+        return;
+    }
+    signal_term_pending = sig;
+}
+
+
+/*
+ * Perform a deferred save + exit if a termination signal arrived.
+ * Safe to call often; does nothing unless a request is pending.
+ */
+void signals_handle_pending(void)
+{
+    if (!signal_term_pending) return;
 
     /* Nothing to save, just quit */
     if (!character_generated || character_saved) quit(NULL);
 
-
-    forget_lite();
-    forget_view();
-    clear_mon_lite();
-
-    /* Clear the bottom line */
-    Term_erase(0, hgt - 1, 255);
-
-    /* Give a warning */
-    Term_putstr(0, hgt - 1, -1, TERM_RED,
-            "A gruesome software bug LEAPS out at you!");
-
-
-    /* Message */
-    Term_putstr(45, hgt - 1, -1, TERM_RED, "Panic save...");
-
-
-
-    /* Flush output */
-    Term_fresh();
-
-    /* Panic Save */
-    p_ptr->panic_save = 1;
-
-    /* Panic save */
-    (void)strcpy(p_ptr->died_from, "(panic save)");
-
-    /* Forbid suspend */
-    signals_ignore_tstp();
-
-    /* Attempt to save */
-    if (save_player())
-    {
-        Term_putstr(45, hgt - 1, -1, TERM_RED, "Panic save succeeded!");
-    }
-
-    /* Save failed */
-    else
-    {
-        Term_putstr(45, hgt - 1, -1, TERM_RED, "Panic save failed!");
-    }
-
-    /* Flush output */
-    Term_fresh();
-
-    /* Quit */
-    quit("software bug");
+    /* Same as a panic save, but from a safe (non-handler) context */
+    exit_game_panic();
 }
-
-
 
 
 /*
@@ -4662,7 +4699,7 @@ void signals_ignore_tstp(void)
 {
 
 #ifdef SIGTSTP
-    (void)signal(SIGTSTP, SIG_IGN);
+    _set_signal(SIGTSTP, SIG_IGN, TRUE);
 #endif
 
 }
@@ -4674,7 +4711,7 @@ void signals_handle_tstp(void)
 {
 
 #ifdef SIGTSTP
-    (void)signal(SIGTSTP, handle_signal_suspend);
+    _set_signal(SIGTSTP, handle_signal_suspend, TRUE);
 #endif
 
 }
@@ -4685,80 +4722,83 @@ void signals_handle_tstp(void)
  */
 void signals_init(void)
 {
-
+    /* Termination requests: deferred save (no SA_RESTART, so a blocking
+       read is interrupted and the input loop gets a chance to act) */
 #ifdef SIGHUP
-    (void)signal(SIGHUP, SIG_IGN);
+    _set_signal(SIGHUP, handle_signal_term, FALSE);
+#endif
+
+#ifdef SIGTERM
+    _set_signal(SIGTERM, handle_signal_term, FALSE);
+#endif
+
+#ifdef SIGXCPU
+    _set_signal(SIGXCPU, handle_signal_term, FALSE);
+#endif
+
+#ifdef SIGPWR
+    _set_signal(SIGPWR, handle_signal_term, FALSE);
+#endif
+
+#ifdef SIGDANGER
+    _set_signal(SIGDANGER, handle_signal_term, FALSE);
 #endif
 
 
 #ifdef SIGTSTP
-    (void)signal(SIGTSTP, handle_signal_suspend);
+    _set_signal(SIGTSTP, handle_signal_suspend, TRUE);
 #endif
 
 
 #ifdef SIGINT
-    (void)signal(SIGINT, handle_signal_simple);
+    _set_signal(SIGINT, handle_signal_simple, TRUE);
 #endif
 
 #ifdef SIGQUIT
-    (void)signal(SIGQUIT, handle_signal_simple);
+    _set_signal(SIGQUIT, handle_signal_simple, TRUE);
 #endif
 
 
+    /* A closed pipe (e.g. a sound/helper process) is not fatal */
+#ifdef SIGPIPE
+    _set_signal(SIGPIPE, SIG_IGN, TRUE);
+#endif
+
+
+    /* Fatal crashes: report and re-raise, never save from here.
+       (SIGKILL/SIGSTOP cannot be caught, so they are not listed.) */
 #ifdef SIGFPE
-    (void)signal(SIGFPE, handle_signal_abort);
+    _set_signal(SIGFPE, handle_signal_crash, FALSE);
 #endif
 
 #ifdef SIGILL
-    (void)signal(SIGILL, handle_signal_abort);
+    _set_signal(SIGILL, handle_signal_crash, FALSE);
 #endif
 
 #ifdef SIGTRAP
-    (void)signal(SIGTRAP, handle_signal_abort);
+    _set_signal(SIGTRAP, handle_signal_crash, FALSE);
 #endif
 
-#ifdef SIGIOT
-    (void)signal(SIGIOT, handle_signal_abort);
-#endif
-
-#ifdef SIGKILL
-    (void)signal(SIGKILL, handle_signal_abort);
+#ifdef SIGABRT
+    _set_signal(SIGABRT, handle_signal_crash, FALSE);
+#elif defined(SIGIOT)
+    _set_signal(SIGIOT, handle_signal_crash, FALSE);
 #endif
 
 #ifdef SIGBUS
-    (void)signal(SIGBUS, handle_signal_abort);
+    _set_signal(SIGBUS, handle_signal_crash, FALSE);
 #endif
 
 #ifdef SIGSEGV
-    (void)signal(SIGSEGV, handle_signal_abort);
-#endif
-
-#ifdef SIGTERM
-    (void)signal(SIGTERM, handle_signal_abort);
-#endif
-
-#ifdef SIGPIPE
-    (void)signal(SIGPIPE, handle_signal_abort);
+    _set_signal(SIGSEGV, handle_signal_crash, FALSE);
 #endif
 
 #ifdef SIGEMT
-    (void)signal(SIGEMT, handle_signal_abort);
-#endif
-
-#ifdef SIGDANGER
-    (void)signal(SIGDANGER, handle_signal_abort);
+    _set_signal(SIGEMT, handle_signal_crash, FALSE);
 #endif
 
 #ifdef SIGSYS
-    (void)signal(SIGSYS, handle_signal_abort);
-#endif
-
-#ifdef SIGXCPU
-    (void)signal(SIGXCPU, handle_signal_abort);
-#endif
-
-#ifdef SIGPWR
-    (void)signal(SIGPWR, handle_signal_abort);
+    _set_signal(SIGSYS, handle_signal_crash, FALSE);
 #endif
 
 }
@@ -4785,6 +4825,13 @@ void signals_handle_tstp(void)
  * Do nothing
  */
 void signals_init(void)
+{
+}
+
+/*
+ * Do nothing
+ */
+void signals_handle_pending(void)
 {
 }
 #endif    /* HANDLE_SIGNALS */

@@ -1235,6 +1235,7 @@ extern void exit_game_panic(void);
 extern void signals_ignore_tstp(void);
 extern void signals_handle_tstp(void);
 extern void signals_init(void);
+extern void signals_handle_pending(void);
 extern errr get_rnd_line(cptr file_name, int entry, char *output);
 
 extern void player_flags(u32b flgs[OF_ARRAY_SIZE]);
