@@ -1,0 +1,207 @@
+{
+  "weapons": {
+    "title": "Weapons, Launchers & Ammunition",
+    "subtitle": "Melee scaling, two-handed parity, heavy knockback-bowling, and ricochet slings",
+    "intro": [
+      "Melee damage in CrawlBand is driven by the product of weapon dice, blows per round, slays/brands, and accuracy -- not just base dice alone. A lighter blade with extra blows and strong slays can out-DPS a heavy greatsword early on, while high-Strength fighters and heavy two-handers dominate once your blow cap catches up. Never guess whether a drop is an upgrade: inspecting any weapon automatically runs CrawlBand's live Equipment Comparison Delta (equip_sim_diff), showing exact Melee/Archery DPS, Blows/Shots, To-Hit, AC, Speed, and resistance shifts side-by-side.",
+      "CrawlBand closes the classic Angband gap between two-handed weapons and sword-and-shield setups. Heavy two-handed ego weapons and randarts (weight >= 18.0 lbs, plus Wizardstaves and Quarterstaves) automatically roll bonus defensive property slots (resistances or sustains) to offset giving up a shield, and heavy blunt/hafted kills (>= 12.0 lbs) trigger Blunt Knockback-Bowling -- slamming the slain foe into any enemy directly behind it for 25% splash damage plus a brief stun.",
+      "Weapon juggling and enchanting are streamlined too. Bind primary and backup weapons with @w1/@w2 inscriptions and swap in one keystroke with K (Dualswap). Both Scroll of Enchant Weapon To-Hit and To-Dam now enchant To-Hit and To-Dam together, and Poison-branded weapons or Flayed Wizardstaves stack Venom Shred (up to 3) to pierce Poison and Acid resistance tiers even against endgame immune foes."
+    ],
+    "spoiler_note": "Base weapon classes, dice, weights, and CrawlBand mechanical upgrades are spoiler-free. Fixed unique weapons and multi-piece set weapons live under the Artifacts & Sets tab behind the Spoiler Shield.",
+    "pro_tips": [
+      "Inspect every promising drop before hauling it home: the live Equipment Comparison Delta previews exact DPS, blows/round, and highlights any lost resistance coverage in bright red ([LOSES COVERAGE]).",
+      "Keep a specialized slay weapon or digger in your pack and inscribe your two favorites @w1 and @w2, then toggle between them instantly with K (Dualswap).",
+      "For heavy melee builds, look for 12.0+ lb hafted weapons (War Hammers, Great Hammers, Grond-style mauls) in corridors -- Knockback-Bowling turns chokepoint kills into free cleave damage and stuns.",
+      "Playing an unarmed Monk, Mystic, or Martial Artist? Hunt for Clawed Gauntlets (ego) to infuse your bare-handed strikes with elemental brands and slays.",
+      "In CrawlBand, melee retaliation auras (Fire, Cold, Electric, Spiny) trigger at most once per player turn instead of per blow -- high-blow-count builds are no longer punished into suicide."
+    ],
+    "subgroups": {
+      "Blades": "Fast, light, and generous with blows per round. Ideal for rogues, dual-wielders, and early-to-midgame accuracy; vorpal and sharpness egos scale sharply into the late game.",
+      "Blunt & Hafted": "High impact per hit, strong against skeletons/golems, and home to CrawlBand's Blunt Knockback-Bowling (>= 12.0 lbs) and 6 new Branded Caster Wizardstaves (Wizardstaff & Quarterstaff).",
+      "Polearms": "Heavy dice and wide two-handed damage ceilings. Eligible for CrawlBand's bonus 2H defensive property slots on ego and randart drops, making halberds and scythes competitive without a shield.",
+      "Launchers": "Slings, Short/Long Bows, and Crossbows scale with shooter multiplier and shots per turn. Slings can now roll 'of Ricochet' (40% chance to bounce shots for 75% damage to a nearby visible foe within 4 tiles).",
+      "Ammunition": "Pebbles, iron shots, arrows, and bolts stack cleanly in your quiver. Poison-branded ammo stacks Venom Shred on hit, letting archery builds corrode Poison/Acid immunities over a fight."
+    }
+  },
+  "armor": {
+    "title": "Armor, Shields & Defensive Gear",
+    "subtitle": "AC 60% melee mitigation, 18 stacking resistances, and trade-off curses",
+    "intro": [
+      "Armor Class in CrawlBand provides smooth percentage physical reduction against standard melee blows (up to 60% at 180 AC), while elemental and exotic breaths are governed by 18 distinct resistances. CrawlBand replaces opaque '+' pip grids with live Resistance % math right on your C character sheet and inside every item inspection delta, so you always know whether an extra resistance source raises your coverage from 0% to 50% or stacks deeper.",
+      "Armor choices carry genuine tactical identity rather than pure stat-stick monotony. Shields can now roll 'of Bunkering', granting a deployable stone barricade activation that seals corridors on demand (with safety checks so you never box yourself in). Gloves can roll 'Clawed' to carry weapon brands into unarmed martial arts, and Dragon Scale Mails combine top-tier resists with built-in breath activations.",
+      "Cursed armor is no longer a permanent noob trap that glues junk to your body. Under CrawlBand's default Trade-Off Curses, cursed items can be unequipped freely while still imposing meaningful active drawbacks while worn (such as teleportitis or stat penalties), and Scrolls of Remove Curse double as a +1 blessing polish when you have nothing cursed."
+    ],
+    "spoiler_note": "Standard base armor types and slot mechanics are spoiler-free. Named unique armor pieces and the Golem Mech-Panoply / Archmage / Olympian / Shadowstalker set pieces are guarded on the Artifacts & Sets tab.",
+    "pro_tips": [
+      "Watch for red [LOSES COVERAGE] alerts in the Equipment Comparison Delta before swapping a cloak, boots, or shield -- dropping Poison, Confusion, or Nexus resistance to 0% is the #1 cause of sudden midgame deaths.",
+      "Press Tab or c while inspecting rings, shields, or multi-slot monster body gear to cycle which exact slot the Comparison Delta simulates.",
+      "Don't toss extra Scrolls of Remove Curse once you're uncursed: reading them with no curses active polishes your lowest-enchanted equipped weapon or armor piece (+1, or +2 for *Remove Curse*).",
+      "A Shield of Bunkering shines in open vaults and wide rooms: deploy a stone barricade in front of a summoner or wind-up beam caster to break line of sight on demand.",
+      "Monster races with non-humanoid body topologies (113 distinct body layouts across the roster!) value multi-purpose slots like Cloaks, Rings, and Amulets far more than humanoid classes -- plan your resist puzzle early."
+    ],
+    "subgroups": {
+      "Body Armor": "The backbone of your AC and encumbrance budget. Casters watch armor weight carefully to avoid spell-fail penalties; heavy melee builds stack high base AC toward the 180 AC mitigation cap.",
+      "Dragon Scale Mail": "Iconic mid-to-endgame armor blending high AC, low weight, rare high resistances, and rechargeable breath activations -- prized by both warriors and casters.",
+      "Shields": "Massive AC plus resistance real estate, and home to CrawlBand's new 'of Bunkering' ego (deployable stone barricade) as well as Reflection and Dwarven shields.",
+      "Cloaks": "Lightweight utility slots packed with Stealth, Speed, Magic Defense, Aman resistances, and aura effects. Beware Null-Weave Orbs and Void Disruptors, which can temporarily suppress a cloak, ring, or amulet for 6-10 turns.",
+      "Helms & Crowns": "Primary home for Telepathy (ESP), See Invisible, Blindness resistance, and mental stats (INT/WIS/CHR) -- crucial for scouting before stepping into dangerous rooms.",
+      "Gloves": "Usually reserved for Free Action and combat accuracy/damage, plus CrawlBand's new 'Clawed' ego that passes elemental brands and slays directly into unarmed martial arts.",
+      "Boots": "The premier Speed and Levitation slot. Even a modest +3 to +5 Speed boot drop transforms combat tempo and survival odds across every dungeon branch."
+    }
+  },
+  "items": {
+    "title": "Consumables, Jewelry & Magical Devices",
+    "subtitle": "Zero-tedium hunger, single-step ID, Scroll of Warding, and unified Evoke (h)",
+    "intro": [
+      "CrawlBand strips away pure inventory busywork while making every consumable slot tactically meaningful. Generic calorie hunger is disabled by default for standard races (vampires, golems, and exotic metabolisms keep their signature rules), so your pack is no longer clogged with bland rations -- while Waybread, Elvish Waybread, and magical Mushrooms remain valuable healing and tactical consumables.",
+      "Single-step DCSS-hybrid identification means flavor-identified consumables work cleanly, and identifying gear reveals all properties immediately without hunting for *Identify* scrolls or Staves of *Identify*. Scrolls of Warding replace cumbersome Rune of Protection micro with a crisp emergency defensive ward, and Scrolls of Enchant Weapon now upgrade both To-Hit and To-Dam at once.",
+      "Magical devices (Wands, Staves, and Rods) are unified under one Evoke command (h, or x in Original keyset) and deduplicated by ~28 redundant/trap entries so every device drop has a clear niche: Wands for targeted combat, Staves for burst/utility rituals, and Rods for rapid-recharge tactical tools. Magic-Eaters now get a unified [All Devices] view, and Devicemasters broaden across Offensive Devices (Wands + Attack Rods) and Utility Devices (Staves + Utility Rods)."
+    ],
+    "spoiler_note": "Core consumables, jewelry bases, and device categories are spoiler-free. Endgame dungeon rewards and fixed artifact rings/amulets/lights remain tucked behind the Spoiler Shield on their respective tabs.",
+    "pro_tips": [
+      "Use h (Unified Evoke; x in Original keyset) to fire any carried or underfoot Wand, Staff, or Rod from a single prompt with live fail rates.",
+      "Hit ! directly inside any item prompt (inventory, floor, pick-up) to create an instant Destroy All, Destroy Nameless, or Auto-Pickup rule without editing text files.",
+      "Press ^F (Global Stash Search) anytime to search across your pack, equipment, current floor, Home, Museum, and visited town shops by item name or resistance flag (e.g., type 'rPois' or 'speed') -- then hit A-Z to travel straight to it.",
+      "Inscribe emergency escapes (!k or @r1/@q1) and keep Teleport, Phase Door, Cure Critical Wounds, and Speed consumables handy before diving past DL 30.",
+      "Use P (Sustained Utility Buffs) instead of recast-spamming long utility buffs: toggle Bless, Heroism, Oppose Elements, See Invisible, Levitation, or ESP in exchange for a small Max SP reserve (unlocked cleanly by character level)."
+    ],
+    "subgroups": {
+      "Potions": "Instant-action survival lifelines: healing, curing, haste, resistance, and stat gain. Never dip below your hitpoint_warn threshold without checking whether a healing potion buys you a guaranteed escape turn.",
+      "Scrolls": "Tactical escapes (Phase Door, Teleportation), area control (Scroll of Warding, Destruction), and CrawlBand's upgraded unified Enchant Weapon and blessing-polish Remove Curse scrolls.",
+      "Mushrooms & Provisions": "No more hauling 20 generic rations: CrawlBand focuses food slots on restorative Waybread and tactical mushrooms (Restoring, Vigor, Emergency, Mana) that earn their pack slot.",
+      "Rings": "High-impact flex slots for Speed, Resistances, Sustains, Slaying, and Wizardry. Keep swap options indexed via ^F Stash Search as your dungeon resist needs shift.",
+      "Amulets": "Key source of Reflection, Resistance, Devotion, Magi, and Heroism -- often the piece that frees up your shield or weapon slot for pure offense.",
+      "Wands": "Targeted combat evocations (bolts, balls, teleport away, stone-to-mud, drain life, rockets). CrawlBand prunes dead joke wands so drops skew heavily toward real combat tools.",
+      "Staves": "High-impact utility and burst rituals (Healing, Curing, Speed, Teleportation, Telepathy, Destruction, Mana Storm) with trap/junk staves pruned from random loot.",
+      "Rods": "Self-recharging tactical workhorses (Recall, Detect All, Escape, Elemental Beams, Speed, Healing, Clairvoyance) that never run dry over long dungeon dives.",
+      "Spellbooks": "Four-book realm progressions across Life, Sorcery, Nature, Chaos, Death, Trump, Arcane, Craft, Daemon, Crusade, Hex, and more -- with high-tier 3rd and 4th books guarded in deep dungeons.",
+      "Lights & Utility": "Torches, Lanterns, Feanorian Lamps, and utility tools that expand sight radius, illuminate dark vaults, and carry vital resistances on ego/artifact lights."
+    }
+  },
+  "artifacts": {
+    "title": "Fixed Artifacts & Multi-Piece Sets",
+    "subtitle": "400+ legendary relics plus CrawlBand's 4 clean-room Multi-Piece Artifact Sets",
+    "intro": [
+      "FrogComposband's artifact pool is famously huge -- spanning iconic Tolkien/Moorcock/Angband relics alongside exotic weapons, rings, crowns, and dragon armors tailored to dozens of archetypes. CrawlBand preserves that treasure-hunt excitement and pairs it with CrawlBand's Reforging and live Gear Comparison Delta so you can immediately evaluate whether a freshly dropped relic truly beats your current kit.",
+      "New in CrawlBand are 4 Multi-Piece Artifact Sets (13 bespoke pieces total) inspired by classic ARPG and KimchiCrawl build chasing. Equipping 2, 3, or 4 pieces of a set unlocks scaling passive bonuses directly inside calc_bonuses() -- automatically previewed in your Equipment Comparison Delta, summarized on your C character sheet, and displayed as a live checklist card whenever you inspect any set piece.",
+      "Every fixed artifact and set bonus below is shielded by default when Spoiler Shield is ON. New players who want the thrill of discovering relics organically in the dungeon can keep Spoiler Shield enabled and reveal individual items on demand; veteran theorycrafters can toggle Reveal All Spoilers in one click."
+    ],
+    "spoiler_note": "Fixed artifacts and Multi-Piece Set bonuses are major mid-to-endgame discovery rewards. Spoiler Shield hides item stats and lore by default -- click any card to peek, or toggle Reveal All Spoilers above for full build planning.",
+    "pro_tips": [
+      "Inspecting any set artifact displays an Artifact Set Card showing which pieces you already wear ([Equipped] in green) vs. still need ([Missing] in grey), plus exact (2pc)/(3pc)/(4pc) tier bonuses.",
+      "Check the World Fast-Travel Atlas (|) Dungeons tab: CrawlBand's dungeon R: reward summaries hint which capstone dungeons guard specific set pieces and signature artifacts.",
+      "Active 2+ piece Artifact Sets appear automatically on Page 1 of your C Character Sheet right below your Resistance % grid.",
+      "Don't blindly wear an artifact just because it is gold: always check the simulated DPS, Speed, and [LOSES COVERAGE] resistance warnings in the inspection panel."
+    ],
+    "subgroups": {
+      "Golem Mech-Panoply": "4-piece juggernaut armor set (Aegis Core, Iron Bastion, Piston Fist, Treadplate). Scales from +25 AC & rShards (2pc) and +3 STR/CON & Free Action (3pc) up to a fortress-grade +60 AC, +100 Max HP, Stun/Cut Immunity, and +5 Speed (4pc).",
+      "Archmage's Regalia": "3-piece supreme caster set (Astral Conduit, Starweave Mantle, Mind's Eye). Unlocks +2 INT/WIS & Reduced Mana Cost (2pc) and +2 Spellpower, Mana Regen, and Disenchantment resistance (3pc).",
+      "Olympian Aegis": "3-piece sky-warrior set (Skybreaker, Stormwall, Galewing). Combines +10 To-Hit/To-Dam & rElec (2pc) with +8 Speed, Reflection, Telepathy, and Hold Life (3pc).",
+      "Shadowstalker's Kit": "3-piece assassin & scout set (Nightfang, Umbral Shroud, Silent Step). Grants +5 Stealth & See Invisible (2pc) followed by +6 Speed, rDark, rBlind, and +15% accuracy/crit punch (3pc).",
+      "early": "Low-depth artifacts (DL 1-25) that spike early survivability, light radius, or slaying power and carry characters cleanly through the first quests and branches.",
+      "mid": "Midgame powerhouses (DL 26-55) that plug critical high-resistance holes (Poison, Chaos, Nether, Confusion) and anchor your first serious dungeon clears.",
+      "deep": "Deep-dungeon relics (DL 56-80) with major speed bonuses, immunities, and endgame damage ceilings suited for Angband, Dragon's Lair, and Pandemonium dives.",
+      "endgame": "Pinnacle artifacts (DL 81+) forged to face the Serpent of Chaos, Pantheon avatars, and post-game superbosses."
+    }
+  },
+  "egos": {
+    "title": "Ego Enchantments & CrawlBand Brands",
+    "subtitle": "169 ego types including 6 Branded Caster Wizardstaves and 3 Tactical Egos",
+    "intro": [
+      "Well-rolled ego items are the workhorses of every winning run -- often outperforming early artifacts because they stack high base dice or AC with targeted resistances, slays, and activations. In-game, you can browse and search every ego's slot rules, flags, and lore anytime using ~g (Ego & Flag Glossary).",
+      "CrawlBand expands caster and tactical itemization with 9 brand-new clean-room egos: 6 Branded Caster Wizardstaves (of the Warped, of the Energetic, of the Flayed, of Shielding, of the Archmage, and of Chaos-Weaving) that make wielding a true two-handed mage staff exciting from DL 20 to the endgame, plus 3 fork-inspired tactical egos: Shields of Bunkering (deployable stone barricade), Clawed Gauntlets (martial arts brands), and Slings of Ricochet (bouncing shots).",
+      "Remember that two-handed melee egos (weight >= 18.0 lbs, Wizardstaves, and Quarterstaves) also roll an extra defensive resistance or sustain on top of their base ego template, giving heavy weapon and staff builds reliable defensive parity."
+    ],
+    "spoiler_note": "Standard egos and all 9 new CrawlBand egos are visible by default so you can plan builds cleanly. Rare endgame egos are tucked behind the Spoiler Shield.",
+    "pro_tips": [
+      "Press ~g in-game to open CrawlBand's searchable Ego & Flag Glossary and check which slots can roll a specific ego or resistance.",
+      "Casters: a Wizardstaff of the Energetic (reduced mana + passive mana regen) or of the Warped (-5% fail + spellpower) can completely transform midgame mana economy.",
+      "Pairing a Wizardstaff of the Flayed with Poison or Acid spells stacks Venom Shred on hit, cracking Poison/Acid immune enemies that would otherwise stonewall pure venom builds.",
+      "Don't sleep on non-artifact Slings of Ricochet or Shields of Bunkering -- their tactical mechanics scale well past their raw +AC/+dam numbers."
+    ],
+    "subgroups": {
+      "Branded Caster Wizardstaves": "CrawlBand's 6 new caster-staff egos (IDs 270-275): Warped (-fail & spellpower), Energetic (-SP cost & mana regen), Flayed (+spell damage & Venom Shred), Shielding (+15 AC & reflection), Archmage (+2 INT/WIS, sustains & +23% spellpower), and Chaos-Weaving (rChaos, Chaos brand & spellpower).",
+      "Tactical CrawlBand Egos": "Three new build-defining egos (IDs 276-278): Shields of Bunkering (deployable stone barricade), Clawed Gauntlets (melee brands for unarmed Monks/Mystics), and Slings of Ricochet (40% shot bounce within 4 tiles).",
+      "Melee & Archery Egos": "Classic offensive powerhouses from Slaying, Sharpness, and Extra Attacks to Westernesse, Gondolin, Defender, Trump, and Lothlorien/Bucklander launchers.",
+      "Armor & Utility Egos": "Resistance, Elvenkind, Aman cloaks, Speed boots, Dwarven shields, Wizard/Giant gloves, and Device egos (Capacity, Quickness, Power, Regeneration)."
+    }
+  },
+  "monsters": {
+    "title": "Bestiary (1,404 Monsters)",
+    "subtitle": "From starter kobolds to Pantheon deities and 10 new CrawlBand tactical foes",
+    "intro": [
+      "CrawlBand's 1,404-monster bestiary is organized by family, depth band, and tactical traits so you never have to wade through an unsearchable wall of text. Every single monster has a dedicated CC0 32x32 sprite, and in-game CrawlBand gives you modern tactical clarity before you commit to a fight: targeting preview (t / *) and monster recall (/) compute exact single-turn worst-case burst damage against your current resistances and AC, flashing red LETHAL warnings when a foe can kill you in one turn.",
+      "CrawlBand also removes the most notorious unfair RNG spikes without softening real tactical challenge: freshly summoned monsters suffer a 1-turn spawn cooldown (no instant breath-on-spawn deaths), summoned creatures cannot cascade-summon Cyberdemons or Uniques and abjure if their summoner dies or strays > 14 tiles away, Dispel Magic has a 15-turn ward cooldown and magic save (stripping at most 2 buffs instead of wiping everything), and bumping an invisible enemy leaves a crisp blue '?' ghost marker until it moves.",
+      "Ten new clean-room CrawlBand tactical monsters (IDs 1395-1404) introduce positional counterplay: Rift Lancers, Solar Arcanists, and the Apex Rift Warden charge telegraphed 1-turn Wind-Up Beams highlighted in bright red on the map -- sidestep to dodge them cleanly! Null-Weave Orbs and Void Disruptors temporarily suppress one worn ring, amulet, or cloak for 6-10 turns (zero permanent destruction), rewarding adaptive tactics over passive stat-checking."
+    ],
+    "spoiler_note": "Early and midgame non-unique monsters (DL 1-50) are visible by default. Unique bosses and deep/endgame monsters (DL 51+) are shielded behind Spoiler Shield until you click to reveal or enable Reveal All Spoilers.",
+    "pro_tips": [
+      "Hover over any monster in SDL2 mode (or target with t / * in ASCII) to read its exact HP%, Speed delta vs. you, and worst-case single-turn burst damage against your current resists.",
+      "When a Rift Lancer, Solar Arcanist, or Apex Rift Warden charges a Wind-Up Beam, the danger path turns bright red -- take one step off the line to dodge 100% of the damage.",
+      "Kill the summoner, not the summons! Under CrawlBand's Summon Leashing, slaying the caster (or luring summons > 14 tiles away from their master) instantly abjures their summoned minions.",
+      "If you die, read CrawlBand's Post-Death Damage Recap: it logs the final 15 hits/dispels with raw vs. net damage, HP progression, and uncovered resistances so every death teaches a concrete lesson.",
+      "Monsters with bright-red [!] tags in the Monster List or subtle red threat rings in Tile Mode can burst for 60%+ of your current HP -- buff, reposition, or disengage before trading blows."
+    ],
+    "subgroups": {
+      "CrawlBand Tactical": "10 brand-new clean-room foes (DL 24-78) featuring telegraphed Wind-Up Beams, non-destructive Slot-Suppression auras, stationary Acid-Spore Turrets, Venom-Shred Basilisks, Harpoon Marauders, Ironclad Chargers, Golem Forgemaster, and Apex Rift Warden.",
+      "Dragons": "Iconic elemental and high-element breathers from baby drakes to Great Wyrms of Power and Balance. Always check your Resistance % before fighting dragons in open line-of-sight.",
+      "Demons": "Fast, fire/nether-heavy summoners and melee bruisers culminating in Cyberdemons and Demon Lords. Summon cooldowns and anti-cascade rules make fighting them far fairer, though still deadly.",
+      "Undead": "Experience drainers, cold/nether casters, and terrifying Liches/Vampires. Hold Life, See Invisible, and Poison/Nether resistance are your best friends in crypts and graveyards.",
+      "Giants & Trolls": "High-HP physical bruisers and boulder-throwers. Watch for stun-inducing blows and use corridors or Blunt Knockback-Bowling to control packs.",
+      "Humanoids": "From early bandits, orcs, and mages to deep amberites, warriors, and high-level archmages with diverse spellbooks and escort packs.",
+      "Animals & Beasts": "Pack hunters, fast hounds, hydras, and basilisks. Early hounds test your elemental resist coverage quickly -- fight them in 1-tile hallways whenever possible.",
+      "Constructs & Golems": "High-AC, poison-resistant mechanical and magical guardians. Blunt weapons and Venom Shred excel at cracking their defenses.",
+      "Elementals & Vortices": "Pure elemental hazards and energy vortices that punish uncovered base resists and can destroy unprotected terrain or gear.",
+      "Spiders & Insects": "Fast, web-spinning, venomous ambushers and breeders. Keep Free Action online early to avoid paralysis traps.",
+      "Jellies & Molds": "Stationary or slow-moving acid/disenchantment/drain hazards that reward ranged attacks, devices, and careful corridor routing.",
+      "Pantheon Deities": "Endgame mythic titans and divine avatars guarding the deepest vaults and post-game challenges.",
+      "Other": "Aberrations, eyes, ghosts, quests, mimics, and FrogComposband's wildly eclectic roster of exotic monsters."
+    }
+  },
+  "dungeons": {
+    "title": "World Atlas: 7 Towns & 43 Dungeons",
+    "subtitle": "Strategic branch selection with H: resistance hints, R: capstone rewards, and safe fast-travel",
+    "intro": [
+      "CrawlBand preserves FrogComposband's sprawling 7-town, 43-dungeon overworld sandbox while removing wilderness walking tedium. Once you discover any town or dungeon entrance, press | (or X in Original keyset) to open the World Fast-Travel Atlas and warp instantly between visited towns and dungeon gates with zero random wilderness ambushes.",
+      "Every single one of the 43 dungeons now includes curated in-game H: Theme & Resistance Hints and R: Capstone Reward summaries displayed right inside your World Fast-Travel Atlas (|). You no longer need an external wiki just to know whether a branch demands Poison resistance, reflection, or stealth -- or whether a guardian holds a Multi-Piece Artifact Set piece.",
+      "CrawlBand also fills in previously rewardless side dungeons (including Castle, Anti-Magic Cave, Mount Olympus, Pyramidal Mound, and Asgard) with clear capstone guardians and Artifact Set rewards, turning optional branches into rewarding tactical objectives."
+    ],
+    "spoiler_note": "Dungeon depth ranges and general H: resistance preparation hints are visible by default so you can plan safe dives. Deep/endgame guardian names and specific fixed artifact rewards (R:) are protected behind Spoiler Shield.",
+    "pro_tips": [
+      "Press | (or X in Original keyset) anytime on the surface or town to open the World Fast-Travel Atlas, inspect every discovered dungeon's H: resist hint and R: reward, and fast-travel in one keystroke.",
+      "Use ^O (Auto-Explore) inside standard dungeon floors to sweep unexplored corridors and visible loot cleanly, automatically resting first if explore_auto_rest is enabled and stopping immediately on hostiles, vaults, stairs, or unpicked items.",
+      "Use R& (Smart Rest) to heal HP/SP AND clear negative debuffs including Spell Block, Device Block, Dispel Ward cooldown, and Temporary Slot Suppression.",
+      "Match your current Resistance % to the dungeon's H: hint before diving deep -- a midgame character with full Poison/Conf/Blind coverage clears specialized branches far safer than brute-forcing Angband early.",
+      "Remember that Cold/Ice spells (power >= 40) can freeze water into walkable ice bridges, and Water/Cold spells (power >= 60) can cool lava into solid stone -- huge shortcuts in aquatic and volcanic branches!"
+    ],
+    "subgroups": {
+      "Early Branches (DL 1-30)": "Starter dungeons (Stronghold, Orc Cave, Icky Cave, Labyrinth, Forest) designed to build levels 1-25, gather base resistances, and earn early quest artifacts.",
+      "Midgame & Specialty Caves (DL 30-65)": "Themed tactical branches (Camelot, Castle, Anti-Magic Cave, Anti-Melee Cave, Dragon's Lair, Mountain, Dark Castle, Pyramidal Mound) where specific resists, stealth, or alternate attack modes pay off handsomely.",
+      "Endgame Realms & Final Ascent (DL 65-100+)": "High-stakes endgame branches (Mount Olympus, Asgard, Hell, Arena/Vaults, Angband) culminating in Oberon, the Serpent of Chaos, and post-game challenges."
+    }
+  },
+  "builds": {
+    "title": "Buildcraft: 74 Races x 52 Classes",
+    "subtitle": "Maximalist sandbox freedom with clear [Starter], [Exotic], [Challenge], and [Monster] guidance",
+    "intro": [
+      "FrogComposband's crown jewel is its staggering build space: 47 standard races, 27 playable monster races (Dragons, Liches, Vampires, Beholders, Quylthulgs, Rings, Swords, Golems, Hydras, Possessors, Mimics, and more across 113 distinct equipment body layouts!), and 52 classes spanning warriors, casters, hybrids, stealth assassins, devicemasters, magic-eaters, weaponmasters, and pet commanders. CrawlBand keeps 100% of that maximalist sandbox intact -- nothing is cut or locked.",
+      "To make choosing a character welcoming rather than intimidating, CrawlBand's birth menus add inline [Starter], [Exotic], [Challenge], and [Monster] badges plus a live Build Synergy Note on the confirmation screen that flags rough stat mismatches (like pairing a low-INT race with a fragile pure mage) while highlighting strong synergies. The default quick-start build is a sturdy Dwarf Warrior so new players can jump straight in and survive.",
+      "CrawlBand also gives classic under-served builds major quality-of-life and mechanical boosts: casters get 6 Branded Wizardstaves and P Sustained Utility Buffs, Devicemasters broaden across Offensive/Utility device pools, Magic-Eaters get a unified [All Devices] evocation menu, unarmed Monks/Mystics get Clawed Gauntlets, and pet commanders get 0-turn Pet Orders plus Reliable Pet Recall Adjacent and no-friendly-fire spells."
+    ],
+    "spoiler_note": "Races, Monster Races, Classes, and birth badges are completely spoiler-free so you can experiment freely with build ideas right away.",
+    "pro_tips": [
+      "First run? Pick a [Starter] pairing like Dwarf Warrior, High-Elf Paladin, or Dunadan Ranger -- straightforward HP/combat scaling lets you learn resistances, speed, and CrawlBand's modern UI cleanly.",
+      "Second run? Try a Monster Race like Dragon (breath weapons + draconic realms), Vampire, or Possessor -- CrawlBand's live Equipment Comparison Delta adapts cleanly to all 113 exotic body topologies!",
+      "Playing a pet class (Beastmaster, Cavalry, Chaos-Warrior, Trump/Death/Nature caster)? Open p (0-turn Pet Orders) and use 'recall all pets adjacent' anytime your army gets stranded around corners.",
+      "Playing a Magic-Eater or Devicemaster? Hit h (Unified Evoke) to access your unified [All Devices] evocation pool or broadened Offensive/Utility device specialty without juggling three separate keys.",
+      "Check the live Build Synergy Note on the birth confirmation screen before rolling -- it catches trap stat pairings early without ever blocking you from running a wild challenge build."
+    ],
+    "subgroups": {
+      "Standard": "47 humanoid and demi-human races ranging from beginner-friendly Dwarves, Dunedain, and High-Elves to quirky powerhouses like Klackons, Sprites, Demigods, and Androids.",
+      "Monster": "27 playable monster races with bespoke evolution trees, innate powers, and non-humanoid body slots (from multi-ring Hydras and weapon-less Beholders to living Rings and Sentient Swords).",
+      "Starter": "Forgiving, high-clarity races and classes with strong HP, straightforward progression, and resilient early-game survival curves.",
+      "Exotic": "Distinctive, rule-bending builds (Possessor, Mimic, Magic-Eater, Devicemaster, Blue-Mage, Skillmaster, Weaponmaster) that reward game knowledge with wildly creative gameplay.",
+      "Challenge": "High-difficulty or fragile archetypes (fragile glass cannons, strict restrictions, or harsh early curves) built for veterans seeking a tense climb."
+    }
+  }
+}
