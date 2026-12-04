@@ -17,7 +17,7 @@
  */
 
 
-#if !defined(MACINTOSH) && !defined(WINDOWS) && !defined(ACORN)
+#if !defined(MACINTOSH) && (!defined(WINDOWS) || defined(USE_SDL2)) && !defined(ACORN)
 
 
 /*
