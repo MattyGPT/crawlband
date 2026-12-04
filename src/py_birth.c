@@ -639,6 +639,124 @@ static int _beginner_classes[] = {
   -1
 };
 
+static cptr _race_badge(race_t *race_ptr, char *color)
+{
+    if (!race_ptr) return NULL;
+    if (race_ptr->flags & RACE_IS_MONSTER) { *color = 'o'; return "[Monster]"; }
+    switch (race_ptr->id)
+    {
+    case RACE_DWARF: case RACE_DUNADAN: case RACE_HIGH_ELF:
+    case RACE_HUMAN: case RACE_HALF_TROLL: case RACE_HOBBIT:
+    case RACE_GNOME: case RACE_KLACKON: case RACE_BARBARIAN:
+        *color = 'G'; return "[Starter]";
+    case RACE_SNOTLING: case RACE_TONBERRY: case RACE_VAMPIRE:
+    case RACE_SKELETON: case RACE_ZOMBIE: case RACE_SPECTRE:
+    case RACE_IMP:
+        *color = 'r'; return "[Challenge]";
+    case RACE_ANDROID: case RACE_DEMIGOD: case RACE_DRACONIAN:
+    case RACE_DOPPELGANGER: case RACE_ENT: case RACE_WEREWOLF:
+    case RACE_BEORNING: case RACE_GOLEM: case RACE_ARCHON:
+    case RACE_BALROG: case RACE_AMBERITE: case RACE_BEASTMAN:
+    case RACE_MIND_FLAYER: case RACE_KUTAR: case RACE_SHADOW_FAIRY:
+    case RACE_SPRITE: case RACE_CYCLOPS: case RACE_HALF_TITAN:
+    case RACE_HALF_GIANT:
+        *color = 'v'; return "[Exotic]";
+    default:
+        return NULL;
+    }
+}
+
+static cptr _class_badge(class_t *class_ptr, char *color)
+{
+    if (!class_ptr) return NULL;
+    switch (class_ptr->id)
+    {
+    case CLASS_WARRIOR: case CLASS_PALADIN: case CLASS_RANGER:
+    case CLASS_PRIEST: case CLASS_MAGE: case CLASS_ROGUE:
+    case CLASS_ARCHER: case CLASS_BERSERKER:
+        *color = 'G'; return "[Starter]";
+    case CLASS_TOURIST: case CLASS_POLITICIAN: case CLASS_LAWYER:
+    case CLASS_NINJA_LAWYER: case CLASS_SORCERER: case CLASS_BLOOD_MAGE:
+    case CLASS_BLUE_MAGE:
+        *color = 'r'; return "[Challenge]";
+    case CLASS_DEVICEMASTER: case CLASS_MAGIC_EATER: case CLASS_MIRROR_MASTER:
+    case CLASS_PSION: case CLASS_RUNE_KNIGHT: case CLASS_SKILLMASTER:
+    case CLASS_TIME_LORD: case CLASS_WILD_TALENT: case CLASS_WEAPONMASTER:
+    case CLASS_WEAPONSMITH: case CLASS_MAULER: case CLASS_DUELIST:
+    case CLASS_NECROMANCER: case CLASS_BLOOD_KNIGHT: case CLASS_RAGE_MAGE:
+    case CLASS_ALCHEMIST: case CLASS_GRAY_MAGE: case CLASS_YELLOW_MAGE:
+    case CLASS_FORCETRAINER: case CLASS_MYSTIC: case CLASS_NINJA:
+    case CLASS_SAMURAI: case CLASS_BARD: case CLASS_BEASTMASTER:
+    case CLASS_ARCHAEOLOGIST: case CLASS_DISCIPLE:
+        *color = 'v'; return "[Exotic]";
+    default:
+        return NULL;
+    }
+}
+
+static void _build_synergy_note(doc_ptr doc)
+{
+    race_t *race_ptr = get_race();
+    class_t *class_ptr = get_class();
+    personality_ptr pers_ptr = get_personality();
+    caster_info *ci = get_caster_info();
+    bool printed = FALSE;
+
+    if (!race_ptr || !class_ptr || !pers_ptr) return;
+
+    if (game_mode == GAME_MODE_MONSTER)
+    {
+        doc_printf(doc, "<color:o>Synergy Note:</color> [Exotic Monster Body] %s (unique slot/evolution rules).\n",
+            race_ptr->name);
+        printed = TRUE;
+    }
+    else if (ci && ci->which_stat >= 0 && ci->which_stat < MAX_STATS)
+    {
+        int mod = race_ptr->stats[ci->which_stat] + pers_ptr->stats[ci->which_stat];
+        if (mod <= -2)
+        {
+            doc_printf(doc, "<color:y>Synergy Note:</color> Low %s (%+d) for %s -- higher starting spell fail.\n",
+                stat_names[ci->which_stat], mod, class_ptr->name);
+            printed = TRUE;
+        }
+        else if (mod >= 2)
+        {
+            doc_printf(doc, "<color:G>Synergy Note:</color> Strong caster synergy (%+d %s for %s).\n",
+                mod, stat_names[ci->which_stat], class_ptr->name);
+            printed = TRUE;
+        }
+    }
+    else
+    {
+        int melee_mod = race_ptr->stats[A_STR] + pers_ptr->stats[A_STR]
+                      + race_ptr->stats[A_CON] + pers_ptr->stats[A_CON];
+        if (melee_mod >= 3)
+        {
+            doc_printf(doc, "<color:G>Synergy Note:</color> Resilient melee synergy (STR %+d, CON %+d).\n",
+                race_ptr->stats[A_STR] + pers_ptr->stats[A_STR],
+                race_ptr->stats[A_CON] + pers_ptr->stats[A_CON]);
+            printed = TRUE;
+        }
+        else if (melee_mod <= -3)
+        {
+            doc_printf(doc, "<color:y>Synergy Note:</color> Glass-cannon melee chassis (STR %+d, CON %+d).\n",
+                race_ptr->stats[A_STR] + pers_ptr->stats[A_STR],
+                race_ptr->stats[A_CON] + pers_ptr->stats[A_CON]);
+            printed = TRUE;
+        }
+    }
+
+    if (p_ptr->personality == PERS_CRAVEN || p_ptr->personality == PERS_LAZY
+        || p_ptr->personality == PERS_UNLUCKY || p_ptr->personality == PERS_SEXY
+        || p_ptr->personality == PERS_CHAOTIC || p_ptr->personality == PERS_SPLIT)
+    {
+        doc_printf(doc, "<color:r>Personality :</color> [Challenge Personality] %s.\n", pers_ptr->name);
+        printed = TRUE;
+    }
+
+    if (printed) doc_newline(doc);
+}
+
 static int _race_class_ui(void)
 {
     if (!lukittu) bump_numeral(player_name, 1);
@@ -683,6 +801,8 @@ static int _race_class_ui(void)
         doc_insert_cols(_doc, cols, 2, 1);
         doc_free(cols[0]);
         doc_free(cols[1]);
+
+        _build_synergy_note(_doc);
 
         doc_insert(_doc, "<color:G>Tip:</color> <indent>You can often get specific "
                          "help by entering the uppercase letter for a command. For "
@@ -1163,21 +1283,33 @@ static int _race_ui(int ids[])
         doc_clear(_doc);
         _race_class_top(_doc);
 
-        cols[0] = doc_alloc(30);
-        cols[1] = doc_alloc(30);
+        cols[0] = doc_alloc(38);
+        cols[1] = doc_alloc(38);
 
         if (split > 7)
             split = (split + 1)/2;
         for (i = 0; i < vec_length(v); i++)
         {
             race_t *race_ptr = vec_get(v, i);
-            doc_printf(
-                cols[i < split ? 0 : 1],
-                "  <color:y>%c</color>) <color:%c>%s</color>\n",
-                I2A(i),
-                race_ptr->id == p_ptr->prace ? 'B' : 'w',
-                race_ptr->name
-            );
+            char bcol = 'D';
+            cptr badge = _race_badge(race_ptr, &bcol);
+            if (badge)
+                doc_printf(
+                    cols[i < split ? 0 : 1],
+                    "  <color:y>%c</color>) <color:%c>%-17.17s</color> <color:%c>%s</color>\n",
+                    I2A(i),
+                    race_ptr->id == p_ptr->prace ? 'B' : 'w',
+                    race_ptr->name,
+                    bcol, badge
+                );
+            else
+                doc_printf(
+                    cols[i < split ? 0 : 1],
+                    "  <color:y>%c</color>) <color:%c>%s</color>\n",
+                    I2A(i),
+                    race_ptr->id == p_ptr->prace ? 'B' : 'w',
+                    race_ptr->name
+                );
         }
         doc_insert(cols[vec_length(v) < split ? 0 : 1], "  <color:y>*</color>) Random\n");
 
@@ -1487,21 +1619,33 @@ static int _class_ui(int ids[])
         doc_clear(_doc);
         _race_class_top(_doc);
 
-        cols[0] = doc_alloc(30);
-        cols[1] = doc_alloc(30);
+        cols[0] = doc_alloc(38);
+        cols[1] = doc_alloc(38);
 
         if (split > 7)
             split = (split + 1)/2;
         for (i = 0; i < vec_length(v); i++)
         {
             class_t *class_ptr = vec_get(v, i);
-            doc_printf(
-                cols[i < split ? 0 : 1],
-                "  <color:y>%c</color>) <color:%c>%s</color>\n",
-                I2A(i),
-                class_ptr->id == p_ptr->pclass ? 'B' : 'w',
-                class_ptr->name
-            );
+            char bcol = 'D';
+            cptr badge = _class_badge(class_ptr, &bcol);
+            if (badge)
+                doc_printf(
+                    cols[i < split ? 0 : 1],
+                    "  <color:y>%c</color>) <color:%c>%-17.17s</color> <color:%c>%s</color>\n",
+                    I2A(i),
+                    class_ptr->id == p_ptr->pclass ? 'B' : 'w',
+                    class_ptr->name,
+                    bcol, badge
+                );
+            else
+                doc_printf(
+                    cols[i < split ? 0 : 1],
+                    "  <color:y>%c</color>) <color:%c>%s</color>\n",
+                    I2A(i),
+                    class_ptr->id == p_ptr->pclass ? 'B' : 'w',
+                    class_ptr->name
+                );
         }
         doc_insert(cols[vec_length(v) <= split ? 0 : 1], "  <color:y>*</color>) Random\n");
 
@@ -2485,6 +2629,8 @@ static int _stats_ui(void)
         doc_insert_cols(_doc, cols, 2, 1);
         doc_free(cols[0]);
         doc_free(cols[1]);
+
+        _build_synergy_note(_doc);
 
         doc_insert(_doc,
             "<color:G>Note: </color><indent>"

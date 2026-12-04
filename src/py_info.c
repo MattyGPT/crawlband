@@ -1,5 +1,6 @@
 #include "angband.h"
 #include "crawlband_ux.h"
+#include "crawlband_sets.h"
 
 #include <stdlib.h>
 #include <assert.h>
@@ -2916,6 +2917,35 @@ static void _build_resist_summary(doc_ptr doc)
     doc_newline(doc);
 }
 
+static void _build_active_sets(doc_ptr doc)
+{
+    int s, t;
+    bool header = FALSE;
+
+    for (s = 0; s < CRAWLBAND_SET_COUNT; s++)
+    {
+        int worn = crawlband_set_count_worn(s);
+        const crawlband_set_info_t *info;
+        if (worn < 2) continue;
+        info = crawlband_set_info(s);
+        if (!info) continue;
+
+        if (!header)
+        {
+            doc_insert(doc, "  <color:y>Active Artifact Sets</color>\n");
+            header = TRUE;
+        }
+        doc_printf(doc, "  <color:G>%s</color> (%d/%d):", info->name, worn, info->num_pieces);
+        for (t = 0; t < info->num_tiers; t++)
+        {
+            if (worn >= info->tiers[t].req_count)
+                doc_printf(doc, " <color:w>(%dpc) %s</color>", info->tiers[t].req_count, info->tiers[t].desc);
+        }
+        doc_newline(doc);
+    }
+    if (header) doc_newline(doc);
+}
+
 void py_display_character_sheet(doc_ptr doc)
 {
     _add_html_header(doc);
@@ -2932,7 +2962,10 @@ void py_display_character_sheet(doc_ptr doc)
 
     _build_general(doc);
     if (character_dungeon)
+    {
         _build_resist_summary(doc);
+        _build_active_sets(doc);
+    }
     if (p_ptr->personality == PERS_SPLIT) split_dump(doc, 1);
     _build_equipment(doc);
     _build_melee(doc);

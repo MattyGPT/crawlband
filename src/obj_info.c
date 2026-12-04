@@ -1,5 +1,6 @@
 #include "angband.h"
 #include "crawlband_ux.h"
+#include "crawlband_sets.h"
 #include "equip_sim.h"
 
 #include <stdlib.h>
@@ -1532,8 +1533,57 @@ static void _display_wizstaff_brand(object_type *o_ptr, doc_ptr doc)
     case EGO_WIZSTAFF_CHAOTIC:
         doc_insert(doc, "<color:B>Caster Brand (Chaos-Weaving):</color> Chaos brand, Chaos resistance, and boosted spellpower.\n");
         break;
+    case EGO_SHIELD_BUNKER:
+        doc_insert(doc, "<color:B>Bunkering:</color> Activate to raise a temporary granite barricade wall on an adjacent empty tile.\n");
+        break;
+    case EGO_GLOVES_CLAWED:
+        doc_insert(doc, "<color:B>Clawed:</color> Imbues unarmed martial arts strikes with this pair of gloves' weapon brands and slays.\n");
+        break;
+    case EGO_SLING_RICOCHET:
+        doc_insert(doc, "<color:B>Ricochet:</color> Shots fired from this sling have a 40% chance to bounce to a nearby enemy for 75% damage.\n");
+        break;
     default:
         break;
+    }
+}
+
+static void _display_artifact_set(object_type *o_ptr, doc_ptr doc)
+{
+    int set_id, worn, i;
+    const crawlband_set_info_t *info;
+
+    if (!o_ptr || !o_ptr->name1 || !obj_is_identified(o_ptr)) return;
+    set_id = crawlband_set_for_art(o_ptr->name1);
+    if (set_id < 0) return;
+
+    info = crawlband_set_info(set_id);
+    if (!info) return;
+
+    worn = crawlband_set_count_worn(set_id);
+    doc_newline(doc);
+    doc_printf(doc, "<color:y>Artifact Set: %s (%d/%d equipped)</color>\n",
+        info->name, worn, info->num_pieces);
+
+    for (i = 0; i < info->num_pieces; i++)
+    {
+        int art_id = info->art_ids[i];
+        bool has_it = crawlband_set_art_is_worn(art_id);
+        cptr aname = (art_id > 0 && art_id < max_a_idx && a_info[art_id].name)
+            ? (a_name + a_info[art_id].name) : "Unknown Piece";
+        doc_printf(doc, "  <color:%c>[%s]</color> <color:%c>%s</color>\n",
+            has_it ? 'G' : 'D',
+            has_it ? "Equipped" : "Missing ",
+            has_it ? 'w' : 'D',
+            aname);
+    }
+
+    for (i = 0; i < info->num_tiers; i++)
+    {
+        bool active = (worn >= info->tiers[i].req_count);
+        doc_printf(doc, "  <color:%c>(%dpc) %s</color>\n",
+            active ? 'G' : 'D',
+            info->tiers[i].req_count,
+            info->tiers[i].desc);
     }
 }
 
@@ -1880,6 +1930,7 @@ static void _obj_display_doc_with_slot(object_type *o_ptr, doc_ptr doc, int slot
         }
     }
     _display_autopick(o_ptr, doc);
+    _display_artifact_set(o_ptr, doc);
     if (slot)
         _display_equip_comparison(o_ptr, slot, slot_idx, slot_ct, doc);
 

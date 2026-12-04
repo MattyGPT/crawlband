@@ -201,6 +201,17 @@ static void _render_atlas(doc_ptr doc, int tab, int page, int page_size, vec_ptr
                     doc_insert(doc, " <color:r>[No-Magic]</color>");
 
                 doc_newline(doc);
+
+                if (d_ptr->hint_offset && *(d_text + d_ptr->hint_offset))
+                {
+                    doc_printf(doc, "      <color:B>Hint:</color> <color:w>%.64s</color>\n",
+                        d_text + d_ptr->hint_offset);
+                }
+                if (d_ptr->reward_offset && *(d_text + d_ptr->reward_offset))
+                {
+                    doc_printf(doc, "      <color:G>Reward:</color> <color:y>%.62s</color>\n",
+                        d_text + d_ptr->reward_offset);
+                }
             }
         }
 
@@ -220,7 +231,7 @@ void do_cmd_world_travel(void)
 {
     int     tab = 0;
     int     page = 0;
-    int     page_size = MIN(26, MAX(8, ui_doc_menu_rect().cy - 9));
+    int     page_size = MIN(10, MAX(4, (ui_doc_menu_rect().cy - 9) / 3));
     vec_ptr dungeons = _collect_discovered_dungeons();
     doc_ptr doc = doc_alloc(MIN(80, MAX(60, ui_doc_menu_rect().cx)));
     bool    can_travel = (!no_wilderness && dun_level == 0 && !quests_get_current() && !p_ptr->inside_arena && !p_ptr->inside_battle);
