@@ -1,14 +1,23 @@
 <style:title>The Newbie Guide</style>
 
-Welcome to <color:keyword>FrogComposband</color>! This guide will attempt to give you a quick overview of the game and get you started on your path to slay the dreaded Serpent of Chaos.
+Welcome to <color:keyword>CrawlBand</color> (built on FrogComposband and FroxComposband)! This guide gives you a quick overview of the game and gets you started on your path to slay the dreaded Serpent of Chaos.
 
 <topic:Overview><style:heading>Overview</style>
 
-FrogComposband is a single-player role-playing game where you, the brave adventurer, attempt to save (or conquer?) the world by defeating evil monsters including, eventually, the <color:keyword>Serpent of Chaos</color>. The road is long, and the path is treacherous. Many have tried and failed, and the dungeons are littered with the bones of would-be heroes, slaughtered by dark gods or dragons or demons or (in one ignominious case) a sheep. Do you have what it takes to succeed?
+CrawlBand is a maximalist single-player roguelike uniting FrogComposband's massive sandbox (74 races including 27 monster races, 52 classes, 7 towns, and 43 themed dungeons) with modern DCSS-inspired anti-tedium ergonomics and a HiDPI 5-pane SDL2 desktop client. Your goal is to grow strong enough to defeat the <color:keyword>Serpent of Chaos</color> (or conquer optional mythic pantheons and postgame realms).
+
+<topic:CrawlBandQuickstart><style:heading>Key CrawlBand Modernizations</style>
+
+If you are coming from traditional Angband variants or from Dungeon Crawl Stone Soup (DCSS), here are the biggest quality-of-life upgrades active by default (all classic behaviors remain available as optional toggles in <color:keypress>=</color>):
+
+  <indent><color:y>Exploration & Search:</color> Press <color:keypress>^O</color> to <color:keyword>Auto-Explore</color> safely (auto-resting first when injured, stopping immediately for hostiles, stairs, vaults, or loot). Press <color:keypress>^F</color> for <color:keyword>Global Stash Search</color> across your pack, equipment, floor, Home, Museum, and visited town shops (searchable by name or flag like <color:keyword>rFire</color> or <color:keyword>speed</color>). Press <color:keypress>|</color> (or <color:keypress>X</color> in Original) to open the <color:keyword>World Fast-Travel Atlas</color> and teleport safely between any discovered town or dungeon on the surface.</indent>
+  <indent><color:y>Zero Busywork Survival:</color> Generic hunger clocks are retired (no carrying bland food rations; Vampires keep their Blood Thirst pool; Waybread, Ambrosia, and mushrooms remain handy zero-hunger tactical consumables; Slow Digestion grants <color:keyword>+25% Metabolic Efficiency</color> regen; town Inns offer <color:keyword>Rest and refresh</color>). Random elemental pack destruction is also retired, and <color:keyword>Scrolls of Warding</color> grant -10% elemental damage plus immunity to armor corrosion, disenchantment, and charge drain.</indent>
+  <indent><color:y>Streamlined ID & Gear Comparison:</color> Weapons, armor, jewelry, lights, and devices auto-identify on pickup and wield, while potions, scrolls, and mushrooms keep fun discovery (ID-by-use or single-step Identify, with zero score penalty). Inspecting any wearable item (<color:keypress>I</color>) runs a live <color:keyword>Simulated Equipment Comparison</color> showing exact DPS, blows, AC, speed, stat, and resistance deltas (highlighting lost resistance coverage in bright red!). Artifacts, randarts, and egos are color-coded in item menus, and pressing <color:keypress>!</color> in any item menu adds a one-key Mogaminator ignore/pickup rule.</indent>
+  <indent><color:y>Combat, Buffs & Pets:</color> Your <color:keypress>C</color> character sheet displays exact resistance damage-reduction percentages (<color:keyword>50%</color>, <color:keyword>65%</color>, <color:keyword>100%</color>). Press <color:keypress>h</color> (or <color:keypress>x</color> in Original) for <color:keyword>Unified Evoke</color> (all Wands/Staves/Rods in one menu), <color:keypress>K</color> for <color:keyword>Dualswap</color> weapon switching, and <color:keypress>P</color> for <color:keyword>Sustained Utility Buffs</color>. Pet commands (<color:keypress>p</color>) take 0 turns, player attacks avoid friendly fire on pets, smart <color:keypress>R&</color> resting clears negative ailments, and if you fall, a <color:keyword>Death Recap</color> breaks down the exact blows that killed you.</indent>
 
 <topic:CreatingACharacter><style:heading>Creating a Character</style>
 
-Your first step will be to create your character. Since you are new to the game, you may want to choose <color:keyword>Beginner Mode</color> at the initial prompt. This will greatly limit the complexity of the character creation process and also activate <color:keyword>coffee-break mode</color>, a faster-paced version of the game with accelerated leveling-up and no wilderness. After playing a few characters to get an idea of how to play, you can start a new character in <color:keyword>Normal Mode</color> to view all the options and allow the wilderness. Hey, it's not like your first character is going to win anyway!
+Your first step will be to create your character. Since you are new to the game, you may want to choose <color:keyword>Beginner Mode</color> at the initial prompt, which recommends a resilient <color:keyword>Dwarf Warrior</color> and trims early complexity while keeping the full 7-town / 43-dungeon wilderness open (you can also press <color:keypress>g</color> to switch between Normal, Coffee-break, and Instant-coffee pacing at any time). After a few runs, switch to <color:keyword>Normal Mode</color> to unlock all 74 races, 52 classes, and 21 personalities. Hey, it's not like your first character is going to win anyway!
 
 In Beginner Mode, the game is going to walk you through creating your character. You can refer to <link:birth.txt#CreateAt> for more detailed info, but the basics are that you will choose a sex, a race, a class and the stats you start with. While your sex is not important (to the game), your race and especially your class are key to everything that follows.
 
@@ -670,13 +679,9 @@ The above items are readily available in the town at the Temple and Shroomery, a
 </indent>
   <indent><color:B>Knowledge</color>
 
-When you find a new object, you generally won't know anything about it. In order to learn about the objects you find, you need some means of knowledge. Every player has an innate sense about some of the objects they find, and simply walking over the object (or at the very least carrying the object around in your pack for a while) can give you a clue as to its worth. This ability is called <color:keyword>pseudo-ID</color> (see <link:objects.txt#Quality> and <link:objects.txt#Pseudo-ID>). Pseudo-ID only really works on equipment; it can give feelings about devices, but these feelings are not of much practical help.
+In CrawlBand's default DCSS-hybrid identification mode (<color:keyword>easy_id</color> and <color:keyword>auto_id_gear</color> enabled, with zero score penalty), weapons, armor, rings, amulets, lights, and magical devices automatically identify in full as soon as you pick them up or wield them. Inspecting any wearable item (<color:keypress>I</color>) immediately reveals every power alongside a simulated comparison against your equipped gear.
 
-Pseudo-ID does not tell you very much. You can attempt to learn more by trying the object out; for example, you can eat a newly found mushroom, or quaff that new potion in your pack. However, this is very risky, as mushrooms and potions can have horrible effects! For magical devices like wands, rods and staves, trying them as you find them is a more acceptable idea; but really you want a <color:U>Staff of Identify</color> or another reliable source of <color:keyword>Identify</color>.
-
-Even Identify only gives cursory knowledge of an object, revealing its full name and magical combat bonuses or AC bonuses, as well as any attributes you have learned to recognize through your previous experience with similar items. For potions, scrolls and mushrooms, Identify is enough (and you will even learn to recognize similar future objects without the need to Identify them at all!); but for magic devices, and especially for ego and artifact equipment, important details might not be revealed by Identify.
-
-The second means of enhanced knowledge, <color:keyword>*Identify*</color>, gives complete information about the object, including all the powers and resistances that simple Identify might not reveal. Both Identify and *Identify* are available in scroll and device form. Both are also available as a town service (for a price), and this is the most common way items are *Identified*. It is also possible to *Identify* items simply by selling them, but then you don't have the item anymore!
+Consumables (potions, scrolls, and mushrooms) keep classic discovery: you learn each flavor permanently the first time you use it or cast single-step <color:keyword>Identify</color> on it (via a Scroll/Staff of Identify, spell, or town service). If you prefer classic multi-step pseudo-ID and *Identify*, you can toggle <color:keyword>auto_id_gear</color> and <color:keyword>easy_id</color> off in the <color:keypress>=</color> options menu at any time.
 </indent>
   <indent><color:B>Detection and Mapping</color>
 
@@ -740,7 +745,7 @@ In the unpleasant event of your character's death, you can create a new characte
 </indent>
   <indent><color:B>On Death</color>
 
-Death in FrogComposband is permanent. Saving is meant only to let you pick up where you left off; if you die, your savefile is marked. The next time you try to use the savefile, you will get the new character dialogue. Ancestors of dead characters will retain their monster memory and preferences. Many people here have characters like "Yuppy XIV"; people die very often and death is common, so don't get discouraged. In general, you will kill monsters more often than they kill you!
+Death in CrawlBand is permanent, and when you fall, a <color:keyword>Death Recap</color> screen breaks down the killing blow, the preceding turns of damage and dispels, and any uncovered resistances so you can learn exactly what happened. Saving is meant only to let you pick up where you left off; if you die, your savefile is marked. The next time you try to use the savefile, you will get the new character dialogue, and your next adventurer retains your monster memory and preferences. Death is part of the roguelike journey, so don't get discouraged!
 </indent>
   <indent><color:B>I'm still unsure about something...?</color>
 
@@ -760,4 +765,5 @@ Updated    : PosChengband 1.0.0
 Updated    : PosChengband 4.0.0
 Updated    : FrogComposband 7.0.strawberry
 Updated    : FrogComposband 7.1.liquorice
+Updated    : CrawlBand 7.3
 </color>

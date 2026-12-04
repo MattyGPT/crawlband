@@ -10,25 +10,25 @@ WX:99
 WY:66
 
 # Maximum number of monsters in r_info.txt
-R:1452
+R:1800
 
 # Maximum number of body types in b_info.txt
 B:150
 
 # Maximum number of items in k_info.txt
-K:750
+K:900
 
 # Maximum number of terrain features in f_info.txt
-F:255
+F:320
 
 # Maximum number of artifacts in a_info.txt
-A:420
+A:512
 
 # Maximum number of ego-items in e_info.txt
 E:500
 
 # Maximum number of dungeon types in d_info.txt
-D:48
+D:64
 
 # Maximum size for "o_list[]"
 O:1024

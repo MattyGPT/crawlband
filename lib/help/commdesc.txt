@@ -46,7 +46,7 @@ Use this command to display a list of the objects currently worn or wielded by y
 Each slot has a descriptive label (like "Right Hand") that determines what type of object it may receive; the right hand and left hand, for example, accept weapons and shields. And yes, you can wield two weapons, or two shields! The slots for most items are very intuitive (gloves go on your hands, helmets go on your head), but some might be a bit surprising, like harps going into the Shooting slot.</indent>
 
   <indent><color:U>Inspect Item (<color:keypress>I</color>)</color>
-This command lets you examine an item in detail, listing whatever special powers of the object you have identified, mentioning if the object still has hidden powers, and noting the item's weight and estimated value. Here too, use <color:keypress>/</color> to toggle between your pack, equipment, and other relevant inventories. This is an especially handy command for artifacts and ego-items.</indent>
+This command lets you examine an item in detail, listing all known powers, resistance damage-reduction percentages, weight, and estimated value. In CrawlBand, inspecting any identified, wearable, unequipped item also displays a live <color:keyword>Simulated Equipment Comparison</color> against your currently equipped gear (exact DPS, blows, AC, speed, stats, max HP/SP, resistance gains and coverage losses, and utility flags; press <color:keypress>Tab</color> or <color:keypress>c</color> to cycle compatible slots). Items are color-coded by tier in prompts and headers: <color:y>gold</color> for fixed artifacts, <color:v>violet</color> for randarts, and <color:B>light blue</color> for ego-items. Inside item selection menus you can also press <color:keypress>!</color> to quickly add a Mogaminator ignore, destroy, or auto-pickup rule for that item kind.</indent>
 
   <indent><color:U>Get Objects (<color:keypress>g</color>)</color>
 This command will get any objects located on the same tile as the player (Mogaminator applies). As a convenience, picking up items does not consume time.</indent>
@@ -66,7 +66,10 @@ This destroys an item in your inventory or on the dungeon floor. If the selected
 To wear or wield an object, use this command. Since only one object can be in each equipment slot at a time, if you wear or wield an item into a slot which is already occupied, the old item will first be taken off, and may be dropped if there is no room for it in your inventory.</indent>
 
   <indent><color:U>Take Off Equipment (<color:keypress>t</color>) or (<color:keypress>T</color>)</color>
-Use this command to take off a piece of equipment and return it to your inventory. If there is no room in your inventory for the item, your pack will overflow and you will drop the item after taking it off. Occasionally, you will run into a cursed item which cannot be removed; these items normally penalize you in some way, and can only be taken off after the curse has been removed.</indent>
+Use this command to take off a piece of equipment and return it to your inventory. If there is no room in your inventory for the item, your pack will overflow and you will drop the item after taking it off. In CrawlBand's modern default (<color:keyword>classic_sticky_curses</color> off), lightly cursed gear can be removed freely while retaining its trade-off penalties; only heavily, permanently, or TY-cursed items remain stuck until uncursed.</indent>
+
+  <indent><color:U>Dualswap Weapons/Shield (<color:keypress>K</color>, or <color:keypress>\K</color> in Roguelike)</color>
+Swaps between your primary weapon/shield (or two-handed weapon) and a backup weapon/pair in your pack in a single keypress. Inscribe preferred backup weapons with <color:keyword>@w1</color> or <color:keyword>@w2</color> for deterministic swaps.</indent>
 
 <topic:Movement><style:heading>Movement Commands</style>
 
@@ -97,13 +100,22 @@ Locates and automatically travels to the nearest known item that is unidentified
   <indent><color:U>Resume Journey (<color:keypress>J</color>) or Resume Travelling (<color:keypress>(</color>)</color>
 Resumes a previous travel that was interrupted before reaching its target. This command can also be used in the monster and object lists to start a new travel; for this purpose, the <color:keypress>J</color> key is also used by the roguelike keyset.</indent>
 
+  <indent><color:U>Auto-Explore (<color:keypress>^O</color>)</color>
+Automatically explores the nearest reachable unexplored dungeon tiles, unopened doors leading to unseen areas, and wanted floor items. Auto-Explore halts immediately whenever a hostile monster enters line of sight, you take damage, HP drops below <color:keyword>hitpoint_warn</color>, or a new item, stair, trap, or vault comes into view. With <color:keyword>explore_auto_rest</color> enabled (default), pressing <color:keypress>^O</color> while injured or debuffed with no hostiles nearby rests to full health first.</indent>
+
+  <indent><color:U>World Fast-Travel Atlas (<color:keypress>|</color>, or <color:keypress>X</color> in Original)</color>
+Opens a tabbed World Atlas listing all discovered towns and dungeons (with depth ranges, deepest level reached, and live guardian/conquered status). When on the surface or in town with no alert hostiles nearby, selecting any visited town or discovered dungeon fast-travels there safely with zero ambushes and pets intact. Inside a dungeon, the Atlas opens in read-only mode so you can plan your route.</indent>
+
+  <indent><color:U>Global Stash Search (<color:keypress>^F</color>)</color>
+Opens a category-first search screen across your Carried gear, Current Floor, Home, Museum, and Visited Town Shops. Type any substring to match item names, ego/artifact titles, inscriptions, or known flags (such as <color:keyword>rFire</color>, <color:keyword>rPois</color>, <color:keyword>speed</color>, <color:keyword>telepathy</color>, or <color:keyword>healing</color>), then inspect results with full equipment comparison or travel directly to floor/town locations.</indent>
+
 <topic:Resting><style:heading>Resting Commands</style>
 
   <indent><color:U>Stay Still (with pickup) (<color:keypress>,</color>) or (<color:keypress>.</color>)</color>
 Stays in the same square for one move. If you normally pick up objects you encounter, you will pick up whatever you are standing on. This command can take a count. You may also use the "5" key (both keysets). If the Mogaminator or the easy auto-destroyer is active, specified objects will be picked up or destroyed.</indent>
 
   <indent><color:U>Rest (<color:keypress>R</color>)</color>
-Resting is better for you than repeatedly staying still, and can be told to automatically stop after a certain amount of time, or when various conditions are met. In any case, you always wake up when anything disturbing happens, or when you press any key. This command requests a count if no count is specified; the count defaults to the special value <color:keypress>&</color>, which means "rest until fully healed and no longer gorged". Another special value, <color:keypress>*</color> for "rest to full HP/SP", is also accepted.</indent>
+Resting recovers HP, SP, and temporary ailments automatically while waking immediately on any disturbance, damage, or hostile entering line of sight. Pressing <color:keypress>R</color> defaults to <color:keypress>&</color> (smart rest until full HP, full SP, and all clearable negative statuses such as poison, cuts, stun, blind, confusion, fear, slow, and hallucination have recovered); <color:keypress>*</color> rests to full HP/SP only.</indent>
 
 <topic:Searching><style:heading>Searching Commands</style>
 
@@ -156,6 +168,12 @@ Use this command to actually learn new spells or prayers. When you are able to l
 To use a book spell (or prayer), you must have previously learned the spell and must have in your inventory a book from which the spell can be read. Each spell has a chance of failure which starts out fairly large but decreases as you gain levels. If you don't have enough mana to cast a spell, you will be prompted for confirmation. If you decide to go ahead, the chance of failure is greatly increased, and you may lose a point of constitution. Since you must read the spell from a book, you cannot be blind or confused while casting, and there must be some light present.
 
 For classes who do not learn book spells but do learn magic or mental powers through other means (commonly just by leveling up), this command may obey slightly different rules. For most (but not all) classes, this command will not work at all if your character is Mundane or has equipped an Anti-Magic item.</indent>
+
+  <indent><color:U>Sustained Utility Buffs (<color:keypress>P</color>, or <color:keypress>\P</color> in Roguelike)</color>
+Opens a toggle menu for eligible utility buffs (such as Oppose Elements, Heroism, Bless, Shield, Protection from Evil, Telepathy, See Invisible, Levitation, and Regeneration). Active sustained buffs remain on continuously without manual re-casting in exchange for a flat max-SP reservation.</indent>
+
+  <indent><color:U>Unified Evoke Device (<color:keypress>h</color>, or <color:keypress>x</color> in Original, <color:keypress>\h</color> in Roguelike)</color>
+Displays all carried and floor Wands, Staves, and Rods in a single unified selection menu and activates whichever device you choose. The classic individual commands (<color:keypress>a</color>, <color:keypress>u</color>, <color:keypress>z</color>) remain available as well.</indent>
 
   <indent><color:U>Use Bonus Power (<color:keypress>U</color>) or (<color:keypress>O</color>)</color>
 Some races and classes have special natural abilities. For example, a Cyclops may <color:keyword>Throw Boulders</color> and a Gnome may <color:keyword>Blink</color> away from danger. A Warrior can learn the power of <color:keyword>Sword Dancing</color>. Also, it is possible to become mutated and gain a power, such as the ability to shoot <color:keyword>Laser Beams</color> from your eyes! If you have no special powers, this command will not do anything.</indent>
@@ -427,8 +445,10 @@ If you have pets, use this command to give orders or toggle pet options. See <li
   Destroy Item                <color:keypress>k               ^D</color>
   Wear/Wield Equipment        <color:keypress>w                 </color>
   Take Off Equipment          <color:keypress>t                T</color>
+  Dualswap Weapons/Shield     <color:keypress>K               \K</color>
+  One-Key Ignore (in menus)   <color:keypress>!                 </color>
 
-<color:U>Movement Commands          Original        Roguelike</color>
+<color:U>Movement & Exploration     Original        Roguelike</color>
   Walk (with pickup)          <color:keypress>;                 </color>
   Walk (flip pickup)          <color:keypress>-                 </color>
   Run                         <color:keypress>.                ,</color>
@@ -438,6 +458,9 @@ If you have pets, use this command to give orders or toggle pet options. See <li
                            <color:keypress>4     6          h     l</color>
                            <color:keypress>1  2  3          b  j  n</color>
   Run                     <color:keypress>SHIFT+DIR             </color>
+  Auto-Explore Dungeon       <color:keypress>^O               ^O</color>
+  World Fast-Travel Atlas     <color:keypress>| / X            |</color>
+  Global Stash Search        <color:keypress>^F               ^F</color>
   Travel to Interesting Item  <color:keypress>H               ^E</color>
   Resume Travelling           <color:keypress>J                (</color>
 
@@ -463,14 +486,16 @@ If you have pets, use this command to give orders or toggle pet options. See <li
   Browse/Peruse Spells        <color:keypress>b                P</color>
   Gain Spell                  <color:keypress>G                 </color>
   Cast Spell                  <color:keypress>m                 </color>
+  Sustained Utility Buffs     <color:keypress>P               \P</color>
   Use Power                   <color:keypress>U                O</color>
 
 <color:U>Object Commands            Original        Roguelike</color>
-  Eat Food                    <color:keypress>E                 </color>
+  Eat Food / Mushrooms        <color:keypress>E                 </color>
   Fuel Lantern/Torch          <color:keypress>F                 </color>
   Quaff Potion                <color:keypress>q                 </color>
   Read Scroll                 <color:keypress>r                 </color>
   Activate Object             <color:keypress>A                 </color>
+  Unified Evoke Device        <color:keypress>h / x           \h</color>
   Aim/Zap Wand                <color:keypress>a                z</color>
   Use/Zap Staff               <color:keypress>u                Z</color>
   Zap/Activate Rod            <color:keypress>z                a</color>
@@ -491,7 +516,6 @@ If you have pets, use this command to give orders or toggle pet options. See <li
   Recenter Viewport          <color:keypress>^V                 </color>
 
 <color:U>Message Commands           Original        Roguelike</color>
-  Repeat Level Feeling       <color:keypress>^F                 </color>
   Previous Messages          <color:keypress>^P                 </color>
   Take Notes                  <color:keypress>:                 </color>
 
@@ -523,7 +547,7 @@ If you have pets, use this command to give orders or toggle pet options. See <li
   Toggle Choice Window       <color:keypress>^I                 </color>
   Redraw Screen              <color:keypress>^R                 </color>
   Create Screen Dump          <color:keypress>)                 </color>
-  Command Pets                <color:keypress>p                 </color>
+  Command Pets (0 turns)      <color:keypress>p                 </color>
 </style>
 <color:D>
 Original   : Alexander Cutler and Andy Astrand
@@ -534,4 +558,5 @@ Updated    : Zangband DevTeam
 Updated    : Hengband 1.7.0
 Updated    : PosChengband 4.0.0
 Updated    : FrogComposband 7.1.liquorice
+Updated    : CrawlBand 7.3
 </color>

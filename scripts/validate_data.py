@@ -840,6 +840,77 @@ def check_pref(repo, data):
     else:
         c.warn("lib/pref/graf-new.prf not found")
 
+    # ---- dungeon.c _dispatch_command() <-> pref-key.prf cross-check ------ #
+    dispatch_cases = {}                 # norm_key -> [lineno, ...]
+    dungeon_c = ("src", "dungeon.c")
+    if repo.exists(*dungeon_c):
+        dlines = repo.lines(*dungeon_c)
+        sw_idx = None
+        for idx, (no, l) in enumerate(dlines):
+            if "_dispatch_command(" in l and not l.strip().endswith(";"):
+                for j in range(idx, len(dlines)):
+                    if "switch (command_cmd)" in dlines[j][1]:
+                        sw_idx = j
+                        break
+                break
+        if sw_idx is not None:
+            depth = 0
+            in_sw = False
+            case_re = re.compile(r"\bcase\s+(KTRL\('([^']+)'\)|'((?:\\.|[^'\\])+)'|([A-Z0-9_]+))\s*:")
+            # Keys intercepted in src/util.c (request_command / repeat_check) before _dispatch_command()
+            util_intercepted = {
+                "\\": "src/util.c:3870 (bypass keymap 'Command:' prompt)",
+                "^": "src/util.c:3882 (Control prefix 'Control:' prompt)",
+                "'": "src/util.c:4216 (repeat_check 'Playback:' prompt)",
+                '"': "src/util.c:4270 (repeat_check 'Record:' prompt)",
+            }
+            for idx in range(sw_idx, len(dlines)):
+                no, l = dlines[idx]
+                clean = re.sub(r"/\*.*?\*/", "", l)
+                clean = re.sub(r"//.*", "", clean)
+                if depth == 1:
+                    for m in case_re.finditer(clean):
+                        if m.group(2) is not None:
+                            key = "^" + m.group(2).upper()
+                        elif m.group(3) is not None:
+                            raw = m.group(3)
+                            if raw == "\\'":
+                                key = "'"
+                            elif raw == "\\\\":
+                                key = "\\"
+                            elif raw == "\\\"":
+                                key = '"'
+                            elif raw == "\\r":
+                                key = "\\r"
+                            elif raw == "\\n":
+                                key = "\\n"
+                            else:
+                                key = raw
+                        else:
+                            sym = m.group(4)
+                            if sym == "ESCAPE":
+                                key = "\\e"
+                            elif sym.startswith("SPECIAL_KEY_"):
+                                continue
+                            else:
+                                key = sym
+                        dispatch_cases.setdefault(key, []).append(no)
+                        if key in util_intercepted:
+                            c.fail("src/dungeon.c:%d: case %r is unreachable -- intercepted by %s"
+                                   % (no, key, util_intercepted[key]))
+                # Strip character & string literals before counting braces so '{' / '}' don't skew depth
+                braces_only = re.sub(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"", "", clean)
+                depth += braces_only.count("{") - braces_only.count("}")
+                if in_sw and depth == 0:
+                    break
+                if depth > 0:
+                    in_sw = True
+            for key, nos in sorted(dispatch_cases.items()):
+                if len(nos) > 1:
+                    c.fail("src/dungeon.c: duplicate _dispatch_command case %r at lines %s" % (key, nos))
+        else:
+            c.warn("src/dungeon.c: could not locate _dispatch_command() switch (command_cmd)")
+
     # ---- pref-key.prf ---------------------------------------------------- #
     kp = ("lib", "pref", "pref-key.prf")
     if repo.exists(*kp):
@@ -859,6 +930,8 @@ def check_pref(repo, data):
                     continue
                 binds[(m.group(1), m.group(2))].append((action, no))
         per_mode = defaultdict(int)
+        # Pre-dispatch commands handled before _dispatch_command() (e.g. 'n' = repeat_check)
+        pre_dispatch = {"n"}
         for (mode, key), uses in sorted(binds.items()):
             per_mode[mode] += 1
             if len(uses) > 1:
@@ -869,7 +942,79 @@ def check_pref(repo, data):
                     c.fail("pref-key.prf: %s key '%s' is bound to conflicting actions: %s" % (label, key, where))
                 else:
                     c.warn("pref-key.prf: %s key '%s' is bound more than once to the same action: %s" % (label, key, where))
-        c.stat("pref-key.prf bindings: " + ", ".join("%s=%d" % (modes.get(m, m), n) for m, n in sorted(per_mode.items())))
+            if dispatch_cases:
+                for act, no in uses:
+                    if not act:
+                        c.fail("pref-key.prf:%d: empty A: action for key %r" % (no, key))
+                        continue
+                    if act.startswith("\\r"):
+                        lead = "\\r"
+                    elif act.startswith("\\n"):
+                        lead = "\\n"
+                    elif act.startswith("\\e"):
+                        lead = "\\e"
+                    elif act.startswith("\\\\"):
+                        lead = "\\"
+                    elif len(act) >= 2 and act[0] == "^":
+                        lead = "^" + act[1].upper()
+                    else:
+                        lead = act[0]
+                    if lead not in dispatch_cases and lead not in pre_dispatch:
+                        c.fail("pref-key.prf:%d: A:%s targets unhandled command %r (not in dungeon.c)" % (no, act, lead))
+
+        # Check whether any Original/Roguelike keymap shadows a dungeon.c command without remapping it
+        if dispatch_cases:
+            # Known intentional legacy shadows in Roguelike/Original keysets (either aliases or
+            # direction/alter keys whose original commands are accessible by another key or option)
+            known_aliases = {
+                "Y": "[",       # monster list
+                "O": "]",       # object list
+                "^O": "]",      # object list
+                "^L": "l",      # look under monsters (accessible in look)
+                "^E": "@",      # macros
+                "^K": "Q",      # quit alias
+                "^J": "\\r",    # newline/return
+                "^Y": "^W",     # wizard toggle alias
+                "y": "k",       # wipe unwanted items (roguelike uses k/d/autopick)
+                "H": "^E",      # travel to interesting item (remapped to ^E in roguelike)
+                "J": "(",       # resume travel (remapped to ( in roguelike)
+                "k": "^D",      # destroy item (remapped to ^D in roguelike)
+                "j": "S",       # jam door (remapped to S in roguelike)
+                "b": "P",       # browse book (remapped to P in roguelike)
+                "L": "W",       # locate player (remapped to W in roguelike)
+                "B": "f",       # bash door (remapped to f in roguelike)
+                "f": "t",       # fire (remapped to t in roguelike)
+                "t": "T",       # take off (remapped to T in roguelike)
+                "T": "^T",      # tunnel (remapped to ^T in roguelike)
+                "l": "x",       # look (remapped to x in roguelike)
+                "a": "z",       # aim wand (remapped to z in roguelike)
+                "z": "a",       # zap rod (remapped to a in roguelike)
+                "u": "Z",       # use staff (remapped to Z in roguelike)
+                "U": "O",       # racial power (remapped to O in roguelike)
+                "S": "#",       # search mode (remapped to # in roguelike)
+                ".": ",",       # run/stay swap
+                ",": ".",       # stay/run swap
+                "Z": "{",       # inscribe alias
+            }
+            for mode, label in sorted(modes.items()):
+                mapped_keys = {k for (m, k) in binds if m == mode}
+                target_leads = set()
+                for (m, k), uses in binds.items():
+                    if m != mode:
+                        continue
+                    for act, _ in uses:
+                        if act.startswith("\\r"):
+                            target_leads.add("\\r")
+                        elif len(act) >= 2 and act[0] == "^":
+                            target_leads.add("^" + act[1].upper())
+                        elif act:
+                            target_leads.add(act[0])
+                for cmd in sorted(dispatch_cases):
+                    if cmd in mapped_keys and cmd not in target_leads and cmd not in known_aliases:
+                        c.warn("pref-key.prf: %s keymap overrides dungeon.c command %r without remapping it" % (label, cmd))
+
+        c.stat("dungeon.c commands=%d  pref-key.prf bindings: %s"
+               % (len(dispatch_cases), ", ".join("%s=%d" % (modes.get(m, m), n) for m, n in sorted(per_mode.items()))))
     else:
         c.warn("lib/pref/pref-key.prf not found")
     return c
@@ -880,7 +1025,7 @@ def check_pref(repo, data):
 # --------------------------------------------------------------------------- #
 
 def check_crawlband_invariants(repo, data):
-    c = Check(6, "CrawlBand branding, $PARODY & M1 content")
+    c = Check(6, "CrawlBand branding, $PARODY, ASCII & M1/M2 content")
 
     # 1. Splash banners in lib/file/news*.txt
     file_dir = repo.path("lib", "file")
@@ -925,8 +1070,29 @@ def check_crawlband_invariants(repo, data):
     if 266 not in data.e or data.e[266]["name"] != "of Conservation":
         c.fail("e_info.txt: ego 266 expected 'of Conservation', found %r" % (data.e[266]["name"] if 266 in data.e else None))
 
-    c.stat("news banners=%d  $PARODY quests=%d (%s)  Scroll of Warding & Quiver of Conservation verified"
-           % (len(news_files), len(parody_files), ", ".join(parody_files)))
+    # 4. Pure-ASCII check on src/*.c and primary CrawlBand help docs (prevents UTF-8 mojibake in z-term/SDL2)
+    src_dir = repo.path("src")
+    ascii_targets = [("src", fn) for fn in sorted(os.listdir(src_dir)) if fn.endswith(".c")]
+    ascii_targets += [
+        ("lib", "help", "start.txt"),
+        ("lib", "help", "command.txt"),
+        ("lib", "help", "commdesc.txt"),
+        ("lib", "help", "tang.txt"),
+    ]
+    ascii_checked = 0
+    for rel_parts in ascii_targets:
+        if not repo.exists(*rel_parts):
+            continue
+        ascii_checked += 1
+        with open(repo.path(*rel_parts), "rb") as f:
+            raw = f.read()
+        for lno, bline in enumerate(raw.splitlines(), 1):
+            if any(b >= 0x80 for b in bline):
+                c.fail("%s:%d: non-ASCII byte(s) found (causes mojibake in z-term/SDL2)" % ("/".join(rel_parts), lno))
+                break
+
+    c.stat("news banners=%d  $PARODY quests=%d (%s)  ASCII-checked files=%d  Warding/Conservation OK"
+           % (len(news_files), len(parody_files), ", ".join(parody_files), ascii_checked))
     return c
 
 
