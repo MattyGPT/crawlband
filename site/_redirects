@@ -1,6 +1,4 @@
-# Clean extensionless routes for crawlband.org
-/catalog   /catalog.html   200
-/guide     /guide.html     200
-/changes   /changes.html   200
-/docs      /guide.html     301
-/download  https://github.com/MattyGPT/crawlband/releases 302
+# Clean alias & download redirects for crawlband.org
+# (Extensionless /catalog, /guide, /changes are handled natively by wrangler.jsonc html_handling.)
+/docs      /guide                                                301
+/download  https://github.com/MattyGPT/crawlband/releases/latest 302
