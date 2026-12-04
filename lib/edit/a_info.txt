@@ -4014,6 +4014,138 @@ F:STEALTH | INFRA | SEARCH | RES_POIS | RES_DARK | RES_BLIND | SEE_INVIS |
 F:VULN_LITE | DARKNESS | ESP_ANIMAL | FULL_NAME | HOLD_LIFE | QUESTITEM
 D:A cloak of darkness; an Unlight which eyes cannot pierce, for it is void.
 
+########################################################################
+# CrawlBand Multi-Piece Artifact Sets (398..410)
+########################################################################
+
+# --- Set 0: Golem Mech-Panoply (4 pcs: 398, 399, 400, 401) ---
+
+N:398:Golem Helm 'Aegis Core'
+I:32:5:3
+W:45:40:90:45000
+P:8:1d3:0:0:14
+F:CON | SUST_CON | RES_BLIND | RES_CONF | SEE_INVIS | FULL_NAME |
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A riveted ironvisor housing a humming rune-capacitor that steadies the
+D:wearer's mind and anchors the Golem Mech-Panoply.
+
+N:399:Golem Plate 'Iron Bastion'
+I:37:15:3
+W:55:45:320:85000
+P:25:2d4:-2:0:22
+F:STR | CON | RES_ACID | RES_FIRE | RES_COLD | RES_ELEC | HOLD_LIFE |
+F:FULL_NAME | IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Forged from interlocking colossus plating, this living carapace turns
+D:aside dragonfire and shrapnel alike. Part of the Golem Mech-Panoply.
+
+N:400:Golem Gauntlets 'Piston Fist'
+I:31:3:3
+W:48:40:45:50000
+P:4:1d2:8:10:12
+F:STR | FREE_ACT | RES_DISEN | SHOW_MODS | FULL_NAME |
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Articulated iron gauntlets driven by steam-runed springs that deliver
+D:crushing blows. Part of the Golem Mech-Panoply.
+
+N:401:Golem Greaves 'Treadplate'
+I:30:5:3
+W:50:40:80:55000
+P:6:1d2:0:0:15
+F:SPEED | RES_SOUND | RES_NEXUS | FULL_NAME |
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Heavy gyro-stabilized greaves that stride effortlessly through tremor and
+D:rift alike. Part of the Golem Mech-Panoply.
+
+# --- Set 1: Archmage's Regalia (3 pcs: 402, 403, 404) ---
+
+N:402:Wizardstaff 'Astral Conduit'
+I:21:21:3
+W:55:45:40:80000
+P:0:1d2:8:8:5
+F:INT | WIS | SPELL_POWER | EASY_SPELL | RES_CHAOS | SEE_INVIS |
+F:FULL_NAME | IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A slender staff inlaid with starlight filaments that channels high arcana
+D:with uncanny precision. Part of the Archmage's Regalia.
+
+N:403:Robe 'Starweave Mantle'
+I:36:2:3
+W:50:40:20:65000
+P:4:0d0:0:0:18
+F:INT | RES_ACID | RES_ELEC | RES_FIRE | RES_COLD | RES_NETHER |
+F:HOLD_LIFE | FULL_NAME | IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Spun from midnight silk threaded with astral wards that shrug off both
+D:elements and necrotic chill. Part of the Archmage's Regalia.
+
+N:404:Circlet 'Mind's Eye'
+I:33:11:3
+W:52:40:20:70000
+P:2:0d0:0:0:12
+F:INT | WIS | SUST_INT | SUST_WIS | TELEPATHY | RES_CONF | RES_BLIND |
+F:FULL_NAME | IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A golden diadem crowned with a clear crystal lens that perceives unseen
+D:minds across solid stone. Part of the Archmage's Regalia.
+
+# --- Set 2: Olympian Aegis (3 pcs: 405, 406, 407) ---
+
+N:405:Spear 'Skybreaker'
+I:22:7:3
+W:60:45:90:90000
+P:0:3d8:14:16:0
+F:STR | DEX | BRAND_ELEC | SLAY_GIANT | SLAY_EVIL | RES_ELEC |
+F:BLESSED | SHOW_MODS | FULL_NAME |
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A gleaming spear forged in mountain lightning, feared by titans and storm
+D:fiends alike. Part of the Olympian Aegis.
+
+N:406:Shield 'Stormwall'
+I:34:5:3
+W:58:45:110:85000
+P:12:1d3:0:0:20
+F:CON | RES_ACID | RES_ELEC | RES_FIRE | RES_COLD | RES_SOUND |
+F:RES_SHARDS | FULL_NAME |
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A bronze-rimmed tower shield etched with thunderheads that deflects
+D:shattering blasts. Part of the Olympian Aegis.
+
+N:407:Cloak 'Galewing'
+I:35:2:3
+W:55:40:10:70000
+P:4:0d0:0:0:16
+F:SPEED | STEALTH | LEVITATION | FREE_ACT | RES_LITE | FULL_NAME |
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A billowing azure mantle woven from highland winds that lifts its bearer
+D:effortlessly above treacherous ground. Part of the Olympian Aegis.
+
+# --- Set 3: Shadowstalker's Kit (3 pcs: 408, 409, 410) ---
+
+N:408:Dagger 'Nightfang'
+I:23:4:3
+W:45:35:12:55000
+P:0:2d6:14:14:0
+F:DEX | STEALTH | BLOWS | BRAND_POIS | SLAY_ANIMAL | SLAY_HUMAN |
+F:SHOW_MODS | FULL_NAME |
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A matte-black stiletto coated in alchemical venom that slips between the
+D:seams of heavy armor. Part of the Shadowstalker's Kit.
+
+N:409:Soft Leather Armour 'Umbral Shroud'
+I:36:4:4
+W:48:40:55:60000
+P:6:0d0:0:0:18
+F:DEX | STEALTH | RES_POIS | RES_DARK | RES_NEXUS | FREE_ACT |
+F:FULL_NAME | IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Supple shadow-dyed leather that drinks lantern light and muffles every
+D:footstep. Part of the Shadowstalker's Kit.
+
+N:410:Pair of Boots 'Silent Step'
+I:30:2:4
+W:46:40:15:55000
+P:3:1d1:0:0:12
+F:SPEED | STEALTH | DEX | LEVITATION | FULL_NAME |
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Feather-light leather boots that leave no echo on stone and grant swift
+D:evasion in close quarters. Part of the Shadowstalker's Kit.
+
 # N: serial number : item name
 # I: tval : sval : pval
 # W: depth : rarity : weight : cost

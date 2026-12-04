@@ -1189,6 +1189,31 @@ F:BRAND_CHAOS | RES_CHAOS | SPELL_POWER
 F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
 D:Crackles with untamed chaos, granting chaos resistance, a chaos brand, and boosted spellpower.
 
+##############################
+### CrawlBand Tactical Egos ###
+##############################
+
+N:276:of Bunkering
+T:SHIELD
+W:20:*:4
+C:0:0:8:0
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A braced bulwark shield that can be activated to raise a temporary stone barricade on an adjacent floor tile.
+
+N:277:Clawed
+T:GLOVES
+W:20:*:4
+C:3:3:0:0
+F:SHOW_MODS | IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Razor-tipped martial gauntlets that carry a weapon brand and imbue unarmed strikes with it.
+
+N:278:of Ricochet
+T:BOW
+W:18:*:4
+C:4:4:0:0
+F:SHOW_MODS | IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A finely balanced sling whose shots can ricochet off struck foes into another nearby enemy.
+
 
 
 

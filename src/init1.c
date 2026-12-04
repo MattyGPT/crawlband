@@ -408,8 +408,8 @@ static cptr r_info_flags7[] =
     "RANGED_MELEE",
     "NASTY_GLYPH",
     "SILVER",
-    "XXX7X24",
-    "XXX7X25",
+    "TACTICAL_WINDUP",
+    "SLOT_SUPPRESS",
     "XXX7X26",
     "XXX7X27",
     "XXX7X28",
@@ -4395,6 +4395,20 @@ errr parse_d_info(char *buf, header *head)
 
         /* Store the text */
         if (!add_text(&d_ptr->text, head, s, TRUE)) return (7);
+    }
+
+    /* Process 'H' for "Theme / Resistance Hint" */
+    else if (buf[0] == 'H')
+    {
+        s = buf+2;
+        if (!add_text(&d_ptr->hint_offset, head, s, TRUE)) return (7);
+    }
+
+    /* Process 'R' for "Reward Summary" */
+    else if (buf[0] == 'R')
+    {
+        s = buf+2;
+        if (!add_text(&d_ptr->reward_offset, head, s, TRUE)) return (7);
     }
 
     /* Process 'W' for "More Info" (one line only) */

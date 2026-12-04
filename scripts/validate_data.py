@@ -21,6 +21,8 @@ Checks
  4. lib/file/mon*.txt      N:<id>:<name> blocks exist in r_info.txt and the label matches
  5. lib/pref               graf-new.prf tile coverage / duplicate / orphan keys and
                            pref-key.prf duplicate or conflicting key bindings
+ 6. CrawlBand invariants   branding, $PARODY, ASCII, M1-M4 sets/egos/monsters/d_info H:/R:
+ 7. DCSS 32x32 tileset     CC0 atlases, tiles_index.txt bounds, 100% tiles-dcss32.prf coverage
 
 The name-matching rules for MON()/ART() mirror src/init1.c (parse_lookup_monster,
 parse_lookup_artifact, _prep_name) so that "resolves here" == "resolves in the game".
@@ -276,12 +278,18 @@ class Data:
                     continue
                 if did in self.d:
                     self.d_dups.append((did, no))
-                cur = dict(id=did, name=parts[2] if len(parts) > 2 else "", flags=[], line=no)
+                cur = dict(id=did, name=parts[2] if len(parts) > 2 else "", flags=[],
+                           hint="", reward="", line=no)
                 self.d[did] = cur
-            elif cur is not None and l.startswith("F:"):
-                for tok in re.split(r"[\s|]+", l[2:]):
-                    if tok:
-                        cur["flags"].append((tok, no))
+            elif cur is not None:
+                if l.startswith("F:"):
+                    for tok in re.split(r"[\s|]+", l[2:]):
+                        if tok:
+                            cur["flags"].append((tok, no))
+                elif l.startswith("H:"):
+                    cur["hint"] = (cur["hint"] + " " + l[2:].strip()).strip()
+                elif l.startswith("R:"):
+                    cur["reward"] = (cur["reward"] + " " + l[2:].strip()).strip()
 
     # -- q_info.txt --------------------------------------------------------- #
     def load_q_info(self):
@@ -314,11 +322,51 @@ class Data:
     def load_c_tables(self):
         defines = ""
         init1 = ""
+        gfc = ""
+        monspell = ""
         try:
             defines = self.repo.text("src", "defines.h")
             init1 = self.repo.text("src", "init1.c")
+            if self.repo.exists("src", "gf.c"):
+                gfc = self.repo.text("src", "gf.c")
+            if self.repo.exists("src", "monspell.c"):
+                monspell = self.repo.text("src", "monspell.c")
         except OSError:
             pass
+
+        def _extract_c_str_array(src_txt, arr_name):
+            m = re.search(r"static\s+cptr\s+" + re.escape(arr_name) + r"\s*\[[^\]]*\]\s*=\s*\{(.*?)\};", src_txt, re.S)
+            if not m:
+                return set()
+            body = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S)
+            body = re.sub(r"//[^\n]*", "", body)
+            return {s for s in re.findall(r'"([^"]*)"', body) if s and not s.startswith("XXX")}
+
+        # Exact F: flag string tables parsed from src/init1.c
+        self.c_r_flags = set()
+        for arr in ("r_info_flags1", "r_info_flags2", "r_info_flags3",
+                    "r_info_flags7", "r_info_flags8", "r_info_flags9", "r_info_flagsr"):
+            self.c_r_flags |= _extract_c_str_array(init1, arr)
+        self.c_obj_flags = _extract_c_str_array(init1, "k_info_flags") | _extract_c_str_array(init1, "k_info_gen_flags")
+        self.c_d_flags = _extract_c_str_array(init1, "d_info_flags1")
+
+        # Ego T: types from grab_one_ego_type_flag()
+        self.c_ego_types = set()
+        m_et = re.search(r"grab_one_ego_type_flag\([^)]*\)\s*\{(.*?)\n\}", init1, re.S)
+        if m_et:
+            self.c_ego_types = set(re.findall(r'streq\([^,]+,\s*"([A-Z0-9_]+)"\)', m_et.group(1)))
+
+        # GF names, blow methods/effects, and named spells for r_info.txt B:/A:/S: validation
+        self.c_gf_names = set(re.findall(r'\{\s*GF_\w+\s*,\s*"[^"]*"\s*,\s*\w+\s*,\s*[^,]+,\s*"([A-Z0-9_]+)"', gfc))
+        m_al = re.search(r"_aliases\[\]\s*=\s*\{(.*?)\};", gfc, re.S)
+        if m_al:
+            self.c_gf_names |= set(re.findall(r'"([A-Z0-9_]+)"', m_al.group(1)))
+        self.c_named_spells = set(re.findall(r'\{\s*"([A-Z0-9_]+)"\s*,\s*\{\s*MST_', monspell))
+        self.c_blow_methods = _extract_c_str_array(init1, "r_info_blow_method")
+        self.c_blow_effects = set(self.c_gf_names)
+        m_be = re.search(r"_get_r_blow_effect\([^)]*\)\s*\{(.*?)\n\}", init1, re.S)
+        if m_be:
+            self.c_blow_effects |= set(re.findall(r'"([A-Z0-9_]+)"', m_be.group(1)))
 
         # Summon type keywords accepted by MON(<TYPE>)
         self.summon_keys = set(re.findall(r'\{\s*SUMMON_\w+\s*,\s*"[^"]*"\s*,\s*\w+\s*,\s*"[^"]*"\s*,\s*"([A-Z0-9_]+)"', init1))
@@ -1027,7 +1075,7 @@ def check_pref(repo, data):
 # --------------------------------------------------------------------------- #
 
 def check_crawlband_invariants(repo, data):
-    c = Check(6, "CrawlBand branding, $PARODY, ASCII & M1/M2 content")
+    c = Check(6, "CrawlBand branding, $PARODY, ASCII & M1-M4 content")
 
     # 1. Splash banners in lib/file/news*.txt
     file_dir = repo.path("lib", "file")
@@ -1084,7 +1132,173 @@ def check_crawlband_invariants(repo, data):
         if eid not in data.e or data.e[eid]["name"] != ename:
             c.fail("e_info.txt: ego %d expected %r, found %r" % (eid, ename, data.e[eid]["name"] if eid in data.e else None))
 
-    # 4. Pure-ASCII check on src/*.c and primary CrawlBand help docs (prevents UTF-8 mojibake in z-term/SDL2)
+    # 3b. M4 Clean-Room Content Pack: Artifact Sets (398..410), Tactical Egos (276..278),
+    #     Tactical Monsters (1395..1404), d_info.txt H:/R: metadata, and init1.c parsers.
+    expected_m4_sets = {
+        398: "Golem Helm 'Aegis Core'",
+        399: "Golem Plate 'Iron Bastion'",
+        400: "Golem Gauntlets 'Piston Fist'",
+        401: "Golem Greaves 'Treadplate'",
+        402: "Wizardstaff 'Astral Conduit'",
+        403: "Robe 'Starweave Mantle'",
+        404: "Circlet 'Mind's Eye'",
+        405: "Spear 'Skybreaker'",
+        406: "Shield 'Stormwall'",
+        407: "Cloak 'Galewing'",
+        408: "Dagger 'Nightfang'",
+        409: "Soft Leather Armour 'Umbral Shroud'",
+        410: "Pair of Boots 'Silent Step'",
+    }
+    for aid, aname in sorted(expected_m4_sets.items()):
+        if aid not in data.a:
+            c.fail("a_info.txt: missing M4 set artifact %d (%s)" % (aid, aname))
+        else:
+            art = data.a[aid]
+            if art["name"] != aname:
+                c.fail("a_info.txt: artifact %d expected %r, found %r" % (aid, aname, art["name"]))
+            if "FULL_NAME" not in art["flags"]:
+                c.fail("a_info.txt: M4 set artifact %d (%s) missing FULL_NAME flag" % (aid, aname))
+            if (art["tval"], art["sval"]) not in data.k_by_ts:
+                c.fail("a_info.txt: M4 set artifact %d (%s) has unknown (tval=%s, sval=%s)"
+                       % (aid, aname, art["tval"], art["sval"]))
+
+    expected_m4_egos = {
+        276: "of Bunkering",
+        277: "Clawed",
+        278: "of Ricochet",
+    }
+    for eid, ename in sorted(expected_m4_egos.items()):
+        if eid not in data.e or data.e[eid]["name"] != ename:
+            c.fail("e_info.txt: M4 ego %d expected %r, found %r"
+                   % (eid, ename, data.e[eid]["name"] if eid in data.e else None))
+
+    expected_m4_monsters = {
+        1395: ("Rift Lancer", {"TACTICAL_WINDUP"}),
+        1396: ("Solar Arcanist", {"TACTICAL_WINDUP"}),
+        1397: ("Null-Weave Orb", {"SLOT_SUPPRESS"}),
+        1398: ("Void Disruptor", {"SLOT_SUPPRESS"}),
+        1399: ("Acid-Spore Turret", {"NEVER_MOVE"}),
+        1400: ("Venom-Shred Basilisk", set()),
+        1401: ("Harpoon Marauder", set()),
+        1402: ("Ironclad Charger", set()),
+        1403: ("Golem Forgemaster", {"UNIQUE", "GUARDIAN"}),
+        1404: ("Apex Rift Warden", {"UNIQUE", "TACTICAL_WINDUP", "SLOT_SUPPRESS"}),
+    }
+    for rid, (rname, req_flags) in sorted(expected_m4_monsters.items()):
+        if rid not in data.r:
+            c.fail("r_info.txt: missing M4 tactical monster %d (%s)" % (rid, rname))
+        else:
+            mon = data.r[rid]
+            if mon["name"] != rname:
+                c.fail("r_info.txt: monster %d expected %r, found %r" % (rid, rname, mon["name"]))
+            if not mon["has_desc"]:
+                c.fail("r_info.txt: M4 monster %d (%s) missing D: description" % (rid, rname))
+            missing_fl = sorted(req_flags - mon["flags"])
+            if missing_fl:
+                c.fail("r_info.txt: M4 monster %d (%s) missing required flag(s): %s"
+                       % (rid, rname, ", ".join(missing_fl)))
+
+    # d_info.txt H: (theme/resist hint) and R: (capstone reward summary) for all real dungeons
+    real_dungeons = [d for did, d in data.d.items() if did >= 1]
+    for d in real_dungeons:
+        if not d["hint"]:
+            c.fail("d_info.txt:%d [%d %s]: missing H: theme/resist hint" % (d["line"], d["id"], d["name"]))
+        if not d["reward"]:
+            c.fail("d_info.txt:%d [%d %s]: missing R: reward summary" % (d["line"], d["id"], d["name"]))
+
+    # src/init1.c M4 parser wiring
+    for sym in ('"TACTICAL_WINDUP"', '"SLOT_SUPPRESS"', "hint_offset", "reward_offset"):
+        if sym not in init1_txt:
+            c.fail("src/init1.c: missing M4 parser wiring for %s" % sym)
+
+    # 3c. Strict C-parser flag, blow, aura, and spell validation against src/init1.c / gf.c / monspell.c
+    flag_tokens_checked = 0
+    if not data.c_r_flags or not data.c_obj_flags or not data.c_d_flags:
+        c.fail("src/init1.c: failed to extract r_info_flags*/k_info_flags/d_info_flags1 tables")
+    else:
+        # r_info.txt: F:, B:, A:, S:
+        cur_rec = ""
+        for no, l in data_lines(repo.lines("lib", "edit", "r_info.txt")):
+            if l.startswith("N:"):
+                cur_rec = l
+            elif l.startswith("F:"):
+                for tok in (t.strip() for t in l[2:].split("|") if t.strip()):
+                    flag_tokens_checked += 1
+                    if tok == "FRIENDS" or tok.startswith("FRIENDS(") or re.match(r"^DUNGEON_\d+$", tok):
+                        continue
+                    if tok not in data.c_r_flags:
+                        c.fail("lib/edit/r_info.txt:%d (%s): unknown monster F: flag %r" % (no, cur_rec, tok))
+            elif l.startswith("B:") and data.c_blow_methods and data.c_blow_effects:
+                parts = l[2:].split(":")
+                mname = re.sub(r"\(.*\)$", "", parts[0].strip())
+                if mname not in data.c_blow_methods:
+                    c.fail("lib/edit/r_info.txt:%d (%s): unknown B: blow method %r" % (no, cur_rec, mname))
+                for p in parts[1:]:
+                    ename = re.sub(r"\(.*\)$", "", p.strip())
+                    if ename not in data.c_blow_effects:
+                        c.fail("lib/edit/r_info.txt:%d (%s): unknown B: blow effect %r" % (no, cur_rec, ename))
+            elif l.startswith("A:") and data.c_gf_names:
+                for p in l[2:].split(":"):
+                    aname = re.sub(r"\(.*\)$", "", p.strip())
+                    if aname not in data.c_gf_names:
+                        c.fail("lib/edit/r_info.txt:%d (%s): unknown A: aura effect %r" % (no, cur_rec, aname))
+            elif l.startswith("S:") and data.c_gf_names and data.c_named_spells:
+                for tok in (t.strip() for t in l[2:].split("|") if t.strip()):
+                    if re.match(r"^(1_IN_|FREQ_)\d+$", tok):
+                        continue
+                    sname = re.sub(r"\(.*\)$", "", tok).strip()
+                    if sname.startswith("BR_") and "(" in tok and ")" in tok:
+                        arg = tok[tok.index("(") + 1:tok.rindex(")")].strip()
+                        if not re.match(r"^\d+%$", arg):
+                            c.fail("lib/edit/r_info.txt:%d (%s): BR_* spell %r only accepts percentage args (e.g. 25%%)"
+                                   % (no, cur_rec, tok))
+                    if sname in data.c_named_spells:
+                        continue
+                    if sname.startswith("S_") and sname[2:] in data.summon_keys:
+                        continue
+                    if any(sname.startswith(p) and sname[len(p):] in data.c_gf_names for p in ("BR_", "BA_", "BO_", "JMP_")):
+                        continue
+                    c.fail("lib/edit/r_info.txt:%d (%s): unknown S: spell %r" % (no, cur_rec, tok))
+
+        # a_info.txt, e_info.txt, k_info.txt: F: flags (and T: types in e_info.txt)
+        for fn in ("a_info.txt", "e_info.txt", "k_info.txt"):
+            cur_rec = ""
+            for no, l in data_lines(repo.lines("lib", "edit", fn)):
+                if l.startswith("N:"):
+                    cur_rec = l
+                elif l.startswith("F:"):
+                    for tok in (t for t in re.split(r"[\s|]+", l[2:]) if t):
+                        flag_tokens_checked += 1
+                        if tok not in data.c_obj_flags:
+                            c.fail("lib/edit/%s:%d (%s): unknown object F: flag %r" % (fn, no, cur_rec, tok))
+                elif fn == "e_info.txt" and l.startswith("T:") and data.c_ego_types:
+                    for tok in (t for t in re.split(r"[\s|]+", l[2:]) if t):
+                        if tok not in data.c_ego_types:
+                            c.fail("lib/edit/e_info.txt:%d (%s): unknown ego T: type %r" % (no, cur_rec, tok))
+
+        # d_info.txt: F: dungeon flags & M: monster flags
+        cur_rec = ""
+        for no, l in data_lines(repo.lines("lib", "edit", "d_info.txt")):
+            if l.startswith("N:"):
+                cur_rec = l
+            elif l.startswith("F:"):
+                for tok in (t for t in re.split(r"[\s|]+", l[2:]) if t):
+                    flag_tokens_checked += 1
+                    if re.match(r"^(FINAL_ARTIFACT|FINAL_EGO|FINAL_GUARDIAN|INITIAL_GUARDIAN|PANTHEON|WILD_TYPE|SUBSTITUTE|MONSTER_DIV)_\d+$", tok):
+                        continue
+                    if re.match(r"^FINAL_OBJECT_\d+_\d+$", tok):
+                        continue
+                    if tok not in data.c_d_flags:
+                        c.fail("lib/edit/d_info.txt:%d (%s): unknown dungeon F: flag %r" % (no, cur_rec, tok))
+            elif l.startswith("M:"):
+                for tok in (t for t in re.split(r"[\s|]+", l[2:]) if t):
+                    flag_tokens_checked += 1
+                    if tok.startswith("R_CHAR_"):
+                        continue
+                    if tok not in data.c_r_flags:
+                        c.fail("lib/edit/d_info.txt:%d (%s): unknown dungeon M: monster flag %r" % (no, cur_rec, tok))
+
+    # 4. Pure-ASCII check on src/*.c, primary CrawlBand help docs, and M4 lib/edit files (prevents UTF-8 mojibake)
     src_dir = repo.path("src")
     ascii_targets = [("src", fn) for fn in sorted(os.listdir(src_dir)) if fn.endswith(".c")]
     ascii_targets += [
@@ -1092,6 +1306,10 @@ def check_crawlband_invariants(repo, data):
         ("lib", "help", "command.txt"),
         ("lib", "help", "commdesc.txt"),
         ("lib", "help", "tang.txt"),
+        ("lib", "edit", "a_info.txt"),
+        ("lib", "edit", "e_info.txt"),
+        ("lib", "edit", "r_info.txt"),
+        ("lib", "edit", "d_info.txt"),
     ]
     ascii_checked = 0
     for rel_parts in ascii_targets:
@@ -1105,8 +1323,10 @@ def check_crawlband_invariants(repo, data):
                 c.fail("%s:%d: non-ASCII byte(s) found (causes mojibake in z-term/SDL2)" % ("/".join(rel_parts), lno))
                 break
 
-    c.stat("news banners=%d  $PARODY quests=%d (%s)  ASCII-checked files=%d  Warding/Conservation/Wizstaves OK"
-           % (len(news_files), len(parody_files), ", ".join(parody_files), ascii_checked))
+    c.stat("news banners=%d  $PARODY quests=%d (%s)  ASCII-checked=%d  F:/M: tokens=%d  M4: %d sets, %d egos, %d mons, %d/%d d_info H:/R:"
+           % (len(news_files), len(parody_files), ", ".join(parody_files), ascii_checked, flag_tokens_checked,
+              len(expected_m4_sets), len(expected_m4_egos), len(expected_m4_monsters),
+              sum(1 for d in real_dungeons if d["hint"] and d["reward"]), len(real_dungeons)))
     return c
 
 

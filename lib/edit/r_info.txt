@@ -25518,6 +25518,154 @@ D:An ancient, mighty leader of the dokkaebis, its sheer size indicates a
 D:status its lesser kin can but hope to mimic. It sees you and your
 D:adventures as a form of entertainment.
 
+########################################################################
+# CrawlBand Clean-Room Tactical Monsters (1395..1404)
+########################################################################
+
+N:1395:Rift Lancer
+G:p:v
+I:115:35d20:50:80:20:180
+W:35:3:85:1800:0:0
+B:HIT:HURT(4d8):DISENCHANT(2d6, 35%)
+B:HIT:HURT(4d8)
+F:OPEN_DOOR | BASH_DOOR | SMART | RES_TELE | RES_NEXU | NO_CONF |
+F:DROP_1D2 | DROP_GOOD | TACTICAL_WINDUP
+S:1_IN_4 |
+S:BO_MANA(4d8+35) | BLINK
+D:A gaunt planar duelist armed with a tuning-fork glaive. When its weapon
+D:hums with violet light, it locks onto your tile for a devastating beam on
+D:the following turn -- sidestep to avoid the blast.
+
+N:1396:Solar Arcanist
+G:p:y
+I:120:55d30:60:95:20:160
+W:52:4:95:6500:0:0
+B:HIT:FIRE(5d8)
+B:TOUCH:LITE(4d10):BLIND
+F:OPEN_DOOR | BASH_DOOR | SMART | HAS_LITE_2 | IM_FIRE | RES_LITE |
+F:NO_CONF | NO_SLEEP | DROP_2D2 | DROP_GOOD | TACTICAL_WINDUP
+S:1_IN_3 |
+S:BA_LITE(4d10+90) | BO_PLASMA(6d8+60) | BLINK | HEAL
+D:A sun-robed magister who focuses blazing beams of concentrated daylight.
+D:Its telegraphed solar lance scorches everything along its locked vector.
+
+N:1397:Null-Weave Orb
+G:e:D
+I:115:40d25:45:90:10:60
+W:42:3:90:2600:0:0
+B:GAZE:DISENCHANT(2d8)
+B:TOUCH:DRAIN_MANA(3d6)
+F:CAN_FLY | NONLIVING | NO_CONF | NO_SLEEP | NO_FEAR | NO_STUN |
+F:RES_POIS | RES_DARK | RES_DISE | DROP_60 | SLOT_SUPPRESS
+S:1_IN_4 |
+S:MIND_BLAST(4d8+30) | BLINK | BA_DARK(3d8+45)
+D:A hovering sphere of woven anti-magic filaments. Its dampening pulse can
+D:temporarily suppress the magic of a worn ring, amulet, or cloak without
+D:harming the item itself.
+
+N:1398:Void Disruptor
+G:U:v
+I:125:90d45:65:130:10:250
+W:68:4:100:18000:0:0
+B:CLAW:HURT(6d10):DISENCHANT(4d8)
+B:TOUCH:DRAIN_MANA(5d8)
+B:GAZE:CONFUSE:BLIND
+F:DEMON | EVIL | SMART | CAN_FLY | OPEN_DOOR | BASH_DOOR |
+F:NO_CONF | NO_SLEEP | NO_FEAR | NO_STUN | IM_POIS | RES_DARK |
+F:RES_NEXU | RES_DISE | DROP_2D2 | DROP_GOOD | SLOT_SUPPRESS
+S:1_IN_3 |
+S:BO_MANA(8d8+110) | BA_DARK(5d10+120) | BRAIN_SMASH(6d8+80) | BLINK
+D:A towering fissure-fiend trailing ribbons of null space. Its void aura
+D:silences enchanted gear for brief spans while it hammers foes with pure
+D:arcane bolts.
+
+N:1399:Acid-Spore Turret
+G:m:G
+I:110:25d18:50:65:5:120
+W:24:2:65:520:0:0
+B:SPORE:ACID(3d6)
+B:SPORE:POISON(3d6)
+F:NEVER_MOVE | EMPTY_MIND | NO_CONF | NO_SLEEP | NO_FEAR |
+F:IM_ACID | IM_POIS
+A:ACID(2d6)
+S:1_IN_3 |
+S:BR_ACID(25%) | BA_POISON(3d8+25)
+D:An anchored fungal cannon rooted into dungeon stone, lobbing caustic acid
+D:and toxic spore bursts across open chambers.
+
+N:1400:Venom-Shred Basilisk
+G:R:L
+I:120:42d22:45:85:15:240
+W:38:3:80:2200:0:0
+B:BITE:POISON(5d8)
+B:BITE:ACID(4d8)
+B:GAZE:PARALYZE
+F:ANIMAL | BASH_DOOR | IM_POIS | RES_ACID | NO_CONF | NO_SLEEP |
+F:DROP_CORPSE | DROP_60
+S:1_IN_5 |
+S:BR_POISON(25%) | HASTE
+D:A sleek emerald serpent whose corrosive venom eats straight through
+D:ordinary poison wards. Swift in melee and lethal if ignored.
+
+N:1401:Harpoon Marauder
+G:p:U
+I:115:28d18:50:70:20:200
+W:28:2:70:780:0:0
+B:HIT:HURT(4d7)
+B:HIT:HURT(4d7):CUT(2d6)
+F:EVIL | OPEN_DOOR | BASH_DOOR | DROP_1D2 | DROP_60 | RES_COLD
+S:1_IN_4 |
+S:TELE_TO | SHRIEK
+D:A scarred raider wielding a chained iron harpoon. It yanks distant
+D:adventurers straight into brutal spear range before they can retreat.
+
+N:1402:Ironclad Charger
+G:g:s
+I:125:60d30:40:145:10:600
+W:45:3:90:4200:0:0
+B:CRUSH:HURT(6d10):STUN(3d6)
+B:CHARGE:HURT(5d10)
+F:NONLIVING | BASH_DOOR | NO_CONF | NO_SLEEP | NO_FEAR | NO_STUN |
+F:IM_POIS | RES_FIRE | RES_COLD | RES_ELEC | RES_SHAR | DROP_90 | DROP_GOOD
+S:1_IN_6 |
+S:HASTE
+D:A steam-plated juggernaut built to smash through shield walls at full
+D:gallop. Its riveted armor turns aside all but the heaviest blows.
+
+N:1403:Golem Forgemaster
+G:g:y
+I:120:110d45:60:155:10:800
+W:55:4:95:22000:0:0
+B:PUNCH:SHATTER(8d10):STUN(4d6)
+B:CRUSH:FIRE(7d10)
+B:HIT:HURT(7d10)
+F:UNIQUE | GUARDIAN | FORCE_MAXHP | NONLIVING | SMART | OPEN_DOOR | BASH_DOOR |
+F:NO_CONF | NO_SLEEP | NO_FEAR | NO_STUN | IM_FIRE | IM_POIS |
+F:RES_ACID | RES_COLD | RES_ELEC | RES_SHAR | ONLY_ITEM |
+F:DROP_4D2 | DROP_GOOD | DROP_GREAT
+S:1_IN_4 |
+S:S_MONSTER | BO_PLASMA(7d8+80) | HASTE | HEAL
+D:An ancient masterwork automaton who presides over the deep foundries,
+D:forging iron colossi and guarding pieces of the Golem Mech-Panoply.
+
+N:1404:Apex Rift Warden
+G:P:v
+I:130:140d60:75:165:10:450
+W:78:4:100:55000:0:0
+B:HIT:HURT(9d12):DISENCHANT(4d8)
+B:HIT:HURT(9d12):STUN(4d8)
+B:GAZE:MIND_BLAST(6d10):CONFUSE
+F:UNIQUE | FORCE_MAXHP | SMART | CAN_FLY | OPEN_DOOR | BASH_DOOR |
+F:NO_CONF | NO_SLEEP | NO_FEAR | NO_STUN | IM_POIS | RES_ELEC |
+F:RES_FIRE | RES_COLD | RES_ACID | RES_DARK | RES_LITE | RES_NEXU |
+F:RES_DISE | ONLY_ITEM | DROP_4D2 | DROP_GOOD | DROP_GREAT |
+F:TACTICAL_WINDUP | SLOT_SUPPRESS
+S:1_IN_3 |
+S:BO_MANA(10d10+160) | BA_DARK(6d10+150) | BLINK | HASTE | HEAL
+D:An immortal sentinel patrolling the fractures between dungeon realms.
+D:It weaves telegraphed rift beams alongside null-space pulses that briefly
+D:silence worn gear.
+
 # N: serial number : monster name
 # G: symbol : color
 # I: speed : hit points : vision : armor class : alertness : weight (lbs)
