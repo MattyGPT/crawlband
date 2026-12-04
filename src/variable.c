@@ -416,6 +416,7 @@ bool pet_no_friendly_fire = TRUE;      /* Prevent player spells/projectiles from
 bool warn_lethal_monster = TRUE;       /* Warn with -more- on first sighting of lethal uniques/burst monsters */
 bool explore_auto_rest = TRUE;         /* Auto-rest when injured/debuffed before auto-exploring */
 bool classic_sticky_curses = FALSE;    /* Bcadren trade-off curses by default; TRUE restores sticky light curses */
+bool no_screen_flash = FALSE;          /* Suppress intense screen flashes/visual shakes */
 bool py_retaliated_this_turn = FALSE;  /* Once-per-turn monster retaliation cap */
 bool allow_spoilers;
 bool power_tele;     /* Use old-style, non-fuzzy telepathy */

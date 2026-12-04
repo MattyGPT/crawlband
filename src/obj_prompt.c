@@ -497,7 +497,7 @@ static void _display(obj_prompt_context_ptr context)
         doc_printf(context->doc, "<color:y>%s</color> ", context->prompt->prompt);
     else
         doc_insert(context->doc, "<color:y>Choice</color>: ");
-    doc_insert(context->doc, "<color:D>[A-Z:Inspect  !:Rule  /:Tab  ?:Help]</color>");
+    doc_insert(context->doc, "<color:D>[A-Z:Inspect  !:Ignore/Rule  /:Tab  ?:Help]</color>");
 
     doc_insert(context->doc, "</style>");
     _sync_doc(context->doc);

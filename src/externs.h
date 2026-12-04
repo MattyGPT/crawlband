@@ -456,6 +456,7 @@ extern bool pet_no_friendly_fire;     /* Prevent player spells/projectiles from 
 extern bool warn_lethal_monster;      /* Warn with -more- on first sighting of lethal uniques/burst monsters */
 extern bool explore_auto_rest;        /* Auto-rest when injured/debuffed before auto-exploring */
 extern bool classic_sticky_curses;    /* Keep lightly-cursed gear sticky until uncursed (FALSE = Bcadren trade-off curses) */
+extern bool no_screen_flash;          /* Suppress intense screen flashes/visual shakes for accessibility */
 extern bool py_retaliated_this_turn;  /* Cap monster melee aura/retaliation triggers to once per player turn */
 extern bool allow_spoilers;
 extern bool power_tele;     /* Use old-style, non-fuzzy telepathy */

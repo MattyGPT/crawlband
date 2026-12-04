@@ -1141,3 +1141,259 @@ void crawlband_show_death_recap(void)
     screen_load();
     doc_free(doc);
 }
+
+/************************************************************************
+ * In-Game Searchable Ego & Flag Glossary (DCSS 0.35 style)
+ ************************************************************************/
+static void _ego_slots_str(u32b type, char *buf, size_t sz)
+{
+    buf[0] = '\0';
+    if (type & EGO_TYPE_WEAPON)       { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Weap", sz); }
+    if (type & EGO_TYPE_DIGGER)       { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Dig", sz); }
+    if (type & EGO_TYPE_BOW)          { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Bow", sz); }
+    if (type & EGO_TYPE_AMMO)         { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Ammo", sz); }
+    if (type & EGO_TYPE_QUIVER)       { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Quiv", sz); }
+    if (type & EGO_TYPE_SHIELD)       { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Shld", sz); }
+    if (type & EGO_TYPE_BODY_ARMOR)   { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Armor", sz); }
+    if (type & EGO_TYPE_ROBE)         { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Robe", sz); }
+    if (type & EGO_TYPE_DRAGON_ARMOR) { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "DSM", sz); }
+    if (type & EGO_TYPE_CLOAK)        { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Cloak", sz); }
+    if (type & EGO_TYPE_HELMET)       { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Helm", sz); }
+    if (type & EGO_TYPE_CROWN)        { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Crown", sz); }
+    if (type & EGO_TYPE_GLOVES)       { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Glove", sz); }
+    if (type & EGO_TYPE_BOOTS)        { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Boots", sz); }
+    if (type & EGO_TYPE_RING)         { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Ring", sz); }
+    if (type & EGO_TYPE_AMULET)       { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Amul", sz); }
+    if (type & EGO_TYPE_LITE)         { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Lite", sz); }
+    if (type & EGO_TYPE_DEVICE)       { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Dev", sz); }
+    if (type & EGO_TYPE_HARP)         { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Harp", sz); }
+    if (type & EGO_TYPE_SPECIAL)      { if (buf[0]) my_strcat(buf, "/", sz); my_strcat(buf, "Spec", sz); }
+    if (!buf[0]) my_strcpy(buf, "Misc", sz);
+}
+
+static void _ego_flags_summary(ego_ptr e_ptr, char *buf, size_t sz)
+{
+    int i;
+    buf[0] = '\0';
+    for (i = 0; i < 6; i++)
+    {
+        if (have_flag(e_ptr->flags, OF_STR + i))
+        {
+            if (buf[0]) my_strcat(buf, " ", sz);
+            my_strcat(buf, stat_names[i], sz);
+        }
+    }
+    for (i = RES_BEGIN; i < RES_END; i++)
+    {
+        int flg = res_get_object_flag(i);
+        if (flg != OF_INVALID && have_flag(e_ptr->flags, flg))
+        {
+            if (buf[0]) my_strcat(buf, " ", sz);
+            my_strcat(buf, "r", sz);
+            my_strcat(buf, res_name(i), sz);
+        }
+    }
+    if (have_flag(e_ptr->flags, OF_SPEED))       { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "Speed", sz); }
+    if (have_flag(e_ptr->flags, OF_FREE_ACT))    { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "FreeAct", sz); }
+    if (have_flag(e_ptr->flags, OF_SEE_INVIS))   { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "SeeInv", sz); }
+    if (have_flag(e_ptr->flags, OF_TELEPATHY))   { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "ESP", sz); }
+    if (have_flag(e_ptr->flags, OF_HOLD_LIFE))   { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "HoldLife", sz); }
+    if (have_flag(e_ptr->flags, OF_REFLECT))     { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "Reflect", sz); }
+    if (have_flag(e_ptr->flags, OF_LEVITATION))  { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "Levitate", sz); }
+    if (have_flag(e_ptr->flags, OF_REGEN))       { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "Regen", sz); }
+    if (have_flag(e_ptr->flags, OF_DEC_MANA))    { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "DecMana", sz); }
+    if (have_flag(e_ptr->flags, OF_EASY_SPELL))  { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "EasySpell", sz); }
+    if (have_flag(e_ptr->flags, OF_SPELL_POWER)) { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "SpellPow", sz); }
+    if (have_flag(e_ptr->flags, OF_BRAND_CHAOS)) { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "ChaosBrand", sz); }
+    if (have_flag(e_ptr->flags, OF_BRAND_FIRE))  { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "FireBrand", sz); }
+    if (have_flag(e_ptr->flags, OF_BRAND_COLD))  { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "ColdBrand", sz); }
+    if (have_flag(e_ptr->flags, OF_BRAND_ELEC))  { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "ElecBrand", sz); }
+    if (have_flag(e_ptr->flags, OF_BRAND_ACID))  { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "AcidBrand", sz); }
+    if (have_flag(e_ptr->flags, OF_BRAND_POIS))  { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "PoisBrand", sz); }
+    if (have_flag(e_ptr->flags, OF_BRAND_VAMP))  { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "Vampiric", sz); }
+    if (have_flag(e_ptr->flags, OF_SLAY_EVIL))   { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "SlayEvil", sz); }
+    if (have_flag(e_ptr->flags, OF_SLAY_DRAGON)) { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "SlayDrag", sz); }
+    if (have_flag(e_ptr->flags, OF_SLAY_DEMON))  { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "SlayDemon", sz); }
+    if (have_flag(e_ptr->flags, OF_SLAY_UNDEAD)) { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "SlayUndead", sz); }
+    if (have_flag(e_ptr->flags, OF_BLOWS))       { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "Blows", sz); }
+    if (have_flag(e_ptr->flags, OF_STEALTH))     { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, "Stealth", sz); }
+    if (have_flag(e_ptr->flags, OF_SLOW_DIGEST)) { if (buf[0]) my_strcat(buf, " ", sz); my_strcat(buf, classic_hunger ? "SlowDig" : "MetabEff", sz); }
+    if (!buf[0]) my_strcpy(buf, "(random / special)", sz);
+}
+
+static void _show_ego_detail(ego_ptr e_ptr)
+{
+    doc_ptr doc = doc_alloc(MIN(76, MAX(60, ui_doc_menu_rect().cx)));
+    char slots[96];
+    char flags[320];
+
+    _ego_slots_str(e_ptr->type, slots, sizeof(slots));
+    _ego_flags_summary(e_ptr, flags, sizeof(flags));
+
+    doc_insert(doc, "<style:table>");
+    doc_printf(doc, "<color:B>%s</color> <color:D>(Ego #%lu)</color>\n",
+        e_name + e_ptr->name, (unsigned long)e_ptr->id);
+    doc_insert(doc, "<color:D>--------------------------------------------------------------------</color>\n");
+    doc_printf(doc, "  Slots      : <color:y>%s</color>\n", slots);
+    doc_printf(doc, "  Depth/Rare : <color:w>Min L%d", e_ptr->level);
+    if (e_ptr->max_level) doc_printf(doc, " - Max L%d", e_ptr->max_level);
+    doc_printf(doc, " (Rarity %d)</color>\n", e_ptr->rarity);
+    if (e_ptr->max_to_h || e_ptr->max_to_d || e_ptr->max_to_a || e_ptr->max_pval)
+    {
+        doc_printf(doc, "  Max Bonus  : <color:G>To-Hit +%d  To-Dam +%d  To-AC +%d  Pval +%d</color>\n",
+            e_ptr->max_to_h, e_ptr->max_to_d, e_ptr->max_to_a, e_ptr->max_pval);
+    }
+    doc_printf(doc, "  Key Flags  : <indent><color:G>%s</color></indent>\n", flags);
+    if (e_ptr->text && *(e_text + e_ptr->text))
+    {
+        doc_newline(doc);
+        doc_printf(doc, "  <indent><color:w>%s</color></indent>\n", e_text + e_ptr->text);
+    }
+    doc_newline(doc);
+    doc_insert(doc, "  <color:B>[Press <color:y>Any Key</color> to Return]</color>\n");
+    doc_insert(doc, "</style>");
+
+    screen_save();
+    Term_clear();
+    doc_sync_term(doc, doc_range_all(doc), doc_pos_create(0, 1));
+    inkey();
+    screen_load();
+    doc_free(doc);
+}
+
+static int _cmp_ego_name(const void *a, const void *b)
+{
+    const ego_type *ea = (const ego_type *)a;
+    const ego_type *eb = (const ego_type *)b;
+    return strcmp(e_name + ea->name, e_name + eb->name);
+}
+
+void do_cmd_knowledge_ego_glossary(void)
+{
+    char query[64] = "";
+    int  page = 0;
+    int  page_size = MIN(22, MAX(8, ui_doc_menu_rect().cy - 9));
+    vec_ptr all = vec_alloc(NULL);
+    vec_ptr matches = NULL;
+    doc_ptr doc = doc_alloc(MIN(80, MAX(68, ui_doc_menu_rect().cx)));
+    int i;
+
+    for (i = 1; i < max_e_idx; i++)
+    {
+        ego_ptr e_ptr = &e_info[i];
+        if (!e_ptr->name) continue;
+        if (!*(e_name + e_ptr->name)) continue;
+        vec_add(all, e_ptr);
+    }
+    vec_sort(all, _cmp_ego_name);
+
+    Term_save();
+    for (;;)
+    {
+        int cmd;
+        int total, start, stop, page_ct;
+
+        vec_free(matches);
+        matches = vec_alloc(NULL);
+        for (i = 0; i < vec_length(all); i++)
+        {
+            ego_ptr e_ptr = vec_get(all, i);
+            char slots[96];
+            char flags[320];
+            if (!query[0])
+            {
+                vec_add(matches, e_ptr);
+                continue;
+            }
+            _ego_slots_str(e_ptr->type, slots, sizeof(slots));
+            _ego_flags_summary(e_ptr, flags, sizeof(flags));
+            if (_stristr(e_name + e_ptr->name, query)
+                || _stristr(slots, query)
+                || _stristr(flags, query)
+                || (e_ptr->text && _stristr(e_text + e_ptr->text, query)))
+            {
+                vec_add(matches, e_ptr);
+            }
+        }
+
+        total = vec_length(matches);
+        page_ct = total ? (total - 1) / page_size + 1 : 1;
+        if (page >= page_ct) page = page_ct - 1;
+        if (page < 0) page = 0;
+        start = page * page_size;
+        stop = MIN(total, start + page_size);
+
+        doc_clear(doc);
+        doc_insert(doc, "<style:table>");
+        doc_printf(doc, "<color:B>CrawlBand Ego & Flag Glossary</color>  Filter: <color:y>%s</color>  (%d egos)\n",
+            query[0] ? query : "<all>", total);
+        doc_insert(doc, "<color:D>------------------------------------------------------------------------</color>\n");
+        doc_insert(doc, " <color:w>Key  Ego Name               Slots        Key Flags</color>\n");
+
+        if (total == 0)
+        {
+            doc_insert(doc, " <color:D>No matching egos found. Press / to search again.</color>\n");
+        }
+        else
+        {
+            for (i = start; i < stop; i++)
+            {
+                ego_ptr e_ptr = vec_get(matches, i);
+                char key = (char)('a' + (i - start));
+                char slots[96];
+                char flags[320];
+                _ego_slots_str(e_ptr->type, slots, sizeof(slots));
+                _ego_flags_summary(e_ptr, flags, sizeof(flags));
+                doc_printf(doc, " <color:y>%c)</color>   <color:B>%-22.22s</color> <color:w>%-12.12s</color> <color:G>%-28.28s</color>\n",
+                    key, e_name + e_ptr->name, slots, flags);
+            }
+        }
+
+        if (page_ct > 1)
+        {
+            doc_printf(doc, "\n <color:B>Page %d of %d</color> (<color:y>Space</color>/<color:y>PgDn</color>/<color:y>PgUp</color>)\n",
+                page + 1, page_ct);
+        }
+        doc_newline(doc);
+        doc_insert(doc, "<color:B>[</color><color:y>/</color>: Filter  <color:y>a-z</color>: Details  <color:y>Space</color>: Next Page  <color:y>ESC</color>: Close<color:B>]</color>");
+        doc_insert(doc, "</style>");
+
+        Term_load();
+        doc_sync_menu(doc);
+
+        cmd = inkey_special(TRUE);
+        if (cmd == ESCAPE)
+            break;
+        else if (cmd == '/')
+        {
+            Term_load();
+            prt("Ego Glossary Search (name/slot/flag, Enter for all): ", 0, 0);
+            if (askfor(query, sizeof(query) - 1))
+                page = 0;
+        }
+        else if (cmd == ' ' || cmd == SKEY_PGDOWN || cmd == '3')
+        {
+            if (page_ct > 1) page = (page + 1) % page_ct;
+        }
+        else if (cmd == SKEY_PGUP || cmd == '9')
+        {
+            if (page_ct > 1) page = (page + page_ct - 1) % page_ct;
+        }
+        else if (cmd >= 'a' && cmd <= 'z')
+        {
+            int idx = start + (cmd - 'a');
+            if (idx >= 0 && idx < total)
+            {
+                ego_ptr e_ptr = vec_get(matches, idx);
+                Term_load();
+                _show_ego_detail(e_ptr);
+            }
+            else bell();
+        }
+    }
+
+    Term_load();
+    vec_free(matches);
+    vec_free(all);
+    doc_free(doc);
+}

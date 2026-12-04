@@ -18,6 +18,7 @@ extern void do_cmd_world_travel(void);
 extern void do_cmd_stash_search(void);
 extern void do_cmd_sustained_buffs(void);
 extern void do_cmd_dualswap(void);
+extern void do_cmd_knowledge_ego_glossary(void);
 extern void crawlband_show_death_recap(void);
 extern void crawlband_append_death_recap(doc_ptr doc);
 

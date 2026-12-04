@@ -11,6 +11,7 @@
 /* Purpose: Interface commands */
 
 #include "angband.h"
+#include "crawlband_ux.h"
 #include "c-string.h"
 #include "equip.h"
 #include "int-map.h"
@@ -10818,6 +10819,7 @@ void do_cmd_knowledge(void)
         prt("(a) Artifacts", row++, col);
         prt("(o) Objects", row++, col);
         prt("(e) Egos", row++, col);
+        prt("(g) Ego & Flag Glossary", row++, col);
         prt("(_) Auto Pick/Destroy", row++, col);
         row++;
 
@@ -10879,6 +10881,9 @@ void do_cmd_knowledge(void)
             break;
         case 'e':
             do_cmd_knowledge_egos();
+            break;
+        case 'g':
+            do_cmd_knowledge_ego_glossary();
             break;
         case '_':
             do_cmd_knowledge_autopick();

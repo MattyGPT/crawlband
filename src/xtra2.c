@@ -4494,7 +4494,7 @@ static int target_set_aux(int y, int x, int mode, cptr info)
     s16b feat;
     feature_type *f_ptr;
     int query = '\001';
-    char out_val[MAX_NLEN+80];
+    char out_val[MAX_NLEN + 160];
     inv_ptr inv = NULL;
     int obj_ct = 0;
     bool hide_monsters = _target_mode_hides_monsters(mode);
@@ -4616,22 +4616,58 @@ static int target_set_aux(int y, int x, int mode, cptr info)
             /*** Normal ***/
 
             /* Describe, and prompt for recall */
-            sprintf(out_val, "%s%s%s%s ", s1, s2, s3, m_name);
-            if (is_pet(m_ptr))
-                strcat(out_val, "(Pet) ");
-            else if (!fuzzy)
             {
-                if (is_friendly(m_ptr))
-                    strcat(out_val, "(Friendly) ");
-                else if (m_ptr->smart & (1U << SM_CLONED))
-                    strcat(out_val, "(Clone) ");
-            }
-            if (!fuzzy && MON_CSLEEP(m_ptr))
-                strcat(out_val, "(Asleep) ");
-            sprintf(out_val + strlen(out_val), "(Rng %d) ", m_ptr->cdis);
-            sprintf(out_val + strlen(out_val), "[r,/,%s%s]", x_info, info);
+                byte prompt_attr = TERM_WHITE;
+                strnfmt(out_val, sizeof(out_val), "%s%s%s%s ", s1, s2, s3, m_name);
+                if (is_pet(m_ptr))
+                    my_strcat(out_val, "(Pet) ", sizeof(out_val));
+                else if (!fuzzy)
+                {
+                    if (is_friendly(m_ptr))
+                        my_strcat(out_val, "(Friendly) ", sizeof(out_val));
+                    else if (m_ptr->smart & (1U << SM_CLONED))
+                        my_strcat(out_val, "(Clone) ", sizeof(out_val));
+                }
+                if (!fuzzy && MON_CSLEEP(m_ptr))
+                    my_strcat(out_val, "(Asleep) ", sizeof(out_val));
+                if (!fuzzy)
+                {
+                    char tact[96];
+                    int hp_pct = (m_ptr->maxhp > 0) ? (100 * m_ptr->hp / m_ptr->maxhp) : 100;
+                    int spd_diff = m_ptr->mspeed - p_ptr->pspeed;
+                    int burst = (!is_pet(m_ptr) && !is_friendly(m_ptr)) ? mon_max_burst_vs_player(m_ptr) : 0;
 
-            prt(out_val, 0, 0);
+                    if (hp_pct < 0) hp_pct = 0;
+                    if (hp_pct > 100) hp_pct = 100;
+
+                    if (spd_diff > 0)
+                        strnfmt(tact, sizeof(tact), "[HP:%d%% Fast+%d", hp_pct, spd_diff);
+                    else if (spd_diff < 0)
+                        strnfmt(tact, sizeof(tact), "[HP:%d%% Slow%d", hp_pct, spd_diff);
+                    else
+                        strnfmt(tact, sizeof(tact), "[HP:%d%%", hp_pct);
+
+                    if (burst > 0)
+                    {
+                        if (burst >= p_ptr->chp)
+                        {
+                            my_strcat(tact, format(" LETHAL~%d!", burst), sizeof(tact));
+                            prompt_attr = TERM_L_RED;
+                        }
+                        else
+                        {
+                            my_strcat(tact, format(" Burst~%d", burst), sizeof(tact));
+                            if (p_ptr->chp > 0 && burst >= (p_ptr->chp * 60) / 100)
+                                prompt_attr = TERM_YELLOW;
+                        }
+                    }
+                    my_strcat(tact, "] ", sizeof(tact));
+                    my_strcat(out_val, tact, sizeof(out_val));
+                }
+                my_strcat(out_val, format("(Rng %d) [r,/,%s%s]", m_ptr->cdis, x_info, info), sizeof(out_val));
+
+                c_prt(prompt_attr, out_val, 0, 0);
+            }
 
             /* Place cursor */
             move_cursor_relative(y, x);

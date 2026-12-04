@@ -834,6 +834,7 @@ static void _display_other(monster_race *r_ptr, doc_ptr doc)
     {
         doc_insert(doc, "Auras   : <indent><style:indent>");
         _print_list(v, doc, ',', '\0');
+        doc_insert(doc, " <color:D>(melee retaliation capped 1x/turn)</color>");
         doc_insert(doc, "</style></indent>\n");
         ct += vec_length(v);
     }
@@ -1098,6 +1099,47 @@ void mon_display_doc_instance(monster_type *mon, doc_ptr doc)
     _mon_display_flags = old_flags;
     _mon_display_instance = old_instance;
 }
+static void _display_threat_vs_you(monster_race *r_ptr, doc_ptr doc)
+{
+    int burst = 0;
+
+    if (!character_dungeon) return;
+    if (_mon_display_flags & _MON_DISPLAY_HIDE_KILLS) return;
+
+    if (_mon_display_instance && !is_pet(_mon_display_instance))
+    {
+        burst = mon_max_burst_vs_player(_mon_display_instance);
+    }
+    else if (!_mon_display_instance && r_ptr->id > 0)
+    {
+        monster_type tmp;
+        memset(&tmp, 0, sizeof(tmp));
+        tmp.r_idx = r_ptr->id;
+        tmp.ap_r_idx = r_ptr->id;
+        tmp.maxhp = (r_ptr->flags1 & RF1_FORCE_MAXHP)
+            ? (r_ptr->hdice * r_ptr->hside)
+            : (r_ptr->hdice * (r_ptr->hside + 1) / 2);
+        if (tmp.maxhp < 1) tmp.maxhp = 1;
+        tmp.hp = tmp.maxhp;
+        tmp.mspeed = r_ptr->speed;
+        burst = mon_max_burst_vs_player(&tmp);
+    }
+
+    if (burst > 0 && p_ptr->chp > 0)
+    {
+        int pct = (burst * 100) / p_ptr->chp;
+        if (burst >= p_ptr->chp)
+            doc_printf(doc, "Threat  : <color:R>LETHAL ~%d dmg/turn vs your resists (%d%% of %d HP!)</color>\n",
+                burst, pct, p_ptr->chp);
+        else if (pct >= 60)
+            doc_printf(doc, "Threat  : <color:y>High ~%d dmg/turn vs your resists (%d%% of %d HP)</color>\n",
+                burst, pct, p_ptr->chp);
+        else
+            doc_printf(doc, "Threat  : <color:w>~%d dmg/turn vs your resists (%d%% of %d HP)</color>\n",
+                burst, pct, p_ptr->chp);
+    }
+}
+
 void mon_display_doc(monster_race *r_ptr, doc_ptr doc)
 {
     /* XXX Struct copy is a bad idea ... for example, mon_race->spells is
@@ -1156,6 +1198,7 @@ void mon_display_doc(monster_race *r_ptr, doc_ptr doc)
     }
 
     _display_basic(&copy, doc);
+    _display_threat_vs_you(&copy, doc);
     _display_resists(&copy, doc);
     if (copy.spells && copy.spells->freq) _display_spells(&copy, doc);
     _display_attacks(&copy, doc);

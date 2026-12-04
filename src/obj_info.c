@@ -1509,6 +1509,34 @@ static void _lite_display_doc(object_type *o_ptr, doc_ptr doc)
         doc_insert(doc, "It provides light for much longer time.\n");
 }
 
+static void _display_wizstaff_brand(object_type *o_ptr, doc_ptr doc)
+{
+    if (!o_ptr || !obj_is_identified(o_ptr)) return;
+    switch (o_ptr->name2)
+    {
+    case EGO_WIZSTAFF_WARPED:
+        doc_insert(doc, "<color:B>Caster Brand (Warped):</color> -5% spell fail rate and boosted spellpower.\n");
+        break;
+    case EGO_WIZSTAFF_ENERGETIC:
+        doc_insert(doc, "<color:B>Caster Brand (Energetic):</color> -15% spell SP cost and bonus passive SP recovery.\n");
+        break;
+    case EGO_WIZSTAFF_FLAYED:
+        doc_insert(doc, "<color:B>Caster Brand (Flayed):</color> +15% spell damage and enhanced resistance penetration.\n");
+        break;
+    case EGO_WIZSTAFF_SHIELDED:
+        doc_insert(doc, "<color:B>Caster Brand (Shielded):</color> +15 AC and bolt reflection while wielded.\n");
+        break;
+    case EGO_WIZSTAFF_ARCHMAGE:
+        doc_insert(doc, "<color:B>Caster Brand (Archmage):</color> +2 INT/WIS, INT/WIS sustains, and +20% spellpower.\n");
+        break;
+    case EGO_WIZSTAFF_CHAOTIC:
+        doc_insert(doc, "<color:B>Caster Brand (Chaos-Weaving):</color> Chaos brand, Chaos resistance, and boosted spellpower.\n");
+        break;
+    default:
+        break;
+    }
+}
+
 static void _display_equip_comparison(object_type *o_ptr, int slot, int slot_idx, int slot_ct, doc_ptr doc)
 {
     equip_sim_diff_t diff;
@@ -1826,6 +1854,7 @@ static void _obj_display_doc_with_slot(object_type *o_ptr, doc_ptr doc, int slot
     _display_abilities(flgs, doc);
     _display_auras(flgs, doc);
     _display_extra(o_ptr, flgs, doc);
+    _display_wizstaff_brand(o_ptr, doc);
     _display_insurance(o_ptr, doc);
     _display_activation(o_ptr, flgs, doc);
     _display_curses(o_ptr, flgs, doc);

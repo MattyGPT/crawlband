@@ -2239,6 +2239,9 @@ option_type option_info[] =
     { &square_delays,               FALSE, OPT_PAGE_MAPSCREEN, 5, 23,
     "square_delays",                "Use square-based delay factors" },
 
+    { &no_screen_flash,             FALSE, OPT_PAGE_MAPSCREEN, 5, 25,
+    "no_screen_flash",              "Suppress intense screen flashes and visual shakes" },
+
     /*** Text Display Options ***/
 
     { &plain_descriptions,          TRUE,  OPT_PAGE_TEXT, 5, 1,
