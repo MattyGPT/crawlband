@@ -2053,12 +2053,36 @@ static void _ego_create_weapon_defender(object_type *o_ptr, int level)
     if (one_in_(5))
         add_flag(o_ptr->flags, OF_REGEN);
 }
+static bool _obj_is_caster_staff(object_type *o_ptr)
+{
+    return (o_ptr->tval == TV_HAFTED
+        && (o_ptr->sval == SV_WIZSTAFF || o_ptr->sval == SV_QUARTERSTAFF));
+}
+
+static int _choose_wizstaff_ego(int level)
+{
+    int i, total = 0, roll;
+    for (i = EGO_WIZSTAFF_START; i <= EGO_WIZSTAFF_END; i++)
+        total += _ego_weight(&e_info[i], level);
+    if (!total) return EGO_WIZSTAFF_WARPED;
+    roll = randint1(total);
+    for (i = EGO_WIZSTAFF_START; i <= EGO_WIZSTAFF_END; i++)
+    {
+        roll -= _ego_weight(&e_info[i], level);
+        if (roll <= 0) return i;
+    }
+    return EGO_WIZSTAFF_WARPED;
+}
+
 static void _ego_create_weapon(object_type *o_ptr, int level)
 {
     bool done = FALSE;
     while (!done)
     {
-        o_ptr->name2 = ego_choose_type(EGO_TYPE_WEAPON, level);
+        if (!apply_magic_ego && _obj_is_caster_staff(o_ptr) && randint0(100) < 60)
+            o_ptr->name2 = _choose_wizstaff_ego(level);
+        else
+            o_ptr->name2 = ego_choose_type(EGO_TYPE_WEAPON, level);
         done = TRUE;
         switch (o_ptr->name2)
         {
@@ -2110,6 +2134,22 @@ static void _ego_create_weapon(object_type *o_ptr, int level)
                 if (one_in_(ACTIVATION_CHANCE))
                     effect_add_random(o_ptr, BIAS_MAGE);
             }
+            break;
+        case EGO_WIZSTAFF_WARPED:
+        case EGO_WIZSTAFF_ENERGETIC:
+        case EGO_WIZSTAFF_FLAYED:
+        case EGO_WIZSTAFF_SHIELDED:
+        case EGO_WIZSTAFF_ARCHMAGE:
+        case EGO_WIZSTAFF_CHAOTIC:
+            if (!_obj_is_caster_staff(o_ptr))
+                done = FALSE;
+            else if (o_ptr->name2 == EGO_WIZSTAFF_CHAOTIC)
+            {
+                if (one_in_(ACTIVATION_CHANCE))
+                    effect_add_random(o_ptr, BIAS_CHAOS);
+            }
+            else if (one_in_(ACTIVATION_CHANCE))
+                effect_add_random(o_ptr, BIAS_MAGE);
             break;
         case EGO_WEAPON_ARMAGEDDON:
             _ego_create_weapon_armageddon(o_ptr, level);
@@ -3921,6 +3961,24 @@ void ego_finalize(object_type *o_ptr, int level, int power, int mode)
                 else if ((o_ptr->name2 == EGO_BODY_AUGMENTATION) && (o_ptr->pval > 4)) o_ptr->pval = 4 + randint0(2);
                 else if ((object_is_weapon(o_ptr)) && (o_ptr->pval > e_ptr->max_pval) && (o_ptr->tval != TV_DIGGING)) o_ptr->pval = randint1(e_ptr->max_pval);
             }
+        }
+
+        /* Branded Caster Wizardstaves: guarantee signature minimums */
+        if (o_ptr->name2 == EGO_WIZSTAFF_SHIELDED)
+        {
+            if (o_ptr->to_a < 15) o_ptr->to_a = 15;
+            if (o_ptr->pval < 1) o_ptr->pval = 1;
+        }
+        else if (o_ptr->name2 == EGO_WIZSTAFF_ARCHMAGE
+              || o_ptr->name2 == EGO_WIZSTAFF_FLAYED
+              || o_ptr->name2 == EGO_WIZSTAFF_CHAOTIC)
+        {
+            if (o_ptr->pval < 2) o_ptr->pval = 2;
+        }
+        else if (o_ptr->name2 == EGO_WIZSTAFF_WARPED
+              || o_ptr->name2 == EGO_WIZSTAFF_ENERGETIC)
+        {
+            if (o_ptr->pval < 1) o_ptr->pval = 1;
         }
 
         /* pval boosting to aid end game quality */

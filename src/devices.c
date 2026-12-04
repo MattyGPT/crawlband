@@ -1479,7 +1479,7 @@ static cptr _do_scroll(int sval, int mode)
         }
         break;
     case SV_SCROLL_REMOVE_CURSE:
-        if (desc) return "It removes normal curses from equipped items when you read it.";
+        if (desc) return "It removes normal curses from equipped items, or grants a +1 blessing polish if uncursed.";
         if (cast)
         {
             if (remove_curse())
@@ -1487,14 +1487,93 @@ static cptr _do_scroll(int sval, int mode)
                 msg_print("You feel as if someone is watching over you.");
                 device_noticed = TRUE;
             }
+            else
+            {
+                int slot, best_slot = 0, best_score = 9999;
+                for (slot = 1; slot <= equip_max(); slot++)
+                {
+                    object_type *q_ptr = equip_obj(slot);
+                    int score;
+                    if (!q_ptr) continue;
+                    if (object_allow_enchant_armour(q_ptr))
+                        score = q_ptr->to_a;
+                    else if (object_allow_enchant_weapon(q_ptr))
+                        score = MIN(q_ptr->to_h, q_ptr->to_d);
+                    else
+                        continue;
+                    if (score < best_score)
+                    {
+                        best_score = score;
+                        best_slot = slot;
+                    }
+                }
+                if (best_slot)
+                {
+                    object_type *q_ptr = equip_obj(best_slot);
+                    char o_name[MAX_NLEN];
+                    bool blessed = FALSE;
+                    object_desc(o_name, q_ptr, OD_OMIT_PREFIX | OD_NAME_ONLY);
+                    if (object_allow_enchant_armour(q_ptr))
+                        blessed = enchant(q_ptr, 1, ENCH_TOAC);
+                    else
+                    {
+                        if (enchant(q_ptr, 1, ENCH_TOHIT)) blessed = TRUE;
+                        if (enchant(q_ptr, 1, ENCH_TODAM)) blessed = TRUE;
+                    }
+                    if (blessed)
+                        msg_format("No curses found; your %s shimmers with a protective blessing!", o_name);
+                    else
+                        msg_format("No curses found; your %s resists further blessing.", o_name);
+                    device_noticed = TRUE;
+                }
+            }
         }
         break;
     case SV_SCROLL_STAR_REMOVE_CURSE:
-        if (desc) return "It removes normal and heavy curses from equipped items when you read it.";
+        if (desc) return "It removes normal and heavy curses from equipped items, or grants a stronger blessing polish if uncursed.";
         if (cast)
         {
             if (remove_all_curse())
                 msg_print("You feel as if someone is watching over you.");
+            else
+            {
+                int slot, best_slot = 0, best_score = 9999;
+                for (slot = 1; slot <= equip_max(); slot++)
+                {
+                    object_type *q_ptr = equip_obj(slot);
+                    int score;
+                    if (!q_ptr) continue;
+                    if (object_allow_enchant_armour(q_ptr))
+                        score = q_ptr->to_a;
+                    else if (object_allow_enchant_weapon(q_ptr))
+                        score = MIN(q_ptr->to_h, q_ptr->to_d);
+                    else
+                        continue;
+                    if (score < best_score)
+                    {
+                        best_score = score;
+                        best_slot = slot;
+                    }
+                }
+                if (best_slot)
+                {
+                    object_type *q_ptr = equip_obj(best_slot);
+                    char o_name[MAX_NLEN];
+                    bool blessed = FALSE;
+                    object_desc(o_name, q_ptr, OD_OMIT_PREFIX | OD_NAME_ONLY);
+                    if (object_allow_enchant_armour(q_ptr))
+                        blessed = enchant(q_ptr, 2, ENCH_TOAC);
+                    else
+                    {
+                        if (enchant(q_ptr, 2, ENCH_TOHIT)) blessed = TRUE;
+                        if (enchant(q_ptr, 2, ENCH_TODAM)) blessed = TRUE;
+                    }
+                    if (blessed)
+                        msg_format("No curses found; your %s gleams with a radiant blessing!", o_name);
+                    else
+                        msg_format("No curses found; your %s resists further blessing.", o_name);
+                }
+            }
             device_noticed = TRUE;
         }
         break;
@@ -1507,18 +1586,18 @@ static cptr _do_scroll(int sval, int mode)
         }
         break;
     case SV_SCROLL_ENCHANT_WEAPON_TO_HIT:
-        if (desc) return "It increases a weapon's to-hit when you read it.";
+        if (desc) return "It increases both a weapon's to-hit and to-dam when you read it.";
         if (cast)
         {
-            if (!enchant_spell(1, 0, 0)) return NULL;
+            if (!enchant_spell(1, 1, 0)) return NULL;
             device_noticed = TRUE;
         }
         break;
     case SV_SCROLL_ENCHANT_WEAPON_TO_DAM:
-        if (desc) return "It increases a weapon's to-dam when you read it.";
+        if (desc) return "It increases both a weapon's to-hit and to-dam when you read it.";
         if (cast)
         {
-            if (!enchant_spell(0, 1, 0)) return NULL;
+            if (!enchant_spell(1, 1, 0)) return NULL;
             device_noticed = TRUE;
         }
         break;
@@ -2618,7 +2697,7 @@ device_effect_info_t wand_effect_table[] =
 {
     /*                            Lvl Cost Rarity  Max  Difficulty Flags */
     {EFFECT_BOLT_MISSILE,           1,   3,     1,  20,    10,  0, _STOCK_TOWN},
-    {EFFECT_HEAL_MONSTER,           2,   3,     1,  50,     0,  0, 0},
+    {EFFECT_HEAL_MONSTER,           2,   3,     0,  50,     0,  0, 0}, /* Pruned dead clutter (save-compatible) */
     {EFFECT_BEAM_LITE_WEAK,         2,   3,     1,  20,    10,  0, _STOCK_TOWN},
     {EFFECT_BALL_POIS,              5,   4,     1,  20,    33,  0, _STOCK_TOWN},
     {EFFECT_SLEEP_MONSTER,          5,   5,     1,  20,    33,  0, _STOCK_TOWN},
@@ -2631,22 +2710,22 @@ device_effect_info_t wand_effect_table[] =
     {EFFECT_BOLT_ELEC,             15,   7,     1,  30,    33,  0, _STOCK_TOWN},
     {EFFECT_BOLT_ACID,             17,   8,     1,  35,    33,  0, _STOCK_TOWN},
     {EFFECT_BOLT_FIRE,             19,   9,     1,  35,    33,  0, _STOCK_TOWN},
-    {EFFECT_HASTE_MONSTER,         20,   3,     1,  50,     0,  0, 0},
+    {EFFECT_HASTE_MONSTER,         20,   3,     0,  50,     0,  0, 0}, /* Pruned dead clutter (save-compatible) */
     {EFFECT_TELEPORT_AWAY,         20,  10,     1,   0,    10,  0, _COMMON},
-    {EFFECT_DESTROY_TRAPS,         20,  10,     1,   0,    10,  0, 0},
+    {EFFECT_DESTROY_TRAPS,         20,  10,     0,   0,    10,  0, 0}, /* Pruned redundant utility (save-compatible) */
     {EFFECT_CHARM_MONSTER,         25,  11,     1,  50,    33,  0, 0},
     {EFFECT_BALL_COLD,             26,   5,     1,   0,    50, 10, 0},
     {EFFECT_BALL_ELEC,             28,   5,     1,   0,    50, 10, 0},
     {EFFECT_BALL_ACID,             29,   7,     1,   0,    50, 10, 0},
     {EFFECT_BALL_FIRE,             30,   8,     1,   0,    50, 10, 0},
-    {EFFECT_BOLT_WATER,            30,   9,     1,   0,    50, 10, 0},
+    {EFFECT_BOLT_WATER,            30,   9,     0,   0,    50, 10, 0}, /* Pruned near-duplicate of Water Ball/Breath (save-compatible) */
     {EFFECT_DRAIN_LIFE,            32,  20,     1,   0,    50, 10, 0},
     {EFFECT_BOLT_PLASMA,           38,  10,     1,   0,    50, 10, 0},
     {EFFECT_BOLT_ICE,              40,  11,     1,   0,    50, 10, 0},
     {EFFECT_ARROW,                 45,  13,     1,   0,    50, 10, 0},
     {EFFECT_BALL_NEXUS,            47,  14,     1,   0,    50, 10, _DROP_GOOD},
-    {EFFECT_BREATHE_COLD,          50,  15,     1,   0,    60, 10, _DROP_GOOD | _NO_DESTROY},
-    {EFFECT_BREATHE_FIRE,          50,  16,     1,   0,    60, 10, _DROP_GOOD | _NO_DESTROY},
+    {EFFECT_BREATHE_COLD,          50,  15,     0,   0,    60, 10, _NO_DESTROY}, /* Pruned near-duplicate of Cold Ball/Multi-hued (save-compatible) */
+    {EFFECT_BREATHE_FIRE,          50,  16,     0,   0,    60, 10, _NO_DESTROY}, /* Pruned near-duplicate of Fire Ball/Multi-hued (save-compatible) */
 	{EFFECT_BREATHE_WATER,         50,  16,     2,   0,    60, 10, _DROP_GOOD | _NO_DESTROY},
     {EFFECT_BEAM_GRAVITY,          55,  32,     2,   0,    33,  0, _DROP_GOOD | _NO_DESTROY},
     {EFFECT_METEOR,                55,  32,     2,   0,    50, 10, _DROP_GOOD | _NO_DESTROY},
@@ -2673,18 +2752,18 @@ device_effect_info_t rod_effect_table[] =
     {EFFECT_BEAM_ACID,             23,   9,     1,  60,    33,  0, 0},
     {EFFECT_BEAM_LITE,             25,  12,     2,   0,    50, 10, 0},
     {EFFECT_RECALL,                27,  15,     1,   0,    10,  0, 0},
-    {EFFECT_DETECT_ALL,            30,  17,     2,   0,    10,  0, _COMMON},
-    {EFFECT_ESCAPE,                30,  20,     1,   0,    10,  0, 0},
-    {EFFECT_BEAM_CHAOS,            32,  12,     2,  60,    33,  0, 0},
-    {EFFECT_BEAM_SOUND,            32,  12,     2,  70,    33,  0, 0},
-    {EFFECT_CLARITY,               35,  15,     3,  80,    33,  0, _DROP_GOOD},
+    {EFFECT_DETECT_ALL,            30,  17,     2,   0,    10,  0, _COMMON | _DROP_GOOD},
+    {EFFECT_ESCAPE,                30,  20,     1,   0,    10,  0, _DROP_GOOD},
+    {EFFECT_BEAM_CHAOS,            32,  12,     0,  60,    33,  0, 0}, /* Pruned near-duplicate of Chaos Ball (save-compatible) */
+    {EFFECT_BEAM_SOUND,            32,  12,     0,  70,    33,  0, 0}, /* Pruned near-duplicate of Sound Ball (save-compatible) */
+    {EFFECT_CLARITY,               35,  15,     0,  80,    33,  0, 0}, /* Pruned redundant with Staff Curing / Great Clarity (save-compatible) */
     {EFFECT_BALL_ELEC,             40,  13,     0,   0,    50, 10, 0}, /* Pruned exact Wand duplicate (save-compatible) */
     {EFFECT_BALL_COLD,             40,  14,     0,   0,    50, 10, 0}, /* Pruned exact Wand duplicate (save-compatible) */
     {EFFECT_BALL_FIRE,             42,  15,     0,   0,    50, 10, 0}, /* Pruned exact Wand duplicate (save-compatible) */
     {EFFECT_BALL_ACID,             44,  16,     0,   0,    50, 10, 0}, /* Pruned exact Wand duplicate (save-compatible) */
     {EFFECT_BOLT_MANA,             45,  17,     2,   0,    50, 10, _DROP_GOOD},
     {EFFECT_BALL_NETHER,           45,  18,     1,   0,    50, 10, 0},
-    {EFFECT_BALL_DISEN,            47,  19,     2,   0,    50, 10, _DROP_GOOD},
+    {EFFECT_BALL_DISEN,            47,  19,     0,   0,    50, 10, 0}, /* Pruned low-value clutter (save-compatible) */
     {EFFECT_ENLIGHTENMENT,         50,  33,     0,   0,    10,  0, _COMMON}, /* Pruned exact Staff duplicate (save-compatible) */
     {EFFECT_BALL_SOUND,            52,  22,     2,   0,    50, 10, _DROP_GOOD},
     {EFFECT_BEAM_DISINTEGRATE,     60,  37,     2,   0,    33,  0, _DROP_GOOD},
@@ -2704,16 +2783,16 @@ device_effect_info_t staff_effect_table[] =
 {
     /*                            Lvl Cost Rarity  Max  Difficulty Flags */
     {EFFECT_NOTHING,                1,   1,     0,   0,     0,  0, 0},
-    {EFFECT_DARKNESS,               1,   3,     1,  15,     0,  0, 0},
+    {EFFECT_DARKNESS,               1,   3,     0,  15,     0,  0, 0}, /* Pruned dead trap clutter (save-compatible) */
     {EFFECT_LITE_AREA,              1,   3,     1,  30,    10,  0, _STOCK_TOWN},
-    {EFFECT_DETECT_GOLD,            5,   4,     1,  30,    10,  0, _STOCK_TOWN},
+    {EFFECT_DETECT_GOLD,            5,   4,     0,  30,    10,  0, 0}, /* Pruned redundant with Detect Objects/All (save-compatible) */
     {EFFECT_DETECT_OBJECTS,         5,   4,     1,  30,    10,  0, _STOCK_TOWN},
     {EFFECT_DETECT_INVISIBLE,       5,   4,     1,  30,    10,  0, _STOCK_TOWN},
     {EFFECT_DETECT_TRAPS,           5,   5,     1,  30,    10,  0, _STOCK_TOWN},
     {EFFECT_DETECT_DOOR_STAIRS,     5,   5,     1,  30,    10,  0, _STOCK_TOWN},
     {EFFECT_DETECT_EVIL,            7,   5,     1,  30,    10,  0, _STOCK_TOWN},
-    {EFFECT_HASTE_MONSTERS,        10,   5,     1,  30,    50, 10, 0},
-    {EFFECT_SUMMON_ANGRY_MONSTERS, 10,   5,     1,  30,    50, 10, 0},
+    {EFFECT_HASTE_MONSTERS,        10,   5,     0,  30,    50, 10, 0}, /* Pruned dead trap clutter (save-compatible) */
+    {EFFECT_SUMMON_ANGRY_MONSTERS, 10,   5,     0,  30,    50, 10, 0}, /* Pruned dead trap clutter (save-compatible) */
     {EFFECT_IDENTIFY,              10,   4,     1,   0,    10,  0, _STOCK_TOWN | _COMMON},
     {EFFECT_SLEEP_MONSTERS,        10,   6,     1,  40,    33,  0, 0},
     {EFFECT_SLOW_MONSTERS,         10,   6,     1,  40,    33,  0, 0},
@@ -2726,24 +2805,24 @@ device_effect_info_t staff_effect_table[] =
     {EFFECT_CURING,                25,  12,     1,  70,    10,  0, _STOCK_TOWN}, /* Curing no longer heals */
     {EFFECT_SUMMON_HOUNDS,         27,  25,     2,   0,    10,  0, 0},
     {EFFECT_SUMMON_HYDRAS,         27,  25,     3,   0,    10,  0, 0},
-    {EFFECT_SUMMON_ANTS,           27,  20,     2,   0,    10,  0, 0},
+    {EFFECT_SUMMON_ANTS,           27,  20,     0,   0,    10,  0, 0}, /* Pruned redundant summon tier (save-compatible) */
     {EFFECT_PROBING,               30,  15,     3,  70,    10,  0, _STOCK_TOWN},
     {EFFECT_TELEPATHY,             30,  16,     2,   0,    10,  0, 0},
     {EFFECT_SUMMON_MONSTERS,       32,  30,     2,   0,    33,  0, 0},
     {EFFECT_ANIMATE_DEAD,          35,  17,     2,  70,    33,  0, 0},
-    {EFFECT_SLOWNESS,              40,  19,     3,  70,    50, 10, 0},
+    {EFFECT_SLOWNESS,              40,  19,     0,  70,    50, 10, 0}, /* Pruned dead trap clutter (save-compatible) */
     {EFFECT_SPEED,                 40,  19,     2,   0,    10,  0, _COMMON},
-    {EFFECT_IDENTIFY_FULL,         40,  20,     3,   0,    10,  0, _COMMON},
+    {EFFECT_IDENTIFY_FULL,         40,  20,     0,   0,    10,  0, 0}, /* Pruned redundant under single-step ID (save-compatible) */
     {EFFECT_REMOVE_CURSE,          30,  20,     4,   0,    10,  0, _STOCK_TOWN},
-    {EFFECT_DISPEL_DEMON,          45,  10,     2,   0,    50, 10, 0},
-    {EFFECT_DISPEL_UNDEAD,         45,  10,     2,   0,    50, 10, 0},
+    {EFFECT_DISPEL_DEMON,          45,  10,     0,   0,    50, 10, 0}, /* Pruned near-duplicate of Dispel Evil (save-compatible) */
+    {EFFECT_DISPEL_UNDEAD,         45,  10,     0,   0,    50, 10, 0}, /* Pruned near-duplicate of Dispel Evil (save-compatible) */
     {EFFECT_DISPEL_LIFE,           50,  12,     3,   0,    50, 10, 0},
     {EFFECT_DISPEL_EVIL,           55,  13,     3,   0,    50, 10, 0},
     {EFFECT_DISPEL_MONSTERS,       55,  15,     5,   0,    50, 10, 0},
     {EFFECT_DESTRUCTION,           50,  15,     2,   0,    50, 10, _DROP_GOOD},
     {EFFECT_CONFUSING_LITE,        55,  26,     2,   0,    50, 10, _DROP_GOOD},
     {EFFECT_HEAL_CURING,           55,  10,     3,   0,    60, 10, _DROP_GOOD | _DROP_GREAT},
-    {EFFECT_BANISH_EVIL,           60,  31,     2,   0,    33,  0, _DROP_GOOD},
+    {EFFECT_BANISH_EVIL,           60,  31,     0,   0,    33,  0, 0}, /* Pruned near-duplicate of Banish All (save-compatible) */
     {EFFECT_BANISH_ALL,            70,  32,     3,   0,    33,  0, _DROP_GOOD},
     {EFFECT_MANA_STORM,            85,  10,     3,   0,    60, 10, _DROP_GOOD | _DROP_GREAT | _NO_DESTROY},
     {EFFECT_STARBURST,             85,  12,     3,   0,    60, 10, _DROP_GOOD | _DROP_GREAT | _NO_DESTROY},

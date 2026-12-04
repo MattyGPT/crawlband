@@ -1421,7 +1421,7 @@ void do_cmd_evoke_device(void)
         && !floor_find_obj(py, px, TV_STAFF, SV_ANY)
         && !floor_find_obj(py, px, TV_ROD, SV_ANY))
     {
-        magic_eater_cast(TV_WAND);
+        magic_eater_cast(0);
         return;
     }
 

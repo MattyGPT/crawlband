@@ -3,12 +3,19 @@
 #include <assert.h>
 
 #define _MAX_SLOTS 10
+#define _MAX_ALL_SLOTS 26
+#define _TVAL_ALL 0
 #define _INVALID_SLOT -1
 
 static object_type _wands[_MAX_SLOTS];
 static object_type _staves[_MAX_SLOTS];
 static object_type _rods[_MAX_SLOTS];
 static unsigned char _labels[_MAX_SLOTS];
+static object_type *_all_objs[_MAX_ALL_SLOTS];
+static int _all_tvals[_MAX_ALL_SLOTS];
+static int _all_slots[_MAX_ALL_SLOTS];
+static unsigned char _all_labels[_MAX_ALL_SLOTS];
+static int _all_count = 0;
 
 static void _birth(void)
 {
@@ -46,12 +53,109 @@ static cptr _which_name(int tval)
 {
     switch (tval)
     {
+    case _TVAL_ALL: return "All Devices";
     case TV_WAND: return "Wand";
     case TV_STAFF: return "Staff";
     case TV_ROD: return "Rod";
     }
     assert(0);
     return NULL;
+}
+
+static int _magic_eater_all_label_slot(unsigned char label)
+{
+    int i;
+    for (i = 0; i < _all_count; i++)
+    {
+        if (_all_labels[i] == label) return i;
+    }
+    return -1;
+}
+
+static unsigned char _magic_eater_obj_label(object_type *o_ptr, int tval, int entry_cmd);
+
+static void _magic_eater_build_all(int entry_cmd)
+{
+    static const int tvals[3] = { TV_WAND, TV_STAFF, TV_ROD };
+    int t, slot, i;
+
+    _all_count = 0;
+    for (t = 0; t < 3; t++)
+    {
+        object_type *list = _which_list(tvals[t]);
+        for (slot = 0; slot < _MAX_SLOTS && _all_count < _MAX_ALL_SLOTS; slot++)
+        {
+            if (list[slot].k_idx)
+            {
+                _all_objs[_all_count] = &list[slot];
+                _all_tvals[_all_count] = tvals[t];
+                _all_slots[_all_count] = slot;
+                _all_labels[_all_count] = 'a' + _all_count;
+                _all_count++;
+            }
+        }
+    }
+
+    /* Respect @m / @h / @a / @u / @z inscriptions where unique */
+    for (i = 0; i < _all_count; i++)
+    {
+        unsigned char label = _magic_eater_obj_label(_all_objs[i], _all_tvals[i], entry_cmd);
+        if (label && islower(label))
+        {
+            int prev = _magic_eater_all_label_slot(label);
+            if (prev > -1) _all_labels[prev] = ' ';
+            _all_labels[i] = label;
+        }
+    }
+    for (i = 0; i < _all_count; i++)
+    {
+        if (_all_labels[i] == ' ')
+        {
+            int c;
+            for (c = 0; c < 26; c++)
+            {
+                unsigned char ch = (unsigned char)('a' + c);
+                if (_magic_eater_all_label_slot(ch) == -1)
+                {
+                    _all_labels[i] = ch;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+static void _display_all(rect_t display)
+{
+    char    buf[MAX_NLEN];
+    int     i;
+    point_t pos = rect_topleft(display);
+    doc_ptr doc = doc_alloc(display.cx);
+
+    doc_insert(doc, "<style:table>");
+    if (!_all_count)
+    {
+        doc_insert_text(doc, TERM_L_DARK, " (No absorbed devices yet. Use Absorb Magic to devour wands, staves, or rods.)\n");
+    }
+    for (i = 0; i < _all_count; i++)
+    {
+        object_type *o_ptr = _all_objs[i];
+        int fail = device_calc_fail_rate(o_ptr);
+        cptr tag = (_all_tvals[i] == TV_WAND) ? "[W]" :
+                   (_all_tvals[i] == TV_STAFF) ? "[S]" : "[R]";
+
+        doc_printf(doc, " %c) <color:B>%s</color> ", _all_labels[i], tag);
+        object_desc(buf, o_ptr, OD_COLOR_CODED);
+        doc_insert(doc, buf);
+
+        if (fail == 1000)
+            doc_printf(doc, "<tab:%d>Fail: %3d%%\n", display.cx - 12, fail/10);
+        else
+            doc_printf(doc, "<tab:%d>Fail: %2d.%d%%\n", display.cx - 12, fail/10, fail%10);
+    }
+    doc_insert(doc, "</style>");
+    doc_sync_term(doc, doc_range_all(doc), doc_pos_create(pos.x, pos.y));
+    doc_free(doc);
 }
 
 static int _magic_eater_label_slot(unsigned char label)
@@ -321,8 +425,8 @@ static object_type *_choose(cptr verb, int tval, int options)
             string_printf(prompt, "%s which %s", inscribe ? "Inscribe" : verb, _which_name(which_tval));
             if (options & _ALLOW_SWITCH)
             {
-                string_append_s(prompt, " [Press '/' to Cycle Type");
-                if (options & _ALLOW_EXCHANGE)
+                string_append_s(prompt, " [Press '/' or Tab to Cycle");
+                if ((options & _ALLOW_EXCHANGE) && which_tval != _TVAL_ALL)
                     string_append_s(prompt, ", '\\' to Exchange");
                 if (options & _ALLOW_INSCRIBE)
                     string_append_s(prompt, ", '{' to Inscribe");
@@ -332,114 +436,174 @@ static object_type *_choose(cptr verb, int tval, int options)
                 string_append_c(prompt, ':');
         }
         prt(string_buffer(prompt), 0, 0);
-        _magic_eater_calculate_labels(_which_list(which_tval), TRUE, entry_cmd);
-        _display(_which_list(which_tval), display);
+        if (which_tval == _TVAL_ALL)
+        {
+            _magic_eater_build_all(entry_cmd);
+            _display_all(display);
+        }
+        else
+        {
+            _magic_eater_calculate_labels(_which_list(which_tval), TRUE, entry_cmd);
+            _display(_which_list(which_tval), display);
+        }
 
         cmd = inkey_special(FALSE);
 
         if (cmd == ESCAPE || cmd == 'q' || cmd == 'Q')
             done = TRUE;
 
-        if ((options & _ALLOW_SWITCH) && (_magic_eater_label_slot((unsigned char)cmd) == -1))
         {
-            if (cmd == '/')
-            {
-                if (which_tval == TV_WAND)
-                    which_tval = TV_STAFF;
-                else if (which_tval == TV_STAFF)
-                    which_tval = TV_ROD;
-                else
-                    which_tval = TV_WAND;
-            }
-            else if (cmd == 'w' || cmd == 'W')
-                which_tval = TV_WAND;
-            else if (cmd == 's' || cmd == 'S')
-                which_tval = TV_STAFF;
-            else if (cmd == 'r' || cmd == 'R')
-                which_tval = TV_ROD;
-        }
+            int cur_slot = (which_tval == _TVAL_ALL)
+                ? _magic_eater_all_label_slot((unsigned char)cmd)
+                : _magic_eater_label_slot((unsigned char)cmd);
 
-        if (options & _ALLOW_EXCHANGE)
-        {
-            if (!exchange && (cmd == '\\' || ((cmd == 'x' || cmd == 'X') && _magic_eater_label_slot((unsigned char)cmd) == -1)))
+            if ((options & _ALLOW_SWITCH) && cur_slot == -1)
             {
-                exchange = TRUE;
-                slot1 = slot2 = _INVALID_SLOT;
-            }
-        }
-
-        if (options & _ALLOW_INSCRIBE)
-        {
-            if (!inscribe && (cmd == '{' || (cmd == 'Z' && _magic_eater_label_slot((unsigned char)cmd) == -1))) inscribe = TRUE;
-        }
-
-        if (_magic_eater_label_slot((unsigned char)cmd) > -1)
-        {
-            slot = _magic_eater_label_slot((unsigned char)cmd);
-            if (exchange)
-            {
-                if (slot1 == _INVALID_SLOT)
-                    slot1 = slot;
-                else
+                if (cmd == '/' || cmd == '\t')
                 {
-                    slot2 = slot;
-                    if (slot1 != slot2)
-                    {
-                        object_type  tmp = *_which_obj(which_tval, slot1);
-                        object_type *obj1 = _which_obj(which_tval, slot1);
-                        object_type *obj2 = _which_obj(which_tval, slot2);
-
-                        *obj1 = *obj2;
-                        *obj2 = tmp;
-                    }
+                    if (which_tval == _TVAL_ALL)
+                        which_tval = TV_WAND;
+                    else if (which_tval == TV_WAND)
+                        which_tval = TV_STAFF;
+                    else if (which_tval == TV_STAFF)
+                        which_tval = TV_ROD;
+                    else
+                        which_tval = _TVAL_ALL;
                     exchange = FALSE;
+                    screen_load();
+                    screen_save();
+                    continue;
+                }
+                else if (cmd == 'w' || cmd == 'W')
+                {
+                    which_tval = TV_WAND;
+                    exchange = FALSE;
+                    screen_load();
+                    screen_save();
+                    continue;
+                }
+                else if (cmd == 's' || cmd == 'S')
+                {
+                    which_tval = TV_STAFF;
+                    exchange = FALSE;
+                    screen_load();
+                    screen_save();
+                    continue;
+                }
+                else if (cmd == 'r' || cmd == 'R')
+                {
+                    which_tval = TV_ROD;
+                    exchange = FALSE;
+                    screen_load();
+                    screen_save();
+                    continue;
+                }
+                else if (cmd == '0')
+                {
+                    which_tval = _TVAL_ALL;
+                    exchange = FALSE;
+                    screen_load();
+                    screen_save();
+                    continue;
+                }
+            }
+
+            if ((options & _ALLOW_EXCHANGE) && which_tval != _TVAL_ALL)
+            {
+                if (!exchange && (cmd == '\\' || ((cmd == 'x' || cmd == 'X') && cur_slot == -1)))
+                {
+                    exchange = TRUE;
                     slot1 = slot2 = _INVALID_SLOT;
                 }
             }
-            else if (inscribe)
+
+            if (options & _ALLOW_INSCRIBE)
             {
-                object_type *o_ptr = _which_obj(which_tval, slot);
-                char    name[MAX_NLEN];
-                char    insc[80];
-
-                object_desc(name, o_ptr, OD_OMIT_INSCRIPTION | OD_COLOR_CODED);
-                if (o_ptr->inscription)
-                    strcpy(insc, quark_str(o_ptr->inscription));
-                else
-                    strcpy(insc, "");
-
-                prt("Inscription: ", 0, 0);
-                if (askfor_edit(insc, 80))
-                    obj_set_inscription(o_ptr, insc);
-                inscribe = FALSE;
+                if (!inscribe && (cmd == '{' || (cmd == 'Z' && cur_slot == -1))) inscribe = TRUE;
             }
-            else
+
+            if (cur_slot > -1)
             {
-                object_type *o_ptr = _which_obj(which_tval, slot);
-                if (o_ptr->k_idx || (options & _ALLOW_EMPTY))
+                object_type *o_ptr = (which_tval == _TVAL_ALL)
+                    ? _all_objs[cur_slot]
+                    : _which_obj(which_tval, cur_slot);
+                int item_tval = (which_tval == _TVAL_ALL) ? _all_tvals[cur_slot] : which_tval;
+                slot = cur_slot;
+
+                if (exchange && which_tval != _TVAL_ALL)
                 {
-                    if (o_ptr->k_idx && strpos("Use", verb) == 1 && !_magic_eater_confirm_choice(o_ptr, entry_cmd, which_tval))
-                    {
-                    }
+                    if (slot1 == _INVALID_SLOT)
+                        slot1 = slot;
                     else
                     {
-                        result = o_ptr;
-                        done = TRUE;
+                        slot2 = slot;
+                        if (slot1 != slot2)
+                        {
+                            object_type  tmp = *_which_obj(which_tval, slot1);
+                            object_type *obj1 = _which_obj(which_tval, slot1);
+                            object_type *obj2 = _which_obj(which_tval, slot2);
+
+                            *obj1 = *obj2;
+                            *obj2 = tmp;
+                        }
+                        exchange = FALSE;
+                        slot1 = slot2 = _INVALID_SLOT;
+                    }
+                }
+                else if (inscribe)
+                {
+                    char    name[MAX_NLEN];
+                    char    insc[80];
+
+                    object_desc(name, o_ptr, OD_OMIT_INSCRIPTION | OD_COLOR_CODED);
+                    if (o_ptr->inscription)
+                        strcpy(insc, quark_str(o_ptr->inscription));
+                    else
+                        strcpy(insc, "");
+
+                    prt("Inscription: ", 0, 0);
+                    if (askfor_edit(insc, 80))
+                        obj_set_inscription(o_ptr, insc);
+                    inscribe = FALSE;
+                }
+                else
+                {
+                    if (o_ptr->k_idx || (options & _ALLOW_EMPTY))
+                    {
+                        if (o_ptr->k_idx && strpos("Use", verb) == 1 && !_magic_eater_confirm_choice(o_ptr, entry_cmd, item_tval))
+                        {
+                        }
+                        else
+                        {
+                            result = o_ptr;
+                            if (which_tval == _TVAL_ALL)
+                            {
+                                which_tval = _all_tvals[cur_slot];
+                                slot = _all_slots[cur_slot];
+                                _magic_eater_calculate_labels(_which_list(which_tval), TRUE, entry_cmd);
+                            }
+                            done = TRUE;
+                        }
                     }
                 }
             }
-        }
-        else if ('A' <= cmd && cmd < 'Z' && cmd != 'R' && cmd != 'W' && cmd != 'S' && cmd != 'X' 
-                 && _magic_eater_label_slot(tolower((unsigned char)cmd)) > -1)
-        {
-            obj_ptr obj;
-            slot = _magic_eater_label_slot(tolower((unsigned char)cmd));
-            obj = _which_obj(which_tval, slot);
-            if (obj->k_idx)
+            else if ('A' <= cmd && cmd < 'Z' && cmd != 'R' && cmd != 'W' && cmd != 'S' && cmd != 'X')
             {
-                screen_load();
-                obj_display(obj);
-                screen_save();
+                int insp_slot = (which_tval == _TVAL_ALL)
+                    ? _magic_eater_all_label_slot(tolower((unsigned char)cmd))
+                    : _magic_eater_label_slot(tolower((unsigned char)cmd));
+                if (insp_slot > -1)
+                {
+                    obj_ptr obj = (which_tval == _TVAL_ALL)
+                        ? _all_objs[insp_slot]
+                        : _which_obj(which_tval, insp_slot);
+                    if (obj->k_idx)
+                    {
+                        screen_load();
+                        obj_display(obj);
+                        screen_save();
+                    }
+                }
             }
         }
     }
@@ -517,7 +681,7 @@ static void _use_object(object_type *o_ptr)
 
 void magic_eater_browse(void)
 {
-    object_type *o_ptr = _choose("Browse", TV_WAND, _ALLOW_SWITCH | _ALLOW_EXCHANGE);
+    object_type *o_ptr = _choose("Browse", _TVAL_ALL, _ALLOW_SWITCH | _ALLOW_EXCHANGE);
     if (o_ptr)
         obj_display(o_ptr);
 }
@@ -554,9 +718,6 @@ void magic_eater_cast(int tval)
         msg_print("You are too confused!");
         return;
     }
-
-    if (!tval)
-        tval = TV_WAND;
 
     o_ptr = _choose("Use", tval, _ALLOW_SWITCH | _ALLOW_INSCRIBE);
     if (o_ptr)

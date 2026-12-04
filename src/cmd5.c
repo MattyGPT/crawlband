@@ -1897,6 +1897,76 @@ static void do_name_pet(void)
 /*
  * Issue a pet command
  */
+static void _recall_all_pets_adjacent(void)
+{
+    int pet_ctr;
+    int total_pets = 0;
+    int recalled = 0;
+    bool py_icky = (cave[py][px].info & CAVE_ICKY) != 0;
+
+    if (p_ptr->inside_arena || p_ptr->inside_battle)
+    {
+        msg_print("You cannot recall pets here.");
+        return;
+    }
+
+    for (pet_ctr = 1; pet_ctr < m_max; pet_ctr++)
+    {
+        monster_type *m_ptr = &m_list[pet_ctr];
+        monster_race *r_ptr;
+        int r, dy, dx;
+        bool placed = FALSE;
+
+        if (!m_ptr->r_idx || !is_pet(m_ptr)) continue;
+        total_pets++;
+        if (pet_ctr == p_ptr->riding) continue;
+        if (distance(py, px, m_ptr->fy, m_ptr->fx) <= 1) continue;
+
+        r_ptr = &r_info[m_ptr->r_idx];
+        for (r = 1; r <= 3 && !placed; r++)
+        {
+            for (dy = -r; dy <= r && !placed; dy++)
+            {
+                for (dx = -r; dx <= r && !placed; dx++)
+                {
+                    int ny = py + dy;
+                    int nx = px + dx;
+                    if (MAX(ABS(dy), ABS(dx)) != r) continue;
+                    if (!in_bounds(ny, nx)) continue;
+                    if (ny == py && nx == px) continue;
+                    if (cave[ny][nx].m_idx) continue;
+                    if ((cave[ny][nx].info & CAVE_ICKY) && !py_icky) continue;
+                    if (!monster_can_enter(ny, nx, r_ptr, 0)) continue;
+
+                    {
+                        int oy = m_ptr->fy;
+                        int ox = m_ptr->fx;
+                        cave[oy][ox].m_idx = 0;
+                        cave[ny][nx].m_idx = pet_ctr;
+                        m_ptr->fy = ny;
+                        m_ptr->fx = nx;
+                        update_mon(pet_ctr, TRUE);
+                        lite_spot(oy, ox);
+                        lite_spot(ny, nx);
+                        recalled++;
+                        placed = TRUE;
+                    }
+                }
+            }
+        }
+    }
+
+    if (!total_pets)
+        msg_print("You have no pets!");
+    else if (recalled)
+    {
+        p_ptr->window |= PW_MONSTER_LIST;
+        msg_format("Recalled %d pet%s to your side.", recalled, (recalled == 1) ? "" : "s");
+    }
+    else
+        msg_print("All your pets are already beside you (or no adjacent space is free).");
+}
+
 void do_cmd_pet(void)
 {
     int            i = 0;
@@ -2031,6 +2101,9 @@ void do_cmd_pet(void)
 
     power_desc[num] = "list current pets";
     powers[num++] = PET_LIST;
+
+    power_desc[num] = "recall all pets adjacent";
+    powers[num++] = PET_RECALL_ALL;
 
     if (!use_graphics)
     {
@@ -2409,6 +2482,11 @@ void do_cmd_pet(void)
         case PET_LIST:
         {
             do_cmd_knowledge_pets();
+            break;
+        }
+        case PET_RECALL_ALL:
+        {
+            _recall_all_pets_adjacent();
             break;
         }
 

@@ -5180,6 +5180,38 @@ void calc_bonuses(void)
         if ((class_ptr->flags & CLASS_REGEN_MANA) || (mon_fast_mana_regen())) p_ptr->mana_regen = TRUE;
     }
 
+    /* BcadrenCrawl Branded Caster Wizardstaff ego hooks */
+    for (i = 0; i < MAX_HANDS; i++)
+    {
+        if (p_ptr->weapon_info[i].wield_how != WIELD_NONE)
+        {
+            obj_ptr staff = equip_obj(p_ptr->weapon_info[i].slot);
+            if (!staff) continue;
+            switch (staff->name2)
+            {
+            case EGO_WIZSTAFF_WARPED:
+                p_ptr->to_m_chance -= 1;
+                p_ptr->spell_cap += 1;
+                break;
+            case EGO_WIZSTAFF_ENERGETIC:
+                p_ptr->mana_regen = TRUE;
+                break;
+            case EGO_WIZSTAFF_FLAYED:
+                p_ptr->to_d_spell += 6 + p_ptr->lev / 4;
+                break;
+            case EGO_WIZSTAFF_SHIELDED:
+                p_ptr->reflect = TRUE;
+                break;
+            case EGO_WIZSTAFF_ARCHMAGE:
+                p_ptr->spell_power += 1;
+                break;
+            case EGO_WIZSTAFF_CHAOTIC:
+                p_ptr->spell_power += 1;
+                break;
+            }
+        }
+    }
+
     /* Careful - mummy bonuses depend on light radius, and PU_TORCH is
      * checked after PU_BONUS for p_ptr->lite... but at this point we've
      * already accounted for everything that might affect p_ptr->lite on

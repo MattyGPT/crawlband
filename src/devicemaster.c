@@ -4,6 +4,42 @@
 
 bool devicemaster_desperation = FALSE;
 
+static bool _is_offensive_rod(object_type *o_ptr)
+{
+    if (!o_ptr || o_ptr->tval != TV_ROD) return FALSE;
+    switch (o_ptr->activation.type)
+    {
+    case EFFECT_PESTICIDE:
+    case EFFECT_BEAM_ELEC:
+    case EFFECT_BEAM_COLD:
+    case EFFECT_BEAM_FIRE:
+    case EFFECT_BEAM_ACID:
+    case EFFECT_BEAM_LITE:
+    case EFFECT_BEAM_CHAOS:
+    case EFFECT_BEAM_SOUND:
+    case EFFECT_BEAM_DISINTEGRATE:
+    case EFFECT_BALL_ELEC:
+    case EFFECT_BALL_COLD:
+    case EFFECT_BALL_FIRE:
+    case EFFECT_BALL_ACID:
+    case EFFECT_BOLT_MANA:
+    case EFFECT_BALL_NETHER:
+    case EFFECT_BALL_DISEN:
+    case EFFECT_BALL_SOUND:
+    case EFFECT_BALL_MANA:
+    case EFFECT_BALL_SHARDS:
+    case EFFECT_BALL_CHAOS:
+    case EFFECT_BALL_LITE:
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static bool _is_utility_rod(object_type *o_ptr)
+{
+    return (o_ptr && o_ptr->tval == TV_ROD && !_is_offensive_rod(o_ptr));
+}
+
 static int _speciality_tval(int psubclass)
 {
     switch (psubclass)
@@ -31,9 +67,11 @@ void _desperation_spell(int cmd, variant *res)
         devicemaster_desperation = TRUE;
         switch (p_ptr->psubclass)
         {
-        case DEVICEMASTER_RODS: do_cmd_zap_rod(); break;
-        case DEVICEMASTER_WANDS: do_cmd_aim_wand(); break;
-        case DEVICEMASTER_STAVES: do_cmd_use_staff(); break;
+        case DEVICEMASTER_RODS:
+        case DEVICEMASTER_WANDS:
+        case DEVICEMASTER_STAVES:
+            do_cmd_evoke_device();
+            break;
         case DEVICEMASTER_POTIONS: do_cmd_quaff_potion(); break;
         case DEVICEMASTER_SCROLLS: do_cmd_read_scroll(); break;
         }
@@ -170,21 +208,28 @@ void _recharging_spell(int cmd, variant *res)
 static object_type *_transfer_src_obj = NULL;
 static bool _transfer_obj_p(object_type *o_ptr)
 {
-    if ( o_ptr->tval == _speciality_tval(p_ptr->psubclass)
-      && o_ptr != _transfer_src_obj )
+    if (o_ptr == _transfer_src_obj)
+        return FALSE;
+
+    if (p_ptr->psubclass == DEVICEMASTER_POTIONS || p_ptr->psubclass == DEVICEMASTER_SCROLLS)
     {
-        if (p_ptr->psubclass == DEVICEMASTER_POTIONS || p_ptr->psubclass == DEVICEMASTER_SCROLLS)
-        {
-            /* One may not use worthless high level items as source objects (e.g. Curse Armor could make Genocide!!) */
-            if (!_transfer_src_obj && k_info[o_ptr->k_idx].cost <= 0)
-                return FALSE;
-            /* Potions and scrolls must transfer to weaker destination objects */
-            if (_transfer_src_obj && k_info[_transfer_src_obj->k_idx].level < k_info[o_ptr->k_idx].level)
-                return FALSE;
-        }
+        if (o_ptr->tval != _speciality_tval(p_ptr->psubclass))
+            return FALSE;
+        /* One may not use worthless high level items as source objects (e.g. Curse Armor could make Genocide!!) */
+        if (!_transfer_src_obj && k_info[o_ptr->k_idx].cost <= 0)
+            return FALSE;
+        /* Potions and scrolls must transfer to weaker destination objects */
+        if (_transfer_src_obj && k_info[_transfer_src_obj->k_idx].level < k_info[o_ptr->k_idx].level)
+            return FALSE;
         return TRUE;
     }
-    return FALSE;
+
+    /* Offensive/Utility/Rod specialties: source must be a specialty device,
+     * and destination must share the source's tval so effect tables match. */
+    if (!_transfer_src_obj)
+        return devicemaster_is_speciality(o_ptr);
+
+    return (o_ptr->tval == _transfer_src_obj->tval);
 }
 
 static obj_ptr _get_src_obj(void)
@@ -338,11 +383,11 @@ void _transfer_charges_spell(int cmd, variant *res)
         else if (p_ptr->psubclass == DEVICEMASTER_SCROLLS)
             var_set_string(res, "Transfer essence from one scroll to another.");
         else if (p_ptr->psubclass == DEVICEMASTER_WANDS)
-            var_set_string(res, "Transfer effect from one wand to another, destroying the source wand.");
+            var_set_string(res, "Transfer effect between two wands or two offensive rods, destroying the source.");
         else if (p_ptr->psubclass == DEVICEMASTER_RODS)
             var_set_string(res, "Transfer effect from one rod to another, destroying the source rod.");
         else if (p_ptr->psubclass == DEVICEMASTER_STAVES)
-            var_set_string(res, "Transfer effect from one staff to another, destroying the source staff.");
+            var_set_string(res, "Transfer effect between two staves or two utility rods, destroying the source.");
         break;
     case SPELL_CAST:
         if (p_ptr->psubclass != DEVICEMASTER_POTIONS && p_ptr->psubclass != DEVICEMASTER_SCROLLS)
@@ -385,9 +430,9 @@ cptr devicemaster_speciality_desc(int psubclass)
 {
     switch (psubclass)
     {
-    case DEVICEMASTER_RODS: return "You specialize in the use of rods.";
-    case DEVICEMASTER_STAVES: return "You specialize in the use of staves.";
-    case DEVICEMASTER_WANDS: return "You specialize in the use of wands.";
+    case DEVICEMASTER_RODS: return "You specialize in the use of all rods.";
+    case DEVICEMASTER_STAVES: return "You specialize in utility devices (staves and utility rods).";
+    case DEVICEMASTER_WANDS: return "You specialize in offensive devices (wands and attack rods).";
     case DEVICEMASTER_POTIONS: return "You specialize in the use of potions.";
     case DEVICEMASTER_SCROLLS: return "You specialize in the use of scrolls.";
     }
@@ -396,10 +441,21 @@ cptr devicemaster_speciality_desc(int psubclass)
 
 bool devicemaster_is_speciality(object_type *o_ptr)
 {
-    if (p_ptr->pclass == CLASS_DEVICEMASTER)
+    if (p_ptr->pclass == CLASS_DEVICEMASTER && o_ptr)
     {
-        if (_speciality_tval(p_ptr->psubclass) == o_ptr->tval)
-            return TRUE;
+        switch (p_ptr->psubclass)
+        {
+        case DEVICEMASTER_WANDS:
+            return (o_ptr->tval == TV_WAND || _is_offensive_rod(o_ptr));
+        case DEVICEMASTER_STAVES:
+            return (o_ptr->tval == TV_STAFF || _is_utility_rod(o_ptr));
+        case DEVICEMASTER_RODS:
+            return (o_ptr->tval == TV_ROD);
+        case DEVICEMASTER_POTIONS:
+            return (o_ptr->tval == TV_POTION);
+        case DEVICEMASTER_SCROLLS:
+            return (o_ptr->tval == TV_SCROLL);
+        }
     }
     return FALSE;
 }
