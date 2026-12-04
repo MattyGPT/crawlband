@@ -493,6 +493,10 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
 endif()
 
 target_link_libraries(crawlband PRIVATE ${CRAWLBAND_EXTRA_LIBS})
+if(WIN32 AND USE_SDL2)
+    # MSYS2 sdl2.pc links -lSDL2main -mwindows; redirect src/main.c entry point cleanly.
+    set_source_files_properties(src/main.c PROPERTIES COMPILE_DEFINITIONS "main=SDL_main")
+endif()
 if(UNIX)
     target_link_libraries(crawlband PRIVATE m)
 endif()

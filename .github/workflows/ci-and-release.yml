@@ -152,19 +152,19 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up MSYS2 MINGW64
+      - name: Set up MSYS2 UCRT64
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-SDL2
-            mingw-w64-x86_64-SDL2_ttf
-            mingw-w64-x86_64-libpng
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-SDL2
+            mingw-w64-ucrt-x86_64-SDL2_ttf
+            mingw-w64-ucrt-x86_64-libpng
             zip
       - name: Build & bundle Windows x64 SDL2 zip
         shell: msys2 {0}
@@ -180,8 +180,8 @@ jobs:
           rm -rf dist
           mkdir -p "${stage}"
           cp build/crawlband.exe "${stage}/crawlband.exe"
-          ldd build/crawlband.exe | awk '/\/mingw64\/bin\// {print $3}' | sort -u | while read -r dll; do
-            cp -f "${dll}" "${stage}/"
+          ldd build/crawlband.exe | awk '/\/ucrt64\/bin\// {print $3}' | sort -u | while read -r dll; do
+            if [ -f "${dll}" ]; then cp -f "${dll}" "${stage}/"; fi
           done
           cp -a lib "${stage}/lib"
           cp README.md COPYING "${stage}/"
@@ -199,7 +199,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Homebrew dependencies
-        run: brew install cmake ninja pkg-config sdl2 sdl2_ttf libpng
+        run: brew install ninja sdl2 sdl2_ttf libpng
       - name: Build & bundle macOS arm64 CrawlBand.app
         run: |
           cmake -S . -B build -G Ninja \
