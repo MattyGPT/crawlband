@@ -2189,6 +2189,7 @@ errr Term_save(void)
 
     /* Grab */
     term_win_copy(Term->mem, Term->scr, w, h);
+    Term->map_overlay = TRUE;
 
     /* Success */
     return (0);
@@ -2231,6 +2232,7 @@ errr Term_load(void)
     /* Assume change */
     Term->y1 = 0;
     Term->y2 = h - 1;
+    Term->map_overlay = FALSE;
 
     /* Success */
     return (0);

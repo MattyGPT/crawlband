@@ -180,6 +180,7 @@ struct term
     bool unused_flag;
     bool never_bored;
     bool never_frosh;
+    bool map_overlay;
 
     byte attr_blank;
     char char_blank;

@@ -1,7 +1,10 @@
 /* File: main-sdl2.c */
 
 /*
- * CrawlBand SDL2 Desktop Client -- Milestone 1 (HiDPI 5-Pane Docked Workstation)
+ * CrawlBand SDL2 Desktop Client -- Milestones 1-3
+ *   - HiDPI 5-Pane Docked Workstation + 5-Layer CC0 32x32 Tile Renderer
+ *   - Seamless Keyboard + Mouse Hybrid (GPU Hover Tooltip, Click Move/Travel,
+ *     Right-Click Inspect, Instant F10 Tiles/ASCII Toggle)
  *
  * Copyright (c) 2026 CrawlBand contributors.
  *
@@ -41,6 +44,9 @@
 
 #include <SDL.h>
 #include <SDL_ttf.h>
+#include "message.h"
+#include "ui-tile-query.h"
+#include "sdl2-tiles.h"
 
 #define SDL2_NUM_PANES       5
 #define SDL2_KEYQ_SIZE       1024
@@ -130,6 +136,29 @@ struct sdl2_state
     bool subwindows_inited;  /* TRUE after checking default window_flag[1..4] */
     bool in_reflow;
     bool layout_dirty;
+
+    /* M3: 5-Layer Tile Mode & Viewport Mapping */
+    bool tile_mode;          /* TRUE = 32x32 CC0 tiles, FALSE = Crisp ASCII */
+    bool tile_mode_pref_set; /* TRUE if explicitly loaded from sdl2-layout.ini */
+    int  cached_hint_tile;   /* -1 uncached, 0 ASCII, 1 Tiles */
+    SDL_Rect map_px_rect;    /* drawable pixel bounds of rendered tile grid */
+    int  tile_sz;            /* square tile pixel size in tile mode */
+    int  tile_cam_x0;        /* leftmost cave X in tile mode */
+    int  tile_cam_y0;        /* topmost cave Y in tile mode */
+    int  tile_vis_cols;      /* visible tile columns */
+    int  tile_vis_rows;      /* visible tile rows */
+
+    /* M3: Mouse Hybrid (150ms Hover Tooltip & Right-Click Inspect) */
+    bool hover_in_map;
+    int  hover_mx;
+    int  hover_my;
+    int  hover_cx;
+    int  hover_cy;
+    Uint32 hover_since_ms;
+    bool hover_dismissed;
+    bool hover_visible;
+    hover_tooltip_t hover_tip;
+    bool in_inspect;
 };
 
 static sdl2_state sdl2;
@@ -335,6 +364,11 @@ static void sdl2_load_layout(void)
             sdl2.r_split1 = sdl2_clamp_float((float)atof(val), 0.15f, 0.70f);
         else if (streq(key, "r_split2"))
             sdl2.r_split2 = sdl2_clamp_float((float)atof(val), 0.30f, 0.85f);
+        else if (streq(key, "tile_mode"))
+        {
+            sdl2.tile_mode = atoi(val) ? TRUE : FALSE;
+            sdl2.tile_mode_pref_set = TRUE;
+        }
     }
 
     if (sdl2.r_split2 < sdl2.r_split1 + 0.15f)
@@ -374,6 +408,7 @@ static void sdl2_save_layout(void)
     fprintf(fp, "split_y=%.4f\n", sdl2.split_y);
     fprintf(fp, "r_split1=%.4f\n", sdl2.r_split1);
     fprintf(fp, "r_split2=%.4f\n", sdl2.r_split2);
+    fprintf(fp, "tile_mode=%d\n", sdl2.tile_mode ? 1 : 0);
     fclose(fp);
     sdl2.layout_dirty = FALSE;
 }
@@ -460,6 +495,7 @@ static bool sdl2_load_fonts_and_atlas(void)
     /* Invalidate cached chrome textures so they re-rasterize at new DPI/pt */
     if (sdl2.hint_tex) { SDL_DestroyTexture(sdl2.hint_tex); sdl2.hint_tex = NULL; }
     sdl2.cached_hint_pt = 0;
+    sdl2.cached_hint_tile = -1;
     for (i = 0; i < SDL2_NUM_PANES; i++)
     {
         if (sdl2.panes[i].title_tex)
@@ -590,18 +626,22 @@ static void sdl2_draw_pane(sdl2_pane *p)
             SDL_RenderCopy(sdl2.renderer, p->title_tex, &src, &tdst);
         }
 
-        /* Right-aligned compact shortcut/zoom badge on Term 0 */
+        /* Right-aligned compact shortcut/zoom/tile badge on Term 0 */
         if (p->idx == 0)
         {
-            if (!sdl2.hint_tex || sdl2.cached_hint_pt != sdl2.logical_pt)
+            int cur_tile_flag = (sdl2.tile_mode && sdl2_tiles_available()) ? 1 : 0;
+            if (!sdl2.hint_tex || sdl2.cached_hint_pt != sdl2.logical_pt ||
+                sdl2.cached_hint_tile != cur_tile_flag)
             {
-                char hint[96];
+                char hint[128];
                 SDL_Color hint_col = { 112, 128, 152, 255 };
 
-                strnfmt(hint, sizeof(hint), "%dpt  Ctrl+/- Zoom  F11 Fullscreen", sdl2.logical_pt);
+                strnfmt(hint, sizeof(hint), "%dpt  %s (F10)  Ctrl+/- Zoom  F11 Fullscreen",
+                    sdl2.logical_pt, cur_tile_flag ? "Tiles" : "ASCII");
                 if (sdl2.hint_tex) SDL_DestroyTexture(sdl2.hint_tex);
                 sdl2.hint_tex = sdl2_make_chrome_tex(hint, hint_col, &sdl2.hint_w, &sdl2.hint_h);
                 sdl2.cached_hint_pt = sdl2.logical_pt;
+                sdl2.cached_hint_tile = cur_tile_flag;
             }
             if (sdl2.hint_tex && sdl2.hint_w + p->title_w + 3 * pad < p->header_rect.w)
             {
@@ -626,6 +666,304 @@ static void sdl2_draw_pane(sdl2_pane *p)
     }
 }
 
+static bool sdl2_pixel_to_cave(int mx_px, int my_px, int *out_cy, int *out_cx)
+{
+    sdl2_pane *p0 = &sdl2.panes[0];
+    int cx, cy;
+
+    if (!map_viewport_active()) return FALSE;
+
+    if (sdl2.tile_mode && sdl2_tiles_available() && sdl2.tile_sz > 0)
+    {
+        SDL_Rect mr = sdl2.map_px_rect;
+        if (mx_px < mr.x || mx_px >= mr.x + mr.w) return FALSE;
+        if (my_px < mr.y || my_px >= mr.y + mr.h) return FALSE;
+
+        cx = sdl2.tile_cam_x0 + (mx_px - mr.x) / sdl2.tile_sz;
+        cy = sdl2.tile_cam_y0 + (my_px - mr.y) / sdl2.tile_sz;
+    }
+    else
+    {
+        rect_t mr = ui_main_map_rect();
+        int scol, srow;
+
+        if (sdl2.cw <= 0 || sdl2.ch <= 0) return FALSE;
+        if (mx_px < p0->body_rect.x || my_px < p0->body_rect.y) return FALSE;
+
+        scol = (mx_px - p0->body_rect.x) / sdl2.cw;
+        srow = (my_px - p0->body_rect.y) / sdl2.ch;
+        if (scol < mr.x || scol >= mr.x + mr.cx) return FALSE;
+        if (srow < mr.y || srow >= mr.y + mr.cy) return FALSE;
+
+        cx = viewport_origin.x + (scol - mr.x);
+        cy = viewport_origin.y + (srow - mr.y);
+    }
+
+    if (!in_bounds2(cy, cx)) return FALSE;
+    *out_cy = cy;
+    *out_cx = cx;
+    return TRUE;
+}
+
+static void sdl2_draw_tile_map(sdl2_pane *p)
+{
+    rect_t mr;
+    SDL_Rect map_px;
+    int tile_sz;
+    int vis_cols, vis_rows;
+    int ox, oy;
+    int focus_x, focus_y;
+    int cam_x0, cam_y0;
+    int curs_cx = -1, curs_cy = -1;
+    bool curs_in_map = FALSE;
+    int rx, ry;
+
+    if (!p || p->idx != 0 || !sdl2.tile_mode || !sdl2_tiles_available()) return;
+    if (!map_viewport_active()) return;
+
+    mr = ui_main_map_rect();
+    map_px.x = p->body_rect.x + mr.x * sdl2.cw;
+    map_px.y = p->body_rect.y + mr.y * sdl2.ch;
+    map_px.w = MIN(p->body_rect.w - mr.x * sdl2.cw, mr.cx * sdl2.cw);
+    map_px.h = MIN(p->body_rect.h - mr.y * sdl2.ch, mr.cy * sdl2.ch);
+    if (map_px.w < 16 || map_px.h < 16) return;
+
+    /* Crisp square tile size scaled with font zoom & HiDPI; snap near 32/64 for 1:1 / 2:1 pixel art */
+    tile_sz = sdl2_clamp_int((int)(sdl2.ch * 1.45f + 0.5f), 24, 96);
+    if (tile_sz >= 29 && tile_sz <= 35) tile_sz = 32;
+    else if (tile_sz >= 60 && tile_sz <= 68) tile_sz = 64;
+
+    vis_cols = MAX(1, map_px.w / tile_sz);
+    vis_rows = MAX(1, map_px.h / tile_sz);
+    ox = map_px.x + (map_px.w - vis_cols * tile_sz) / 2;
+    oy = map_px.y + (map_px.h - vis_rows * tile_sz) / 2;
+
+    focus_x = px;
+    focus_y = py;
+
+    /* Follow look/targeting cursor cleanly when active inside Term 0 map */
+    if (p->t.scr && p->t.scr->cv)
+    {
+        int sx = p->t.scr->cx;
+        int sy = p->t.scr->cy;
+        if (sx >= mr.x && sx < mr.x + mr.cx && sy >= mr.y && sy < mr.y + mr.cy)
+        {
+            curs_cx = viewport_origin.x + (sx - mr.x);
+            curs_cy = viewport_origin.y + (sy - mr.y);
+            if (in_bounds2(curs_cy, curs_cx))
+            {
+                curs_in_map = TRUE;
+                if (curs_cx != px || curs_cy != py)
+                {
+                    focus_x = curs_cx;
+                    focus_y = curs_cy;
+                }
+            }
+        }
+    }
+
+    cam_x0 = focus_x - vis_cols / 2;
+    cam_y0 = focus_y - vis_rows / 2;
+    if (cur_wid <= vis_cols)
+        cam_x0 = 0;
+    else
+        cam_x0 = sdl2_clamp_int(cam_x0, 0, cur_wid - vis_cols);
+
+    if (cur_hgt <= vis_rows)
+        cam_y0 = 0;
+    else
+        cam_y0 = sdl2_clamp_int(cam_y0, 0, cur_hgt - vis_rows);
+
+    sdl2.map_px_rect.x = ox;
+    sdl2.map_px_rect.y = oy;
+    sdl2.map_px_rect.w = vis_cols * tile_sz;
+    sdl2.map_px_rect.h = vis_rows * tile_sz;
+    sdl2.tile_sz = tile_sz;
+    sdl2.tile_cam_x0 = cam_x0;
+    sdl2.tile_cam_y0 = cam_y0;
+    sdl2.tile_vis_cols = vis_cols;
+    sdl2.tile_vis_rows = vis_rows;
+
+    /* Clear ASCII map area cleanly while preserving top messages, right sidebar & bottom status bar */
+    SDL_SetRenderDrawBlendMode(sdl2.renderer, SDL_BLENDMODE_NONE);
+    SDL_SetRenderDrawColor(sdl2.renderer, 0, 0, 0, 255);
+    SDL_RenderFillRect(sdl2.renderer, &map_px);
+
+    SDL_RenderSetClipRect(sdl2.renderer, &map_px);
+
+    for (ry = 0; ry < vis_rows; ry++)
+    {
+        int cy = cam_y0 + ry;
+        if (cy < 0 || cy >= cur_hgt) continue;
+
+        for (rx = 0; rx < vis_cols; rx++)
+        {
+            int cx = cam_x0 + rx;
+            tile_cell_t cell;
+            SDL_Rect dst;
+
+            if (cx < 0 || cx >= cur_wid) continue;
+            if (!map_tile_query_cave(cy, cx, &cell)) continue;
+
+            dst.x = ox + rx * tile_sz;
+            dst.y = oy + ry * tile_sz;
+            dst.w = tile_sz;
+            dst.h = tile_sz;
+
+            /* Layers 1..4 */
+            sdl2_tiles_draw_cell(sdl2.renderer, &cell, &dst);
+
+            /* Layer 5: Active spell projectile/ball VFX from Term 0 buffer */
+            if (p->t.scr && p->t.scr->c && p->t.scr->a &&
+                cell.actor_kind == TILE_ACTOR_NONE && !cell.has_item)
+            {
+                int sx = mr.x + (cx - viewport_origin.x);
+                int sy = mr.y + (cy - viewport_origin.y);
+                if (sx >= mr.x && sx < mr.x + mr.cx && sy >= mr.y && sy < mr.y + mr.cy &&
+                    sx < p->t.wid && sy < p->t.hgt)
+                {
+                    char tc = p->t.scr->c[sy][sx];
+                    byte ta = p->t.scr->a[sy][sx];
+                    if (tc == '*' || tc == '/' || tc == '\\' || tc == '|' || tc == '-')
+                    {
+                        feature_type *f_ptr = &f_info[cell.feat];
+                        if (!have_flag(f_ptr->flags, FF_WALL) &&
+                            !have_flag(f_ptr->flags, FF_DOOR) &&
+                            !have_flag(f_ptr->flags, FF_TRAP) &&
+                            !have_flag(f_ptr->flags, FF_STAIRS))
+                        {
+                            sdl2_tiles_draw_fx(sdl2.renderer, &dst, ta, tc);
+                        }
+                    }
+                }
+            }
+
+            /* Layer 5: Live look/target cursor or subtle mouse hover reticle */
+            if (curs_in_map && curs_cx == cx && curs_cy == cy && (cx != px || cy != py))
+                sdl2_tiles_draw_cursor(sdl2.renderer, &dst, (target_who != 0), FALSE);
+            else if (inkey_flag && sdl2.hover_in_map && sdl2.hover_cx == cx && sdl2.hover_cy == cy)
+                sdl2_tiles_draw_cursor(sdl2.renderer, &dst, FALSE, TRUE);
+        }
+    }
+
+    SDL_RenderSetClipRect(sdl2.renderer, NULL);
+
+    /* Preserve multi-line message dropdowns on top of tile map */
+    if (p->screen && !msg_line_is_empty())
+    {
+        rect_t msgr = msg_line_rect();
+        if (msgr.cy > 1)
+        {
+            SDL_Rect msrc, mdst;
+            int mw = MIN(msgr.cx, p->cols - msgr.x) * sdl2.cw;
+            int mh = MIN(msgr.cy, p->rows - msgr.y) * sdl2.ch;
+            if (mw > 0 && mh > 0)
+            {
+                msrc.x = msgr.x * sdl2.cw;
+                msrc.y = msgr.y * sdl2.ch;
+                msrc.w = mw;
+                msrc.h = mh;
+                mdst.x = p->body_rect.x + msrc.x;
+                mdst.y = p->body_rect.y + msrc.y;
+                mdst.w = mw;
+                mdst.h = mh;
+                SDL_RenderCopy(sdl2.renderer, p->screen, &msrc, &mdst);
+            }
+        }
+    }
+}
+
+static void sdl2_draw_hover_tooltip(void)
+{
+    hover_tooltip_t tip;
+    int ow = 0, oh = 0;
+    int pad_x, pad_y, line_h, gap_y;
+    int max_w = 0;
+    int card_w, card_h, card_x, card_y;
+    int i;
+    SDL_Rect card;
+
+    if (!sdl2.hover_visible || !sdl2.chrome_font || !inkey_flag ||
+        !map_viewport_active() || sdl2.in_inspect)
+        return;
+
+    if (!ui_hover_inspect_cave(sdl2.hover_cy, sdl2.hover_cx, &tip) || tip.line_count <= 0)
+    {
+        sdl2.hover_visible = FALSE;
+        return;
+    }
+
+    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ow <= 0 || oh <= 0)
+        return;
+
+    pad_x = MAX(8, (int)(9.0f * sdl2.scale + 0.5f));
+    pad_y = MAX(6, (int)(7.0f * sdl2.scale + 0.5f));
+    line_h = TTF_FontHeight(sdl2.chrome_font);
+    gap_y = MAX(2, (int)(2.0f * sdl2.scale + 0.5f));
+
+    for (i = 0; i < tip.line_count; i++)
+    {
+        int tw = 0, th = 0;
+        if (TTF_SizeUTF8(sdl2.chrome_font, tip.lines[i], &tw, &th) == 0 && tw > max_w)
+            max_w = tw;
+    }
+
+    card_w = MIN(ow - 16, max_w + 2 * pad_x);
+    card_h = tip.line_count * line_h + MAX(0, tip.line_count - 1) * gap_y + 2 * pad_y;
+
+    card_x = sdl2.hover_mx + MAX(16, (int)(18.0f * sdl2.scale + 0.5f));
+    card_y = sdl2.hover_my + MAX(16, (int)(18.0f * sdl2.scale + 0.5f));
+
+    if (card_x + card_w > ow - 8)
+        card_x = sdl2.hover_mx - card_w - MAX(12, (int)(14.0f * sdl2.scale + 0.5f));
+    if (card_y + card_h > oh - 8)
+        card_y = sdl2.hover_my - card_h - MAX(12, (int)(14.0f * sdl2.scale + 0.5f));
+
+    card_x = sdl2_clamp_int(card_x, 8, MAX(8, ow - card_w - 8));
+    card_y = sdl2_clamp_int(card_y, 8, MAX(8, oh - card_h - 8));
+
+    card.x = card_x;
+    card.y = card_y;
+    card.w = card_w;
+    card.h = card_h;
+
+    SDL_SetRenderDrawBlendMode(sdl2.renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(sdl2.renderer, 14, 18, 28, 234);
+    SDL_RenderFillRect(sdl2.renderer, &card);
+
+    SDL_SetRenderDrawColor(sdl2.renderer, 92, 120, 166, 238);
+    SDL_RenderDrawRect(sdl2.renderer, &card);
+
+    for (i = 0; i < tip.line_count; i++)
+    {
+        byte a = tip.colors[i] & 0x1F;
+        SDL_Color col;
+        int tw = 0, th = 0;
+        SDL_Texture *ltex;
+
+        col.r = angband_color_table[a][1];
+        col.g = angband_color_table[a][2];
+        col.b = angband_color_table[a][3];
+        col.a = 255;
+
+        ltex = sdl2_make_chrome_tex(tip.lines[i], col, &tw, &th);
+        if (ltex)
+        {
+            SDL_Rect src, ldst;
+            src.x = 0;
+            src.y = 0;
+            src.w = MIN(tw, card_w - 2 * pad_x);
+            src.h = th;
+            ldst.x = card_x + pad_x;
+            ldst.y = card_y + pad_y + i * (line_h + gap_y);
+            ldst.w = src.w;
+            ldst.h = src.h;
+            SDL_RenderCopy(sdl2.renderer, ltex, &src, &ldst);
+            SDL_DestroyTexture(ltex);
+        }
+    }
+}
+
 static void sdl2_present_all(void)
 {
     int i;
@@ -640,7 +978,10 @@ static void sdl2_present_all(void)
     if (sdl2.docked_mode)
     {
         for (i = 0; i < SDL2_NUM_PANES; i++)
+        {
             sdl2_draw_pane(&sdl2.panes[i]);
+            if (i == 0) sdl2_draw_tile_map(&sdl2.panes[0]);
+        }
 
         /* Draw splitters / dividers */
         for (i = SPLIT_MAIN_V; i <= SPLIT_RIGHT_2; i++)
@@ -670,6 +1011,7 @@ static void sdl2_present_all(void)
         SDL_RenderDrawRect(sdl2.renderer, &border);
     }
 
+    sdl2_draw_hover_tooltip();
     SDL_RenderPresent(sdl2.renderer);
 }
 
@@ -879,6 +1221,22 @@ static void sdl2_change_font_size(int new_pt)
     sdl2_save_layout();
 }
 
+static void sdl2_toggle_tiles(void)
+{
+    if (!sdl2_tiles_available())
+    {
+        if (!sdl2_tiles_init(sdl2.renderer))
+            return;
+    }
+
+    sdl2.tile_mode = !sdl2.tile_mode;
+    sdl2.tile_mode_pref_set = TRUE;
+    sdl2.cached_hint_tile = -1;
+    sdl2.hover_visible = FALSE;
+    sdl2_save_layout();
+    sdl2_present_all();
+}
+
 static void sdl2_toggle_fullscreen(void)
 {
     Uint32 flags = SDL_GetWindowFlags(sdl2.window);
@@ -1031,6 +1389,38 @@ static errr Term_bigcurs_sdl2(int x, int y)
     return sdl2_draw_cursor(x, y, 2);
 }
 
+static void sdl2_dismiss_hover(void)
+{
+    sdl2.hover_dismissed = TRUE;
+    if (sdl2.hover_visible)
+    {
+        sdl2.hover_visible = FALSE;
+        sdl2_present_all();
+    }
+}
+
+static void sdl2_poll_hover_dwell(void)
+{
+    if (!sdl2.hover_in_map || sdl2.hover_visible || sdl2.hover_dismissed || sdl2.in_inspect)
+        return;
+    if (!inkey_flag || !map_viewport_active())
+        return;
+
+    if ((SDL_GetTicks() - sdl2.hover_since_ms) >= 150u)
+    {
+        if (ui_hover_inspect_cave(sdl2.hover_cy, sdl2.hover_cx, &sdl2.hover_tip) &&
+            sdl2.hover_tip.line_count > 0)
+        {
+            sdl2.hover_visible = TRUE;
+            sdl2_present_all();
+        }
+        else
+        {
+            sdl2.hover_dismissed = TRUE;
+        }
+    }
+}
+
 static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
 {
     SDL_Keycode sym = key->keysym.sym;
@@ -1039,7 +1429,15 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
     bool numlock = (mod & KMOD_NUM) ? TRUE : FALSE;
     int ch = 0;
 
+    /* Auto-dismiss hover tooltip immediately on any keypress */
+    sdl2_dismiss_hover();
+
     /* Global desktop workstation shortcuts */
+    if (sym == SDLK_F10)
+    {
+        sdl2_toggle_tiles();
+        return;
+    }
     if (sym == SDLK_F11)
     {
         sdl2_toggle_fullscreen();
@@ -1126,6 +1524,7 @@ static void sdl2_handle_event(const SDL_Event *ev)
     case SDL_TEXTINPUT:
     {
         cptr s = ev->text.text;
+        sdl2_dismiss_hover();
         if (SDL_GetModState() & KMOD_CTRL) break;
         for (; *s; s++)
         {
@@ -1151,32 +1550,129 @@ static void sdl2_handle_event(const SDL_Event *ev)
         else
         {
             int hit = sdl2_hit_test_splitter(mx, my);
+            bool need_present = FALSE;
+
             if (hit != sdl2.hover_split)
             {
                 sdl2.hover_split = hit;
                 sdl2_update_cursor(hit);
-                sdl2_present_all();
+                need_present = TRUE;
             }
+
+            if (hit == SPLIT_NONE && inkey_flag && map_viewport_active() && !sdl2.in_inspect)
+            {
+                int cy = 0, cx = 0;
+                if (sdl2_pixel_to_cave(mx, my, &cy, &cx))
+                {
+                    sdl2.hover_mx = mx;
+                    sdl2.hover_my = my;
+                    if (!sdl2.hover_in_map || cx != sdl2.hover_cx || cy != sdl2.hover_cy)
+                    {
+                        sdl2.hover_in_map = TRUE;
+                        sdl2.hover_cx = cx;
+                        sdl2.hover_cy = cy;
+                        sdl2.hover_since_ms = SDL_GetTicks();
+                        sdl2.hover_dismissed = FALSE;
+                        sdl2.hover_visible = FALSE;
+                        need_present = TRUE;
+                    }
+                }
+                else if (sdl2.hover_in_map)
+                {
+                    sdl2.hover_in_map = FALSE;
+                    sdl2.hover_visible = FALSE;
+                    need_present = TRUE;
+                }
+            }
+            else if (sdl2.hover_in_map)
+            {
+                sdl2.hover_in_map = FALSE;
+                sdl2.hover_visible = FALSE;
+                need_present = TRUE;
+            }
+
+            if (need_present) sdl2_present_all();
         }
         break;
     }
 
     case SDL_MOUSEBUTTONDOWN:
+    {
+        int mx = (int)(ev->button.x * sdl2.scale + 0.5f);
+        int my = (int)(ev->button.y * sdl2.scale + 0.5f);
+
         if (ev->button.button == SDL_BUTTON_LEFT)
         {
-            int mx = (int)(ev->button.x * sdl2.scale + 0.5f);
-            int my = (int)(ev->button.y * sdl2.scale + 0.5f);
             int hit = sdl2_hit_test_splitter(mx, my);
 
             if (hit != SPLIT_NONE)
             {
+                sdl2_dismiss_hover();
                 sdl2.drag_split = hit;
                 sdl2.hover_split = hit;
                 sdl2_update_cursor(hit);
                 sdl2_present_all();
+                break;
+            }
+
+            /* Click-to-Move (adjacent) or Click-to-Travel (distant known/visible tile) */
+            sdl2_dismiss_hover();
+            if (inkey_flag && !sdl2.in_inspect && map_viewport_active())
+            {
+                int cy = 0, cx = 0;
+                if (sdl2_pixel_to_cave(mx, my, &cy, &cx))
+                {
+                    int dx = cx - px;
+                    int dy = cy - py;
+
+                    if (dx == 0 && dy == 0)
+                    {
+                        /* Ignore accidental self-click */
+                    }
+                    else if (dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1)
+                    {
+                        static const char dir_tbl[3][3] =
+                        {
+                            { '7', '8', '9' },
+                            { '4', '5', '6' },
+                            { '1', '2', '3' }
+                        };
+                        Term_keypress(dir_tbl[dy + 1][dx + 1]);
+                    }
+                    else if (cave[cy][cx].info & (CAVE_MARK | CAVE_VIEW | CAVE_LITE | CAVE_MNLT))
+                    {
+                        travel_begin(TRAVEL_MODE_NORMAL, cx, cy);
+                        if (travel.run > 0)
+                            Term_keypress(ESCAPE);
+                    }
+                }
+            }
+        }
+        else if (ev->button.button == SDL_BUTTON_RIGHT)
+        {
+            /* Right-click full inspect (monster recall or floor item inspect) */
+            sdl2_dismiss_hover();
+            if (inkey_flag && !sdl2.in_inspect && map_viewport_active())
+            {
+                int cy = 0, cx = 0;
+                if (sdl2_pixel_to_cave(mx, my, &cy, &cx))
+                {
+                    bool saved_inkey_flag = inkey_flag;
+                    term *saved_term = Term;
+
+                    inkey_flag = FALSE;
+                    sdl2.in_inspect = TRUE;
+                    Term_activate(angband_term[0]);
+                    (void)ui_inspect_cave_tile(cy, cx);
+                    Term_activate(saved_term ? saved_term : angband_term[0]);
+                    inkey_flag = saved_inkey_flag;
+                    sdl2.in_inspect = FALSE;
+                    sdl2_present_all();
+                }
             }
         }
         break;
+    }
 
     case SDL_MOUSEBUTTONUP:
         if (ev->button.button == SDL_BUTTON_LEFT && sdl2.drag_split != SPLIT_NONE)
@@ -1269,6 +1765,7 @@ static void sdl2_handle_event(const SDL_Event *ev)
         term *old_term = Term;
 
         sdl2_load_fonts_and_atlas();
+        (void)sdl2_tiles_init(sdl2.renderer);
         for (i = 0; i < SDL2_NUM_PANES; i++)
         {
             if (sdl2.panes[i].screen)
@@ -1295,13 +1792,15 @@ static errr sdl2_check_event(bool wait)
     {
         for (;;)
         {
-            if (SDL_WaitEventTimeout(&ev, 100))
+            int wait_ms = (sdl2.hover_in_map && !sdl2.hover_visible && !sdl2.hover_dismissed) ? 50 : 100;
+            if (SDL_WaitEventTimeout(&ev, wait_ms))
             {
                 sdl2_handle_event(&ev);
                 return 0;
             }
             signals_handle_pending();
             sdl2_check_mode_transition();
+            sdl2_poll_hover_dwell();
         }
     }
 
@@ -1370,6 +1869,7 @@ static errr Term_xtra_sdl2(int n, int v)
 
 static void sdl2_shutdown_shared(void)
 {
+    sdl2_tiles_shutdown();
     if (sdl2.cur_arrow) { SDL_FreeCursor(sdl2.cur_arrow); sdl2.cur_arrow = NULL; }
     if (sdl2.cur_we)    { SDL_FreeCursor(sdl2.cur_we);    sdl2.cur_we = NULL; }
     if (sdl2.cur_ns)    { SDL_FreeCursor(sdl2.cur_ns);    sdl2.cur_ns = NULL; }
@@ -1507,6 +2007,12 @@ errr init_sdl2(int argc, char **argv)
         sdl2_shutdown_shared();
         return -1;
     }
+
+    /* Load 5-layer CC0 32x32 tile atlases (graceful fallback to crisp ASCII if missing) */
+    (void)sdl2_tiles_init(sdl2.renderer);
+    if (!sdl2.tile_mode_pref_set)
+        sdl2.tile_mode = sdl2_tiles_available() ? TRUE : FALSE;
+    sdl2.cached_hint_tile = -1;
 
     /* Initialize all 5 docked angband_term[] panes */
     sdl2.docked_mode = FALSE;

@@ -40,6 +40,7 @@ extern void msg_line_redraw(void);
 extern void msg_line_init(rect_t display_rect);
 extern bool msg_line_contains(int row, int col);
 extern bool msg_line_is_empty(void);
+extern bool msg_line_is_doc(doc_ptr doc);
 extern rect_t msg_line_rect(void);
 extern void cmsg_print(byte color, cptr msg);
 extern void msg_format(cptr fmt, ...);

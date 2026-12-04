@@ -110,7 +110,7 @@ if(ENABLE_SDL2)
         set(_sdl2_ok TRUE)
     endif()
 
-    # Link libpng when available (for upcoming M2 PNG alpha tileset support)
+    # Link libpng when available (for 5-layer CC0 PNG tile atlas support)
     find_package(PNG QUIET)
     if(PNG_FOUND)
         list(APPEND CRAWLBAND_EXTRA_LIBS PNG::PNG)
@@ -119,7 +119,10 @@ if(ENABLE_SDL2)
 
     if(_sdl2_ok)
         set(USE_SDL2 ON)
-        list(APPEND CRAWLBAND_FRONTEND_SOURCES src/main-sdl2.c)
+        list(APPEND CRAWLBAND_FRONTEND_SOURCES
+            src/main-sdl2.c
+            src/sdl2-tiles.c
+        )
     endif()
 endif()
 
@@ -420,6 +423,7 @@ set(CRAWLBAND_CORE_SOURCES
     src/timelord.c
     src/tourist.c
     src/troika.c
+    src/ui-tile-query.c
     src/util.c
     src/variable.c
     src/variant.c

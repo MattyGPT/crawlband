@@ -213,6 +213,11 @@ void cmsg_add(byte color, cptr str)
     _cmsg_add_aux(color, str, player_turn, 1);
 }
 
+bool msg_line_is_doc(doc_ptr doc)
+{
+    return (doc && doc == _msg_line_doc) ? TRUE : FALSE;
+}
+
 rect_t msg_line_rect(void)
 {
     assert(_msg_line_doc); /* call msg_on_startup()! */

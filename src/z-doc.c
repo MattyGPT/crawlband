@@ -1893,6 +1893,10 @@ void doc_sync_term(doc_ptr doc, doc_region_t range, doc_pos_t term_pos)
 
     assert(doc_region_is_valid(&range));
 
+    /* Any non-message doc synced onto Term 0 overlays the dungeon map region */
+    if (Term && Term == angband_term[0] && !msg_line_is_doc(doc))
+        Term->map_overlay = TRUE;
+
     if (doc_region_is_valid(&doc->selection))
     {
         doc_style_t style = *doc_current_style(doc);

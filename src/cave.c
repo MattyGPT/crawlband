@@ -1738,6 +1738,9 @@ void prt_map(void)
     rect_t  msg_rect = msg_line_rect();
     rect_t  map_rect = ui_map_rect();
 
+    if (angband_term[0])
+        angband_term[0]->map_overlay = FALSE;
+
     /* Access the cursor state */
     (void)Term_get_cursor(&v);
 
