@@ -251,61 +251,135 @@
       </div>
     </section>
 
-    <!-- Respectful Lineage Timeline -->
+    <!-- Two-Lane Converging Lineage Showcase -->
     <section class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <h2>Standing on the Shoulders of Giants</h2>
-            <p>CrawlBand honors over three decades of open-source roguelike craftsmanship with transparent provenance and licensing.</p>
+            <p>CrawlBand unites two great open-source roguelike lineages &mdash; the maximalist Angband codebase family and the Crawl design &amp; CC0 art ecosystem.</p>
           </div>
           <a class="btn btn-ghost btn-sm" href="changes.html">Full Attribution &amp; Licenses</a>
         </div>
 
-        <div class="lineage-track">
-          <div class="lineage-node">
-            <span class="lineage-era">1990s &ndash; 2000s</span>
-            <h4>Angband &rarr; Hengband</h4>
-            <p>Moria, Angband, ZAngband, and Hengband built the core wilderness, realms, and deep tactical engine.</p>
+        <div class="lineage-converge">
+          <!-- Lane 1: The Angband Codebase Line -->
+          <div class="lineage-lane lineage-lane-angband">
+            <div class="lineage-lane-header">
+              <div class="lineage-lane-title">
+                <span class="badge badge-cyan">Lane 1</span>
+                <span>The Angband Codebase Line</span>
+              </div>
+              <span class="lineage-lane-sub">Direct C99 engine &amp; maximalist sandbox heritage</span>
+            </div>
+            <div class="lineage-lane-grid">
+              <div class="lineage-node">
+                <span class="lineage-era">1990s &ndash; 2000s</span>
+                <h4>Moria &rarr; Angband &rarr; ZAngband &rarr; Hengband</h4>
+                <p>Built the enduring dungeon engine, wilderness overworld, magic realms, and deep tactical loot loop.</p>
+              </div>
+              <div class="lineage-node">
+                <span class="lineage-era">2010s</span>
+                <h4>PosChengband &rarr; Composband</h4>
+                <p>Chris Robertson and Gwarl pioneered monster races, 113 custom body topologies, and massive class variety.</p>
+              </div>
+              <div class="lineage-node">
+                <span class="lineage-era">FrogComposband</span>
+                <h4>sulkasormi</h4>
+                <p>Polished the 7-town, 43-dungeon world, quests, reforging, and iconic humor (parody toggle preserved!).</p>
+              </div>
+              <div class="lineage-node">
+                <span class="lineage-era">FroxComposband</span>
+                <h4>Gliktch (323 Commits)</h4>
+                <p>Modern bugfix, balance, and QoL foundation that CrawlBand rebases cleanly upon.</p>
+              </div>
+            </div>
           </div>
-          <div class="lineage-node">
-            <span class="lineage-era">2010s</span>
-            <h4>PosChengband &rarr; Composband</h4>
-            <p>Chris Robertson and Gwarl pioneered monster races, custom body slots, and maximalist class variety.</p>
+
+          <!-- Lane 2: The Crawl Design & Art Line -->
+          <div class="lineage-lane lineage-lane-crawl">
+            <div class="lineage-lane-header">
+              <div class="lineage-lane-title">
+                <span class="badge badge-violet">Lane 2</span>
+                <span>The Crawl Design &amp; Art Line</span>
+              </div>
+              <span class="lineage-lane-sub">Clean-room UX/mechanics inspiration &amp; audited CC0 1.0 tiles</span>
+            </div>
+            <div class="lineage-lane-grid">
+              <div class="lineage-node">
+                <span class="lineage-era">1997</span>
+                <h4>Linley's Dungeon Crawl</h4>
+                <p>Established brisk, tactical dungeon crawling focused on meaningful positioning and clear threat evaluation.</p>
+              </div>
+              <div class="lineage-node">
+                <span class="lineage-era">DCSS 0.26 &ndash; 0.35.0</span>
+                <h4>Dungeon Crawl Stone Soup</h4>
+                <p>Inspired CrawlBand's anti-tedium UX, auto-explore, stash search, and supplied 2,199 audited CC0 32&times;32 tiles.</p>
+              </div>
+              <div class="lineage-node">
+                <span class="lineage-era">Clean-Room Inspiration</span>
+                <h4>BcadrenCrawl</h4>
+                <p>Inspired 0-turn pet orders, trade-off curses, branded caster wizardstaves, 2H bonuses, and summon leashing.</p>
+              </div>
+              <div class="lineage-node">
+                <span class="lineage-era">Clean-Room Inspiration</span>
+                <h4>KimchiCrawl</h4>
+                <p>Inspired Multi-Piece Artifact Sets, Venom Shred, Bunker barricade shields, loot tier colors, and pet recall.</p>
+              </div>
+            </div>
           </div>
-          <div class="lineage-node">
-            <span class="lineage-era">FrogComposband</span>
-            <h4>sulkasormi</h4>
-            <p>Polished the 7-town, 43-dungeon world, quests, reforging, and beloved humor (parody toggle preserved!).</p>
-          </div>
-          <div class="lineage-node">
-            <span class="lineage-era">FroxComposband</span>
-            <h4>Gliktch (323 Commits)</h4>
-            <p>Modern bugfix, balance, and QoL foundation that CrawlBand rebases cleanly upon.</p>
-          </div>
-          <div class="lineage-node lineage-current">
-            <span class="lineage-era">Today &mdash; v7.3.pipari.4</span>
-            <h4>CrawlBand</h4>
-            <p>Native HiDPI SDL2 + audited DCSS 0.35.0 CC0 tiles + BcadrenCrawl/KimchiCrawl clean-room inspirations.</p>
+
+          <div class="lineage-merge-bar">Converging Into</div>
+
+          <!-- Converging Gold Capstone Card -->
+          <div class="lineage-capstone">
+            <div class="lineage-capstone-copy">
+              <span class="badge badge-gold">Today &mdash; <span data-version>v7.3.pipari.4</span></span>
+              <h3>CrawlBand</h3>
+              <p>
+                FrogComposband's 74-race, 52-class, 43-dungeon kitchen-sink sandbox united with DCSS-grade anti-tedium
+                ergonomics, Bcadren/Kimchi tactical systems, and a native 5-pane HiDPI SDL2 workstation with instant
+                <kbd>F10</kbd> 32&times;32 CC0 Tiles &harr; Crisp ASCII switching.
+              </p>
+            </div>
+            <div class="lineage-capstone-badges">
+              <span class="badge badge-cyan">FroxComposband Base</span>
+              <span class="badge badge-violet">2,199 CC0 Tiles</span>
+              <span class="badge badge-emerald">Zero Hunger Tedium</span>
+              <span class="badge badge-gold">v1.0.0 Desktop Releases</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Download & Build Quickstart -->
-    <section class="section section-alt">
+    <section class="section section-alt" id="download">
       <div class="container card-grid-2">
         <div class="card">
-          <div class="card-tag"><span class="badge badge-gold">Prebuilt Releases</span></div>
+          <div class="card-tag"><span class="badge badge-gold">Prebuilt Releases &mdash; v1.0.0</span></div>
           <h3>Ready-to-Play Desktop Packages</h3>
           <p>
-            Grab portable binaries for <strong>Linux (x86_64)</strong>, <strong>Windows (x64 SDL2 zip)</strong>,
-            and <strong>macOS (arm64 CrawlBand.app)</strong> directly from GitHub Releases &mdash; bundled with
-            all 2,199 CC0 32&times;32 tiles and the OFL Liberation Mono font.
+            Download a portable 1-click bundle for your OS &mdash; pre-packed with the HiDPI SDL2 client,
+            all 2,199 CC0 32&times;32 layered tiles, and the bundled SIL OFL Liberation Mono font.
           </p>
+          <div class="download-os-grid">
+            <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.0.0-linux-x86_64.tar.gz">
+              <span>Linux x86_64</span>
+              <span class="btn-os-sub">Portable .tar.gz</span>
+            </a>
+            <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.0.0-windows-x86_64.zip">
+              <span>Windows x64</span>
+              <span class="btn-os-sub">SDL2 Portable .zip</span>
+            </a>
+            <a class="btn-os" href="https://github.com/MattyGPT/crawlband/releases/latest/download/crawlband-v1.0.0-macos-arm64.tar.gz">
+              <span>macOS arm64</span>
+              <span class="btn-os-sub">CrawlBand.app .tar.gz</span>
+            </a>
+          </div>
           <div class="hero-ctas">
-            <a class="btn btn-primary" href="https://github.com/MattyGPT/crawlband/releases" target="_blank" rel="noopener noreferrer">Open GitHub Releases</a>
-            <a class="btn btn-secondary" href="guide.html">Read First 30 Minutes</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/MattyGPT/crawlband/releases/latest" target="_blank" rel="noopener noreferrer">All Releases &amp; Source</a>
+            <a class="btn btn-ghost btn-sm" href="guide.html">Read First 30 Minutes</a>
           </div>
         </div>
 

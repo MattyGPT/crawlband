@@ -688,26 +688,70 @@ kbd {
   color: var(--text-secondary);
 }
 
-/* Lineage Timeline */
-.lineage-track {
+/* Two-Lane Converging Lineage Showcase */
+.lineage-converge {
   display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.lineage-lane {
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.2rem;
+}
+
+.lineage-lane-angband {
+  border-left: 3px solid var(--cyan);
+}
+
+.lineage-lane-crawl {
+  border-left: 3px solid var(--violet);
+}
+
+.lineage-lane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.lineage-lane-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.lineage-lane-sub {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.lineage-lane-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
 }
 
 .lineage-node {
-  flex: 1 1 170px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 0.95rem 1rem;
   position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-.lineage-node.lineage-current {
-  border-color: var(--gold);
-  background: linear-gradient(160deg, rgba(245, 197, 66, 0.1), var(--bg-surface) 60%);
+.lineage-lane-crawl .lineage-era {
+  color: var(--violet);
 }
 
 .lineage-era {
@@ -719,14 +763,106 @@ kbd {
 }
 
 .lineage-node h4 {
-  margin: 0.2rem 0 0.3rem;
-  font-size: 0.98rem;
+  margin: 0.25rem 0 0.35rem;
+  font-size: 0.96rem;
+  color: var(--text-primary);
 }
 
 .lineage-node p {
   margin: 0;
   font-size: 0.82rem;
   color: var(--text-secondary);
+}
+
+.lineage-merge-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.lineage-merge-bar::before,
+.lineage-merge-bar::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 197, 66, 0.55), transparent);
+}
+
+.lineage-capstone {
+  background: linear-gradient(150deg, rgba(245, 197, 66, 0.13), rgba(56, 189, 248, 0.06) 55%, var(--bg-surface) 100%);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.5rem;
+  box-shadow: var(--shadow-glow-gold), var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.lineage-capstone-copy {
+  flex: 1 1 420px;
+}
+
+.lineage-capstone-copy h3 {
+  margin: 0.35rem 0 0.4rem;
+  font-size: 1.3rem;
+  color: var(--gold);
+}
+
+.lineage-capstone-copy p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.lineage-capstone-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+/* Per-OS 1-Click Download Grid */
+.download-os-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 1.15rem 0 1rem;
+}
+
+.btn-os {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #f7cf59, #dda520);
+  color: #0b0e14;
+  border: 1px solid #f7d978;
+  font-weight: 700;
+  font-size: 0.92rem;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn-os:hover {
+  background: linear-gradient(180deg, #fae082, #eab634);
+  color: #080b10;
+  transform: translateY(-1px);
+}
+
+.btn-os-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.82;
 }
 
 /* Code / Quickstart block */
@@ -1652,7 +1788,8 @@ kbd {
   }
   .card-grid,
   .screenshot-grid,
-  .catalog-grid {
+  .catalog-grid,
+  .lineage-lane-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sets-showcase {
@@ -1688,7 +1825,9 @@ kbd {
   .card-grid,
   .card-grid-2,
   .screenshot-grid,
-  .catalog-grid {
+  .catalog-grid,
+  .lineage-lane-grid,
+  .download-os-grid {
     grid-template-columns: 1fr;
   }
 }
