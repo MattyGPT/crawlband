@@ -340,7 +340,7 @@ Brings up a full description of your character, including your resistances, skil
 Within the Character Sheet, you may save and compare full sheet snapshots without leaving the screen. Press <color:keypress>c</color> to save the currently displayed sheet, or <color:keypress>C</color> to compare against the default saved snapshot if one exists. For full command details, including extra snapshot slots and shifted-symbol direct-load aliases, see <link:charsheet.txt#CharacterCompare>.</indent>
 
   <indent><color:U>Knowledge Menu (<color:keypress>~</color>)</color>
-The command opens a menu from which you can select or recall information about your character, artifacts, monsters, identified objects, etc.:
+The command opens a menu from which you can select or recall information about your character, artifacts, monsters, identified objects, etc. In CrawlBand, the <color:keypress>g</color> Ego & Flag Glossary opens a searchable browser covering all active ego types (including the 6 caster Wizardstaff egos: <color:keyword>of the Warped</color>, <color:keyword>of the Energetic</color>, <color:keyword>of the Flayed</color>, <color:keyword>of Shielding</color>, <color:keyword>of the Archmage</color>, and <color:keyword>of Chaos-Weaving</color>), slot applicability, flags, and descriptions:
 
 <color:r>Object Knowledge</color>            <color:r>Dungeon Knowledge</color>                                   
   (a) Artifacts               (d) Dungeons                                      
@@ -432,7 +432,10 @@ This command adapts to various changes in global options, and redraws all of the
 This command creates a document of the current screen and then displays that document to you in the game's internal file viewer. You may then save the document as either plaintext or as html, using the <color:keypress>|</color> command. To create an html file, simply give the file an html extension. Note that if you are playing with graphics enabled, then this command will attempt to convert to normal textual display before creating the screen dump.</indent>
 
   <indent><color:U>Command your pets (<color:keypress>p</color>)</color>
-If you have pets, use this command to give orders or toggle pet options. See <link:monster.txt#PetCommands> for details.</indent>
+If you have pets, use this command to give orders, toggle pet options, or <color:keyword>Recall all pets adjacent</color> to safe walkable squares around you on the current level. In CrawlBand, pet orders take <color:keyword>0 turns</color> and player attacks avoid friendly fire on pets (<color:keyword>pet_no_friendly_fire</color> on by default). See <link:monster.txt#PetCommands> for details.</indent>
+
+  <indent><color:U>Desktop SDL2 Controls & 32x32 CC0 Tiles (<color:keypress>F10</color>, <color:keypress>F11</color>, Mouse)</color>
+When playing in CrawlBand's native SDL2 desktop client: press <color:keypress>F10</color> at any time to toggle between <color:keyword>32x32 CC0 Layered Tiles</color> (branch floor/wall themes, translucent water, wounded monster HP bars, corner status badges, and threat rings) and <color:keyword>Crisp HiDPI ASCII</color>. Press <color:keypress>F11</color> for fullscreen, <color:keypress>Ctrl++</color>/<color:keypress>Ctrl+-</color>/<color:keypress>Ctrl+0</color> (or <color:keypress>Ctrl+Wheel</color>) to zoom fonts, and drag pane dividers to customize the 5-pane layout. Hovering the mouse over a dungeon tile shows a live read-only tactical tooltip (auto-dismissing on any keypress); left-clicking moves or travels to a tile, and right-clicking inspects a monster or floor item.</indent>
 
 <topic:Summary><style:heading>Summary</style>
 <style:table>
@@ -548,6 +551,8 @@ If you have pets, use this command to give orders or toggle pet options. See <li
   Redraw Screen              <color:keypress>^R                 </color>
   Create Screen Dump          <color:keypress>)                 </color>
   Command Pets (0 turns)      <color:keypress>p                 </color>
+  Toggle Tiles / ASCII (SDL2) <color:keypress>F10               </color>
+  Toggle Fullscreen (SDL2)    <color:keypress>F11               </color>
 </style>
 <color:D>
 Original   : Alexander Cutler and Andy Astrand

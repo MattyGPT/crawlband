@@ -1137,6 +1137,58 @@ T:QUIVER
 W:50:*:4
 F:FULL_NAME
 
+##############################
+### Branded Caster Staves  ###
+##############################
+
+N:270:of the Warped
+T:WEAPON
+W:20:*:4
+C:0:0:0:2
+F:EASY_SPELL | SPELL_POWER
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Bends arcane trajectories for reliable casting (-5% fail) and boosted spellpower.
+
+N:271:of the Energetic
+T:WEAPON
+W:25:*:4
+C:0:0:0:2
+F:DEC_MANA | REGEN
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Channels ambient mana to lower spell costs (-15% SP) and accelerate recovery.
+
+N:272:of the Flayed
+T:WEAPON
+W:35:*:5
+C:0:0:0:2
+F:SPELL_POWER
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Strips magical defenses, boosting offensive spell damage (+15%) and penetration.
+
+N:273:of Shielding
+T:WEAPON
+W:30:*:4
+C:0:0:15:1
+F:REFLECT
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Projects a defensive arcane ward (+15 AC and reflection) around the wielder.
+
+N:274:of the Archmage
+T:WEAPON
+W:50:*:8
+C:0:0:0:2
+F:INT | WIS | SUST_INT | SUST_WIS | SPELL_POWER
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:A masterwork caster staff granting +2 INT/WIS, sustains, and +20% spellpower.
+
+N:275:of Chaos-Weaving
+T:WEAPON
+W:40:*:6
+C:0:0:0:2
+F:BRAND_CHAOS | RES_CHAOS | SPELL_POWER
+F:IGNORE_ACID | IGNORE_ELEC | IGNORE_FIRE | IGNORE_COLD
+D:Crackles with untamed chaos, granting chaos resistance, a chaos brand, and boosted spellpower.
+
 
 
 

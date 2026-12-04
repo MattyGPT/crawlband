@@ -28,8 +28,10 @@ parse_lookup_artifact, _prep_name) so that "resolves here" == "resolves in the g
 
 import argparse
 import difflib
+import json
 import os
 import re
+import struct
 import sys
 from collections import defaultdict, OrderedDict
 
@@ -1070,6 +1072,18 @@ def check_crawlband_invariants(repo, data):
     if 266 not in data.e or data.e[266]["name"] != "of Conservation":
         c.fail("e_info.txt: ego 266 expected 'of Conservation', found %r" % (data.e[266]["name"] if 266 in data.e else None))
 
+    expected_wizstaff = {
+        270: "of the Warped",
+        271: "of the Energetic",
+        272: "of the Flayed",
+        273: "of Shielding",
+        274: "of the Archmage",
+        275: "of Chaos-Weaving",
+    }
+    for eid, ename in sorted(expected_wizstaff.items()):
+        if eid not in data.e or data.e[eid]["name"] != ename:
+            c.fail("e_info.txt: ego %d expected %r, found %r" % (eid, ename, data.e[eid]["name"] if eid in data.e else None))
+
     # 4. Pure-ASCII check on src/*.c and primary CrawlBand help docs (prevents UTF-8 mojibake in z-term/SDL2)
     src_dir = repo.path("src")
     ascii_targets = [("src", fn) for fn in sorted(os.listdir(src_dir)) if fn.endswith(".c")]
@@ -1091,8 +1105,235 @@ def check_crawlband_invariants(repo, data):
                 c.fail("%s:%d: non-ASCII byte(s) found (causes mojibake in z-term/SDL2)" % ("/".join(rel_parts), lno))
                 break
 
-    c.stat("news banners=%d  $PARODY quests=%d (%s)  ASCII-checked files=%d  Warding/Conservation OK"
+    c.stat("news banners=%d  $PARODY quests=%d (%s)  ASCII-checked files=%d  Warding/Conservation/Wizstaves OK"
            % (len(news_files), len(parody_files), ", ".join(parody_files), ascii_checked))
+    return c
+
+
+# --------------------------------------------------------------------------- #
+# Check 7: DCSS 0.35.0 CC0 32x32 Tileset & 100% Coverage
+# --------------------------------------------------------------------------- #
+
+TILE_SIZE = 32
+ATLAS_FILES = (
+    (0, "atlas_dngn.png"),
+    (1, "atlas_mon.png"),
+    (2, "atlas_item.png"),
+    (3, "atlas_player.png"),
+    (4, "atlas_misc.png"),
+)
+CANONICAL_MISC_KEYS = (
+    "misc/sleeping", "misc/unaware", "misc/fleeing", "misc/confused",
+    "misc/blind", "misc/hasted", "misc/slowed", "misc/friendly",
+    "misc/summoned", "misc/poison", "misc/stunned", "misc/cursor",
+    "misc/cursor_red", "misc/cursor_green", "misc/stack_plus",
+    "misc/invis_ghost", "misc/water_mask", "misc/lava_mask",
+    "misc/fx_bolt", "misc/fx_fire", "misc/fx_cold", "misc/fx_elec",
+    "misc/fx_poison", "misc/fx_magic",
+)
+CANONICAL_PLAYER_KEYS = (
+    "player/armor_robe", "player/armor_leather", "player/armor_chain",
+    "player/armor_plate", "player/armor_dragon", "player/cloak_basic",
+    "player/cloak_magic", "player/helm_cap", "player/helm_iron",
+    "player/helm_crown", "player/weapon_sword", "player/weapon_axe",
+    "player/weapon_polearm", "player/weapon_mace", "player/weapon_staff",
+    "player/weapon_bow", "player/shield_buckler", "player/shield_kite",
+    "player/shield_tower", "player/boots_basic",
+)
+HEX_TINT_RE = re.compile(r"^[0-9A-Fa-f]{6}$")
+
+
+def read_png_ihdr(path):
+    """Return (width, height, bit_depth, color_type) or raise ValueError."""
+    with open(path, "rb") as f:
+        hdr = f.read(29)
+    if len(hdr) < 29 or hdr[:8] != b"\x89PNG\r\n\x1a\n" or hdr[12:16] != b"IHDR":
+        raise ValueError("not a valid PNG file")
+    w, h, bit_depth, color_type = struct.unpack(">IIBB", hdr[16:26])
+    return w, h, bit_depth, color_type
+
+
+def check_dcss32_tiles(repo, data):
+    c = Check(7, "DCSS 0.35.0 CC0 tileset & 100% coverage")
+    base = ("lib", "xtra", "dcss32")
+
+    # 1. Verify PNG atlases, manifest.json, LICENSE-CC0.txt, tiles_index.txt
+    atlas_dims = {}                     # atlas_id -> (cols, rows)
+    total_bytes = 0
+    for aid, fn in ATLAS_FILES:
+        rel = base + (fn,)
+        if not repo.exists(*rel):
+            c.fail("%s is missing" % "/".join(rel))
+            continue
+        p = repo.path(*rel)
+        total_bytes += os.path.getsize(p)
+        try:
+            w, h, bd, ct = read_png_ihdr(p)
+        except (OSError, ValueError) as e:
+            c.fail("%s: %s" % ("/".join(rel), e))
+            continue
+        if w == 0 or h == 0 or (w % TILE_SIZE) != 0 or (h % TILE_SIZE) != 0:
+            c.fail("%s: dimensions %dx%d not positive multiples of %d" % ("/".join(rel), w, h, TILE_SIZE))
+        if bd != 8 or ct != 6:
+            c.fail("%s: expected 8-bit RGBA (color_type=6), got bit_depth=%d color_type=%d" % ("/".join(rel), bd, ct))
+        atlas_dims[aid] = (w // TILE_SIZE, h // TILE_SIZE)
+
+    for fn in ("manifest.json", "LICENSE-CC0.txt", "tiles_index.txt"):
+        rel = base + (fn,)
+        if not repo.exists(*rel):
+            c.fail("%s is missing" % "/".join(rel))
+
+    if repo.exists(*(base + ("manifest.json",))):
+        try:
+            with open(repo.path(*(base + ("manifest.json",))), encoding="utf-8") as f:
+                manifest = json.load(f)
+            if not isinstance(manifest, dict):
+                c.fail("lib/xtra/dcss32/manifest.json: top-level JSON must be an object")
+        except (OSError, ValueError) as e:
+            c.fail("lib/xtra/dcss32/manifest.json: invalid JSON (%s)" % e)
+
+    # 2. Parse tiles_index.txt and validate every (atlas_id, col, row) is strictly in bounds
+    index = {}                          # key -> (atlas_id, col, row)
+    if repo.exists(*(base + ("tiles_index.txt",))):
+        for no, l in data_lines(repo.lines(*(base + ("tiles_index.txt",)))):
+            parts = l.split()
+            if len(parts) != 4:
+                c.fail("lib/xtra/dcss32/tiles_index.txt:%d: expected '<key> <atlas_id> <col> <row>', got %r" % (no, l))
+                continue
+            key, aid, col, row = parts[0], to_int(parts[1]), to_int(parts[2]), to_int(parts[3])
+            if aid is None or col is None or row is None:
+                c.fail("lib/xtra/dcss32/tiles_index.txt:%d: non-integer coordinates in %r" % (no, l))
+                continue
+            if key in index:
+                c.fail("lib/xtra/dcss32/tiles_index.txt:%d: duplicate tile key %r" % (no, key))
+                continue
+            if aid not in atlas_dims:
+                c.fail("lib/xtra/dcss32/tiles_index.txt:%d: unknown or missing atlas_id %d for %r" % (no, aid, key))
+                continue
+            max_c, max_r = atlas_dims[aid]
+            if not (0 <= col < max_c and 0 <= row < max_r):
+                c.fail("lib/xtra/dcss32/tiles_index.txt:%d: %r (%d,%d) out of bounds for atlas %d (%dx%d)"
+                       % (no, key, col, row, aid, max_c, max_r))
+                continue
+            index[key] = (aid, col, row)
+
+        for req in CANONICAL_MISC_KEYS:
+            if req not in index:
+                c.fail("lib/xtra/dcss32/tiles_index.txt: missing canonical misc key %r" % req)
+            elif index[req][0] != 4:
+                c.fail("lib/xtra/dcss32/tiles_index.txt: canonical key %r must be in atlas 4, found atlas %d" % (req, index[req][0]))
+        for req in CANONICAL_PLAYER_KEYS:
+            if req not in index:
+                c.fail("lib/xtra/dcss32/tiles_index.txt: missing canonical player overlay key %r" % req)
+            elif index[req][0] != 3:
+                c.fail("lib/xtra/dcss32/tiles_index.txt: canonical key %r must be in atlas 3, found atlas %d" % (req, index[req][0]))
+
+    # 3. Parse lib/pref/tiles-dcss32.prf and assert 0 broken keys & 100% coverage
+    prf = ("lib", "pref", "tiles-dcss32.prf")
+    if not repo.exists(*prf):
+        c.fail("lib/pref/tiles-dcss32.prf is missing")
+        return c
+
+    f_map, k_map, r_map, p_map, b_map = {}, {}, {}, {}, {}
+    for no, l in data_lines(repo.lines(*prf)):
+        parts = l.split(":")
+        tag = parts[0]
+        if tag == "F" and len(parts) == 4:
+            fid, key, tint = to_int(parts[1]), parts[2], parts[3]
+            if fid is None:
+                c.fail("tiles-dcss32.prf:%d: invalid F: id %r" % (no, parts[1]))
+            elif fid in f_map:
+                c.fail("tiles-dcss32.prf:%d: duplicate F:%d" % (no, fid))
+            else:
+                f_map[fid] = key
+            if key not in index:
+                c.fail("tiles-dcss32.prf:%d: F:%s references unknown tile key %r" % (no, parts[1], key))
+            if not HEX_TINT_RE.match(tint):
+                c.fail("tiles-dcss32.prf:%d: invalid tint hex %r" % (no, tint))
+        elif tag == "K" and len(parts) == 5:
+            tv, sv, key, tint = to_int(parts[1]), to_int(parts[2]), parts[3], parts[4]
+            if tv is None or sv is None:
+                c.fail("tiles-dcss32.prf:%d: invalid K: tval/sval %r" % (no, l))
+            elif (tv, sv) in k_map:
+                c.fail("tiles-dcss32.prf:%d: duplicate K:%d:%d" % (no, tv, sv))
+            else:
+                k_map[(tv, sv)] = key
+            if key not in index:
+                c.fail("tiles-dcss32.prf:%d: K:%s:%s references unknown tile key %r" % (no, parts[1], parts[2], key))
+            if not HEX_TINT_RE.match(tint):
+                c.fail("tiles-dcss32.prf:%d: invalid tint hex %r" % (no, tint))
+        elif tag == "R" and len(parts) == 4:
+            rid, key, tint = to_int(parts[1]), parts[2], parts[3]
+            if rid is None:
+                c.fail("tiles-dcss32.prf:%d: invalid R: id %r" % (no, parts[1]))
+            elif rid in r_map:
+                c.fail("tiles-dcss32.prf:%d: duplicate R:%d" % (no, rid))
+            else:
+                r_map[rid] = key
+            if key not in index:
+                c.fail("tiles-dcss32.prf:%d: R:%s references unknown tile key %r" % (no, parts[1], key))
+            if not HEX_TINT_RE.match(tint):
+                c.fail("tiles-dcss32.prf:%d: invalid tint hex %r" % (no, tint))
+        elif tag == "P" and len(parts) == 4:
+            pid, key, tint = to_int(parts[1]), parts[2], parts[3]
+            if pid is None:
+                c.fail("tiles-dcss32.prf:%d: invalid P: id %r" % (no, parts[1]))
+            elif pid in p_map:
+                c.fail("tiles-dcss32.prf:%d: duplicate P:%d" % (no, pid))
+            else:
+                p_map[pid] = key
+            if key not in index:
+                c.fail("tiles-dcss32.prf:%d: P:%s references unknown tile key %r" % (no, parts[1], key))
+            if not HEX_TINT_RE.match(tint):
+                c.fail("tiles-dcss32.prf:%d: invalid tint hex %r" % (no, tint))
+        elif tag == "B" and len(parts) == 6:
+            did, fk, wk, ft, wt = to_int(parts[1]), parts[2], parts[3], parts[4], parts[5]
+            if did is None:
+                c.fail("tiles-dcss32.prf:%d: invalid B: id %r" % (no, parts[1]))
+            elif did in b_map:
+                c.fail("tiles-dcss32.prf:%d: duplicate B:%d" % (no, did))
+            else:
+                b_map[did] = (fk, wk)
+            if fk not in index:
+                c.fail("tiles-dcss32.prf:%d: B:%s references unknown floor key %r" % (no, parts[1], fk))
+            if wk not in index:
+                c.fail("tiles-dcss32.prf:%d: B:%s references unknown wall key %r" % (no, parts[1], wk))
+            if not HEX_TINT_RE.match(ft) or not HEX_TINT_RE.match(wt):
+                c.fail("tiles-dcss32.prf:%d: invalid branch tint hex (%r, %r)" % (no, ft, wt))
+        else:
+            c.fail("tiles-dcss32.prf:%d: unrecognized or malformed line %r" % (no, l))
+
+    # 100% coverage assertions
+    real_r = {rid for rid in data.r if rid >= 1}
+    real_k = set(data.k_by_ts)
+    real_f = set(data.f)
+    real_d = {did for did in data.d if did >= 1}
+    real_p = set(range(74))
+
+    miss_r = sorted(real_r - set(r_map))
+    miss_k = sorted(real_k - set(k_map))
+    miss_f = sorted(real_f - set(f_map))
+    miss_p = sorted(real_p - set(p_map))
+    miss_d = sorted(real_d - set(b_map))
+
+    if miss_r:
+        c.fail("tiles-dcss32.prf: %d unmapped monsters (e.g. %s)" % (len(miss_r), miss_r[:5]))
+    if miss_k:
+        c.fail("tiles-dcss32.prf: %d unmapped object kinds (e.g. %s)" % (len(miss_k), miss_k[:5]))
+    if miss_f:
+        c.fail("tiles-dcss32.prf: %d unmapped terrain features (e.g. %s)" % (len(miss_f), miss_f[:5]))
+    if miss_p:
+        c.fail("tiles-dcss32.prf: %d unmapped player races (e.g. %s)" % (len(miss_p), miss_p[:5]))
+    if miss_d:
+        c.fail("tiles-dcss32.prf: %d unmapped dungeons in B: (e.g. %s)" % (len(miss_d), miss_d[:5]))
+
+    c.stat("atlases=5 (%.1f KB)  indexed_tiles=%d  R:%d/%d  K:%d/%d  F:%d/%d  P:%d/%d  B:%d/%d"
+           % (total_bytes / 1024.0, len(index),
+              len(real_r) - len(miss_r), len(real_r),
+              len(real_k) - len(miss_k), len(real_k),
+              len(real_f) - len(miss_f), len(real_f),
+              len(real_p) - len(miss_p), len(real_p),
+              len(real_d) - len(miss_d), len(real_d)))
     return c
 
 
@@ -1124,6 +1365,7 @@ def main(argv=None):
         check_mon_files(repo, data),
         check_pref(repo, data),
         check_crawlband_invariants(repo, data),
+        check_dcss32_tiles(repo, data),
     ]
 
     limit = None if args.verbose else 8

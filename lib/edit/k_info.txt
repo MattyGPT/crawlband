@@ -2415,6 +2415,7 @@ W:10:0:50:5:100
 A:10/2
 F:TOWN
 M:90:2d4
+D:Removes ordinary curses from equipped gear. If nothing is cursed, offers a +1 blessing polish to a weapon or piece of armor.
 
 N:*:*Remove Curse*:bluju wex blu
 G:?:w
@@ -2423,6 +2424,7 @@ W:35:0:0:5:4000
 A:35/4:75/2
 F:TOWN
 M:50:1d5
+D:Removes even heavy curses from equipped gear. If nothing is cursed, offers a +1 blessing polish to a weapon or piece of armor.
 
 N:*:Enchant Armor:rolsan triple
 G:?:w
@@ -2437,6 +2439,7 @@ I:70:17:0
 W:15:0:0:5:250
 A:15/1
 M:50:1d6
+D:Enchants a weapon's to-hit and to-dam bonuses together.
 
 N:*:Enchant Weapon To-Dam:batuni blaame
 G:?:w
@@ -2444,6 +2447,7 @@ I:70:18:0
 W:15:0:0:5:250
 A:15/1
 M:50:1d6
+D:Enchants a weapon's to-hit and to-dam bonuses together.
 
 N:*:*Enchant Armor*:klimon bieder
 G:?:w
