@@ -10,6 +10,10 @@
 
 /* Purpose: interact with savefiles */
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include "angband.h"
 
 #ifdef HAVE_UNISTD_H
@@ -1476,6 +1480,11 @@ bool save_player(void)
 
         /* Success */
         result = TRUE;
+#ifdef __EMSCRIPTEN__
+        EM_ASM({
+            if (window.crawlbandSyncSaves) window.crawlbandSyncSaves();
+        });
+#endif
     }
 
 
@@ -1575,6 +1584,9 @@ enum
 
 bool savefile_session_lock_supported(void)
 {
+#ifdef __EMSCRIPTEN__
+    return FALSE;
+#endif
 #ifdef SET_UID
 # ifdef USG
     /* The fcntl F_SETLK path is deliberately unsupported: closing one

@@ -38,6 +38,10 @@
  *   CRAWLBAND_FONT=/path/to/mono.ttf   CRAWLBAND_FONT_SIZE=20 (logical pt)
  */
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include "angband.h"
 
 #ifdef USE_SDL2
@@ -295,7 +299,7 @@ static bool sdl2_find_font(char *buf, size_t max)
         }
     }
 
-#if !defined(_WIN32)
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
     {
         FILE *fp = popen("fc-match -f '%{file}' 'monospace:style=Regular' 2>/dev/null", "r");
         if (fp)
@@ -328,7 +332,11 @@ static cptr sdl2_pane_title(int idx)
     u32b wf;
 
     if (idx == 0)
+#ifdef __EMSCRIPTEN__
+        return sdl2.docked_mode ? "CrawlBand" : "CrawlBand -- Web Edition";
+#else
         return sdl2.docked_mode ? "CrawlBand" : "CrawlBand -- Desktop Edition";
+#endif
 
     wf = window_flag[idx];
     if (wf & PW_MONSTER_LIST) return "Monsters";
@@ -449,6 +457,11 @@ static void sdl2_save_layout(void)
     fprintf(fp, "tile_mode=%d\n", sdl2.tile_mode ? 1 : 0);
     fclose(fp);
     sdl2.layout_dirty = FALSE;
+#ifdef __EMSCRIPTEN__
+    EM_ASM({
+        if (window.crawlbandSyncSaves) window.crawlbandSyncSaves();
+    });
+#endif
 }
 
 
@@ -1500,6 +1513,11 @@ static void sdl2_poll_hover_dwell(void)
     }
 }
 
+#ifdef __EMSCRIPTEN__
+static int web_kd_synth_ch = 0;
+static Uint32 web_kd_synth_ms = 0;
+#endif
+
 static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
 {
     SDL_Keycode sym = key->keysym.sym;
@@ -1548,6 +1566,35 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
     case SDLK_BACKSPACE: ch = '\b'; break;
     case SDLK_TAB:       ch = '\t'; break;
     case SDLK_DELETE:    ch = 0x7F; break;
+#ifdef __EMSCRIPTEN__
+    /* Browser play.js calls preventDefault() on keydown for Space, /, and '
+     * to block page scroll and quick-find, which suppresses DOM keypress
+     * (SDL_TEXTINPUT). Synthesize them here with same-tick dedup below. */
+    case SDLK_SPACE:
+        if (!ctrl && !(mod & (KMOD_ALT | KMOD_GUI)))
+        {
+            ch = ' ';
+            web_kd_synth_ch = ch;
+            web_kd_synth_ms = SDL_GetTicks();
+        }
+        break;
+    case SDLK_SLASH:
+        if (!ctrl && !(mod & (KMOD_ALT | KMOD_GUI | KMOD_SHIFT)))
+        {
+            ch = '/';
+            web_kd_synth_ch = ch;
+            web_kd_synth_ms = SDL_GetTicks();
+        }
+        break;
+    case SDLK_QUOTE:
+        if (!ctrl && !(mod & (KMOD_ALT | KMOD_GUI | KMOD_SHIFT)))
+        {
+            ch = '\'';
+            web_kd_synth_ch = ch;
+            web_kd_synth_ms = SDL_GetTicks();
+        }
+        break;
+#endif
 
     case SDLK_UP:       ch = '8'; break;
     case SDLK_DOWN:     ch = '2'; break;
@@ -1608,6 +1655,14 @@ static void sdl2_handle_event(const SDL_Event *ev)
         for (; *s; s++)
         {
             byte c = (byte)*s;
+#ifdef __EMSCRIPTEN__
+            if (web_kd_synth_ch && c == (byte)web_kd_synth_ch &&
+                (SDL_GetTicks() - web_kd_synth_ms) < 50)
+            {
+                web_kd_synth_ch = 0;
+                continue;
+            }
+#endif
             if (c >= 32 && c < 127) Term_keypress(c);
         }
         break;
@@ -1860,10 +1915,54 @@ static void sdl2_handle_event(const SDL_Event *ev)
     }
 }
 
+#ifdef __EMSCRIPTEN__
+static int web_tiles_avail = 0;
+static int web_pending_toggle_tiles = 0;
+static int web_pending_resize = 0;
+static int web_pending_resize_w = 0;
+static int web_pending_resize_h = 0;
+static float web_pending_resize_dpr = 1.0f;
+
+static void sdl2_process_web_pending(void)
+{
+    if (web_pending_resize)
+    {
+        int bw, bh;
+        float dpr = web_pending_resize_dpr;
+        int css_w = web_pending_resize_w;
+        int css_h = web_pending_resize_h;
+        web_pending_resize = 0;
+        if (sdl2.window && sdl2.renderer)
+        {
+            if (dpr < 1.0f) dpr = 1.0f;
+            if (dpr > 2.0f) dpr = 2.0f;
+            bw = sdl2_clamp_int((int)(css_w * dpr + 0.5f), 640, 3840);
+            bh = sdl2_clamp_int((int)(css_h * dpr + 0.5f), 420, 2160);
+            if (bw != sdl2.win_w || bh != sdl2.win_h)
+            {
+                sdl2.win_w = bw;
+                sdl2.win_h = bh;
+                SDL_SetWindowSize(sdl2.window, bw, bh);
+                sdl2_reflow_layout(TRUE);
+            }
+        }
+    }
+    if (web_pending_toggle_tiles)
+    {
+        web_pending_toggle_tiles = 0;
+        if (sdl2.renderer)
+            sdl2_toggle_tiles();
+    }
+}
+#endif
+
 static errr sdl2_check_event(bool wait)
 {
     SDL_Event ev;
 
+#ifdef __EMSCRIPTEN__
+    sdl2_process_web_pending();
+#endif
     sdl2_check_mode_transition();
     signals_handle_pending();
 
@@ -1871,6 +1970,18 @@ static errr sdl2_check_event(bool wait)
     {
         for (;;)
         {
+#ifdef __EMSCRIPTEN__
+            sdl2_process_web_pending();
+            if (SDL_PollEvent(&ev))
+            {
+                sdl2_handle_event(&ev);
+                return 0;
+            }
+            signals_handle_pending();
+            sdl2_check_mode_transition();
+            sdl2_poll_hover_dwell();
+            emscripten_sleep(16);
+#else
             int wait_ms = (sdl2.hover_in_map && !sdl2.hover_visible && !sdl2.hover_dismissed) ? 50 : 100;
             if (SDL_WaitEventTimeout(&ev, wait_ms))
             {
@@ -1880,10 +1991,17 @@ static errr sdl2_check_event(bool wait)
             signals_handle_pending();
             sdl2_check_mode_transition();
             sdl2_poll_hover_dwell();
+#endif
         }
     }
 
-    if (!SDL_PollEvent(&ev)) return 1;
+    if (!SDL_PollEvent(&ev))
+    {
+#ifdef __EMSCRIPTEN__
+        emscripten_sleep(0);
+#endif
+        return 1;
+    }
     sdl2_handle_event(&ev);
     return 0;
 }
@@ -1913,7 +2031,11 @@ static errr Term_xtra_sdl2(int n, int v)
         if (v > 0)
         {
             sdl2_present_all();
+#ifdef __EMSCRIPTEN__
+            emscripten_sleep((unsigned int)v);
+#else
             SDL_Delay((Uint32)v);
+#endif
         }
         return 0;
 
@@ -2034,6 +2156,28 @@ errr init_sdl2(int argc, char **argv)
         return -1;
     }
 
+#ifdef __EMSCRIPTEN__
+    /* Size SDL2 canvas to browser viewport * devicePixelRatio */
+    {
+        int cw_px = EM_ASM_INT({
+            var c = document.getElementById('canvas');
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var w = (c && c.clientWidth > 0) ? c.clientWidth : window.innerWidth;
+            return Math.max(800, Math.round(w * dpr));
+        });
+        int ch_px = EM_ASM_INT({
+            var c = document.getElementById('canvas');
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var h = (c && c.clientHeight > 0) ? c.clientHeight : (window.innerHeight - 44);
+            return Math.max(520, Math.round(h * dpr));
+        });
+        sdl2.win_w = sdl2_clamp_int(cw_px, 800, 3840);
+        sdl2.win_h = sdl2_clamp_int(ch_px, 520, 2160);
+        sdl2.default_pt = sdl2_clamp_int(sdl2.win_h / 46, 13, 30);
+        sdl2.logical_pt = sdl2.default_pt;
+        (void)usable;
+    }
+#else
     /* Generous default size: 85% of usable desktop bounds */
     if (SDL_GetDisplayUsableBounds(0, &usable) != 0 || usable.w < 640 || usable.h < 480)
     {
@@ -2047,6 +2191,7 @@ errr init_sdl2(int argc, char **argv)
     sdl2.win_h = sdl2_clamp_int((int)(usable.h * 0.85f), SDL2_MIN_WIN_H, usable.h);
     sdl2.default_pt = sdl2_clamp_int(usable.h / 46, 16, 24);
     sdl2.logical_pt = sdl2.default_pt;
+#endif
 
     /* Load saved user preferences (if any), then honor explicit env override */
     sdl2_load_layout();
@@ -2055,10 +2200,12 @@ errr init_sdl2(int argc, char **argv)
     strnfmt(title, sizeof(title), "%s %d.%d.%s", VERSION_NAME, VER_MAJOR, VER_MINOR, VER_PATCH);
 
     win_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
+#ifndef __EMSCRIPTEN__
     if (sdl2.maximized && !sdl2.fullscreen)
         win_flags |= SDL_WINDOW_MAXIMIZED;
     if (sdl2.fullscreen)
         win_flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+#endif
 
     sdl2.window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
         sdl2.win_w, sdl2.win_h, win_flags);
@@ -2095,6 +2242,9 @@ errr init_sdl2(int argc, char **argv)
 
     /* Load 5-layer CC0 32x32 tile atlases (graceful fallback to crisp ASCII if missing) */
     (void)sdl2_tiles_init(sdl2.renderer);
+#ifdef __EMSCRIPTEN__
+    web_tiles_avail = sdl2_tiles_available() ? 1 : 0;
+#endif
     if (!sdl2.tile_mode_pref_set)
         sdl2.tile_mode = sdl2_tiles_available() ? TRUE : FALSE;
     sdl2.cached_hint_tile = -1;
@@ -2134,7 +2284,41 @@ errr init_sdl2(int argc, char **argv)
 
     /* Compute initial layout and create pane textures */
     sdl2_reflow_layout(FALSE);
+#ifdef __EMSCRIPTEN__
+    EM_ASM({
+        if (window.crawlbandOnReady) window.crawlbandOnReady();
+    });
+#endif
     return 0;
 }
+
+#ifdef __EMSCRIPTEN__
+/*
+ * Pure leaf exports safe to call from JS DOM handlers even while Asyncify is
+ * suspended inside emscripten_sleep(). Actual SDL2 work is drained on the
+ * main C stack by sdl2_process_web_pending() inside sdl2_check_event().
+ */
+EMSCRIPTEN_KEEPALIVE void crawlband_web_toggle_tiles(void)
+{
+    if (!web_tiles_avail) return;
+    web_pending_toggle_tiles ^= 1;
+}
+
+EMSCRIPTEN_KEEPALIVE int crawlband_web_get_tile_mode(void)
+{
+    int cur;
+    if (!web_tiles_avail) return 0;
+    cur = sdl2.tile_mode ? 1 : 0;
+    return cur ^ web_pending_toggle_tiles;
+}
+
+EMSCRIPTEN_KEEPALIVE void crawlband_web_resize(int css_w, int css_h, float dpr)
+{
+    web_pending_resize_w = css_w;
+    web_pending_resize_h = css_h;
+    web_pending_resize_dpr = dpr;
+    web_pending_resize = 1;
+}
+#endif /* __EMSCRIPTEN__ */
 
 #endif /* USE_SDL2 */

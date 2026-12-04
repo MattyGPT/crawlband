@@ -21,7 +21,7 @@ include(GNUInstallDirs)
 # ----------------------------------------------------------------------------
 # Build Options
 # ----------------------------------------------------------------------------
-if(WIN32)
+if(WIN32 OR EMSCRIPTEN)
     set(_crawlband_default_gcu OFF)
 else()
     set(_crawlband_default_gcu ON)
@@ -88,7 +88,17 @@ set(CRAWLBAND_EXTRA_CFLAGS "")
 
 set(USE_SDL2 OFF)
 set(HAVE_LIBPNG OFF)
-if(ENABLE_SDL2)
+if(EMSCRIPTEN)
+    # Emscripten provides SDL2, SDL2_ttf, libpng, and zlib as built-in ports
+    set(USE_SDL2 ON)
+    set(HAVE_LIBPNG ON)
+    set(ENABLE_GCU OFF)
+    set(ENABLE_X11 OFF)
+    list(APPEND CRAWLBAND_FRONTEND_SOURCES
+        src/main-sdl2.c
+        src/sdl2-tiles.c
+    )
+elseif(ENABLE_SDL2)
     set(_sdl2_ok FALSE)
     if(PKG_CONFIG_FOUND)
         pkg_check_modules(SDL2 IMPORTED_TARGET sdl2)
@@ -493,6 +503,33 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
 endif()
 
 target_link_libraries(crawlband PRIVATE ${CRAWLBAND_EXTRA_LIBS})
+if(EMSCRIPTEN)
+    set(CRAWLBAND_WASM_LIB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lib" CACHE PATH "Staged lib/ directory preloaded into WASM /lib")
+    set_target_properties(crawlband PROPERTIES SUFFIX ".js")
+    target_compile_options(crawlband PRIVATE
+        -sUSE_SDL=2
+        -sUSE_SDL_TTF=2
+        -sUSE_LIBPNG=1
+        -sUSE_ZLIB=1
+    )
+    target_link_options(crawlband PRIVATE
+        -sUSE_SDL=2
+        -sUSE_SDL_TTF=2
+        -sUSE_LIBPNG=1
+        -sUSE_ZLIB=1
+        -sASYNCIFY
+        -sASYNCIFY_STACK_SIZE=262144
+        -sALLOW_MEMORY_GROWTH=1
+        -sINITIAL_MEMORY=67108864
+        -sMODULARIZE=1
+        -sEXPORT_NAME=createCrawlBandModule
+        "-sEXPORTED_FUNCTIONS=['_main','_crawlband_web_toggle_tiles','_crawlband_web_get_tile_mode','_crawlband_web_resize']"
+        "-sEXPORTED_RUNTIME_METHODS=['FS','IDBFS','ccall','cwrap']"
+        -lidbfs.js
+        -sNO_EXIT_RUNTIME=1
+        --preload-file "${CRAWLBAND_WASM_LIB_DIR}@/lib"
+    )
+endif()
 if(WIN32 AND USE_SDL2)
     # MSYS2 sdl2.pc links -lSDL2main -mwindows; redirect src/main.c entry point cleanly.
     set_source_files_properties(src/main.c PROPERTIES COMPILE_DEFINITIONS "main=SDL_main")

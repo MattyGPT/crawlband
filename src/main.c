@@ -8,6 +8,10 @@
  * are included in all such copies.
  */
 
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#endif
+
 #include "angband.h"
 
 #if defined(__APPLE__)
@@ -45,6 +49,13 @@ static void quit_hook(cptr s)
 		/* Nuke it */
 		term_nuke(angband_term[j]);
 	}
+
+#ifdef __EMSCRIPTEN__
+	EM_ASM({
+		if (window.crawlbandSyncSaves) window.crawlbandSyncSaves();
+		if (window.crawlbandOnExit) window.crawlbandOnExit($0, $1 ? UTF8ToString($1) : "");
+	}, (s && s[0]) ? 1 : 0, s ? s : "");
+#endif
 }
 
 
@@ -65,7 +76,7 @@ static void quit_hook(cptr s)
  */
 static bool sdl2_display_available(void)
 {
-#if defined(__APPLE__) || defined(_WIN32)
+#if defined(__APPLE__) || defined(_WIN32) || defined(__EMSCRIPTEN__)
 	return TRUE;
 #else
 	cptr disp = getenv("DISPLAY");
@@ -104,6 +115,7 @@ static bool sdl2_display_available(void)
  * to leave enough space for the path separator, directory, and
  * filenames.
  */
+#if !defined(AMIGA) && !defined(VM) && !defined(__EMSCRIPTEN__)
 static bool main_lib_dir_valid(cptr dir)
 {
 	char edit_dir[1024];
@@ -164,6 +176,7 @@ static bool main_get_exe_dir(char *buf, size_t max)
 	else my_strcpy(buf, exe, max);
 	return TRUE;
 }
+#endif
 
 static void init_stuff(void)
 {
@@ -178,7 +191,14 @@ static void init_stuff(void)
 	strcpy(libpath, "Angband:");
 	strcpy(datapath, "Angband:");
 
-#else /* AMIGA / VM */
+#elif defined(__EMSCRIPTEN__)
+
+	/* WebAssembly build: read-only preloaded /lib/, IDBFS-backed /persist/ */
+	my_strcpy(configpath, "/lib/", sizeof(configpath));
+	my_strcpy(libpath, "/lib/", sizeof(libpath));
+	my_strcpy(datapath, "/persist/", sizeof(datapath));
+
+#else /* AMIGA / VM / EMSCRIPTEN */
 
 	/* Use the angband_path, or a default */
 	my_strcpy(configpath, DEFAULT_CONFIG_PATH, sizeof(configpath));
@@ -720,6 +740,13 @@ int main(int argc, char *argv[])
 		argc = 1;
 		argv[1] = NULL;
 	}
+
+#ifdef __EMSCRIPTEN__
+	/* Client-side WASM runs single-user in the browser with IDBFS rather
+	 * than on a shared angband.live server requiring flock() session locks. */
+	arg_webclient = FALSE;
+	arg_protected_session = FALSE;
+#endif
 
 	if (arg_webclient) arg_protected_session = TRUE;
 

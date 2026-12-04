@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play CrawlBand in Browser — WebAssembly Desktop Client</title>
+  <meta name="description" content="Play CrawlBand directly in your browser via WebAssembly with the full 5-pane HiDPI SDL2 workstation, 32x32 CC0 layered tiles, F10 ASCII mode, and persistent IndexedDB saves.">
+  <meta property="og:title" content="Play CrawlBand in Browser">
+  <meta property="og:description" content="Launch CrawlBand's full 5-pane SDL2 client with 2,199 CC0 32x32 tiles directly in your browser — zero install required.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crawlband.org/play">
+  <meta property="og:image" content="https://crawlband.org/assets/screenshots/crawlband-tiles.png">
+  <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
+  <link rel="stylesheet" href="css/crawlband.css">
+</head>
+<body class="play-page">
+  <!-- Compact 44px Top Workstation HUD -->
+  <header class="play-hud">
+    <div class="play-hud-left">
+      <a class="play-brand" href="index.html" title="Back to crawlband.org">
+        <span class="play-brand-sigil" aria-hidden="true">@</span>
+        <span>CrawlBand</span>
+      </a>
+      <span class="play-save-pill" id="play-save-pill" role="status">Browser Saves Ready</span>
+    </div>
+
+    <div class="play-hud-right">
+      <button type="button" class="play-btn" id="btn-play-tiles" title="Toggle 32x32 CC0 Tiles and Crisp ASCII (F10)">
+        <span>F10</span>
+        <span class="play-btn-label-hide" id="btn-play-tiles-label">Tiles / ASCII</span>
+      </button>
+      <button type="button" class="play-btn" id="btn-play-fullscreen" title="Toggle Fullscreen">
+        <span>Fullscreen</span>
+      </button>
+      <button type="button" class="play-btn" id="btn-play-controls" title="Controls Cheatsheet">
+        <span>Controls</span>
+      </button>
+      <button type="button" class="play-btn" id="btn-play-saves" title="Export or Import Browser Savefiles">
+        <span>Saves</span>
+      </button>
+      <button type="button" class="play-btn" id="btn-play-restart" title="Sync Saves & Restart Session">
+        <span>Restart</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Subtle Mobile / Small Viewport Notice -->
+  <div class="play-mobile-notice" id="play-mobile-notice" role="note">
+    <span>Desktop keyboard recommended for the full 5-pane CrawlBand workstation.</span>
+    <button type="button" class="play-btn" id="btn-dismiss-mobile">Dismiss</button>
+  </div>
+
+  <!-- Full-Bleed SDL2 WebAssembly Stage -->
+  <main class="play-stage" id="play-stage">
+    <canvas id="canvas" class="play-canvas" tabindex="0" aria-label="CrawlBand WebAssembly Game Canvas"></canvas>
+
+    <!-- Boot & Download Progress Overlay -->
+    <div class="play-overlay" id="play-boot-overlay" role="status" aria-live="polite">
+      <div class="play-overlay-card">
+        <span class="badge badge-gold">WebAssembly SDL2 Workstation</span>
+        <h1>Booting CrawlBand&hellip;</h1>
+        <p>Downloading the C99 engine and 2,199 CC0 32&times;32 tiles. Saves persist automatically in your browser's IndexedDB storage.</p>
+        <progress class="play-progress" id="play-progress" max="100" value="0"></progress>
+        <div class="play-status-text" id="play-status-text">Initializing WebAssembly runtime&hellip;</div>
+        <div class="play-overlay-tips">
+          Tip: Press <kbd>F10</kbd> anytime for Tiles &harr; ASCII &bull; <kbd>^O</kbd> Auto-Explore &bull; <kbd>^F</kbd> Stash Search &bull; <kbd>|</kbd> World Atlas
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean Session-Ended Overlay (triggered by window.crawlbandOnExit) -->
+    <div class="play-overlay hidden" id="play-exit-overlay" role="dialog" aria-modal="true" aria-labelledby="play-exit-title">
+      <div class="play-overlay-card">
+        <span class="badge badge-emerald">Session Ended</span>
+        <h1 id="play-exit-title">Save Synced to Browser Storage</h1>
+        <p id="play-exit-msg">Your character and layout preferences have been flushed safely to IndexedDB.</p>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-primary" id="btn-exit-play-again">Play Again</button>
+          <button type="button" class="btn btn-secondary" id="btn-exit-open-saves">Export Save Backup</button>
+          <a class="btn btn-ghost" href="index.html">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Controls Cheatsheet Modal -->
+  <div class="modal-backdrop hidden" id="controls-modal" role="dialog" aria-modal="true" aria-labelledby="controls-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-cyan">Quick Reference</span>
+          <h3 id="controls-modal-title">CrawlBand Browser Controls</h3>
+        </div>
+        <button type="button" class="modal-close" id="controls-modal-close" aria-label="Close controls modal">&times;</button>
+      </div>
+      <table class="key-table">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>F10</kbd></td><td>Toggle 32&times;32 CC0 Layered Tiles &harr; Crisp ASCII</td></tr>
+          <tr><td><kbd>^O</kbd></td><td>Smart Dijkstra Auto-Explore</td></tr>
+          <tr><td><kbd>^F</kbd></td><td>Global Stash Search (pack, floor, all town Homes)</td></tr>
+          <tr><td><kbd>|</kbd> / <kbd>X</kbd></td><td>World Fast-Travel Atlas (7 towns, 43 dungeons)</td></tr>
+          <tr><td><kbd>h</kbd> / <kbd>x</kbd></td><td>Unified Evoke (Wands, Staves, Rods)</td></tr>
+          <tr><td><kbd>K</kbd></td><td>Dualswap Quick Weapon Swap</td></tr>
+          <tr><td><kbd>P</kbd></td><td>Sustained Utility Buffs Toggle</td></tr>
+          <tr><td><kbd>!</kbd> (in item list)</td><td>One-Key Ignore / Autopick Rule</td></tr>
+          <tr><td><kbd>R</kbd> then <kbd>&amp;</kbd></td><td>Smart Rest (clears HP, SP, debuffs &amp; Slot-Suppression)</td></tr>
+          <tr><td><kbd>C</kbd> / <kbd>~g</kbd></td><td>Character Sheet (Resistance % &amp; Sets) / Ego Glossary</td></tr>
+          <tr><td><kbd>p</kbd></td><td>0-Turn Pet Orders &amp; Recall</td></tr>
+          <tr><td><kbd>^S</kbd> / <kbd>^X</kbd></td><td>Save Game / Save &amp; Quit (auto-syncs to browser IndexedDB)</td></tr>
+        </tbody>
+      </table>
+      <p class="entry-sub">Mouse: Hover cells for live tactical tooltips &bull; Left-click to travel &bull; Right-click to inspect &bull; Drag pane splitters to resize.</p>
+    </div>
+  </div>
+
+  <!-- Export / Import Saves Modal -->
+  <div class="modal-backdrop hidden" id="saves-modal" role="dialog" aria-modal="true" aria-labelledby="saves-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-gold">IndexedDB Save Manager</span>
+          <h3 id="saves-modal-title">Export &amp; Import Browser Saves</h3>
+        </div>
+        <button type="button" class="modal-close" id="saves-modal-close" aria-label="Close saves modal">&times;</button>
+      </div>
+      <p>
+        Browser saves are stored in <code>/persist/save</code> (IndexedDB) and are 100% compatible with the
+        desktop CrawlBand binary (v7.3.4). Download backups anytime or import a desktop savefile below.
+      </p>
+
+      <div class="modal-section-title">Saved Characters in Browser</div>
+      <div class="saves-list" id="saves-list">
+        <div class="entry-sub">Waiting for filesystem&hellip;</div>
+      </div>
+
+      <div class="modal-section-title">Import Savefile Into Browser</div>
+      <div class="save-import-box">
+        <label for="save-import-input">Select a CrawlBand savefile to place into <code>/persist/save/</code>:</label>
+        <input type="file" id="save-import-input">
+        <div class="entry-sub" id="save-import-status">After importing, restart or load your character by matching its save name.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/wasm/crawlband.js" defer></script>
+  <script src="js/play.js" defer></script>
+</body>
+</html>
