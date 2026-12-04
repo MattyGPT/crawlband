@@ -1,8 +1,29 @@
 # CrawlBand Change List & Source Attribution
 
-**Release:** **`v1.1.0`** · **Engine Version:** `7.3.pipari.4` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
+**Release:** **`v1.2.0`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
 
 This document organizes every major change in CrawlBand by **category and source attribution** rather than raw commit spam, so both FrogComposband veterans and newcomers can see exactly what changed and why.
+
+---
+
+## What's New in `v1.2.0` — Sprints & Micro-Games Edition (`7.3.pipari.5`)
+
+- **Data-Driven Sprint & Micro-Game Engine (`src/sprint.{h,c}`, Savefile `v7.3.5`)**:
+  - Brand-new declarative Sprint engine supporting `MAP`, `WAVES`, `TOWER`, and `STAGES` modes directly from pure-ASCII `lib/edit/sprints/*.txt` definitions (`S:` headers + standard `T:`/`L:`/`M:` room blocks), with 100% backward savefile compatibility (`v7.3.2`–`v7.3.5`).
+  - Integrated into the Desktop Birth Menu (**Sprint / Micro-Game** picker), CLI (`crawlband -S <slug>`), and **Browser `?sprint=<slug>` Launcher** with isolated save slots (`sprint_<slug>`) that never overwrite Standard campaign saves.
+  - Built-in anti-cheese rules (`ALLOW_RECALL`, `ALLOW_TELEPORT_LEVEL`), `SHOP_TIER` stock scaling, Pick-1-of-3 **Draft Pedestals** (`equip_can_wield()` smart-filtered), between-arena **Mutagen Shrines**, **Vault Seal** shattering, optional post-win **Endless Mode**, and speedrun Victory summaries in character dumps (`py_info.c`).
+- **8 Official Handcrafted Sprints & Micro-Games (`lib/edit/sprints/`, see [`docs/SPRINTS.md`](SPRINTS.md))**:
+  1. **`pits` (*Crucible of Pits*)**: Central shop hub + 14 escalating glass-walled chambers + sealed boss vault.
+  2. **`linesprint` (*The Iron Corridor*)**: 1-tile linear gauntlet with 3×3 tactical alcoves + 5 milestone shops + corridor boss.
+  3. **`draft` (*The Crucible Draft*)**: 10-wave gladiator arena with Pick-1-of-3 body-aware Draft Pedestals between waves.
+  4. **`pocket` (*Pocket Band*)**: 10-floor compressed Angband tower (DL 10 → 100) + Hub Town Recall, Oberon at DL 90, Serpent at DL 100.
+  5. **`predator` (*Apex Predator*)**: Monster-Race-only (`RACE_FILTER:MONSTER_ONLY`) 6-arena gauntlet at 8× XP + Pick-1-of-3 Mutagen Shrines.
+  6. **`vaults` (*The Four Vaults*)**: 4 elemental wings guarding CrawlBand's 4 M4 Artifact Sets (`398..410`); completing any Set or slaying 2 guardians unseals the Central Crown Vault.
+  7. **`dojo` (*Beam & Bowling*)**: 10 curated tactical puzzle chambers teaching Wind-Up Beams, Bunker Shields, Blunt Knockback-Bowling, Ricochet Slings, Elemental Bridges, Venom Shred, and Slot-Suppression.
+  8. **`ziggurat` (*The Infinite Ziggurat*)**: 12 themed compact wave floors + optional post-win Endless Mode.
+- **Browser Mode Switcher, Check 8 Validator & Modding Docs**:
+  - Live **Mode / Sprint Switcher** in `crawlband.org/play`'s top HUD bar, 1-click **Sprints & Micro-Games** cards on `crawlband.org`, `site/data/sprints.json` catalog export, **Check 8 Sprint Validator** in `scripts/validate_data.py`, and full modding guide in [`docs/SPRINTS.md`](SPRINTS.md).
+- **Visual Polish (`v1.1.1`)**: Purged all DCSS `*_i_*` inventory corner overlay badges across classes, egos, items, WASM, and Check 7 (`0` badge leaks).
 
 ---
 

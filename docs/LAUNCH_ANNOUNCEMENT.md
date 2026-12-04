@@ -6,7 +6,7 @@ Ready-to-post announcement copy for **`r/roguelikes`**, **Angband forums (`angba
 
 ## Headline Options
 
-1. **CrawlBand (`v1.1.0`) — FrogComposband's 74-race, 43-dungeon kitchen-sink sandbox meets DCSS 0.35.0 anti-tedium ergonomics, a native HiDPI SDL2 + 32×32 CC0 tiles client, and instant browser play at `crawlband.org/play`** *(Best for `r/roguelikes`)*
+1. **CrawlBand (`v1.2.0`) — FrogComposband's 74-race, 43-dungeon kitchen-sink sandbox + 8 15–35 min Sprints & Micro-Games + DCSS 0.35.0 ergonomics + HiDPI SDL2 & instant browser play at `crawlband.org/play`** *(Best for `r/roguelikes`)*
 2. **Introducing CrawlBand: FroxComposband modernized with HiDPI 5-pane SDL2, 2,199 CC0 32×32 tiles, Auto-Explore, Stash Search, Artifact Sets & telegraphed Wind-Up Beams** *(Best for Angband/variant forums)*
 3. **What if FrogComposband had DCSS 0.35's UX, 32×32 CC0 tiles, and zero busywork — without cutting a single monster race? Meet CrawlBand (`crawlband.org`)** *(Punchy discussion starter)*
 
@@ -14,11 +14,11 @@ Ready-to-post announcement copy for **`r/roguelikes`**, **Angband forums (`angba
 
 ## Ready-to-Post Body
 
-Hey folks! I'm excited to share **CrawlBand (`v1.1.0` / engine `7.3.pipari.4`)** — an open-source desktop-and-browser roguelike uniting **FrogComposband's maximalist sandbox** with **Dungeon Crawl Stone Soup (0.35.0)-inspired anti-tedium ergonomics** and a native **HiDPI 5-pane SDL2 client + 2,200+ audited CC0 32×32 tiles**.
+Hey folks! I'm excited to share **CrawlBand (`v1.2.0` / engine `7.3.pipari.5`)** — an open-source desktop-and-browser roguelike uniting **FrogComposband's maximalist sandbox** with **8 handcrafted 15–35 minute Sprints & Micro-Games**, **Dungeon Crawl Stone Soup (0.35.0)-inspired anti-tedium ergonomics**, and a native **HiDPI 5-pane SDL2 client + 2,227 audited CC0 32×32 tiles**.
 
-- **Play Instantly in Browser (WebAssembly + persistent saves):** https://crawlband.org/play
+- **Play Instantly in Browser (Standard + all 8 Sprints & Micro-Games, persistent saves):** https://crawlband.org/play (try the 10-min tactical dojo right now: https://crawlband.org/play?sprint=dojo)
 - **Website & Live Spoiler-Shielded Compendium:** https://crawlband.org (browse all 1,404 monsters, 405 artifacts, 43 dungeons, 169 egos, and 74 races × 52 classes at https://crawlband.org/catalog)
-- **GitHub & Source / Releases (`v1.1.0`):** https://github.com/MattyGPT/crawlband
+- **GitHub & Source / Releases (`v1.2.0`):** https://github.com/MattyGPT/crawlband
 
 ![CrawlBand 5-Pane HiDPI SDL2 Workstation in 32x32 CC0 Layered Tile Mode](screenshots/crawlband-tiles.png)
 
@@ -26,6 +26,7 @@ Hey folks! I'm excited to share **CrawlBand (`v1.1.0` / engine `7.3.pipari.4`)**
 
 CrawlBand builds directly on **Gliktch's FroxComposband (`v7.3.2`)** (323 bugfixes/QoL commits on top of **sulkasormi's FrogComposband**) with one guiding rule: **keep the glorious kitchen-sink sandbox, cut the un-fun chores.**
 
+- **8 Moddable 15–35 Minute Sprints & Micro-Games (`lib/edit/sprints/`, `docs/SPRINTS.md`)**: Jump straight into short-form high-intensity runs with isolated `sprint_<slug>` saves — *Crucible of Pits*, *The Iron Corridor*, *The Crucible Draft* (Pick-1-of-3 Draft Pedestals), *Pocket Band* (10-floor compressed Angband tower DL 10–100), *Apex Predator* (Monster-Race-only 8× XP + Mutagen Shrines), *The Four Vaults* (M4 Artifact Set heist), *Beam & Bowling* (10-room CrawlBand tactics dojo), and *The Infinite Ziggurat* (+ Endless Mode).
 - **100% of FrogComposband's Maximalist Sandbox Intact**: **74 playable races** (47 standard + **27 monster races** — Dragons, Beholders, Hydras, Golems, Rings, Possessors), **52 classes**, **113 body templates**, **7 towns**, **43 themed dungeons**, and `classic_parody_content` ON by default (with a clean birth toggle for pure fantasy runs).
 - **Native 5-Pane HiDPI SDL2 Desktop Client (`-msdl2`) + `F10` Tiles ↔ ASCII Toggle**: Docked 5-pane workstation (Dungeon, Monsters, Objects, Equipment, Messages), draggable splitters, live `Ctrl+`/`Ctrl-`/`Ctrl+Wheel` zoom, bundled SIL OFL `LiberationMono-Regular.ttf`, optional floating GPU hover tooltips & mouse travel/inspect, and first-class `ncurses` (`-mgcu`) terminal support.
 - **100% CC0 32×32 Layered Visuals**: 2,199 sprites audited strictly from DCSS `0.35.0`'s CC0 1.0 `rltiles/` subset (`0` excluded/unclear-license tiles), covering 100% of all 1,404 monsters, 536 object kinds, 188 terrain features, 74 player races, and 43 dungeon branches — with paperdoll hero overlays, 2px monster HP bars, status badges, and invisible-foe ghosts.

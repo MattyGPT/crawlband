@@ -7,18 +7,20 @@ Welcome to **CrawlBand**! Whether you are a longtime Angband/FrogComposband vete
 ## 1. Install, Build & Launch
 
 ### Play Instantly in Your Browser (Zero Install)
-Open **[https://crawlband.org/play](https://crawlband.org/play)** to run the full 5-pane HiDPI WebAssembly edition directly in Chrome, Firefox, or Safari — complete with 32×32 CC0 tiles, instant `F10` ASCII switching, and persistent browser IndexedDB saves (`Ctrl+S` + one-click backup downloads).
+Open **[https://crawlband.org/play](https://crawlband.org/play)** to run the full 5-pane HiDPI WebAssembly edition directly in Chrome, Firefox, or Safari — complete with 32×32 CC0 tiles, instant `F10` ASCII switching, persistent browser IndexedDB saves (`Ctrl+S` + one-click backup downloads), and a top-HUD **Mode / Sprint Switcher**.
+
+> **Brand new to CrawlBand?** Try the 10-minute **Beam & Bowling** interactive tactics dojo right in your browser at **[crawlband.org/play?sprint=dojo](https://crawlband.org/play?sprint=dojo)** (or `./build/crawlband -msdl2 -S dojo`) — it hands you curated gear to master Wind-Up Beams, Bunker Shields, Blunt Knockback-Bowling, Ricochet Slings, Elemental Bridges, and Venom Shred! See **[Sprints & Micro-Games (`docs/SPRINTS.md`)](SPRINTS.md)** for all 8 short-form modes.
 
 ### Omarchy / Arch Linux
 - **One-line install & update *(no `sudo`, adds `Super + Space` app launcher icon)*:**
   ```sh
   curl -fsSL https://crawlband.org/install.sh | sh
   ```
-  Once installed, hit **`Super + Space`**, type **CrawlBand**, and launch directly into the 5-pane HiDPI SDL2 workstation (or run `crawlband` from any terminal). Re-run the same command anytime to update to `v1.1.0`+.
-- **Native Arch package (`.pkg.tar.zst`):** Download `crawlband-bin-1.1.0-1-x86_64.pkg.tar.zst` from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest) and run `sudo pacman -U crawlband-bin-*.pkg.tar.zst`.
+  Once installed, hit **`Super + Space`**, type **CrawlBand**, and launch directly into the 5-pane HiDPI SDL2 workstation (or run `crawlband` from any terminal). Re-run the same command anytime to update to `v1.2.0`+.
+- **Native Arch package (`.pkg.tar.zst`):** Download `crawlband-bin-1.2.0-1-x86_64.pkg.tar.zst` from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest) and run `sudo pacman -U crawlband-bin-*.pkg.tar.zst`.
 - **AUR (`crawlband-bin`, automatic `omarchy-update`):** `omarchy-pkg-aur-add crawlband-bin` *(once published; see `deploy/AUR.md`)*.
 
-### Prebuilt Desktop Binaries (`v1.1.0` — Linux, Windows, macOS)
+### Prebuilt Desktop Binaries (`v1.2.0` — Linux, Windows, macOS)
 Grab the latest Linux tarball, Windows zip, or macOS bundle from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest), extract, and run `crawlband`.
 
 ### Building from Source (Linux / CMake)
