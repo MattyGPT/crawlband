@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.4';
+  const ASSET_VER = '1.3.5';
   const ATLAS_PATHS = [
     'assets/tiles/atlas_dngn.png?v=' + ASSET_VER,
     'assets/tiles/atlas_mon.png?v=' + ASSET_VER,

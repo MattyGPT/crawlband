@@ -1,8 +1,18 @@
 # CrawlBand Change List & Source Attribution
 
-**Release:** **`v1.3.2`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
+**Release:** **`v1.3.3`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
 
 This document organizes every major change in CrawlBand by **category and source attribution** rather than raw commit spam, so both FrogComposband veterans and newcomers can see exactly what changed and why.
+
+---
+
+## What's New in `v1.3.3` — Native macOS & Windows App Icons + Polish
+
+- **Native Desktop App Icons (`share/crawlband-1024.png`, `share/crawlband.ico`, `share/crawlband.rc`, `CMakeLists.txt`, `.github/workflows/ci-and-release.yml`)**:
+  - Generated an Apple HIG inset rounded obsidian-gold squircle icon (`1024×1024` master → native `Contents/Resources/CrawlBand.icns` + `CFBundleIconFile` in `CrawlBand.app/Contents/Info.plist`) and a 7-resolution RGBA Windows icon (`16..256px` `crawlband.ico`) embedded directly into `crawlband.exe` via `windres`.
+- **UX & Documentation Polish (`src/dungeon.c`, `docs/TUTORIAL.md`, `README.md`, `docs/design/`)**:
+  - Clarified the Wizard mode denial message to tell players how to enable `allow_debug_opts` in `=` → Gameplay options.
+  - Added a verified **Where Are My Savefiles?** platform table across Windows, macOS, Linux, Arch/Omarchy, and Browser IndexedDB, and archived CrawlBand's foundational architecture & sprite audit blueprints in `docs/design/`.
 
 ---
 
