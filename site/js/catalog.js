@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.1';
+  const ASSET_VER = '1.3.2';
   const SPOILER_KEY = 'crawlband_spoilers_revealed';
   const PAGE_SIZE = 48;
 

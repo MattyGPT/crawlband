@@ -103,10 +103,11 @@ On touchscreens (`pointer: coarse`) — or anytime you toggle **Touch Controls**
 
 ## 5. Visual & Audio Polish Toggles
 
-Both Desktop (`sdl2-layout.ini`) and Browser (**Settings** popover in `play.html`) let you toggle every visual and audio feature independently — with zero input delay for fast keyboard veterans:
+Both Desktop (`sdl2-layout.ini`) and Browser (**Settings** popover & top HUD bar in `play.html`) let you toggle visual and audio features cleanly — with zero input delay for fast keyboard veterans:
 
+- **1-Click Master `Juice: ON/OFF` (`Alt+J`):** Instantly switches all visual juice (**Combat VFX**, **HD-2D Wall Depth**, **Idle Motion**, and **Low-HP Vignette**) ON or OFF together, bidirectionally synced between the browser HUD button and desktop hotkey (while preserving individual checkboxes inside **Settings**!).
+- **1-Click `SFX: ON/OFF` (`Alt+A`):** Instantly toggles opt-in CC0 **Procedural Retro Audio** (default OFF in browsers until opted in, with a volume slider in **Settings**).
 - **Combat VFX (`< 120ms`, non-blocking):** Melee lunges & recoil, floating `GF_*` damage/status popups, Knockback-Bowling slides + dust rings, pulsing Wind-Up Beam vectors, elemental projectile trails/sparks, trailing HP-bar drain chunks, and Low-HP edge vignette (respects `no_screen_flash`).
 - **HD-2D Tabletop Wall Depth:** Crisp pure-2D raised wall south-faces, wall-to-floor drop shadows, detached flying shadows, warm torchlight glow, and `120ms` LOS cross-fades (100% integer pixel art; `F10` ASCII untouched).
 - **Idle Motion:** Subtle phase-staggered integer `±1px` hover bob for flying creatures (`CAN_FLY`) and gentle ambient shimmer.
 - **Explored Level Minimap (`Alt+M`):** Compact explored-floor overview in the right sidebar showing walls, floors, stairs, shops, player `@`, and viewport rectangle.
-- **Procedural Retro Audio:** 100% original CC0 synthesized SFX (default OFF in browsers until opted in via the HUD Audio toggle + volume slider).

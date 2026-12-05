@@ -20,11 +20,11 @@ Open **[https://crawlband.org/play](https://crawlband.org/play)** to run the ful
   ```sh
   curl -fsSL https://crawlband.org/install.sh | sh
   ```
-  Once installed, hit **`Super + Space`**, type **CrawlBand**, and launch directly into the 5-pane HiDPI SDL2 workstation (or run `crawlband` from any terminal). Re-run the same command anytime to update to `v1.2.0`+.
-- **Native Arch package (`.pkg.tar.zst`):** Download `crawlband-bin-1.2.0-1-x86_64.pkg.tar.zst` from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest) and run `sudo pacman -U crawlband-bin-*.pkg.tar.zst`.
+  Once installed, hit **`Super + Space`**, type **CrawlBand**, and launch directly into the 5-pane HiDPI SDL2 workstation (or run `crawlband` from any terminal). Re-run the same command anytime to update to `v1.3.0`+.
+- **Native Arch package (`.pkg.tar.zst`):** Download `crawlband-bin-1.3.0-1-x86_64.pkg.tar.zst` from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest) and run `sudo pacman -U crawlband-bin-*.pkg.tar.zst`.
 - **AUR (`crawlband-bin`, automatic `omarchy-update`):** `omarchy-pkg-aur-add crawlband-bin` *(once published; see `deploy/AUR.md`)*.
 
-### Prebuilt Desktop Binaries (`v1.2.0` — Linux, Windows, macOS)
+### Prebuilt Desktop Binaries (`v1.3.0` — Linux, Windows, macOS)
 Grab the latest Linux tarball, Windows zip, or macOS bundle from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest), extract, and run `crawlband`.
 
 ### Building from Source (Linux / CMake)
@@ -69,9 +69,11 @@ CrawlBand launches into a single crisp docked desktop window divided into **5 li
 |---|---|
 | **`F10`** | Instant toggle between **32×32 CC0 Layered Tiles** and **Crisp 32-Color ASCII** |
 | **`F11`** | Toggle borderless fullscreen |
+| **`Alt+J`** / **`Juice: ON/OFF`** | 1-click master toggle for all visual juice (**Combat VFX**, **HD-2D Wall Depth**, **Idle Motion**, and **Low-HP Vignette**) |
+| **`Alt+A`** / **`SFX: ON/OFF`** | 1-click toggle for opt-in **Procedural Retro SFX** |
 | **`Alt+M`** | Toggle compact **Explored Level Minimap** in the right sidebar |
 | **`Ctrl` + `+` / `-`** or **`Ctrl` + Mouse Wheel** | Live HiDPI font & grid zoom |
-| **Settings HUD / `sdl2-layout.ini`** | Independently toggle **Combat VFX**, **HD-2D Wall Depth**, **Idle Motion**, **Procedural Retro SFX + Volume**, **Minimap**, and **Touch Controls** |
+| **Settings HUD / `sdl2-layout.ini`** | Fine-tune individual **Combat VFX**, **HD-2D Wall Depth**, **Idle Motion**, **Audio Volume**, **Minimap**, and **Touch Controls** |
 | **Drag pane borders** | Resize the 5 docked workstation panes dynamically |
 | **Hover over any map cell** | Floating GPU tooltip: monster HP, speed delta, max burst damage vs. your current resists, active `VenomShred` stacks, Wind-Up danger alerts, or item/Artifact Set preview |
 | **Left-click map tile** | Smart pathfind / travel toward clicked tile (or confirm target in targeting mode) |

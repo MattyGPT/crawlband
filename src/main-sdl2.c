@@ -1986,6 +1986,27 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
             sdl2_save_layout();
             return;
         }
+        if (sym == SDLK_j)
+        {
+            bool any_on = (sdl2_vfx_opts.vfx_enabled || sdl2_vfx_opts.depth_25d ||
+                           sdl2_vfx_opts.idle_motion || sdl2_vfx_opts.low_hp_vignette) ? TRUE : FALSE;
+            bool next = any_on ? FALSE : TRUE;
+            sdl2_vfx_opts.vfx_enabled = next;
+            sdl2_vfx_opts.depth_25d = next;
+            sdl2_vfx_opts.idle_motion = next;
+            sdl2_vfx_opts.low_hp_vignette = next;
+            sdl2_vfx_reset();
+            sdl2_present_all();
+            sdl2_save_layout();
+#ifdef __EMSCRIPTEN__
+            EM_ASM({
+                if (typeof window !== 'undefined' && typeof window.crawlbandSetJuice === 'function') {
+                    window.crawlbandSetJuice($0 ? true : false);
+                }
+            }, next ? 1 : 0);
+#endif
+            return;
+        }
         if (sym == SDLK_v)
         {
             sdl2_vfx_opts.vfx_enabled = !sdl2_vfx_opts.vfx_enabled;
@@ -2689,7 +2710,10 @@ static void sdl2_process_web_pending(void)
         sdl2_vfx_opts.vfx_enabled = web_pending_vfx_en ? TRUE : FALSE;
         sdl2_vfx_opts.depth_25d = web_pending_depth25d ? TRUE : FALSE;
         sdl2_vfx_opts.idle_motion = web_pending_idle ? TRUE : FALSE;
+        sdl2_vfx_opts.low_hp_vignette = web_pending_vfx_en ? TRUE : FALSE;
         sdl2_vfx_opts.minimap_enabled = web_pending_minimap ? TRUE : FALSE;
+        if (!sdl2_vfx_opts.vfx_enabled)
+            sdl2_vfx_reset();
         if (old_mm != sdl2_vfx_opts.minimap_enabled) need_reflow = TRUE;
         need_present = TRUE;
         need_save = TRUE;

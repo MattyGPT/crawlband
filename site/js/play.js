@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.1';
+  const ASSET_VER = '1.3.2';
   const PERSIST_ROOT = '/persist';
   const PERSIST_SUBDIRS = ['user', 'save', 'apex', 'bone', 'data', 'script'];
   const SPRINT_SLUG_RE = /^[a-z0-9_-]{1,24}$/;
@@ -445,12 +445,30 @@
      Visual & Audio Settings Modal
      ------------------------------------------------------------------------ */
 
+  function isJuiceOn() {
+    return Boolean(prefs.vfx || prefs.depth25d || prefs.idle);
+  }
+
+  function setMasterJuice(on) {
+    const val = Boolean(on);
+    prefs.vfx = val;
+    prefs.depth25d = val;
+    prefs.idle = val;
+    savePrefs();
+    syncSettingsUi();
+    pushVisualSettingsToWasm();
+  }
+
   function syncSettingsUi() {
     const audioOn = window.CrawlBandAudio ? window.CrawlBandAudio.isEnabled() : false;
     const audioVol = window.CrawlBandAudio ? window.CrawlBandAudio.getVolume() : 35;
+    const juiceOn = isJuiceOn();
 
     if (els.btnAudio) els.btnAudio.classList.toggle('is-on', audioOn);
     if (els.btnAudioLabel) els.btnAudioLabel.textContent = audioOn ? 'SFX: ON' : 'SFX: OFF';
+
+    if (els.btnJuice) els.btnJuice.classList.toggle('is-on', juiceOn);
+    if (els.btnJuiceLabel) els.btnJuiceLabel.textContent = juiceOn ? 'Juice: ON' : 'Juice: OFF';
 
     if (els.setAudioToggle) {
       els.setAudioToggle.textContent = audioOn ? 'ON' : 'OFF';
@@ -505,6 +523,12 @@
     };
 
     if (els.btnAudio) els.btnAudio.addEventListener('click', toggleAudio);
+    if (els.btnJuice) {
+      els.btnJuice.addEventListener('click', () => {
+        setMasterJuice(!isJuiceOn());
+        focusCanvas();
+      });
+    }
     if (els.setAudioToggle) els.setAudioToggle.addEventListener('click', toggleAudio);
     if (els.setAudioTest) {
       els.setAudioTest.addEventListener('click', () => {
@@ -1061,6 +1085,16 @@
     scheduleSaveSync();
   };
 
+  window.crawlbandSetJuice = function (on) {
+    if (!runtimeReady) return;
+    const val = Boolean(on);
+    prefs.vfx = val;
+    prefs.depth25d = val;
+    prefs.idle = val;
+    savePrefs();
+    syncSettingsUi();
+  };
+
   window.crawlbandOnExit = function (code, msg) {
     sessionExited = true;
     hideBootOverlay();
@@ -1115,6 +1149,14 @@
         savePrefs();
         syncSettingsUi();
         pushVisualSettingsToWasm();
+        return;
+      }
+
+      // Alt+J toggles Master Visual Juice (VFX + HD-2D Walls + Idle Motion + Vignette)
+      if (evt.altKey && !evt.ctrlKey && !evt.metaKey && evt.key.toLowerCase() === 'j') {
+        evt.preventDefault();
+        evt.stopImmediatePropagation();
+        setMasterJuice(!isJuiceOn());
         return;
       }
 
@@ -1327,6 +1369,8 @@
     els.modeSwitcherGrid = document.getElementById('mode-switcher-grid');
     els.btnAudio = document.getElementById('btn-play-audio');
     els.btnAudioLabel = document.getElementById('btn-play-audio-label');
+    els.btnJuice = document.getElementById('btn-play-juice');
+    els.btnJuiceLabel = document.getElementById('btn-play-juice-label');
     els.btnTiles = document.getElementById('btn-play-tiles');
     els.tilesLabel = document.getElementById('btn-play-tiles-label');
     els.btnSettings = document.getElementById('btn-play-settings');

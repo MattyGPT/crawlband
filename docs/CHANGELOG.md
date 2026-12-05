@@ -1,6 +1,6 @@
 # CrawlBand Change List & Source Attribution
 
-**Release:** **`v1.3.0`** *(Preview Branch)* · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
+**Release:** **`v1.3.0`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
 
 This document organizes every major change in CrawlBand by **category and source attribution** rather than raw commit spam, so both FrogComposband veterans and newcomers can see exactly what changed and why.
 
@@ -22,8 +22,8 @@ This document organizes every major change in CrawlBand by **category and source
 - **Native & Browser Gamepad / Steam Deck + Mobile Touch HUD (`src/main-sdl2.c`, `site/js/play.js`, `docs/STEAM_DECK.md`)**:
   - Native `SDL_GameController` (Steam Deck / Linux / Windows / macOS) and browser `navigator.getGamepads()` with full 8-way movement, `LB` Run, `RB` command chords, Right-Stick targeting, and bundled CC0 Steam Library artwork (`share/steam/`).
   - Automatic Mobile & Tablet Touch HUD (`pointer: coarse` or HUD toggle): 8-way thumb compass, Primary Action Cluster with **Melee / Caster / Ranged presets**, collapsible Command Drawer, two-finger pinch-to-zoom, and automatic single-pane compact collapse on narrow screens (`<= 820px`).
-- **Context-Aware Action Hint Strip, Explored Minimap (`Alt+M`) & Persisted View Settings**:
-  - 1-line adaptive bottom hint strip switching automatically between Keyboard, Gamepad, and Touch prompts by context (Dungeon / Stairs / Item / Targeting / Sprint), optional compact **Explored Level Minimap (`Alt+M`)** in the right sidebar, and live **Settings** HUD popover (persisted in `sdl2-layout.ini` on desktop & `localStorage` in browser).
+- **1-Click `Juice: ON/OFF` (`Alt+J`), `SFX: ON/OFF` (`Alt+A`), Action Hint Strip & Explored Minimap (`Alt+M`)**:
+  - 1-click master **`Juice: ON/OFF`** HUD toggle & **`Alt+J`** desktop hotkey (bidirectionally synced, toggling VFX + HD-2D Wall Depth + Idle Motion + Low-HP Vignette together alongside granular **Settings** checkboxes), 1-click **`SFX: ON/OFF`** (`Alt+A`), 1-line adaptive bottom hint strip (Keyboard / Gamepad / Touch by context), optional compact **Explored Level Minimap (`Alt+M`)**, and persisted settings (`sdl2-layout.ini` & `localStorage`).
 
 ---
 

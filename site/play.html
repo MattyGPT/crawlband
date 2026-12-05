@@ -16,7 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.3.1">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.3.2">
 </head>
 <body class="play-page">
   <!-- Compact 44px Top Workstation HUD -->
@@ -39,8 +39,11 @@
         <span>Modes</span>
         <span class="play-btn-label-hide">/ Sprints</span>
       </button>
-      <button type="button" class="play-btn" id="btn-play-audio" title="Toggle Procedural Retro SFX Audio">
+      <button type="button" class="play-btn" id="btn-play-audio" title="Toggle Procedural Retro SFX Audio (Alt+A)">
         <span id="btn-play-audio-label">SFX: OFF</span>
+      </button>
+      <button type="button" class="play-btn is-on" id="btn-play-juice" title="Master Toggle for Visual Juice: Combat VFX, HD-2D Walls, Idle Motion & Vignette (Alt+J)">
+        <span id="btn-play-juice-label">Juice: ON</span>
       </button>
       <button type="button" class="play-btn" id="btn-play-tiles" title="Toggle 32x32 CC0 Tiles and Crisp ASCII (F10)">
         <span>F10</span>
@@ -301,6 +304,7 @@
         </thead>
         <tbody>
           <tr><td><kbd>F10</kbd> / <kbd>Alt+M</kbd></td><td><kbd>View/Back</kbd></td><td>Toggle 32&times;32 Tiles &harr; ASCII / Toggle Minimap</td></tr>
+          <tr><td><kbd>Alt+J</kbd> / <kbd>Alt+A</kbd></td><td><kbd>Settings</kbd></td><td>Master Visual Juice ON/OFF / Procedural Audio SFX ON/OFF</td></tr>
           <tr><td><kbd>^O</kbd></td><td><kbd>X</kbd></td><td>Smart Dijkstra Auto-Explore</td></tr>
           <tr><td><kbd>R</kbd> then <kbd>&amp;</kbd></td><td><kbd>LB+X</kbd></td><td>Smart Rest (clears HP, SP, debuffs &amp; Slot-Suppression)</td></tr>
           <tr><td><kbd>h</kbd> / <kbd>x</kbd></td><td><kbd>Y</kbd></td><td>Unified Evoke (Wands, Staves, Rods)</td></tr>
@@ -345,8 +349,8 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=1.3.1" defer></script>
-  <script src="/wasm/crawlband.js?v=1.3.1" defer></script>
-  <script src="js/play.js?v=1.3.1" defer></script>
+  <script src="js/audio.js?v=1.3.2" defer></script>
+  <script src="/wasm/crawlband.js?v=1.3.2" defer></script>
+  <script src="js/play.js?v=1.3.2" defer></script>
 </body>
 </html>
