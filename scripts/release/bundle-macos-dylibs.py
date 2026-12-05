@@ -192,12 +192,37 @@ def default_fallback_search_dirs() -> List[Path]:
     if brew:
         proc = subprocess.run([brew, "--prefix"], text=True, capture_output=True)
         if proc.returncode == 0 and proc.stdout.strip():
-            dirs.append(Path(proc.stdout.strip()) / "lib")
-    for p in ("/opt/homebrew/lib", "/usr/local/lib"):
+            prefix = Path(proc.stdout.strip())
+            dirs.append(prefix / "lib")
+            if (prefix / "opt/sdl3/lib").is_dir():
+                dirs.append(prefix / "opt/sdl3/lib")
+    for p in ("/opt/homebrew/lib", "/opt/homebrew/opt/sdl3/lib", "/usr/local/lib", "/usr/local/opt/sdl3/lib"):
         path = Path(p)
         if path.is_dir():
             dirs.append(path)
     return dedupe_paths(dirs)
+
+
+def find_runtime_dlopen_dylibs(
+    bundled_names: Set[str],
+    fallback_dirs: List[Path],
+) -> List[Tuple[Path, str, List[str]]]:
+    """Return [(src_path, target_name, [symlink_aliases]), ...] for known dlopen()-loaded libraries.
+
+    Homebrew's `sdl2` formula ships `sdl2-compat`, whose libSDL2-2.0.0.dylib does
+    not declare LC_LOAD_DYLIB on SDL3; instead, its static constructor (`dllinit`)
+    calls `dlopen()` for `libSDL3.0.dylib` / `libSDL3.dylib` at launch time.
+    """
+    extras: List[Tuple[Path, str, List[str]]] = []
+    has_sdl2 = any(name.startswith("libSDL2") and "ttf" not in name for name in bundled_names)
+    if has_sdl2 and "libSDL3.0.dylib" not in bundled_names:
+        for d in fallback_dirs:
+            for cand_name in ("libSDL3.0.dylib", "libSDL3.dylib"):
+                cand = d / cand_name
+                if cand.is_file():
+                    extras.append((cand, "libSDL3.0.dylib", ["libSDL3.dylib"]))
+                    return extras
+    return extras
 
 
 def bundle_dylibs(
@@ -205,6 +230,7 @@ def bundle_dylibs(
     frameworks_dir: Path,
     app_dir: Optional[Path] = None,
     extra_search_dirs: Optional[List[Path]] = None,
+    extra_dylibs: Optional[List[Path]] = None,
     skip_codesign: bool = False,
 ) -> List[Path]:
     if not binary.is_file():
@@ -223,86 +249,110 @@ def bundle_dylibs(
     # Map realpath(src_dylib) -> bundled_filename in frameworks_dir
     real_to_bundled: Dict[Path, str] = {}
     bundled_to_real: Dict[str, Path] = {}
-    # Store recorded rewrite plans: target_path -> (is_main, [(old_dep, new_dep)], [rpaths_to_delete])
+    # Store recorded rewrite plans: target_path -> [(old_dep, new_dep)]
     rewrite_changes: Dict[Path, List[Tuple[str, str]]] = {}
     rpaths_to_delete: Dict[Path, List[str]] = {}
+    existing_rpaths: Dict[Path, List[str]] = {}
+    created_symlinks: List[Tuple[str, str]] = []
 
     # Queue items: (target_in_bundle, orig_real_path, found_path, is_main)
     queue: deque[Tuple[Path, Path, Path, bool]] = deque()
     visited_targets: Set[Path] = set()
 
-    queue.append((binary, Path(os.path.realpath(str(binary))), binary, True))
-
-    while queue:
-        target, orig_real, found_path, is_main = queue.popleft()
-        if target in visited_targets:
-            continue
-        visited_targets.add(target)
-
-        _, deps, file_rpaths = inspect_macho(orig_real if not is_main else target)
-        changes: List[Tuple[str, str]] = []
-
-        for cmd, dep in deps:
-            if is_system_lib(dep):
-                continue
-
-            resolved = resolve_dep(
-                dep=dep,
-                orig_path=orig_real,
-                found_path=found_path,
-                file_rpaths=file_rpaths,
-                main_rpaths=main_rpaths,
-                exe_dirs=exe_dirs,
-                frameworks_dir=frameworks_dir,
-                fallback_search_dirs=fallback_dirs,
+    def stage_dylib(resolved: Path, forced_name: Optional[str] = None) -> str:
+        real_dep = Path(os.path.realpath(str(resolved)))
+        if real_dep in real_to_bundled:
+            return real_to_bundled[real_dep]
+        bundled_name = forced_name or real_dep.name
+        if bundled_name in bundled_to_real and bundled_to_real[bundled_name] != real_dep:
+            raise RuntimeError(
+                f"Filename collision for '{bundled_name}': "
+                f"{bundled_to_real[bundled_name]} vs {real_dep}"
             )
+        real_to_bundled[real_dep] = bundled_name
+        bundled_to_real[bundled_name] = real_dep
 
-            if resolved is None:
-                if dep.startswith("/") and is_system_lib(dep):
+        dst = frameworks_dir / bundled_name
+        if dst.resolve() != real_dep.resolve():
+            shutil.copy2(real_dep, dst)
+        make_writable(dst)
+        queue.append((dst, real_dep, resolved, False))
+        return bundled_name
+
+    queue.append((binary, Path(os.path.realpath(str(binary))), binary, True))
+    for extra in extra_dylibs or []:
+        if not extra.is_file():
+            raise FileNotFoundError(f"Extra dylib not found: {extra}")
+        stage_dylib(extra, forced_name=extra.name)
+
+    def drain_queue() -> None:
+        while queue:
+            target, orig_real, found_path, is_main = queue.popleft()
+            if target in visited_targets:
+                continue
+            visited_targets.add(target)
+
+            _, deps, file_rpaths = inspect_macho(orig_real if not is_main else target)
+            existing_rpaths[target] = list(file_rpaths)
+            changes: List[Tuple[str, str]] = []
+
+            for cmd, dep in deps:
+                if is_system_lib(dep):
                     continue
-                if cmd == WEAK_DYLIB_CMD:
-                    print(f"Warning: skipping unresolved weak dependency {dep} in {target}", file=sys.stderr)
-                    continue
-                raise RuntimeError(
-                    f"Could not resolve non-system dependency '{dep}' referenced by '{orig_real}'"
+
+                resolved = resolve_dep(
+                    dep=dep,
+                    orig_path=orig_real,
+                    found_path=found_path,
+                    file_rpaths=file_rpaths,
+                    main_rpaths=main_rpaths,
+                    exe_dirs=exe_dirs,
+                    frameworks_dir=frameworks_dir,
+                    fallback_search_dirs=fallback_dirs,
                 )
 
-            real_dep = Path(os.path.realpath(str(resolved)))
-            if is_system_lib(str(real_dep)):
-                continue
-
-            if real_dep not in real_to_bundled:
-                bundled_name = real_dep.name
-                if bundled_name in bundled_to_real and bundled_to_real[bundled_name] != real_dep:
+                if resolved is None:
+                    if dep.startswith("/") and is_system_lib(dep):
+                        continue
+                    if cmd == WEAK_DYLIB_CMD:
+                        print(f"Warning: skipping unresolved weak dependency {dep} in {target}", file=sys.stderr)
+                        continue
                     raise RuntimeError(
-                        f"Filename collision for '{bundled_name}': "
-                        f"{bundled_to_real[bundled_name]} vs {real_dep}"
+                        f"Could not resolve non-system dependency '{dep}' referenced by '{orig_real}'"
                     )
-                real_to_bundled[real_dep] = bundled_name
-                bundled_to_real[bundled_name] = real_dep
 
-                dst = frameworks_dir / bundled_name
-                if dst.resolve() != real_dep.resolve():
-                    shutil.copy2(real_dep, dst)
-                make_writable(dst)
-                queue.append((dst, real_dep, resolved, False))
-            else:
-                bundled_name = real_to_bundled[real_dep]
+                real_dep = Path(os.path.realpath(str(resolved)))
+                if is_system_lib(str(real_dep)):
+                    continue
 
-            new_ref = (
-                f"@executable_path/../Frameworks/{bundled_name}"
-                if is_main
-                else f"@loader_path/{bundled_name}"
-            )
-            if dep != new_ref:
-                changes.append((dep, new_ref))
+                bundled_name = stage_dylib(resolved)
 
-        rewrite_changes[target] = changes
-        bad_rpaths = [
-            rp for rp in file_rpaths if rp.startswith(FORBIDDEN_RPATH_PREFIXES)
-        ]
-        if bad_rpaths:
-            rpaths_to_delete[target] = bad_rpaths
+                new_ref = (
+                    f"@executable_path/../Frameworks/{bundled_name}"
+                    if is_main
+                    else f"@loader_path/{bundled_name}"
+                )
+                if dep != new_ref:
+                    changes.append((dep, new_ref))
+
+            rewrite_changes[target] = changes
+            bad_rpaths = [
+                rp for rp in file_rpaths if rp.startswith(FORBIDDEN_RPATH_PREFIXES)
+            ]
+            if bad_rpaths:
+                rpaths_to_delete[target] = bad_rpaths
+
+    drain_queue()
+
+    # Auto-bundle known runtime dlopen() dependencies (e.g. sdl2-compat -> libSDL3.0.dylib)
+    for src_path, target_name, aliases in find_runtime_dlopen_dylibs(
+        set(bundled_to_real.keys()), fallback_dirs
+    ):
+        staged_name = stage_dylib(src_path, forced_name=target_name)
+        for alias in aliases:
+            if alias != staged_name:
+                created_symlinks.append((alias, staged_name))
+    drain_queue()
 
     # Apply Mach-O install_name_tool rewrites
     bundled_dylibs = sorted(frameworks_dir / name for name in bundled_to_real.keys())
@@ -317,11 +367,22 @@ def bundle_dylibs(
             run_cmd(["install_name_tool", "-change", old_dep, new_dep, str(dylib)])
         for rp in rpaths_to_delete.get(dylib, []):
             run_cmd(["install_name_tool", "-delete_rpath", rp, str(dylib)])
+        if dylib.name.startswith("libSDL2") and "@loader_path" not in existing_rpaths.get(dylib, []):
+            run_cmd(["install_name_tool", "-add_rpath", "@loader_path", str(dylib)])
 
     for old_dep, new_dep in rewrite_changes.get(binary, []):
         run_cmd(["install_name_tool", "-change", old_dep, new_dep, str(binary)])
     for rp in rpaths_to_delete.get(binary, []):
         run_cmd(["install_name_tool", "-delete_rpath", rp, str(binary)])
+    if "@executable_path/../Frameworks" not in existing_rpaths.get(binary, []):
+        run_cmd(["install_name_tool", "-add_rpath", "@executable_path/../Frameworks", str(binary)])
+
+    # Create relative symlink aliases for dlopen()-loaded libraries (e.g., libSDL3.dylib -> libSDL3.0.dylib)
+    for alias, target_name in created_symlinks:
+        link_path = frameworks_dir / alias
+        if link_path.exists() or link_path.is_symlink():
+            link_path.unlink()
+        os.symlink(target_name, link_path)
 
     # Strict verification: zero external non-system references or Homebrew rpaths
     verify_bundle_links(binary, frameworks_dir, bundled_dylibs)
@@ -388,6 +449,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--frameworks-dir", required=True, type=Path, help="Path to .app/Contents/Frameworks")
     parser.add_argument("--app", type=Path, default=None, help="Optional path to .app bundle for final ad-hoc signing & verification")
     parser.add_argument("--search-dir", action="append", type=Path, default=[], help="Extra library search directory")
+    parser.add_argument("--extra-dylib", action="append", type=Path, default=[], help="Extra dlopen()-loaded dylib to bundle")
     parser.add_argument("--skip-codesign", action="store_true", help="Skip codesign steps (for unit testing only)")
     args = parser.parse_args(argv)
 
@@ -396,6 +458,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         frameworks_dir=args.frameworks_dir,
         app_dir=args.app,
         extra_search_dirs=args.search_dir,
+        extra_dylibs=args.extra_dylib,
         skip_codesign=args.skip_codesign,
     )
     print(f"Bundled {len(bundled)} dylibs into {args.frameworks_dir}:")
