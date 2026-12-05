@@ -191,7 +191,8 @@ struct term_data
     WINDOW *win;
 };
 
-#define MAX_TERM_DATA 10
+/* Must match angband_term[8] / window_flag[8] in externs.h */
+#define MAX_TERM_DATA 8
 
 static term_data data[MAX_TERM_DATA];
 

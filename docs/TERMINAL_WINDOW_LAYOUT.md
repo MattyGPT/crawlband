@@ -1,7 +1,7 @@
 # Terminal (GCU) Window Layout Options
 
 The curses frontend (`-mgcu`) can split your terminal into a main map window
-and up to **9 extra sub-windows** (inventory, equipment, messages, monster
+and up to **7 extra sub-windows** (inventory, equipment, messages, monster
 recall, etc.). You set the layout with *subopts*: arguments that come after
 `--` on the command line.
 
@@ -20,17 +20,20 @@ Implementation: `init_gcu()` in `src/main-gcu.c`.
 
 | Option | Argument | Effect |
 |---|---|---|
-| `-right`  | `W x H1,H2,...` | Adds a column of windows `W` wide on the right edge, stacked top to bottom with heights `H1`, `H2`, ... |
-| `-left`   | `W x H1,H2,...` | Same as `-right`, but on the left edge. |
-| `-bottom` | `W1,W2,... x H` | Adds a row of windows `H` tall along the bottom edge, placed left to right with widths `W1`, `W2`, ... |
-| `-top`    | `W1,W2,... x H` | Same as `-bottom`, but along the top edge. |
-| `-spacer` | `CX x CY`       | Sets the gap between windows: `CX` columns horizontally, `CY` rows vertically. Default is `1x1`. |
+| `-right`  | `WxH1,H2,...` | Adds a column of windows `W` wide on the right edge, stacked top to bottom with heights `H1`, `H2`, ... |
+| `-left`   | `WxH1,H2,...` | Same as `-right`, but on the left edge. |
+| `-bottom` | `W1,W2,...xH` | Adds a row of windows `H` tall along the bottom edge, placed left to right with widths `W1`, `W2`, ... |
+| `-top`    | `W1,W2,...xH` | Same as `-bottom`, but along the top edge. |
+| `-spacer` | `CXxCY`       | Sets the gap between windows: `CX` columns horizontally, `CY` rows vertically. Default is `1x1`. |
 
 ### Size syntax
 
 - The list of sizes is comma-separated. Each number in the list adds one window.
 - `*` means "use whatever space is left." In practice you only want it as the
   last entry in a list.
+  - **Shell quoting tip (`zsh` / `bash`):** Always quote arguments containing `*`
+    so your shell does not try to expand them as filename globs (for example,
+    `crawlband -mgcu -- -right '30x27,*' -bottom '*x7'`).
 - For `-left`/`-right`, the **single** number before the `x` is the strip
   width, and the **list** after it gives the window heights.
 - For `-top`/`-bottom`, the **list** before the `x` gives the window widths,
@@ -132,7 +135,7 @@ windows on the right (Term-2..4), with no gaps between any of them.
 
 | Constraint | Value / behavior |
 |---|---|
-| Max total windows (map included) | 10 (`MAX_TERM_DATA`) |
+| Max total windows (map included) | 8 (`MAX_TERM_DATA`) |
 | Minimum map size | 80 x 24 (`MAP_MIN_CX` x `MAP_MIN_CY`) |
 | `*` value | Stored internally as 255 and then clipped to the space that is left |
 
@@ -142,7 +145,7 @@ The game exits with an error message if:
 - A strip's width (or height) is as large as, or larger than, the space left.
 - A window inside a strip ends up with no room because the earlier entries
   already used the whole strip.
-- More than 10 windows are requested.
+- More than 8 windows are requested.
 - The space left for the map is smaller than 80x24.
 
 > [!TIP]

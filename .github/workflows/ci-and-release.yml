@@ -262,11 +262,51 @@ jobs:
           rm -rf dist
           mkdir -p "${stage}"
           cp build/crawlband.exe "${stage}/crawlband.exe"
-          ldd build/crawlband.exe | awk '/\/ucrt64\/bin\// {print $3}' | sort -u | while read -r dll; do
-            if [ -f "${dll}" ]; then cp -f "${dll}" "${stage}/"; fi
+          # MSYS2 UCRT64 SDL2.dll is sdl2-compat, which loads SDL3.dll dynamically
+          # via LoadLibraryA("SDL3.dll") (invisible to ldd on crawlband.exe).
+          if [ -f /ucrt64/bin/SDL3.dll ]; then
+            cp -f /ucrt64/bin/SDL3.dll "${stage}/"
+          fi
+          # Fixed-point ldd closure across crawlband.exe and all staged DLLs so
+          # every transitive UCRT64 dependency (including SDL3.dll deps) is bundled.
+          while true; do
+            added=0
+            for bin in "${stage}/crawlband.exe" "${stage}"/*.dll; do
+              [ -f "${bin}" ] || continue
+              while read -r dll; do
+                [ -n "${dll}" ] && [ -f "${dll}" ] || continue
+                base="$(basename "${dll}")"
+                if [ ! -f "${stage}/${base}" ]; then
+                  cp -f "${dll}" "${stage}/"
+                  added=1
+                fi
+              done < <(ldd "${bin}" | awk '/\/ucrt64\/bin\// {print $3}' | sort -u)
+            done
+            [ "${added}" -eq 0 ] && break
           done
+          ls -lh "${stage}"/*.dll
+          if [ -f "${stage}/SDL2.dll" ] && grep -q "SDL3\.dll" "${stage}/SDL2.dll"; then
+            test -f "${stage}/SDL3.dll"
+          fi
           cp -a lib "${stage}/lib"
           cp README.md COPYING "${stage}/"
+          echo "=== Isolated-PATH Windows SDL2 smoke test ==="
+          set +e
+          (
+            cd "${stage}"
+            PATH="/c/Windows/System32:/c/Windows" \
+              SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=software \
+              ./crawlband.exe -msdl2 -t=win-smoke.log > win-stdout.log 2>&1
+          )
+          smoke_rc=$?
+          set -e
+          echo "Windows smoke exit code: ${smoke_rc}"
+          cat "${stage}/win-stdout.log" || true
+          test -f "${stage}/win-smoke.log"
+          cat "${stage}/win-smoke.log"
+          grep -q "Frontend startup/render check:" "${stage}/win-smoke.log"
+          grep -q "Frontend final render: completed" "${stage}/win-smoke.log"
+          rm -f "${stage}/win-smoke.log" "${stage}/win-stdout.log" "${stage}/lib/data"/*.raw
           (cd dist && zip -rq "${pkg}.zip" "${pkg}")
       - uses: actions/upload-artifact@v4
         with:

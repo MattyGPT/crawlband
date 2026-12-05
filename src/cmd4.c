@@ -6318,7 +6318,7 @@ void version_info_lines(vec_ptr lines)
         if (VER_MAJOR != 7) xtra = " (Beta)";
     }
     vec_add(lines, string_alloc_format(
-        "You are playing <color:B>FroxComposband</color> <color:r>%d.%d.%s.%d%s</color>.",
+        "You are playing <color:B>CrawlBand</color> <color:r>%d.%d.%s.%d%s</color>.",
         VER_MAJOR, VER_MINOR, VER_PATCH, VER_EXTRA, xtra));
     if (arg_protected_session || arg_webclient)
         vec_add(lines, string_copy_s("Currently running in Protected Session mode."));

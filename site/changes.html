@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#0b0e14">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.3.3">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.3.4">
 </head>
 <body>
   <header class="site-header">
@@ -80,11 +80,24 @@
           </article>
         </div>
 
+        <!-- Release v1.3.2: Windows Launch & Packaging Fix + GCU Bounds Fix -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v1.3.2 &mdash; Windows Launch &amp; Packaging Fix + GCU Bounds Fix</h2>
+            <span class="badge badge-cyan">Latest &bull; Windows SDL3 + Session Fix + GCU Docs</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Windows Launch &amp; Protected Session Fix (<code>src/variable.c</code>):</strong> Switched default <code>arg_webclient</code> to <code>FALSE</code> so desktop builds no longer force hosted <code>angband.live</code> protected-session locks on startup, fixing immediate Windows launch failures (hosted servers can still pass <code>-H</code>).</li>
+            <li><strong>Windows Portable <code>SDL3.dll</code> &amp; CI Smoke Test:</strong> Bundled MSYS2 UCRT64 <code>SDL3.dll</code> (loaded dynamically by <code>sdl2-compat</code>) plus full transitive DLL closure, gated by an isolated-<code>PATH</code> <code>crawlband.exe -msdl2 -t</code> smoke test on <code>windows-latest</code>.</li>
+            <li><strong>GCU <code>MAX_TERM_DATA</code> OOB Fix &amp; Layout Guide:</strong> Fixed <code>MAX_TERM_DATA</code> (<code>10 &rarr; 8</code>) in <code>src/main-gcu.c</code> to match <code>angband_term[8]</code>, added <code>docs/TERMINAL_WINDOW_LAYOUT.md</code> (courtesy of <code>@bivalence</code>), and updated the <code>V</code> version string to <code>CrawlBand</code>.</li>
+          </ul>
+        </article>
+
         <!-- Release v1.3.1: Stability & Crash Hotfix -->
         <article class="changelog-group">
           <div class="changelog-group-head">
             <h2>v1.3.1 &mdash; Stability &amp; Crash Hotfix</h2>
-            <span class="badge badge-cyan">Latest &bull; Store/Prompt Crash Fix + GCU Hardening</span>
+            <span class="badge badge-emerald">Store/Prompt Crash Fix + GCU Hardening</span>
           </div>
           <ul class="changelog-list">
             <li><strong>Store &amp; Filtered Prompt Crash Fix (<code>src/obj_prompt.c</code>, <code>src/shop.c</code>):</strong> Guarded empty inventory slots before invoking filter predicates in <code>_display_tiered_inv()</code>, fixing <code>SIGSEGV</code> crashes when selling/donating in shops and across filtered item prompts, plus defensive <code>NULL</code> and small-window <code>page_size &ge; 1</code> clamps.</li>
@@ -240,7 +253,7 @@
     </div>
   </footer>
 
-  <script src="js/app.js?v=1.3.3" defer></script>
-  <script src="js/easter-eggs.js?v=1.3.3" defer></script>
+  <script src="js/app.js?v=1.3.4" defer></script>
+  <script src="js/easter-eggs.js?v=1.3.4" defer></script>
 </body>
 </html>

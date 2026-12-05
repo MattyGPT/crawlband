@@ -82,7 +82,7 @@ bool arg_protected_session; /* Command arg -- Request protected session mode */
 bool arg_quickstart;        /* Command arg -- Request quick start */
 bool quickstart;    /* Default quick restart to on at death */
 bool silent_death;  /* Default silent death to on at death */
-bool arg_webclient = TRUE;  /* Hosted staging branch -- default angband.live/webclient mode on */
+bool arg_webclient = FALSE; /* Command arg -- Request angband.live/webclient mode (-H) */
 bool arg_test;              /* Command arg -- Run release smoke test */
 bool arg_test_headless;     /* Command arg -- Run release smoke test without frontend */
 char arg_test_log[1024];    /* Command arg -- Release smoke test log path */

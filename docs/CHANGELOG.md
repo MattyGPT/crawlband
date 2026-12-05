@@ -1,8 +1,18 @@
 # CrawlBand Change List & Source Attribution
 
-**Release:** **`v1.3.1`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
+**Release:** **`v1.3.2`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
 
 This document organizes every major change in CrawlBand by **category and source attribution** rather than raw commit spam, so both FrogComposband veterans and newcomers can see exactly what changed and why.
+
+---
+
+## What's New in `v1.3.2` — Windows Launch & Packaging Fix + GCU Bounds Fix
+
+- **Windows Launch & Portable Bundle Fix (`src/variable.c`, `.github/workflows/ci-and-release.yml`)**:
+  - Changed default `arg_webclient` from `TRUE` to `FALSE` (desktop sessions no longer default to hosted `angband.live` protected-session `flock()` mode, fixing the immediate *"can't create a protected session"* fatal error on Windows; hosted servers can still opt in with `-H`).
+  - Updated the Windows x64 portable zip workflow to explicitly bundle MSYS2 UCRT64's dynamically loaded `SDL3.dll` (required by `sdl2-compat`) plus a full fixed-point `ldd` closure of all transitive DLLs, verified on every release by an isolated-`PATH` headless `crawlband.exe -msdl2 -t` smoke test on `windows-latest`.
+- **Terminal (`-mgcu`) Bounds Fix & Layout Docs (`src/main-gcu.c`, `docs/TERMINAL_WINDOW_LAYOUT.md`, `src/cmd4.c`)**:
+  - Fixed latent `MAX_TERM_DATA` (`10 -> 8`) out-of-bounds mismatch against `angband_term[8]` / `window_flag[8]`, added `@bivalence`'s GCU multi-window layout guide (`docs/TERMINAL_WINDOW_LAYOUT.md`), and updated `V` version info text from `FroxComposband` to `CrawlBand`.
 
 ---
 
