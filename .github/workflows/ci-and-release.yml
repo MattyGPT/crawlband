@@ -333,11 +333,37 @@ jobs:
           set +e
           (
             cd /tmp
-            "${smoke_app}/Contents/MacOS/CrawlBand" \
-              -T=/tmp/cb-macos-smoke/headless.log > /tmp/cb-macos-smoke/headless-out.log 2>&1
+            DYLD_PRINT_LIBRARIES=1 "${smoke_app}/Contents/MacOS/CrawlBand" \
+              -T=/tmp/cb-macos-smoke/headless.log > /tmp/cb-macos-smoke/headless-out.log 2>&1 &
+            pid=$!
+            for _ in $(seq 1 20); do
+              if ! kill -0 "${pid}" 2>/dev/null; then
+                break
+              fi
+              sleep 1
+            done
+            if kill -0 "${pid}" 2>/dev/null; then
+              echo "ERROR: CrawlBand headless (-T) timed out after 20s; capturing diagnostics..."
+              ps -p "${pid}" -o pid,ppid,stat,time,command || true
+              sample "${pid}" 1 -file /tmp/cb-macos-smoke/headless-sample.txt || true
+              kill -9 "${pid}" 2>/dev/null || true
+              wait "${pid}" 2>/dev/null || true
+              echo "--- headless-out.log ---"
+              cat /tmp/cb-macos-smoke/headless-out.log || true
+              echo "--- headless.log ---"
+              cat /tmp/cb-macos-smoke/headless.log || true
+              echo "--- sample ---"
+              head -n 80 /tmp/cb-macos-smoke/headless-sample.txt || true
+              exit 124
+            fi
+            wait "${pid}"
           )
+          headless_rc=$?
           set -e
-          cat /tmp/cb-macos-smoke/headless-out.log
+          cat /tmp/cb-macos-smoke/headless-out.log | grep -E "CrawlBand|Frameworks|homebrew|usr/local|error|Error" || true
+          if [ "${headless_rc}" -eq 124 ]; then
+            exit 1
+          fi
           test -f /tmp/cb-macos-smoke/headless.log
           cat /tmp/cb-macos-smoke/headless.log
           grep -q "Library/Application Support/CrawlBand" /tmp/cb-macos-smoke/headless.log
