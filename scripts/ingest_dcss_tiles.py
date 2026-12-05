@@ -673,7 +673,7 @@ def map_feature(feat, index_map):
     if "BLACK_MARKET" in name:
         return "dngn/shop_black_market", "FFFFFF"
     if name == "HOME":
-        return "dngn/shop_home", "FFFFFF"
+        return prefer(index_map, "player_home", "dngn/shop_home"), "FFFFFF"
     if "BOOKSTORE" in name:
         return "dngn/shop_books", "FFFFFF"
     if "JEWELER" in name:

@@ -4,15 +4,15 @@
   "audit_repo": "https://github.com/crawl/tiles.git",
   "license": "CC0-1.0",
   "tile_size": 32,
-  "generated_utc": "2026-12-04T23:22:10Z",
+  "generated_utc": "2026-12-05T00:40:59Z",
   "audit": {
     "total_active_pngs_scanned": 8351,
     "unknown_license_list_entries": 1262,
     "excluded_from_scan": 112,
     "safe_cc0_pool": 8239,
-    "packed_unique_tiles": 2227,
+    "packed_unique_tiles": 2228,
     "excluded_files_used": 0,
-    "custom_cc0_tiles": 28
+    "custom_cc0_tiles": 29
   },
   "atlases": [
     {
@@ -68,15 +68,15 @@
     {
       "atlas_id": 5,
       "file": "atlas_custom.png",
-      "tile_count": 28,
-      "width": 896,
+      "tile_count": 29,
+      "width": 928,
       "height": 32,
-      "cols": 28,
+      "cols": 29,
       "rows": 1,
-      "bytes": 7983
+      "bytes": 8377
     }
   ],
-  "total_atlas_bytes": 1335763,
+  "total_atlas_bytes": 1336157,
   "coverage": {
     "features": 188,
     "objects": 536,

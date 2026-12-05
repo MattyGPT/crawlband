@@ -1628,12 +1628,75 @@ SPRITES["trapdoor"] = (
     ],
 )
 
-assert len(SPRITES) == 28, f"Expected 28 sprites, got {len(SPRITES)}"
+# ----------------------------------------------------------------------------
+# P0-29: PLAYER HOME (F:81 HOME -- Cozy Adventurer's Sanctuary Cottage)
+# Pitched blue-slate shingled gable roof with stone chimney & soft hearth
+# smoke, warm timber-and-stone facade, straight-planked arched oak front door
+# with iron hinges & brass handle, glowing 4-pane hearth window, porch lantern.
+# ----------------------------------------------------------------------------
+SPRITES["player_home"] = (
+    {
+        "1": "#223045",  # deep blue-slate shingle shadow
+        "2": "#354b6b",  # slate shingle dark
+        "3": "#4e6d99",  # slate shingle midtone
+        "4": "#7296c4",  # slate shingle highlight
+        "t": "#3b2312",  # dark timber beam / frame
+        "u": "#663e20",  # warm oak door mid
+        "v": "#8f5930",  # oak door / timber highlight
+        "d": "#2b160a",  # oak door vertical plank seam
+        "s": "#4a4845",  # weathered stone shadow
+        "r": "#6e6b64",  # stone wall / chimney mid
+        "p": "#999182",  # warm plaster / light stone
+        "q": "#bfb5a2",  # sunlit plaster highlight
+        "g": "#d98c1c",  # warm amber window glow
+        "h": "#ffd852",  # bright hearth window light
+        "w": "#fff5ba",  # lantern / hearth specular
+        "c": "#98a4b3b8",  # soft translucent chimney smoke (no hard outline!)
+        "e": "#c8d2dec8",  # soft translucent smoke highlight
+        "i": "#5c6470",  # iron strap hinge
+    },
+    [
+        "................................",
+        ".........................ec.....",
+        "........................ce......",
+        ".......................c........",
+        "..............443.....rpr.......",
+        "............443322....rpr.......",
+        "..........443322321...srp.......",
+        "........443322321211..srp.......",
+        "......443322321211211.srp.......",
+        "....443322321211211211srp.......",
+        "...43322321211211211211111......",
+        "..3221121121121121121121111.....",
+        "..11111111111111111111111111....",
+        "..tttttttttttttttttttttttttt....",
+        "...tqqppqqpttttttttpqqppqqt.....",
+        "...tqpptuuuuuuutppptqpppqqt.....",
+        "...tqptuvduvduvutwpttttttt......",
+        "...tpptuvduvduvughpthwtghut.....",
+        "...tppruvduvduvvutpthhtggut.....",
+        "...rrriivduvduvurppttttttt......",
+        "...rrruvduvduvduvpptghttgut.....",
+        "...ssruvduvduvduhgptggttggt.....",
+        "...ssruvduvduvduvppttttttt......",
+        "...ssriivduvduvurptsrprrsst.....",
+        "...ssruvduvduvduvptssrrssst.....",
+        "...ssruvduvduvduvptsrprrsst.....",
+        "...sssuvduvduvduvptssrsssst.....",
+        "...sssuvduvduvduvptssssssst.....",
+        "...ssstttttttttttsstsssssst.....",
+        "....__ppppppppppp_________......",
+        ".....____________________.......",
+        "................................",
+    ],
+)
+
+assert len(SPRITES) == 29, f"Expected 29 sprites, got {len(SPRITES)}"
 
 README_TEXT = """CrawlBand Custom 32x32 Sprites -- CC0 1.0 Public Domain Dedication
 ===================================================================
 
-All 28 32x32 RGBA PNG sprites in this directory are original artwork
+All 29 32x32 RGBA PNG sprites in this directory are original artwork
 created specifically for CrawlBand (generated reproducibly via
 scripts/generate_custom_sprites.py) to fill gaps where no faithful
 DCSS 0.35.0 CC0 sprite exists, while matching DCSS's 32x32 pixel-art
@@ -1644,9 +1707,10 @@ License:
   CC0 1.0 Universal (Public Domain Dedication)
   https://creativecommons.org/publicdomain/zero/1.0/
 
-Inventory (28 sprites):
-  P0 (10): beholder, sentient_ring, quylthulg, xorn, chest_mimic,
-           filthy_rag, tonberry, unicorn_of_order, morgoth, mirror_crystal
+Inventory (29 sprites):
+  P0 (11): beholder, sentient_ring, quylthulg, xorn, chest_mimic,
+           filthy_rag, tonberry, unicorn_of_order, morgoth,
+           mirror_crystal, player_home
   P1 (10): android, kutar, cerberus, horse, cat, sparrow,
            mushroom_item, harp, flute, kabuto
   P2  (8): space_suit, hand_of_vecna, nunchaku, dragon_wings_cloak,
@@ -1656,7 +1720,7 @@ Inventory (28 sprites):
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Generate 28 bespoke DCSS-matched 32x32 CC0 sprites into lib/xtra/dcss32/custom/."
+        description="Generate 29 bespoke DCSS-matched 32x32 CC0 sprites into lib/xtra/dcss32/custom/."
     )
     ap.add_argument(
         "--out-dir",

@@ -86,7 +86,7 @@ F:77:dngn/shop_temple:FFFFFF
 F:78:dngn/shop_alchemy:FFFFFF
 F:79:dngn/shop_magic:FFFFFF
 F:80:dngn/shop_black_market:FFFFFF
-F:81:dngn/shop_home:FFFFFF
+F:81:custom/player_home:FFFFFF
 F:82:dngn/shop_books:FFFFFF
 F:83:dngn/water_deep:FFFFFF
 F:84:dngn/water_shallow:FFFFFF
