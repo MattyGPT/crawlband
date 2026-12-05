@@ -9,8 +9,10 @@
   <meta property="og:description" content="Every major CrawlBand system organized by pillar and credited cleanly to its upstream and clean-room inspirations.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://crawlband.org/changes">
+  <meta name="theme-color" content="#0b0e14">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.2.1">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.3.0">
 </head>
 <body>
   <header class="site-header">
@@ -78,11 +80,26 @@
           </article>
         </div>
 
+        <!-- Release v1.3.0: Combat Juice, HD-2D Depth, Audio, Offline PWA & Handhelds -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v1.3.0 &mdash; Combat Juice, HD-2D Depth, Audio, Offline PWA &amp; Handhelds</h2>
+            <span class="badge badge-cyan">Preview &bull; VFX + PWA + Steam Deck + Touch</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Non-Blocking Combat Juice (<code>src/sdl2-vfx.c</code>, &lt;120ms):</strong> Zero-latency 60 FPS cosmetic VFX layer with melee lunges &amp; recoil, floating <code>GF_*</code> color-coded damage/status popups, elemental projectile trails &amp; 2&times;2 sparks, Knockback-Bowling slides + dust rings, pulsing Wind-Up Beam vectors, trailing monster HP-bar drain, and Low-HP vignette (respects <code>no_screen_flash</code>).</li>
+            <li><strong>HD-2D Tabletop Wall Depth &amp; Subtle Idle Life:</strong> Pure-2D integer-crisp raised wall south-faces &amp; cast floor shadows, actor contact shadows, detached flying shadows + strict integer &plusmn;1px hover bob for <code>CAN_FLY</code> creatures, warm torchlight glow, and smooth 120ms LOS cross-fades (<kbd>F10</kbd> ASCII untouched).</li>
+            <li><strong>Opt-In Procedural Retro Audio (CC0):</strong> Lightweight 100% original PCM / Web Audio SFX synthesizer (<code>src/sdl2-audio.c</code> &amp; <code>site/js/audio.js</code>) with HUD mute &amp; volume controls (default OFF in browser until opted in).</li>
+            <li><strong>True Offline PWA &amp; Handheld Support:</strong> Install <a href="play.html"><code>crawlband.org/play</code></a> offline via Service Worker + <code>manifest.webmanifest</code>; play with native <code>SDL_GameController</code> / browser Gamepads (Steam Deck guide + CC0 library art in <code>share/steam/</code>) or the adaptive Mobile/Tablet Touch HUD (8-way compass, Melee/Caster/Ranged presets, pinch-to-zoom, compact narrow collapse).</li>
+            <li><strong>Context-Aware Hint Strip &amp; Explored Minimap (<kbd>Alt+M</kbd>):</strong> Adaptive 1-line bottom action bar (Keyboard / Gamepad / Touch), toggleable explored-floor minimap in the sidebar, and live Settings popover persisted across sessions.</li>
+          </ul>
+        </article>
+
         <!-- Release v1.2.0: Sprints & Micro-Games Edition -->
         <article class="changelog-group">
           <div class="changelog-group-head">
             <h2>v1.2.0 &mdash; Sprints &amp; Micro-Games Edition (7.3.pipari.5)</h2>
-            <span class="badge badge-gold">Latest Release &bull; 8 New Modes + Moddable Engine</span>
+            <span class="badge badge-gold">8 New Modes + Moddable Engine</span>
           </div>
           <ul class="changelog-list">
             <li><strong>8 Handcrafted 15&ndash;35 Minute Sprints &amp; Micro-Games:</strong> Launch instantly in your browser via <a href="play.html"><code>crawlband.org/play?sprint=&lt;slug&gt;</code></a>, the new top-HUD Mode Switcher, the Desktop Birth Menu, or <code>crawlband -S &lt;slug&gt;</code> &mdash; with isolated <code>sprint_&lt;slug&gt;</code> save slots that never overwrite your main campaign!</li>
@@ -211,7 +228,7 @@
     </div>
   </footer>
 
-  <script src="js/app.js?v=1.2.1" defer></script>
-  <script src="js/easter-eggs.js?v=1.2.1" defer></script>
+  <script src="js/app.js?v=1.3.0" defer></script>
+  <script src="js/easter-eggs.js?v=1.3.0" defer></script>
 </body>
 </html>
