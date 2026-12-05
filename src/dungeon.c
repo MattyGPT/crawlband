@@ -14,6 +14,8 @@
 #include "crawlband_ux.h"
 #include "death_log.h"
 #include "sprint.h"
+#include "sdl2-vfx.h"
+#include "sdl2-audio.h"
 #include <assert.h>
 
 #define TY_CURSE_CHANCE 200
@@ -1254,6 +1256,7 @@ void do_alter_reality(void)
 
     /* Sound */
     sound(SOUND_TPLEVEL);
+    sdl2_audio_play(SFX_MAGIC);
 }
 
 bool mon_fast_mana_regen(void)
@@ -2796,6 +2799,7 @@ void process_world_aux_movement(void)
 
             /* Sound */
             sound(SOUND_TPLEVEL);
+            sdl2_audio_play(SFX_MAGIC);
         }
     }
 
@@ -3862,7 +3866,10 @@ static void _dispatch_command(int old_now_turn)
         case '<':
         {
             if (sprint_active() && sprint_handle_upstairs())
+            {
+                if (p_ptr->leaving) sdl2_audio_play(SFX_STAIRS);
                 break;
+            }
             if (p_ptr->wild_mode)
                 change_wild_mode();
             else if (py_on_surface())
@@ -3871,6 +3878,7 @@ static void _dispatch_command(int old_now_turn)
             }
             else
                 do_cmd_go_up();
+            if (p_ptr->leaving) sdl2_audio_play(SFX_STAIRS);
             break;
         }
 
@@ -3878,11 +3886,15 @@ static void _dispatch_command(int old_now_turn)
         case '>':
         {
             if (sprint_active() && sprint_handle_downstairs())
+            {
+                if (p_ptr->leaving) sdl2_audio_play(SFX_STAIRS);
                 break;
+            }
             if (p_ptr->wild_mode)
                 change_wild_mode();
             else
                 do_cmd_go_down();
+            if (p_ptr->leaving) sdl2_audio_play(SFX_STAIRS);
 
             break;
         }
@@ -3890,14 +3902,22 @@ static void _dispatch_command(int old_now_turn)
         /* Open a door or chest */
         case 'o':
         {
-            if (!p_ptr->wild_mode) do_cmd_open();
+            if (!p_ptr->wild_mode)
+            {
+                do_cmd_open();
+                if (energy_use) sdl2_audio_play(SFX_DOOR);
+            }
             break;
         }
 
         /* Close a door */
         case 'c':
         {
-            if (!p_ptr->wild_mode) do_cmd_close();
+            if (!p_ptr->wild_mode)
+            {
+                do_cmd_close();
+                if (energy_use) sdl2_audio_play(SFX_DOOR);
+            }
             break;
         }
 
@@ -6570,6 +6590,7 @@ quick_restart_loop:
     if (!character_dungeon)
     {
         change_floor();
+        sdl2_vfx_reset();
     }
 
     else
@@ -6591,6 +6612,7 @@ quick_restart_loop:
                    quests_on_leave();
                 }
                 change_floor();
+                sdl2_vfx_reset();
             }
 
             /* Still no player?  -- Try to locate random place */
@@ -6931,6 +6953,7 @@ quick_restart_loop:
 
         /* Make a new level */
         change_floor();
+        sdl2_vfx_reset();
     }
 
     /* Close stuff */

@@ -17,6 +17,8 @@
 
 #include "angband.h"
 #include "sprint.h"
+#include "sdl2-vfx.h"
+#include "sdl2-audio.h"
 
 #define SPEAK_CHANCE 8
 #define GRINDNOISE 20
@@ -2337,6 +2339,8 @@ static void process_monster(int m_idx)
             }
             project(m_idx, 0, ty, tx, dam, gf,
                 PROJECT_BEAM | PROJECT_KILL | PROJECT_PLAYER);
+            sdl2_vfx_beam(m_ptr->fy, m_ptr->fx, ty, tx, gf);
+            sdl2_audio_play(SFX_WINDUP_FIRE);
             return;
         }
     }

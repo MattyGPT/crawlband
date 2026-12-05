@@ -97,6 +97,8 @@ if(EMSCRIPTEN)
     list(APPEND CRAWLBAND_FRONTEND_SOURCES
         src/main-sdl2.c
         src/sdl2-tiles.c
+        src/sdl2-vfx.c
+        src/sdl2-audio.c
     )
 elseif(ENABLE_SDL2)
     set(_sdl2_ok FALSE)
@@ -138,6 +140,8 @@ elseif(ENABLE_SDL2)
         list(APPEND CRAWLBAND_FRONTEND_SOURCES
             src/main-sdl2.c
             src/sdl2-tiles.c
+        src/sdl2-vfx.c
+        src/sdl2-audio.c
         )
     endif()
 endif()
@@ -524,7 +528,7 @@ if(EMSCRIPTEN)
         -sINITIAL_MEMORY=67108864
         -sMODULARIZE=1
         -sEXPORT_NAME=createCrawlBandModule
-        "-sEXPORTED_FUNCTIONS=['_main','_crawlband_web_toggle_tiles','_crawlband_web_get_tile_mode','_crawlband_web_resize']"
+        "-sEXPORTED_FUNCTIONS=['_main','_crawlband_web_toggle_tiles','_crawlband_web_get_tile_mode','_crawlband_web_resize','_crawlband_web_send_key','_crawlband_web_set_vfx','_crawlband_web_set_audio','_crawlband_web_set_compact','_crawlband_web_set_input_mode']"
         "-sEXPORTED_RUNTIME_METHODS=['FS','IDBFS','ccall','cwrap']"
         -lidbfs.js
         -sNO_EXIT_RUNTIME=1
@@ -537,6 +541,9 @@ if(WIN32 AND USE_SDL2)
 endif()
 if(UNIX)
     target_link_libraries(crawlband PRIVATE m)
+endif()
+if(APPLE)
+    target_link_options(crawlband PRIVATE -Wl,-headerpad_max_install_names)
 endif()
 
 # ----------------------------------------------------------------------------

@@ -30,7 +30,7 @@ GCUMAINFILES = main-gcu.o
 SDLMAINFILES = main-sdl.o
 
 # SDL2 desktop client (flagship frontend; primarily built via CMakeLists.txt)
-SDL2MAINFILES = main-sdl2.o sdl2-tiles.o
+SDL2MAINFILES = main-sdl2.o sdl2-tiles.o sdl2-vfx.o sdl2-audio.o
 
 # SNDSDLFILES = snd-sdl.o
 

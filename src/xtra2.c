@@ -12,6 +12,8 @@
 
 #include "angband.h"
 #include "sprint.h"
+#include "sdl2-vfx.h"
+#include "sdl2-audio.h"
 
 #include <assert.h>
 
@@ -281,6 +283,11 @@ void check_experience(void)
 
             sound(SOUND_LEVEL);
             cmsg_format(TERM_L_GREEN, "Welcome to level %d.", p_ptr->lev);
+            if (!character_xtra)
+            {
+                sdl2_vfx_popup(py, px, "LEVEL UP!", TERM_L_GREEN);
+                sdl2_audio_play(SFX_LEVELUP);
+            }
 
             if ((p_ptr->max_plv % 5) == 0 && p_ptr->p_stat < 255)
                 p_ptr->p_stat++;
@@ -2944,7 +2951,16 @@ bool mon_take_hit(int m_idx, int dam, int type, bool *fear, cptr note)
     }
 
     /* Hurt it */
-    m_ptr->hp -= dam;
+    {
+        int _vfx_old_pct = (m_ptr->maxhp > 0) ? (m_ptr->hp * 100 / m_ptr->maxhp) : 0;
+        m_ptr->hp -= dam;
+        if (dam > 0 && m_ptr->ml)
+        {
+            int _vfx_new_pct = (m_ptr->maxhp > 0 && m_ptr->hp > 0) ? (m_ptr->hp * 100 / m_ptr->maxhp) : 0;
+            sdl2_vfx_hp_drain(m_idx, _vfx_old_pct, _vfx_new_pct);
+            sdl2_vfx_popup(m_ptr->fy, m_ptr->fx, format("-%d", dam), (dam >= 100) ? TERM_YELLOW : TERM_WHITE);
+        }
+    }
     if (m_ptr->hp >= 0)
         pack_on_damage_monster(m_idx);
 
@@ -3047,6 +3063,10 @@ bool mon_take_hit(int m_idx, int dam, int type, bool *fear, cptr note)
 
         /* Handle Packs ... Check Morale */
         pack_on_slay_monster(m_idx);
+        if (m_ptr->ml)
+            sdl2_vfx_sparks(m_ptr->fy, m_ptr->fx, GF_MISSILE, (r_ptr->flags1 & RF1_UNIQUE) ? 14 : 8);
+        if (r_ptr->flags1 & RF1_UNIQUE)
+            sdl2_audio_play(SFX_MELEE_CRIT);
 
         /* Count all monsters killed */
         if (r_ptr->r_akills < MAX_SHORT) r_ptr->r_akills++;
