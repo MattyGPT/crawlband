@@ -1,10 +1,10 @@
 # CrawlBand
 
-**CrawlBand (`v1.3.0` / Engine `7.3.pipari.5`)** is a modern, desktop-and-browser roguelike uniting **FrogComposband's maximalist sandbox** — **74 races (47 standard + 27 monster races), 52 classes, 113 body templates, 7 towns, 43 themed dungeons, 1,404 monsters, and 405 fixed artifacts** — with **8 15–35 minute Sprints & Micro-Games**, **Dungeon Crawl Stone Soup (`0.35.0`)-inspired anti-tedium ergonomics**, crash-safe engineering, a **WebAssembly Offline PWA**, and a native **HiDPI 5-pane SDL2 desktop client + 2,228 audited CC0 32×32 tiles (`2,199` DCSS `0.35.0` + `29` bespoke sprites)**.
+**CrawlBand (`v1.3.1` / Engine `7.3.pipari.5`)** is a modern, desktop-and-browser roguelike uniting **FrogComposband's maximalist sandbox** — **74 races (47 standard + 27 monster races), 52 classes, 113 body templates, 7 towns, 43 themed dungeons, 1,404 monsters, and 405 fixed artifacts** — with **8 15–35 minute Sprints & Micro-Games**, **Dungeon Crawl Stone Soup (`0.35.0`)-inspired anti-tedium ergonomics**, crash-safe engineering, a **WebAssembly Offline PWA**, and a native **HiDPI 5-pane SDL2 desktop client + 2,228 audited CC0 32×32 tiles (`2,199` DCSS `0.35.0` + `29` bespoke sprites)**.
 
 > *Keep the glorious kitchen-sink buildcraft and sprawling world. Cut the un-fun tedium.*
 
-**[Play in Browser: crawlband.org/play](https://crawlband.org/play)** · **[8 Sprints & Micro-Games](docs/SPRINTS.md)** · **[Live Compendium](https://crawlband.org/catalog)** · **[First 30 Minutes Tutorial](docs/TUTORIAL.md)** · **[Full Change List](docs/CHANGELOG.md)** · **[Releases (`v1.3.0`)](https://github.com/MattyGPT/crawlband/releases)**
+**[Play in Browser: crawlband.org/play](https://crawlband.org/play)** · **[8 Sprints & Micro-Games](docs/SPRINTS.md)** · **[Live Compendium](https://crawlband.org/catalog)** · **[First 30 Minutes Tutorial](docs/TUTORIAL.md)** · **[Full Change List](docs/CHANGELOG.md)** · **[Releases (`v1.3.1`)](https://github.com/MattyGPT/crawlband/releases)**
 
 ![CrawlBand 5-Pane HiDPI SDL2 Workstation in 32x32 CC0 Layered Tile Mode](docs/screenshots/crawlband-tiles.png)
 
@@ -24,7 +24,7 @@
 
 ---
 
-## Highlights (`v1.3.0` / `7.3.pipari.5`)
+## Highlights (`v1.3.1` / `7.3.pipari.5`)
 
 - **Combat Juice, HD-2D Wall Depth, Procedural Audio, Offline PWA & Handhelds**: Non-blocking `< 120ms` combat VFX (melee lunges, floating `GF_*` damage popups, Knockback-Bowling slides, pulsing Wind-Up vectors, trailing HP drain), pure-2D integer-crisp raised wall shadows & flying hover, opt-in CC0 procedural retro SFX (`SFX: ON/OFF` / `Alt+A`), 1-click master **`Juice: ON/OFF`** HUD toggle & **`Alt+J`** hotkey, installable **Offline PWA**, **Context-Aware Action Hint Strip**, **`Alt+M` Explored Minimap**, native **Steam Deck / Gamepad** (`SDL_GameController` + Web Gamepad), and **Mobile/Tablet Touch HUD**! See [`docs/STEAM_DECK.md`](docs/STEAM_DECK.md).
 - **8 Sprints & Micro-Games (`15–35 min` Modes, Data-Driven & Moddable)**: Play *Crucible of Pits*, *The Iron Corridor*, *The Crucible Draft* (Pick-1-of-3 pedestals), *Pocket Band* (10-floor compressed Angband tower), *Apex Predator* (Monster-Race-only 8× XP + Mutagen Shrines), *The Four Vaults* (M4 Artifact Set heist), *Beam & Bowling* (10-room CrawlBand tactics dojo at **[crawlband.org/play?sprint=dojo](https://crawlband.org/play?sprint=dojo)**), and *The Infinite Ziggurat* (+ Endless Mode) — via Desktop Birth Menu, `-S <slug>`, or 1-click browser launch with isolated `sprint_<slug>` saves! See [`docs/SPRINTS.md`](docs/SPRINTS.md).

@@ -1135,7 +1135,7 @@ static errr Term_wipe_gcu(int x, int y, int n)
    wmove(td->win, y, x);
 
    /* Clear to end of line */
-   if (x + n >= 80)
+   if (x + n >= td->r.cx)
    {
       wclrtoeol(td->win);
    }
@@ -1203,6 +1203,8 @@ static errr Term_text_gcu(int x, int y, int n, byte a, cptr s)
 #endif
 
    /* Obtain a copy of the text */
+   if (n < 0) n = 0;
+   if (n >= (int)sizeof(text)) n = (int)sizeof(text) - 1;
    for (i = 0; i < n; i++) text[i] = s[i];
    text[n] = 0;
 
@@ -1227,11 +1229,13 @@ static errr term_data_init(term_data *td)
 {
    term *t = &td->t;
 
-   /* Make sure the window has a positive size */
-   if (td->r.cy <= 0 || td->r.cx <= 0) return (0);
-
-   assert(td->r.x + td->r.cx <= COLS);
-   assert(td->r.y + td->r.cy <= LINES);
+   /* Make sure the window has a positive size and fits the screen */
+   if (td->r.cy <= 0 || td->r.cx <= 0) return (-1);
+   if (td->r.x < 0 || td->r.y < 0 || td->r.x + td->r.cx > COLS || td->r.y + td->r.cy > LINES)
+   {
+      plog("Curses subwindow exceeds terminal dimensions.");
+      return (-1);
+   }
    
    /* Create a window */
    td->win = newwin(td->r.cy, td->r.cx, td->r.y, td->r.x);
@@ -1565,6 +1569,8 @@ errr init_gcu(int argc, char *argv[])
                     quit(format("Expected something like -%s 60x27,* for two %s hand terminals of 60 columns, the first 27 lines and the second whatever is left.", left ? "left" : "right", left ? "left" : "right"));
                 cx = atoi(arg);
                 if (cx < 2) cx = 2;
+                if (cx >= remaining.cx)
+                    quit(format("Out of bounds in -%s: %d exceeds available %d columns.", left ? "left" : "right", cx, remaining.cx));
                 remaining.cx -= cx;
                 if (left)
                 {
@@ -1616,6 +1622,9 @@ errr init_gcu(int argc, char *argv[])
                     quit(format("Expected something like -%s *x7 for a single %s terminal of 7 lines using as many columns as are available.", top ? "top" : "bottom", top ? "top" : "bottom"));
                 tmp++;
                 cy = atoi(tmp);
+                if (cy < 2) cy = 2;
+                if (cy >= remaining.cy)
+                    quit(format("Out of bounds in -%s: %d exceeds available %d rows.", top ? "top" : "bottom", cy, remaining.cy));
                 ct = _parse_size_list(arg, cxs, MAX_TERM_DATA);
 
                 remaining.cy -= cy;
@@ -1656,16 +1665,17 @@ errr init_gcu(int argc, char *argv[])
 
         /* Map Terminal */
         if (remaining.cx < MAP_MIN_CX || remaining.cy < MAP_MIN_CY)
-            quit(format("Failed: FroxComposband needs an %dx%d map screen, not %dx%d", MAP_MIN_CX, MAP_MIN_CY, remaining.cx, remaining.cy));
+            quit(format("Failed: CrawlBand needs an %dx%d map screen, not %dx%d", MAP_MIN_CX, MAP_MIN_CY, remaining.cx, remaining.cy));
         data[0].r = remaining;
-        term_data_init(&data[0]);
+        if (term_data_init(&data[0]) != 0)
+            quit("Failed to initialize main curses terminal.");
         angband_term[0] = Term;
 
         /* Child Terminals */
         for (next_term = 1; next_term < term_ct; next_term++)
         {
-            term_data_init(&data[next_term]);
-            angband_term[next_term] = Term;
+            if (term_data_init(&data[next_term]) == 0)
+                angband_term[next_term] = Term;
         }
     }
 

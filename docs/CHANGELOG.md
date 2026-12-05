@@ -1,8 +1,19 @@
 # CrawlBand Change List & Source Attribution
 
-**Release:** **`v1.3.0`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
+**Release:** **`v1.3.1`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
 
 This document organizes every major change in CrawlBand by **category and source attribution** rather than raw commit spam, so both FrogComposband veterans and newcomers can see exactly what changed and why.
+
+---
+
+## What's New in `v1.3.1` — Stability & Crash Hotfix
+
+- **Store & Filtered Item-Prompt Crash Fix (`src/obj_prompt.c`, `src/shop.c`)**:
+  - Fixed a `NULL` dereference in `_display_tiered_inv()` (`src/obj_prompt.c:357`) where empty inventory slots were passed directly to filter predicates without checking `obj != NULL`, resolving `SIGSEGV` crashes when selling/donating in shops (`_general_will_buy` and all 11 store callbacks) and across filtered item prompts (`q`/`r`/`w`/`h`).
+  - Added defensive `NULL` guards across `_will_buy()`, all 11 store callbacks, and `_count_lines()`, plus safe `page_size >= 1` clamps preventing small-terminal division-by-zero (`SIGFPE`).
+- **Terminal (`-mgcu`) Isolation & Multi-Window Hardening (`src/sdl2-vfx.c`, `src/main-gcu.c`)**:
+  - Guarded all cosmetic VFX emitters and `sdl2_vfx_reset()` behind `vfx.initialized` so hybrid SDL2+GCU builds running in curses mode (`-mgcu`) make zero uninitialized SDL2 calls.
+  - Clamped `Term_text_gcu()` copy lengths, fixed `Term_wipe_gcu()` width to use `td->r.cx`, and hardened `main-gcu.c` multi-window dimension checks against out-of-bounds terminal geometry.
 
 ---
 

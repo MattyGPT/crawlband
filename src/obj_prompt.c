@@ -92,7 +92,7 @@ int obj_prompt(obj_prompt_ptr prompt)
     assert(!prompt->obj);
 
     context.prompt = prompt;
-    context.page_size = MIN(26, ui_doc_menu_rect().cy - 3 - _count_lines(prompt->prompt));
+    context.page_size = MAX(1, MIN(26, ui_doc_menu_rect().cy - 3 - _count_lines(prompt->prompt)));
     _context_make(&context);
 
     if (!vec_length(context.tabs))
@@ -125,14 +125,18 @@ int obj_prompt(obj_prompt_ptr prompt)
             slot = inv_label_slot(tab->inv, tmp);
             if (slot)
             {
-                prompt->obj = inv_obj(tab->inv, slot);
-                _context_unmake(&context);
-                return OP_SUCCESS;
+                obj_ptr obj = inv_obj(tab->inv, slot);
+                if (obj)
+                {
+                    prompt->obj = obj;
+                    _context_unmake(&context);
+                    return OP_SUCCESS;
+                }
             }
         }
     }
 
-    context.doc = doc_alloc(MIN(80, ui_map_rect().cx));
+    context.doc = doc_alloc(MAX(20, MIN(80, ui_map_rect().cx)));
     Term_save();
     for (;;)
     {
@@ -171,7 +175,7 @@ int obj_prompt(obj_prompt_ptr prompt)
         if (slot)
         {
             obj_ptr obj = inv_obj(tab->inv, slot);
-            if (!obj_confirm_choice(obj)) continue;
+            if (!obj || !obj_confirm_choice(obj)) continue;
             prompt->obj = obj; 
             result = OP_SUCCESS;
             REPEAT_PUSH(inv_loc(tab->inv));
@@ -186,6 +190,7 @@ int obj_prompt(obj_prompt_ptr prompt)
             if (slot)
             {
                 obj_ptr obj = inv_obj(tab->inv, slot);
+                if (!obj) continue;
                 object_track(obj);
                 spellbook_track(obj);
                 doc_clear(context.doc);
@@ -354,7 +359,7 @@ static void _display_tiered_inv(inv_ptr inv, slot_t start, slot_t stop, obj_p p,
     {
         obj_ptr obj = inv_obj(inv, slot);
 
-        if (p && !p(obj)) continue;
+        if (p && (!obj || !p(obj))) continue;
         if (inv_loc(inv) == INV_EQUIP && equip_is_empty_two_handed_slot(slot)) continue;
 
         if (!obj)
@@ -590,7 +595,7 @@ static int _basic_cmd(obj_prompt_context_ptr context, int cmd)
         {
             obj_prompt_tab_ptr tab = vec_get(context->tabs, floor_tab);
             context->tab = floor_tab;
-            if ((inv_count_slots(tab->inv, obj_exists) == 1) && (!strpos("nscribe", context->prompt->prompt)))
+            if ((inv_count_slots(tab->inv, obj_exists) == 1) && (!context->prompt->prompt || !strpos("nscribe", context->prompt->prompt)))
             {
                 slot_t slot = inv_first(tab->inv, obj_exists);
                 obj_ptr obj; 
@@ -712,7 +717,9 @@ static int _basic_cmd(obj_prompt_context_ptr context, int cmd)
 int _count_lines(cptr s)
 {
     int ct = 1;
-    cptr pos = strchr(s, '\n');
+    cptr pos;
+    if (!s) return 1;
+    pos = strchr(s, '\n');
     while (pos)
     {
         ct++;

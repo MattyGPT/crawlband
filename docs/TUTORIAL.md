@@ -20,11 +20,11 @@ Open **[https://crawlband.org/play](https://crawlband.org/play)** to run the ful
   ```sh
   curl -fsSL https://crawlband.org/install.sh | sh
   ```
-  Once installed, hit **`Super + Space`**, type **CrawlBand**, and launch directly into the 5-pane HiDPI SDL2 workstation (or run `crawlband` from any terminal). Re-run the same command anytime to update to `v1.3.0`+.
-- **Native Arch package (`.pkg.tar.zst`):** Download `crawlband-bin-1.3.0-1-x86_64.pkg.tar.zst` from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest) and run `sudo pacman -U crawlband-bin-*.pkg.tar.zst`.
+  Once installed, hit **`Super + Space`**, type **CrawlBand**, and launch directly into the 5-pane HiDPI SDL2 workstation (or run `crawlband` from any terminal). Re-run the same command anytime to update to `v1.3.1`+.
+- **Native Arch package (`.pkg.tar.zst`):** Download `crawlband-bin-1.3.1-1-x86_64.pkg.tar.zst` from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest) and run `sudo pacman -U crawlband-bin-*.pkg.tar.zst`.
 - **AUR (`crawlband-bin`, automatic `omarchy-update`):** `omarchy-pkg-aur-add crawlband-bin` *(once published; see `deploy/AUR.md`)*.
 
-### Prebuilt Desktop Binaries (`v1.3.0` — Linux, Windows, macOS)
+### Prebuilt Desktop Binaries (`v1.3.1` — Linux, Windows, macOS)
 Grab the latest Linux tarball, Windows zip, or macOS bundle from [GitHub Releases](https://github.com/MattyGPT/crawlband/releases/latest), extract, and run `crawlband`.
 
 ### Building from Source (Linux / CMake)

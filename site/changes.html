@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#0b0e14">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.3.2">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.3.3">
 </head>
 <body>
   <header class="site-header">
@@ -80,11 +80,23 @@
           </article>
         </div>
 
+        <!-- Release v1.3.1: Stability & Crash Hotfix -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v1.3.1 &mdash; Stability &amp; Crash Hotfix</h2>
+            <span class="badge badge-cyan">Latest &bull; Store/Prompt Crash Fix + GCU Hardening</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Store &amp; Filtered Prompt Crash Fix (<code>src/obj_prompt.c</code>, <code>src/shop.c</code>):</strong> Guarded empty inventory slots before invoking filter predicates in <code>_display_tiered_inv()</code>, fixing <code>SIGSEGV</code> crashes when selling/donating in shops and across filtered item prompts, plus defensive <code>NULL</code> and small-window <code>page_size &ge; 1</code> clamps.</li>
+            <li><strong>Terminal (<code>-mgcu</code>) &amp; Multi-Window Hardening (<code>src/sdl2-vfx.c</code>, <code>src/main-gcu.c</code>):</strong> Prevented hybrid SDL2+GCU builds from calling uninitialized SDL2 VFX paths in curses mode, clamped <code>Term_text_gcu()</code> draw lengths, and hardened multi-window terminal bounds checks.</li>
+          </ul>
+        </article>
+
         <!-- Release v1.3.0: Combat Juice, HD-2D Depth, Audio, Offline PWA & Handhelds -->
         <article class="changelog-group">
           <div class="changelog-group-head">
             <h2>v1.3.0 &mdash; Combat Juice, HD-2D Depth, Audio, Offline PWA &amp; Handhelds</h2>
-            <span class="badge badge-cyan">Latest &bull; VFX + PWA + Steam Deck + Touch</span>
+            <span class="badge badge-violet">VFX + PWA + Steam Deck + Touch</span>
           </div>
           <ul class="changelog-list">
             <li><strong>Non-Blocking Combat Juice (<code>src/sdl2-vfx.c</code>, &lt;120ms):</strong> Zero-latency 60 FPS cosmetic VFX layer with melee lunges &amp; recoil, floating <code>GF_*</code> color-coded damage/status popups, elemental projectile trails &amp; 2&times;2 sparks, Knockback-Bowling slides + dust rings, pulsing Wind-Up Beam vectors, trailing monster HP-bar drain, Low-HP vignette (respects <code>no_screen_flash</code>), and 1-click <strong>Juice: ON/OFF</strong> (<kbd>Alt+J</kbd>) master toggle.</li>
@@ -228,7 +240,7 @@
     </div>
   </footer>
 
-  <script src="js/app.js?v=1.3.2" defer></script>
-  <script src="js/easter-eggs.js?v=1.3.2" defer></script>
+  <script src="js/app.js?v=1.3.3" defer></script>
+  <script src="js/easter-eggs.js?v=1.3.3" defer></script>
 </body>
 </html>

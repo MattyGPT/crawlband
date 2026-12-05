@@ -404,6 +404,7 @@ static int _count_owners(_type_ptr type)
 
 static bool _will_buy(obj_ptr obj)
 {
+    if (!obj) return FALSE;
     if (obj_value(obj) <= 0) return FALSE;
     if (obj->tval == TV_CORPSE) return FALSE;
     return TRUE;
@@ -513,6 +514,7 @@ static bool _create(obj_ptr obj, int k_idx, int lvl, u32b mode)
  ***********************************************************************/
 static bool _general_will_buy(obj_ptr obj)
 {
+    if (!obj) return FALSE;
     switch (obj->tval)
     {
     case TV_POTION:
@@ -607,7 +609,7 @@ static bool _general_create(obj_ptr obj, u32b mode)
  ***********************************************************************/
 static bool _armory_will_buy(obj_ptr obj)
 {
-    return obj_is_armor(obj) && _will_buy(obj);
+    return obj && obj_is_armor(obj) && _will_buy(obj);
 }
 
 static bool _armory_stock_p(int k_idx)
@@ -640,6 +642,7 @@ static bool _armory_create(obj_ptr obj, u32b mode)
  ***********************************************************************/
 static bool _weapon_will_buy(obj_ptr obj)
 {
+    if (!obj) return FALSE;
     switch (obj->tval)
     {
     case TV_SHOT:
@@ -757,6 +760,7 @@ static bool _weapon_create(obj_ptr obj, u32b mode)
  ***********************************************************************/
 static bool _temple_will_buy(obj_ptr obj)
 {
+    if (!obj) return FALSE;
     switch (obj->tval)
     {
     case TV_LIFE_BOOK:
@@ -863,6 +867,7 @@ static bool _temple_create(obj_ptr obj, u32b mode)
  ***********************************************************************/
 static bool _alchemist_will_buy(obj_ptr obj)
 {
+    if (!obj) return FALSE;
     switch (obj->tval)
     {
     case TV_POTION:
@@ -917,6 +922,7 @@ static bool _alchemist_create(obj_ptr obj, u32b mode)
  ***********************************************************************/
 static bool _magic_will_buy(obj_ptr obj)
 {
+    if (!obj) return FALSE;
     switch (obj->tval)
     {
     case TV_SORCERY_BOOK:
@@ -1077,6 +1083,7 @@ static bool _black_market_create(obj_ptr obj, u32b mode)
  ***********************************************************************/
 static bool _book_will_buy(obj_ptr obj)
 {
+    if (!obj) return FALSE;
     switch (obj->tval)
     {
     case TV_SORCERY_BOOK:
@@ -1136,6 +1143,7 @@ static bool _book_create(obj_ptr obj, u32b mode)
  ***********************************************************************/
 static bool _jeweler_will_buy(obj_ptr obj)
 {
+    if (!obj) return FALSE;
     if (obj->tval != TV_RING && obj->tval != TV_AMULET) return FALSE;
     return _will_buy(obj);
 }
@@ -1170,6 +1178,7 @@ static bool _jeweler_create(obj_ptr obj, u32b mode)
 
 static bool _shroomery_will_buy(obj_ptr obj)
 {
+	if (!obj) return FALSE;
 	if (obj->tval != TV_FOOD) return FALSE;
 	return _will_buy(obj);
 }
@@ -1199,7 +1208,7 @@ static bool _shroomery_create(obj_ptr obj, u32b mode)
 
 static bool _dragon_will_buy(obj_ptr obj)
 {
-	return obj_is_armor(obj) && _will_buy(obj);
+	return obj && obj_is_armor(obj) && _will_buy(obj);
 }
 
 static bool _dragon_stock_p(int k_idx)
@@ -1563,7 +1572,7 @@ static void _loop(_ui_context_ptr context)
         rect_t r = ui_shop_rect(); /* recalculate in case resize */
         int    cmd, ct;
 
-        context->page_size = MIN(26, r.cy - 3 - 6);
+        context->page_size = MAX(1, MIN(26, r.cy - 3 - 6));
         if ((context->top - 1) % context->page_size != 0) /* resize?? */
             context->top = 1;
 

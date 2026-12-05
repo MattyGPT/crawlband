@@ -439,7 +439,9 @@ void sdl2_vfx_init(void)
 
 void sdl2_vfx_reset(void)
 {
-    u32b seed = vfx.prng;
+    u32b seed;
+    if (!vfx.initialized) return;
+    seed = vfx.prng;
     (void)WIPE(&vfx, vfx_state_t);
     vfx.initialized = TRUE;
     vfx.prng = seed ? seed : 0xA341316Cu;
@@ -536,9 +538,10 @@ static bool vfx_has_visible_windup(void)
 
 bool sdl2_vfx_is_active(void)
 {
-    u32b now = vfx_now();
+    u32b now;
 
     if (!vfx.initialized) return FALSE;
+    now = vfx_now();
     if (vfx.active_count > 0) return TRUE;
     if (sdl2_vfx_opts.depth_25d && sdl2_tiles_has_active_fade(now)) return TRUE;
     if (!no_screen_flash && sdl2_vfx_opts.vfx_enabled && vfx_has_visible_windup()) return TRUE;
@@ -605,8 +608,7 @@ void sdl2_vfx_popup(int y, int x, cptr text, byte term_attr)
     int i;
     u32b now;
 
-    if (!sdl2_vfx_opts.vfx_enabled || !text || !text[0]) return;
-    if (!vfx.initialized) sdl2_vfx_init();
+    if (!vfx.initialized || !sdl2_vfx_opts.vfx_enabled || !text || !text[0]) return;
     now = vfx_now();
 
     for (i = 0; i < VFX_MAX_POPUPS; i++)
@@ -638,8 +640,7 @@ void sdl2_vfx_sparks(int y, int x, int gf_type, int count)
     byte br, bg, bb;
     u32b now;
 
-    if (!sdl2_vfx_opts.vfx_enabled || count <= 0) return;
-    if (!vfx.initialized) sdl2_vfx_init();
+    if (!vfx.initialized || !sdl2_vfx_opts.vfx_enabled || count <= 0) return;
     if (count > 16) count = 16;
 
     now = vfx_now();
@@ -675,8 +676,7 @@ void sdl2_vfx_melee(int src_y, int src_x, int dst_y, int dst_x,
     int dy = vfx_sign(dst_y - src_y);
     char buf[24];
 
-    if (!sdl2_vfx_opts.vfx_enabled) return;
-    if (!vfx.initialized) sdl2_vfx_init();
+    if (!vfx.initialized || !sdl2_vfx_opts.vfx_enabled) return;
 
     /* Attacker lunge (85ms, 5px) */
     vfx_push_lunge(src_y, src_x, is_player_attacker ? 0 : mon_id,
@@ -718,8 +718,7 @@ void sdl2_vfx_projectile(int y0, int x0, int y1, int x1, int gf_type)
 {
     vfx_trail_t *t;
 
-    if (!sdl2_vfx_opts.vfx_enabled) return;
-    if (!vfx.initialized) sdl2_vfx_init();
+    if (!vfx.initialized || !sdl2_vfx_opts.vfx_enabled) return;
 
     t = &vfx.trails[vfx.trail_head];
     vfx.trail_head = (vfx.trail_head + 1) % VFX_MAX_TRAILS;
@@ -741,8 +740,7 @@ void sdl2_vfx_beam(int y0, int x0, int y1, int x1, int gf_type)
 {
     vfx_trail_t *t;
 
-    if (!sdl2_vfx_opts.vfx_enabled) return;
-    if (!vfx.initialized) sdl2_vfx_init();
+    if (!vfx.initialized || !sdl2_vfx_opts.vfx_enabled) return;
 
     t = &vfx.trails[vfx.trail_head];
     vfx.trail_head = (vfx.trail_head + 1) % VFX_MAX_TRAILS;
@@ -765,8 +763,7 @@ void sdl2_vfx_bowling(int y0, int x0, int y1, int x1, int dam)
     vfx_bowl_t *b;
     char buf[24];
 
-    if (!sdl2_vfx_opts.vfx_enabled) return;
-    if (!vfx.initialized) sdl2_vfx_init();
+    if (!vfx.initialized || !sdl2_vfx_opts.vfx_enabled) return;
 
     b = &vfx.bowls[vfx.bowl_head];
     vfx.bowl_head = (vfx.bowl_head + 1) % VFX_MAX_BOWLS;
@@ -799,8 +796,7 @@ void sdl2_vfx_hp_drain(int mon_id, int old_hp_pct, int new_hp_pct)
     vfx_hpdrain_t *slot = NULL;
     int i;
 
-    if (!sdl2_vfx_opts.vfx_enabled || mon_id <= 0 || old_hp_pct <= new_hp_pct) return;
-    if (!vfx.initialized) sdl2_vfx_init();
+    if (!vfx.initialized || !sdl2_vfx_opts.vfx_enabled || mon_id <= 0 || old_hp_pct <= new_hp_pct) return;
 
     for (i = 0; i < VFX_MAX_HPDRAIN; i++)
     {
