@@ -265,6 +265,36 @@ bool ui_tile_has_windup_danger(int cy, int cx)
     return FALSE;
 }
 
+static bool ui_neighbor_is_wall(int cy, int cx)
+{
+    cave_type *nc_ptr;
+    feature_type *nf_ptr;
+    s16b nfeat;
+
+    if (!in_bounds2(cy, cx)) return FALSE;
+    nc_ptr = &cave[cy][cx];
+    nfeat = get_feat_mimic(nc_ptr);
+    if (nfeat < 0 || nfeat >= max_f_idx) return FALSE;
+    nf_ptr = &f_info[nfeat];
+    if (!ui_cell_is_known(nc_ptr, nf_ptr)) return FALSE;
+    return have_flag(nf_ptr->flags, FF_WALL) ? TRUE : FALSE;
+}
+
+static bool ui_neighbor_is_known_floor(int cy, int cx)
+{
+    cave_type *nc_ptr;
+    feature_type *nf_ptr;
+    s16b nfeat;
+
+    if (!in_bounds2(cy, cx)) return FALSE;
+    nc_ptr = &cave[cy][cx];
+    nfeat = get_feat_mimic(nc_ptr);
+    if (nfeat < 0 || nfeat >= max_f_idx) return FALSE;
+    nf_ptr = &f_info[nfeat];
+    if (!ui_cell_is_known(nc_ptr, nf_ptr)) return FALSE;
+    return !have_flag(nf_ptr->flags, FF_WALL) ? TRUE : FALSE;
+}
+
 bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
 {
     cave_type *c_ptr;
@@ -285,6 +315,8 @@ bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
     if (feat < 0 || feat >= max_f_idx) feat = feat_none;
     f_ptr = &f_info[feat];
 
+    out->cave_y = (s16b)cy;
+    out->cave_x = (s16b)cx;
     out->var_hash = ((u32b)cy * 2654435761u) ^ ((u32b)cx * 2246822519u);
     out->dun_type = (dun_level > 0) ? dungeon_type : 0;
     out->base_floor_feat = feat_floor;
@@ -295,6 +327,17 @@ bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
         bool lit_now;
 
         out->feat = feat;
+        out->is_wall = have_flag(f_ptr->flags, FF_WALL) ? TRUE : FALSE;
+        if (out->is_wall)
+        {
+            out->south_is_floor = ui_neighbor_is_known_floor(cy + 1, cx);
+            out->east_is_floor  = ui_neighbor_is_known_floor(cy, cx + 1);
+        }
+        else
+        {
+            out->north_is_wall = ui_neighbor_is_wall(cy - 1, cx);
+            out->west_is_wall  = ui_neighbor_is_wall(cy, cx - 1);
+        }
         out->torch_lit = (!p_ptr->blind && (c_ptr->info & (CAVE_LITE | CAVE_MNLT))) ? TRUE : FALSE;
         lit_now = (!p_ptr->blind &&
             ((c_ptr->info & (CAVE_LITE | CAVE_MNLT)) ||
@@ -366,12 +409,27 @@ bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
         out->in_los = TRUE;
         out->dim_fog = FALSE;
         out->actor_kind = TILE_ACTOR_PLAYER;
+        out->mon_can_fly = p_ptr->levitation ? TRUE : FALSE;
         if (p_ptr->mimic_form != MIMIC_NONE && p_ptr->mimic_form >= 0 && p_ptr->mimic_form < MAX_RACES)
             out->player_race = p_ptr->mimic_form;
         else if (p_ptr->prace < MAX_RACES)
             out->player_race = p_ptr->prace;
         else
             out->player_race = 0;
+
+        if (!out->mon_can_fly &&
+            (out->player_race == RACE_MON_BEHOLDER ||
+             out->player_race == RACE_MON_RING ||
+             out->player_race == RACE_MON_VORTEX ||
+             out->player_race == RACE_MON_SWORD ||
+             out->player_race == RACE_MON_ANGEL ||
+             out->player_race == RACE_SPECTRE ||
+             out->player_race == RACE_SPRITE ||
+             out->player_race == RACE_SHADOW_FAIRY ||
+             out->player_race == RACE_ARCHON))
+        {
+            out->mon_can_fly = TRUE;
+        }
 
         ui_fill_player_paperdoll(out);
 
@@ -392,9 +450,20 @@ bool map_tile_query_cave(int cy, int cx, tile_cell_t *out)
             out->known = TRUE;
             out->actor_kind = TILE_ACTOR_MONSTER;
             out->mon_m_idx = c_ptr->m_idx;
+            out->mon_id = c_ptr->m_idx;
             out->mon_r_idx = m_ptr->ap_r_idx;
             out->mon_fuzzy = (m_ptr->mflag2 & MFLAG2_FUZZY) ? TRUE : FALSE;
             out->mon_halluc = (p_ptr->image > 0) ? TRUE : FALSE;
+            if (m_ptr->ap_r_idx > 0 && m_ptr->ap_r_idx < max_r_idx)
+            {
+                monster_race *ar_ptr = &r_info[m_ptr->ap_r_idx];
+                if ((ar_ptr->flags7 & RF7_CAN_FLY) ||
+                    ar_ptr->d_char == 'e' || ar_ptr->d_char == 'v' ||
+                    ar_ptr->d_char == 'G' || ar_ptr->d_char == 'W')
+                {
+                    out->mon_can_fly = TRUE;
+                }
+            }
 
             if (MON_CSLEEP(m_ptr) > 0)
                 out->status_mask |= TILE_STAT_SLEEPING;

@@ -11,6 +11,8 @@
  */
 
 #include "angband.h"
+#include "sdl2-vfx.h"
+#include "sdl2-audio.h"
 
 /*
  * Determine if a monster attack against the player succeeds.
@@ -915,6 +917,16 @@ bool make_attack_normal(int m_idx)
             } /* for each effect */
             if (is_cheating_death) break;
             total_dam += blow_dam;
+            if (blow_dam > 0)
+            {
+                int _vfx_old_pct = (p_ptr->mhp > 0) ? MIN(100, (p_ptr->chp + blow_dam) * 100 / p_ptr->mhp) : 0;
+                int _vfx_new_pct = (p_ptr->mhp > 0 && p_ptr->chp > 0) ? (p_ptr->chp * 100 / p_ptr->mhp) : 0;
+                sdl2_vfx_hp_drain(0, _vfx_old_pct, _vfx_new_pct);
+                sdl2_vfx_melee(m_ptr->fy, m_ptr->fx, py, px, blow_dam, FALSE, FALSE, m_idx);
+                sdl2_vfx_popup(py, px, format("-%d", blow_dam), TERM_L_RED);
+                sdl2_audio_play((p_ptr->mhp > 0 && p_ptr->chp * 100 < p_ptr->mhp * 30)
+                    ? SFX_LOW_HP : SFX_MELEE_HIT);
+            }
             if (explode)
             {
                 sound(SOUND_EXPLODE);

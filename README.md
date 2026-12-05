@@ -1,10 +1,10 @@
 # CrawlBand
 
-**CrawlBand (`v1.2.0` / Engine `7.3.pipari.5`)** is a modern, desktop-and-browser roguelike uniting **FrogComposband's maximalist sandbox** — **74 races (47 standard + 27 monster races), 52 classes, 113 body templates, 7 towns, 43 themed dungeons, 1,404 monsters, and 405 fixed artifacts** — with **8 15–35 minute Sprints & Micro-Games**, **Dungeon Crawl Stone Soup (`0.35.0`)-inspired anti-tedium ergonomics**, crash-safe engineering, a **WebAssembly browser edition**, and a native **HiDPI 5-pane SDL2 desktop client + 2,228 audited CC0 32×32 tiles (`2,199` DCSS `0.35.0` + `29` bespoke sprites)**.
+**CrawlBand (`v1.3.0` / Engine `7.3.pipari.5`)** is a modern, desktop-and-browser roguelike uniting **FrogComposband's maximalist sandbox** — **74 races (47 standard + 27 monster races), 52 classes, 113 body templates, 7 towns, 43 themed dungeons, 1,404 monsters, and 405 fixed artifacts** — with **8 15–35 minute Sprints & Micro-Games**, **Dungeon Crawl Stone Soup (`0.35.0`)-inspired anti-tedium ergonomics**, crash-safe engineering, a **WebAssembly Offline PWA**, and a native **HiDPI 5-pane SDL2 desktop client + 2,228 audited CC0 32×32 tiles (`2,199` DCSS `0.35.0` + `29` bespoke sprites)**.
 
 > *Keep the glorious kitchen-sink buildcraft and sprawling world. Cut the un-fun tedium.*
 
-**[Play in Browser: crawlband.org/play](https://crawlband.org/play)** · **[8 Sprints & Micro-Games](docs/SPRINTS.md)** · **[Live Compendium](https://crawlband.org/catalog)** · **[First 30 Minutes Tutorial](docs/TUTORIAL.md)** · **[Full Change List](docs/CHANGELOG.md)** · **[Releases (`v1.2.0`)](https://github.com/MattyGPT/crawlband/releases)**
+**[Play in Browser: crawlband.org/play](https://crawlband.org/play)** · **[8 Sprints & Micro-Games](docs/SPRINTS.md)** · **[Live Compendium](https://crawlband.org/catalog)** · **[First 30 Minutes Tutorial](docs/TUTORIAL.md)** · **[Full Change List](docs/CHANGELOG.md)** · **[Releases (`v1.3.0`)](https://github.com/MattyGPT/crawlband/releases)**
 
 ![CrawlBand 5-Pane HiDPI SDL2 Workstation in 32x32 CC0 Layered Tile Mode](docs/screenshots/crawlband-tiles.png)
 
@@ -16,6 +16,7 @@
 |---|---|
 | **[What Is CrawlBand & Provenance](docs/WHAT_IS_CRAWLBAND.md)** | Vision, Angband → FrogComposband → FroxComposband lineage, external credits & licensing boundaries |
 | **[Sprints & Micro-Games Guide + Modding](docs/SPRINTS.md)** | All 8 15–35 minute modes (`pits`, `linesprint`, `draft`, `pocket`, `predator`, `vaults`, `dojo`, `ziggurat`) + how to author your own in `lib/edit/sprints/` |
+| **[Steam Deck, Gamepads & Offline PWA](docs/STEAM_DECK.md)** | Native Steam Deck setup, controller chord chart, CC0 Steam library art, and phone/tablet Offline PWA + Touch HUD guide |
 | **[How to Play (First 30 Minutes)](docs/TUTORIAL.md)** | SDL2 workstation controls (`F10` Tiles ↔ ASCII, mouse hybrid), starter builds, keybinding cheat sheet & survival fundamentals |
 | **[Organized Change List](docs/CHANGELOG.md)** | Complete breakdown of everything added or modernized from FroxComposband `v7.3.2`, organized by source & category |
 | **[Community Launch Kit](docs/LAUNCH_ANNOUNCEMENT.md)** | Full long-form overview, screenshots & FAQ (plus **[Short Launch Post](docs/LAUNCH_SHORT.md)** & **[Social Drafts](docs/SOCIAL_POSTS.md)**) |
@@ -23,8 +24,9 @@
 
 ---
 
-## Highlights (`v1.2.0` / `7.3.pipari.5`)
+## Highlights (`v1.3.0` / `7.3.pipari.5`)
 
+- **Combat Juice, HD-2D Wall Depth, Procedural Audio, Offline PWA & Handhelds**: Non-blocking `< 120ms` combat VFX (melee lunges, floating `GF_*` damage popups, Knockback-Bowling slides, pulsing Wind-Up vectors, trailing HP drain), pure-2D integer-crisp raised wall shadows & flying hover, opt-in CC0 procedural retro SFX (`SFX: ON/OFF` / `Alt+A`), 1-click master **`Juice: ON/OFF`** HUD toggle & **`Alt+J`** hotkey, installable **Offline PWA**, **Context-Aware Action Hint Strip**, **`Alt+M` Explored Minimap**, native **Steam Deck / Gamepad** (`SDL_GameController` + Web Gamepad), and **Mobile/Tablet Touch HUD**! See [`docs/STEAM_DECK.md`](docs/STEAM_DECK.md).
 - **8 Sprints & Micro-Games (`15–35 min` Modes, Data-Driven & Moddable)**: Play *Crucible of Pits*, *The Iron Corridor*, *The Crucible Draft* (Pick-1-of-3 pedestals), *Pocket Band* (10-floor compressed Angband tower), *Apex Predator* (Monster-Race-only 8× XP + Mutagen Shrines), *The Four Vaults* (M4 Artifact Set heist), *Beam & Bowling* (10-room CrawlBand tactics dojo at **[crawlband.org/play?sprint=dojo](https://crawlband.org/play?sprint=dojo)**), and *The Infinite Ziggurat* (+ Endless Mode) — via Desktop Birth Menu, `-S <slug>`, or 1-click browser launch with isolated `sprint_<slug>` saves! See [`docs/SPRINTS.md`](docs/SPRINTS.md).
 - **Play Instantly in Your Browser (`https://crawlband.org/play`)**: Full client-side **WebAssembly (Emscripten + SDL2)** build of the 5-pane HiDPI workstation with top-HUD Sprint Switcher, `F10` Tiles ↔ ASCII toggle, live viewport resize, and **persistent IndexedDB saves** with one-click backup export/import — zero install required.
 - **Native 5-Pane HiDPI SDL2 Workstation (`-msdl2`) + Instant `F10` Tiles ↔ ASCII Toggle**: Docked 5-pane desktop layout (Dungeon, Monsters, Objects, Equipment, Messages), draggable splitters, live `Ctrl+`/`Ctrl-`/`Ctrl+Wheel` zoom, `F11` fullscreen, bundled SIL OFL `LiberationMono-Regular.ttf`, floating GPU hover tooltips, click-to-travel/inspect, and first-class `ncurses` (`-mgcu`) terminal play.
@@ -37,12 +39,17 @@
 
 ## Install & Quickstart
 
-### Play in Browser (Zero Install)
+### Play in Browser or Install as an Offline PWA (Zero Install)
 
 Jump straight into the full 5-pane HiDPI WebAssembly edition at **[crawlband.org/play](https://crawlband.org/play)**:
+- Click **`Install App`** in the top HUD (or Safari *Share → Add to Home Screen*) to cache the entire WASM engine, all 2,228 CC0 tiles, and all 8 Sprints for **100% offline play** on phones, tablets, Chromebooks, and desktops.
 - Click **Modes / Sprints** in the top HUD to switch between Standard CrawlBand and all 8 Sprints & Micro-Games (each uses its own isolated IndexedDB save slot!).
 - Press **`Ctrl+S`** anytime to save to browser IndexedDB, and use the **Saves** modal to Export/Import portable save backups.
-- Press **`F10`** (or click the HUD toggle) anytime to flip instantly between **32×32 CC0 Tiles** and **Crisp HiDPI ASCII**.
+- Press **`F10`** (or click the HUD toggle) anytime to flip instantly between **32×32 CC0 Tiles** and **Crisp HiDPI ASCII**; touchscreens automatically get the **Mobile Touch HUD** and gamepads work out of the box!
+
+### Steam Deck & Gamepads
+
+CrawlBand runs **natively** on Steam Deck (`curl -fsSL https://crawlband.org/install.sh | sh` in Desktop Mode — zero `sudo`, native `SDL_GameController`, plus bundled CC0 Steam Library art in `share/steam/`). See **[`docs/STEAM_DECK.md`](docs/STEAM_DECK.md)** for the full setup and controller chord chart.
 
 ### Omarchy / Arch Linux
 

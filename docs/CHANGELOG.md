@@ -1,8 +1,29 @@
 # CrawlBand Change List & Source Attribution
 
-**Release:** **`v1.2.0`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
+**Release:** **`v1.3.0`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
 
 This document organizes every major change in CrawlBand by **category and source attribution** rather than raw commit spam, so both FrogComposband veterans and newcomers can see exactly what changed and why.
+
+---
+
+## What's New in `v1.3.0` — Combat Juice, HD-2D Depth, Audio, Offline PWA & Handhelds
+
+*(Clean-room UX & visual inspiration; zero third-party AGPL code, shaders, or non-CC0 assets copied.)*
+
+- **Non-Blocking Combat Juice (`src/sdl2-vfx.{h,c}`, `< 120ms`, Zero Input Latency)**:
+  - Fixed 64-slot ring buffer ticked at 60 FPS inside `sdl2_present()` strictly over already-resolved turn state (coalesces cleanly during fast keyboard hold — never stalls veteran play):
+  - Melee lunges (`~85ms`) & target recoil (`~60ms` + hit flash + subtle crit micro-nudge), 1px-outlined floating `GF_*` color-coded damage/status popups (`-42`, `CRIT -118!`, `+85`, `IMMUNE`, `STUN`), elemental projectile trails & crisp `2×2` pixel sparks, **Knockback-Bowling slide** animations + impact dust rings, **pulsing Wind-Up Beam** lock-on vectors + discharge flashes, **trailing monster HP-bar drain** chunks, and a configurable **Low-HP crimson edge vignette** (`< 30% HP`, respects `no_screen_flash`).
+- **HD-2D Tabletop Wall Depth & Atmospheric Polish (`src/ui-tile-query.{h,c}`, `src/sdl2-tiles.{h,c}`)**:
+  - 100% razor-sharp integer pixel art (`F10` ASCII mode untouched!): raised wall south-faces with 1px top highlight bevels and soft cast drop shadows onto open floor tiles south/east of walls, soft oval contact shadows under actors, detached shadows + phase-staggered strict integer `±1px` hover bob for `CAN_FLY` monsters (Beholders, Sentient Rings, Dragons, Angels, Vortices), warm amber torchlight near `@`, and smooth `120ms` LOS alpha cross-fades.
+- **Opt-In Procedural Retro Audio (`src/sdl2-audio.{h,c}`, `site/js/audio.js`)**:
+  - 100% original CC0 procedural PCM synthesizer (22050 Hz mono via `SDL_OpenAudioDevice` on desktop; Web Audio API in browser) covering combat hits/crits/misses, elemental spells, Knockback-Bowling, Wind-Up alerts, gold/artifact pickups, level-ups, stairs, doors, low-HP heartbeat, and Sprint victories — default OFF in browser until toggled in the HUD with volume control.
+- **True Offline PWA (`site/manifest.webmanifest`, `site/sw.js`, `site/assets/icons/`)**:
+  - Install `https://crawlband.org/play` as a standalone offline app on Android, iOS/iPadOS, Chromebook, or desktop (`Install App` / `Ready Offline` HUD badge) — precaching the WASM engine, all 2,228 CC0 tiles, and all 8 Sprints for full offline play with IndexedDB saves.
+- **Native & Browser Gamepad / Steam Deck + Mobile Touch HUD (`src/main-sdl2.c`, `site/js/play.js`, `docs/STEAM_DECK.md`)**:
+  - Native `SDL_GameController` (Steam Deck / Linux / Windows / macOS) and browser `navigator.getGamepads()` with full 8-way movement, `LB` Run, `RB` command chords, Right-Stick targeting, and bundled CC0 Steam Library artwork (`share/steam/`).
+  - Automatic Mobile & Tablet Touch HUD (`pointer: coarse` or HUD toggle): 8-way thumb compass, Primary Action Cluster with **Melee / Caster / Ranged presets**, collapsible Command Drawer, two-finger pinch-to-zoom, and automatic single-pane compact collapse on narrow screens (`<= 820px`).
+- **1-Click `Juice: ON/OFF` (`Alt+J`), `SFX: ON/OFF` (`Alt+A`), Action Hint Strip & Explored Minimap (`Alt+M`)**:
+  - 1-click master **`Juice: ON/OFF`** HUD toggle & **`Alt+J`** desktop hotkey (bidirectionally synced, toggling VFX + HD-2D Wall Depth + Idle Motion + Low-HP Vignette together alongside granular **Settings** checkboxes), 1-click **`SFX: ON/OFF`** (`Alt+A`), 1-line adaptive bottom hint strip (Keyboard / Gamepad / Touch by context), optional compact **Explored Level Minimap (`Alt+M`)**, and persisted settings (`sdl2-layout.ini` & `localStorage`).
 
 ---
 

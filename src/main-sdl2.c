@@ -54,6 +54,9 @@
 #include "message.h"
 #include "ui-tile-query.h"
 #include "sdl2-tiles.h"
+#include "sdl2-vfx.h"
+#include "sdl2-audio.h"
+#include "sprint.h"
 
 #define SDL2_NUM_PANES       5
 #define SDL2_KEYQ_SIZE       1024
@@ -166,6 +169,36 @@ struct sdl2_state
     bool hover_visible;
     hover_tooltip_t hover_tip;
     bool in_inspect;
+
+    /* v1.3/v1.4: Smooth 60 FPS VFX loop, Compact Mode, Action Hint Bar, Minimap, Gamepad */
+    Uint32 last_present_ms;
+    bool compact_forced;
+    bool compact_active;
+    int  last_css_w;
+
+    int  action_bar_h;
+    SDL_Rect action_bar_rect;
+    SDL_Texture *action_bar_tex;
+    int  action_bar_w;
+    int  action_bar_h_tex;
+    char cached_action_hint[256];
+
+    SDL_Rect minimap_rect;
+    SDL_Texture *minimap_title_tex;
+    int  minimap_title_w;
+    int  minimap_title_h;
+
+    SDL_GameController *pad;
+    SDL_JoystickID pad_id;
+    int  pad_move_dir;
+    Uint32 pad_next_repeat_ms;
+    bool pad_lb_held;
+    bool pad_rb_held;
+    int  pad_lx;
+    int  pad_ly;
+    int  pad_rx;
+    int  pad_ry;
+    bool pad_rstick_triggered;
 };
 
 static sdl2_state sdl2;
@@ -192,6 +225,20 @@ static float sdl2_clamp_float(float v, float lo, float hi)
     if (v < lo) return lo;
     if (v > hi) return hi;
     return v;
+}
+
+/* Always query the window backbuffer size, never a bound off-screen Term texture. */
+static bool sdl2_get_output_size(int *ow, int *oh)
+{
+    SDL_Texture *prev;
+    int rc;
+
+    if (!sdl2.renderer) return FALSE;
+    prev = SDL_GetRenderTarget(sdl2.renderer);
+    if (prev) SDL_SetRenderTarget(sdl2.renderer, NULL);
+    rc = SDL_GetRendererOutputSize(sdl2.renderer, ow, oh);
+    if (prev) SDL_SetRenderTarget(sdl2.renderer, prev);
+    return (rc == 0 && *ow > 0 && *oh > 0) ? TRUE : FALSE;
 }
 
 static int sdl2_env_int(cptr name, int def, int lo, int hi)
@@ -392,6 +439,7 @@ static void sdl2_load_layout(void)
         *eq = '\0';
         val = eq + 1;
 
+#ifndef __EMSCRIPTEN__
         if (streq(key, "win_w"))
             sdl2.win_w = sdl2_clamp_int(atoi(val), SDL2_MIN_WIN_W, 7680);
         else if (streq(key, "win_h"))
@@ -402,6 +450,15 @@ static void sdl2_load_layout(void)
             sdl2.fullscreen = atoi(val) ? TRUE : FALSE;
         else if (streq(key, "font_size"))
             sdl2.logical_pt = sdl2_clamp_int(atoi(val), SDL2_MIN_PT, SDL2_MAX_PT);
+#else
+        if (streq(key, "font_size"))
+        {
+            int saved_pt = atoi(val);
+            /* Auto-heal returning browser sessions poisoned by earlier 30pt double-DPR default */
+            if (saved_pt >= SDL2_MIN_PT && saved_pt <= 22)
+                sdl2.logical_pt = saved_pt;
+        }
+#endif
         else if (streq(key, "split_x"))
             sdl2.split_x = sdl2_clamp_float((float)atof(val), 0.45f, 0.85f);
         else if (streq(key, "split_y"))
@@ -415,6 +472,20 @@ static void sdl2_load_layout(void)
             sdl2.tile_mode = atoi(val) ? TRUE : FALSE;
             sdl2.tile_mode_pref_set = TRUE;
         }
+        else if (streq(key, "vfx_enabled"))
+            sdl2_vfx_opts.vfx_enabled = atoi(val) ? TRUE : FALSE;
+        else if (streq(key, "depth_25d"))
+            sdl2_vfx_opts.depth_25d = atoi(val) ? TRUE : FALSE;
+        else if (streq(key, "idle_motion"))
+            sdl2_vfx_opts.idle_motion = atoi(val) ? TRUE : FALSE;
+        else if (streq(key, "minimap_enabled"))
+            sdl2_vfx_opts.minimap_enabled = atoi(val) ? TRUE : FALSE;
+        else if (streq(key, "audio_enabled"))
+            sdl2_vfx_opts.audio_enabled = atoi(val) ? TRUE : FALSE;
+        else if (streq(key, "audio_volume"))
+            sdl2_vfx_opts.audio_volume = sdl2_clamp_int(atoi(val), 0, 100);
+        else if (streq(key, "low_hp_vignette"))
+            sdl2_vfx_opts.low_hp_vignette = atoi(val) ? TRUE : FALSE;
     }
 
     if (sdl2.r_split2 < sdl2.r_split1 + 0.15f)
@@ -455,6 +526,13 @@ static void sdl2_save_layout(void)
     fprintf(fp, "r_split1=%.4f\n", sdl2.r_split1);
     fprintf(fp, "r_split2=%.4f\n", sdl2.r_split2);
     fprintf(fp, "tile_mode=%d\n", sdl2.tile_mode ? 1 : 0);
+    fprintf(fp, "vfx_enabled=%d\n", sdl2_vfx_opts.vfx_enabled ? 1 : 0);
+    fprintf(fp, "depth_25d=%d\n", sdl2_vfx_opts.depth_25d ? 1 : 0);
+    fprintf(fp, "idle_motion=%d\n", sdl2_vfx_opts.idle_motion ? 1 : 0);
+    fprintf(fp, "minimap_enabled=%d\n", sdl2_vfx_opts.minimap_enabled ? 1 : 0);
+    fprintf(fp, "audio_enabled=%d\n", sdl2_vfx_opts.audio_enabled ? 1 : 0);
+    fprintf(fp, "audio_volume=%d\n", sdl2_vfx_opts.audio_volume);
+    fprintf(fp, "low_hp_vignette=%d\n", sdl2_vfx_opts.low_hp_vignette ? 1 : 0);
     fclose(fp);
     sdl2.layout_dirty = FALSE;
 #ifdef __EMSCRIPTEN__
@@ -478,7 +556,7 @@ static bool sdl2_load_fonts_and_atlas(void)
     int i;
 
     SDL_GetWindowSize(sdl2.window, &ww, &wh);
-    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ww <= 0) ow = ww;
+    if (!sdl2_get_output_size(&ow, &oh) || ww <= 0) ow = ww;
     sdl2.scale = (ww > 0 && ow > 0) ? (float)ow / (float)ww : 1.0f;
     if (sdl2.scale < 1.0f) sdl2.scale = 1.0f;
 
@@ -825,6 +903,13 @@ static void sdl2_draw_tile_map(sdl2_pane *p)
     else
         cam_y0 = sdl2_clamp_int(cam_y0, 0, cur_hgt - vis_rows);
 
+    {
+        int nudge_x = 0, nudge_y = 0;
+        sdl2_vfx_camera_nudge(&nudge_x, &nudge_y);
+        ox += nudge_x;
+        oy += nudge_y;
+    }
+
     sdl2.map_px_rect.x = ox;
     sdl2.map_px_rect.y = oy;
     sdl2.map_px_rect.w = vis_cols * tile_sz;
@@ -897,6 +982,14 @@ static void sdl2_draw_tile_map(sdl2_pane *p)
         }
     }
 
+    /* Layer 5b: Non-blocking Combat Juice & Vignette Overlay */
+    sdl2_vfx_render_overlay(sdl2.renderer,
+        sdl2.map_px_rect.x, sdl2.map_px_rect.y,
+        sdl2.map_px_rect.w, sdl2.map_px_rect.h,
+        sdl2.tile_cam_x0, sdl2.tile_cam_y0,
+        sdl2.tile_sz, sdl2.tile_sz,
+        SDL_GetTicks());
+
     SDL_RenderSetClipRect(sdl2.renderer, NULL);
 
     /* Preserve multi-line message dropdowns on top of tile map */
@@ -944,7 +1037,7 @@ static void sdl2_draw_hover_tooltip(void)
         return;
     }
 
-    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ow <= 0 || oh <= 0)
+    if (!sdl2_get_output_size(&ow, &oh))
         return;
 
     pad_x = MAX(8, (int)(9.0f * sdl2.scale + 0.5f));
@@ -1052,18 +1145,299 @@ static void sdl2_draw_ascii_windup_overlay(sdl2_pane *p)
     }
 }
 
+static void sdl2_draw_minimap(void)
+{
+    SDL_Rect frame, hdr, body;
+    int hh, pad, inner_w, inner_h;
+    int map_w, map_h, ox, oy;
+    int cy, cx;
+    Uint32 now_ms;
+
+    if (!sdl2.docked_mode || sdl2.compact_active || !sdl2_vfx_opts.minimap_enabled)
+        return;
+    if (!character_dungeon || cur_wid <= 0 || cur_hgt <= 0)
+        return;
+    if (sdl2.minimap_rect.w < 32 || sdl2.minimap_rect.h < 32)
+        return;
+
+    frame = sdl2.minimap_rect;
+    hh = MIN(sdl2.header_h, MAX(0, frame.h - 16));
+    hdr.x = frame.x;
+    hdr.y = frame.y;
+    hdr.w = frame.w;
+    hdr.h = hh;
+    body.x = frame.x;
+    body.y = frame.y + hh;
+    body.w = frame.w;
+    body.h = MAX(1, frame.h - hh);
+
+    /* Header strip */
+    SDL_SetRenderDrawBlendMode(sdl2.renderer, SDL_BLENDMODE_NONE);
+    SDL_SetRenderDrawColor(sdl2.renderer, 20, 25, 35, 255);
+    SDL_RenderFillRect(sdl2.renderer, &hdr);
+    SDL_SetRenderDrawColor(sdl2.renderer, 42, 51, 68, 255);
+    SDL_RenderDrawLine(sdl2.renderer, hdr.x, hdr.y + hdr.h - 1, hdr.x + hdr.w - 1, hdr.y + hdr.h - 1);
+
+    if (sdl2.chrome_font)
+    {
+        pad = MAX(6, (int)(7.0f * sdl2.scale + 0.5f));
+        if (!sdl2.minimap_title_tex)
+        {
+            SDL_Color tc = { 160, 178, 204, 255 };
+            sdl2.minimap_title_tex = sdl2_make_chrome_tex("Minimap (Alt+M)", tc,
+                &sdl2.minimap_title_w, &sdl2.minimap_title_h);
+        }
+        if (sdl2.minimap_title_tex && hdr.w > 2 * pad)
+        {
+            SDL_Rect src, tdst;
+            src.x = 0;
+            src.y = 0;
+            src.w = MIN(sdl2.minimap_title_w, hdr.w - 2 * pad);
+            src.h = sdl2.minimap_title_h;
+            tdst.x = hdr.x + pad;
+            tdst.y = hdr.y + MAX(1, (hdr.h - TTF_FontHeight(sdl2.chrome_font)) / 2);
+            tdst.w = src.w;
+            tdst.h = src.h;
+            SDL_RenderCopy(sdl2.renderer, sdl2.minimap_title_tex, &src, &tdst);
+        }
+    }
+
+    /* Map body backdrop */
+    SDL_SetRenderDrawColor(sdl2.renderer, 8, 11, 17, 255);
+    SDL_RenderFillRect(sdl2.renderer, &body);
+
+    pad = 4;
+    inner_w = MAX(1, body.w - 2 * pad);
+    inner_h = MAX(1, body.h - 2 * pad);
+    map_w = inner_w;
+    map_h = inner_h;
+    if (cur_wid * inner_h > cur_hgt * inner_w)
+        map_h = MAX(1, (inner_w * cur_hgt) / cur_wid);
+    else
+        map_w = MAX(1, (inner_h * cur_wid) / cur_hgt);
+
+    ox = body.x + (body.w - map_w) / 2;
+    oy = body.y + (body.h - map_h) / 2;
+
+    for (cy = 0; cy < cur_hgt; cy++)
+    {
+        int py0 = oy + (cy * map_h) / cur_hgt;
+        int py1 = oy + ((cy + 1) * map_h) / cur_hgt;
+        int ph = MAX(1, py1 - py0);
+
+        for (cx = 0; cx < cur_wid; cx++)
+        {
+            cave_type *c_ptr = &cave[cy][cx];
+            bool seen = (c_ptr->info & (CAVE_MARK | CAVE_AWARE)) ? TRUE : FALSE;
+            bool in_los = player_can_see_bold(cy, cx) ? TRUE : FALSE;
+            feature_type *f_ptr;
+            Uint8 r, g, b;
+            int px0, px1;
+            SDL_Rect cell_r;
+
+            if (!seen && !in_los) continue;
+
+            f_ptr = &f_info[c_ptr->feat];
+            if (c_ptr->m_idx > 0 && m_list[c_ptr->m_idx].ml)
+            {
+                r = 238; g = 74; b = 74;
+            }
+            else if (have_flag(f_ptr->flags, FF_STAIRS) || have_flag(f_ptr->flags, FF_SHAFT))
+            {
+                r = 86; g = 228; b = 255;
+            }
+            else if (have_flag(f_ptr->flags, FF_STORE) || have_flag(f_ptr->flags, FF_BLDG))
+            {
+                r = 244; g = 198; b = 72;
+            }
+            else if (have_flag(f_ptr->flags, FF_WATER))
+            {
+                r = 46; g = 108; b = 186;
+            }
+            else if (have_flag(f_ptr->flags, FF_LAVA))
+            {
+                r = 216; g = 88; b = 42;
+            }
+            else if (have_flag(f_ptr->flags, FF_WALL))
+            {
+                r = in_los ? 118 : 84;
+                g = in_los ? 134 : 98;
+                b = in_los ? 164 : 122;
+            }
+            else
+            {
+                r = in_los ? 52 : 32;
+                g = in_los ? 62 : 40;
+                b = in_los ? 82 : 54;
+            }
+
+            px0 = ox + (cx * map_w) / cur_wid;
+            px1 = ox + ((cx + 1) * map_w) / cur_wid;
+            cell_r.x = px0;
+            cell_r.y = py0;
+            cell_r.w = MAX(1, px1 - px0);
+            cell_r.h = ph;
+            SDL_SetRenderDrawColor(sdl2.renderer, r, g, b, 255);
+            SDL_RenderFillRect(sdl2.renderer, &cell_r);
+        }
+    }
+
+    /* Live camera viewport rectangle */
+    if (sdl2.tile_mode && sdl2_tiles_available() && sdl2.tile_vis_cols > 0 && sdl2.tile_vis_rows > 0)
+    {
+        SDL_Rect vr;
+        vr.x = ox + (sdl2.tile_cam_x0 * map_w) / cur_wid;
+        vr.y = oy + (sdl2.tile_cam_y0 * map_h) / cur_hgt;
+        vr.w = MAX(4, (sdl2.tile_vis_cols * map_w) / cur_wid);
+        vr.h = MAX(4, (sdl2.tile_vis_rows * map_h) / cur_hgt);
+        SDL_SetRenderDrawBlendMode(sdl2.renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(sdl2.renderer, 96, 192, 255, 195);
+        SDL_RenderDrawRect(sdl2.renderer, &vr);
+    }
+
+    /* Player @ pulsing marker */
+    if (in_bounds2(py, px))
+    {
+        SDL_Rect pr;
+        now_ms = SDL_GetTicks();
+        pr.x = ox + (px * map_w) / cur_wid - 1;
+        pr.y = oy + (py * map_h) / cur_hgt - 1;
+        pr.w = 3;
+        pr.h = 3;
+        if ((now_ms / 320) & 1)
+            SDL_SetRenderDrawColor(sdl2.renderer, 255, 255, 255, 255);
+        else
+            SDL_SetRenderDrawColor(sdl2.renderer, 255, 214, 72, 255);
+        SDL_RenderFillRect(sdl2.renderer, &pr);
+    }
+}
+
+static void sdl2_build_action_hint(char *buf, size_t max_len)
+{
+    int mode = sdl2_vfx_opts.input_mode;
+    bool on_stairs_up = FALSE;
+    bool on_stairs_dn = FALSE;
+    bool on_item = FALSE;
+    bool on_shop = FALSE;
+    bool targeting = (target_who != 0) ? TRUE : FALSE;
+
+    if (character_dungeon && in_bounds2(py, px))
+    {
+        feature_type *f_ptr = &f_info[cave[py][px].feat];
+        if (have_flag(f_ptr->flags, FF_LESS)) on_stairs_up = TRUE;
+        if (have_flag(f_ptr->flags, FF_MORE)) on_stairs_dn = TRUE;
+        if (have_flag(f_ptr->flags, FF_STORE) || have_flag(f_ptr->flags, FF_BLDG)) on_shop = TRUE;
+        if (cave[py][px].o_idx) on_item = TRUE;
+    }
+
+    if (mode == INPUT_MODE_GAMEPAD)
+    {
+        if (targeting)
+            strnfmt(buf, max_len, "[Pad] Stick:Aim  A:Fire/Confirm  B:Cancel  Y:Cycle  Start:Sheet");
+        else if (on_stairs_up || on_stairs_dn)
+            strnfmt(buf, max_len, "[Pad] A:Use Stairs  X:Explore  LB+X:Rest  Y:Evoke  RB+A:Inv  Back:F10");
+        else if (on_item)
+            strnfmt(buf, max_len, "[Pad] A:Pick Up  X:Explore  Y:Evoke  RB+A:Inv  RB+Y:Stash  Back:F10");
+        else if (sprint_active())
+            strnfmt(buf, max_len, "[Pad Sprint] Stick:Move  LB:Run  X:Explore  Y:Evoke  RB+A:Inv  RB+B:Swap  Back:F10");
+        else
+            strnfmt(buf, max_len, "[Pad] Stick:Move  LB:Run  X:Explore  LB+X:Rest  Y:Evoke  RB+A:Inv  RB+X:Atlas  Back:F10");
+    }
+    else if (mode == INPUT_MODE_TOUCH)
+    {
+        if (targeting)
+            strnfmt(buf, max_len, "Touch: Tap tile to aim/fire  |  Enter:Confirm  Esc:Cancel");
+        else if (on_stairs_up || on_stairs_dn)
+            strnfmt(buf, max_len, "On Stairs: Tap Stairs (</>)  |  Explore  Rest  Inv  Evoke");
+        else if (on_item)
+            strnfmt(buf, max_len, "Item here: Tap Grab (g)  |  Explore  Rest  Inv  Evoke");
+        else
+            strnfmt(buf, max_len, "Touch: Compass Move  |  Tap Map Travel  |  Pinch Zoom  |  F10 Tiles");
+    }
+    else
+    {
+        if (targeting)
+            strnfmt(buf, max_len, "Target: Arrows/Click Aim  Enter/t:Fire  *:Next  o:Free  Esc:Cancel");
+        else if (on_stairs_up)
+            strnfmt(buf, max_len, "Stairs Up: <:Ascend  |  ^O:Explore  R&:Rest  i:Inv  h:Evoke  Alt+M:Map  F10:Tiles");
+        else if (on_stairs_dn)
+            strnfmt(buf, max_len, "Stairs Down: >:Descend  |  ^O:Explore  R&:Rest  i:Inv  h:Evoke  Alt+M:Map  F10:Tiles");
+        else if (on_shop)
+            strnfmt(buf, max_len, "Entrance: >:Enter  |  ^O:Explore  i:Inv  |:Atlas  ^F:Stash  Alt+M:Map  F10:Tiles");
+        else if (on_item)
+            strnfmt(buf, max_len, "Item on floor: g:Grab  |  ^O:Explore  R&:Rest  i:Inv  h:Evoke  Alt+M:Map  F10:Tiles");
+        else if (sprint_active())
+            strnfmt(buf, max_len, "Sprint: ^O:Explore  R&:Rest  h:Evoke  i:Inv  K:Swap  ^S:Save  Alt+M:Map  Alt+A:Audio  F10:Tiles");
+        else
+            strnfmt(buf, max_len, "^O:Explore  R&:Rest  i:Inv  h:Evoke  |:Atlas  ^F:Stash  Alt+M:Map  Alt+A:Audio  F10:Tiles");
+    }
+}
+
+static void sdl2_draw_action_hint_bar(void)
+{
+    char hint[256];
+    int pad;
+
+    if (!sdl2.docked_mode || sdl2.action_bar_rect.h <= 0 || !sdl2.chrome_font)
+        return;
+
+    SDL_SetRenderDrawBlendMode(sdl2.renderer, SDL_BLENDMODE_NONE);
+    SDL_SetRenderDrawColor(sdl2.renderer, 16, 20, 29, 255);
+    SDL_RenderFillRect(sdl2.renderer, &sdl2.action_bar_rect);
+    SDL_SetRenderDrawColor(sdl2.renderer, 42, 51, 68, 255);
+    SDL_RenderDrawLine(sdl2.renderer,
+        sdl2.action_bar_rect.x, sdl2.action_bar_rect.y,
+        sdl2.action_bar_rect.x + sdl2.action_bar_rect.w - 1, sdl2.action_bar_rect.y);
+
+    sdl2_build_action_hint(hint, sizeof(hint));
+    if (!sdl2.action_bar_tex || !streq(sdl2.cached_action_hint, hint))
+    {
+        SDL_Color hc = { 164, 184, 212, 255 };
+        if (sdl2.action_bar_tex) SDL_DestroyTexture(sdl2.action_bar_tex);
+        sdl2.action_bar_tex = sdl2_make_chrome_tex(hint, hc, &sdl2.action_bar_w, &sdl2.action_bar_h_tex);
+        my_strcpy(sdl2.cached_action_hint, hint, sizeof(sdl2.cached_action_hint));
+    }
+
+    pad = MAX(8, (int)(9.0f * sdl2.scale + 0.5f));
+    if (sdl2.action_bar_tex && sdl2.action_bar_rect.w > 2 * pad)
+    {
+        SDL_Rect src, dst;
+        src.x = 0;
+        src.y = 0;
+        src.w = MIN(sdl2.action_bar_w, sdl2.action_bar_rect.w - 2 * pad);
+        src.h = sdl2.action_bar_h_tex;
+        dst.x = sdl2.action_bar_rect.x + pad;
+        dst.y = sdl2.action_bar_rect.y + MAX(1, (sdl2.action_bar_rect.h - TTF_FontHeight(sdl2.chrome_font)) / 2);
+        dst.w = src.w;
+        dst.h = src.h;
+        SDL_RenderCopy(sdl2.renderer, sdl2.action_bar_tex, &src, &dst);
+    }
+}
+
 static void sdl2_present_all(void)
 {
     int i;
+    Uint32 now_ms;
 
-    if (!sdl2.renderer) return;
+    if (!sdl2.renderer || sdl2.in_reflow) return;
+
+    now_ms = SDL_GetTicks();
+    sdl2.last_present_ms = now_ms;
+    sdl2_vfx_tick(now_ms);
 
     SDL_SetRenderTarget(sdl2.renderer, NULL);
     /* Deep charcoal backdrop */
     SDL_SetRenderDrawColor(sdl2.renderer, 11, 14, 20, 255);
     SDL_RenderClear(sdl2.renderer);
 
-    if (sdl2.docked_mode)
+    if (sdl2.docked_mode && sdl2.compact_active)
+    {
+        sdl2_draw_pane(&sdl2.panes[0]);
+        sdl2_draw_tile_map(&sdl2.panes[0]);
+        sdl2_draw_ascii_windup_overlay(&sdl2.panes[0]);
+        sdl2_draw_action_hint_bar();
+    }
+    else if (sdl2.docked_mode)
     {
         for (i = 0; i < SDL2_NUM_PANES; i++)
         {
@@ -1074,6 +1448,8 @@ static void sdl2_present_all(void)
                 sdl2_draw_ascii_windup_overlay(&sdl2.panes[0]);
             }
         }
+
+        sdl2_draw_minimap();
 
         /* Draw splitters / dividers */
         for (i = SPLIT_MAIN_V; i <= SPLIT_RIGHT_2; i++)
@@ -1087,6 +1463,8 @@ static void sdl2_present_all(void)
 
             SDL_RenderFillRect(sdl2.renderer, &sdl2.split_rects[i]);
         }
+
+        sdl2_draw_action_hint_bar();
     }
     else
     {
@@ -1151,21 +1529,55 @@ static void sdl2_ensure_default_subwindows(void)
 static void sdl2_reflow_layout(bool trigger_game_redraw)
 {
     int ow = 0, oh = 0;
+    int work_h;
+    int action_h;
     int div = sdl2.divider_px;
     int i;
     term *old_term = Term;
     bool any_resized = FALSE;
+    float logical_w;
 
     if (sdl2.in_reflow || !sdl2.renderer) return;
     sdl2.in_reflow = TRUE;
 
-    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ow <= 0 || oh <= 0)
+    /* Detach any pane texture before querying backbuffer size or recreating textures */
+    SDL_SetRenderTarget(sdl2.renderer, NULL);
+    if (!sdl2_get_output_size(&ow, &oh))
     {
         sdl2.in_reflow = FALSE;
         return;
     }
 
-    if (sdl2.docked_mode)
+    logical_w = (sdl2.last_css_w > 0) ? (float)sdl2.last_css_w : ((float)ow / MAX(1.0f, sdl2.scale));
+    sdl2.compact_active = (sdl2.compact_forced || logical_w <= 820.0f) ? TRUE : FALSE;
+
+    action_h = sdl2.docked_mode ? MAX(22, (int)(22.0f * sdl2.scale + 0.5f)) : 0;
+    work_h = MAX(1, oh - action_h);
+    sdl2.action_bar_h = action_h;
+    sdl2.action_bar_rect.x = 0;
+    sdl2.action_bar_rect.y = work_h;
+    sdl2.action_bar_rect.w = ow;
+    sdl2.action_bar_rect.h = action_h;
+
+    sdl2.minimap_rect.x = 0;
+    sdl2.minimap_rect.y = 0;
+    sdl2.minimap_rect.w = 0;
+    sdl2.minimap_rect.h = 0;
+
+    if (sdl2.docked_mode && sdl2.compact_active)
+    {
+        for (i = SPLIT_MAIN_V; i <= SPLIT_RIGHT_2; i++)
+        {
+            sdl2.split_rects[i].x = 0;
+            sdl2.split_rects[i].y = 0;
+            sdl2.split_rects[i].w = 0;
+            sdl2.split_rects[i].h = 0;
+        }
+        sdl2_set_pane_rects(&sdl2.panes[0], 0, 0, ow, work_h);
+        for (i = 1; i < SDL2_NUM_PANES; i++)
+            sdl2_set_pane_rects(&sdl2.panes[i], 0, 0, 40 * sdl2.cw, sdl2.header_h + 12 * sdl2.ch);
+    }
+    else if (sdl2.docked_mode)
     {
         int min_left_w = MIN(ow - div - 16 * sdl2.cw, MAX(80 * sdl2.cw, ow / 2));
         int max_left_w = MAX(min_left_w, ow - div - 22 * sdl2.cw);
@@ -1174,24 +1586,39 @@ static void sdl2_reflow_layout(bool trigger_game_redraw)
         int right_w = MAX(1, ow - right_x);
 
         int min_top_h = sdl2.header_h + 24 * sdl2.ch;
-        int max_top_h = MAX(min_top_h, oh - div - (sdl2.header_h + 4 * sdl2.ch));
-        int top_h = sdl2_clamp_int((int)(oh * sdl2.split_y + 0.5f), min_top_h, max_top_h);
+        int max_top_h = MAX(min_top_h, work_h - div - (sdl2.header_h + 4 * sdl2.ch));
+        int top_h = sdl2_clamp_int((int)(work_h * sdl2.split_y + 0.5f), min_top_h, max_top_h);
         int bot_y = top_h + div;
-        int bot_h = MAX(1, oh - bot_y);
+        int bot_h = MAX(1, work_h - bot_y);
 
-        int min_rh = sdl2.header_h + 4 * sdl2.ch;
-        int r1_h = sdl2_clamp_int((int)(oh * sdl2.r_split1 + 0.5f), min_rh, MAX(min_rh, oh - 2 * div - 2 * min_rh));
-        int r2_y = r1_h + div;
-        int r2_end = sdl2_clamp_int((int)(oh * sdl2.r_split2 + 0.5f), r2_y + min_rh, MAX(r2_y + min_rh, oh - div - min_rh));
-        int r2_h = MAX(1, r2_end - r2_y);
-        int r3_y = r2_end + div;
-        int r3_h = MAX(1, oh - r3_y);
+        int r_top_y = 0;
+        int r_avail_h = work_h;
+        int min_rh, r1_h, r2_y, r2_end, r2_h, r3_y, r3_h;
+
+        if (sdl2_vfx_opts.minimap_enabled && work_h >= 340)
+        {
+            int mm_h = sdl2_clamp_int((int)(work_h * 0.22f + 0.5f), 110, 210);
+            sdl2.minimap_rect.x = right_x;
+            sdl2.minimap_rect.y = 0;
+            sdl2.minimap_rect.w = right_w;
+            sdl2.minimap_rect.h = mm_h;
+            r_top_y = mm_h + div;
+            r_avail_h = MAX(1, work_h - r_top_y);
+        }
+
+        min_rh = sdl2.header_h + 4 * sdl2.ch;
+        r1_h = sdl2_clamp_int((int)(r_avail_h * sdl2.r_split1 + 0.5f), min_rh, MAX(min_rh, r_avail_h - 2 * div - 2 * min_rh));
+        r2_y = r_top_y + r1_h + div;
+        r2_end = sdl2_clamp_int(r_top_y + (int)(r_avail_h * sdl2.r_split2 + 0.5f), r2_y + min_rh, MAX(r2_y + min_rh, work_h - div - min_rh));
+        r2_h = MAX(1, r2_end - r2_y);
+        r3_y = r2_end + div;
+        r3_h = MAX(1, work_h - r3_y);
 
         /* Record splitter rects for rendering and mouse hit-testing */
         sdl2.split_rects[SPLIT_MAIN_V].x = left_w;
         sdl2.split_rects[SPLIT_MAIN_V].y = 0;
         sdl2.split_rects[SPLIT_MAIN_V].w = div;
-        sdl2.split_rects[SPLIT_MAIN_V].h = oh;
+        sdl2.split_rects[SPLIT_MAIN_V].h = work_h;
 
         sdl2.split_rects[SPLIT_MAIN_H].x = 0;
         sdl2.split_rects[SPLIT_MAIN_H].y = top_h;
@@ -1199,7 +1626,7 @@ static void sdl2_reflow_layout(bool trigger_game_redraw)
         sdl2.split_rects[SPLIT_MAIN_H].h = div;
 
         sdl2.split_rects[SPLIT_RIGHT_1].x = right_x;
-        sdl2.split_rects[SPLIT_RIGHT_1].y = r1_h;
+        sdl2.split_rects[SPLIT_RIGHT_1].y = r_top_y + r1_h;
         sdl2.split_rects[SPLIT_RIGHT_1].w = right_w;
         sdl2.split_rects[SPLIT_RIGHT_1].h = div;
 
@@ -1209,7 +1636,7 @@ static void sdl2_reflow_layout(bool trigger_game_redraw)
         sdl2.split_rects[SPLIT_RIGHT_2].h = div;
 
         sdl2_set_pane_rects(&sdl2.panes[0], 0, 0, left_w, top_h);
-        sdl2_set_pane_rects(&sdl2.panes[1], right_x, 0, right_w, r1_h);
+        sdl2_set_pane_rects(&sdl2.panes[1], right_x, r_top_y, right_w, r1_h);
         sdl2_set_pane_rects(&sdl2.panes[2], right_x, r2_y, right_w, r2_h);
         sdl2_set_pane_rects(&sdl2.panes[3], right_x, r3_y, right_w, r3_h);
         sdl2_set_pane_rects(&sdl2.panes[4], 0, bot_y, left_w, bot_h);
@@ -1321,6 +1748,7 @@ static void sdl2_toggle_tiles(void)
             return;
     }
 
+    sdl2_check_mode_transition();
     sdl2.tile_mode = !sdl2.tile_mode;
     sdl2.tile_mode_pref_set = TRUE;
     sdl2.cached_hint_tile = -1;
@@ -1386,7 +1814,7 @@ static void sdl2_apply_splitter_drag(int mx_px, int my_px)
     int ow = 0, oh = 0;
 
     if (sdl2.drag_split == SPLIT_NONE) return;
-    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ow <= 0 || oh <= 0) return;
+    if (!sdl2_get_output_size(&ow, &oh)) return;
 
     switch (sdl2.drag_split)
     {
@@ -1528,6 +1956,7 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
 
     /* Auto-dismiss hover tooltip immediately on any keypress */
     sdl2_dismiss_hover();
+    sdl2_vfx_opts.input_mode = INPUT_MODE_KEYBOARD;
 
     /* Global desktop workstation shortcuts */
     if (sym == SDLK_F10)
@@ -1539,6 +1968,59 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
     {
         sdl2_toggle_fullscreen();
         return;
+    }
+    if ((mod & KMOD_ALT) && !ctrl)
+    {
+        if (sym == SDLK_m)
+        {
+            sdl2_vfx_opts.minimap_enabled = !sdl2_vfx_opts.minimap_enabled;
+            sdl2_reflow_layout(TRUE);
+            sdl2_save_layout();
+            return;
+        }
+        if (sym == SDLK_a)
+        {
+            sdl2_vfx_opts.audio_enabled = !sdl2_vfx_opts.audio_enabled;
+            sdl2_audio_set_enabled(sdl2_vfx_opts.audio_enabled);
+            sdl2_present_all();
+            sdl2_save_layout();
+            return;
+        }
+        if (sym == SDLK_j)
+        {
+            bool any_on = (sdl2_vfx_opts.vfx_enabled || sdl2_vfx_opts.depth_25d ||
+                           sdl2_vfx_opts.idle_motion || sdl2_vfx_opts.low_hp_vignette) ? TRUE : FALSE;
+            bool next = any_on ? FALSE : TRUE;
+            sdl2_vfx_opts.vfx_enabled = next;
+            sdl2_vfx_opts.depth_25d = next;
+            sdl2_vfx_opts.idle_motion = next;
+            sdl2_vfx_opts.low_hp_vignette = next;
+            sdl2_vfx_reset();
+            sdl2_present_all();
+            sdl2_save_layout();
+#ifdef __EMSCRIPTEN__
+            EM_ASM({
+                if (typeof window !== 'undefined' && typeof window.crawlbandSetJuice === 'function') {
+                    window.crawlbandSetJuice($0 ? true : false);
+                }
+            }, next ? 1 : 0);
+#endif
+            return;
+        }
+        if (sym == SDLK_v)
+        {
+            sdl2_vfx_opts.vfx_enabled = !sdl2_vfx_opts.vfx_enabled;
+            sdl2_present_all();
+            sdl2_save_layout();
+            return;
+        }
+        if (sym == SDLK_2)
+        {
+            sdl2_vfx_opts.depth_25d = !sdl2_vfx_opts.depth_25d;
+            sdl2_present_all();
+            sdl2_save_layout();
+            return;
+        }
     }
     if (ctrl)
     {
@@ -1623,6 +2105,243 @@ static void sdl2_handle_keydown(const SDL_KeyboardEvent *key)
     }
 
     if (ch) Term_keypress(ch);
+}
+
+/*** Native SDL_GameController Support (Steam Deck / Linux / Win / macOS) ***/
+
+static void sdl2_open_first_pad(void)
+{
+    int i, count;
+
+    if (sdl2.pad) return;
+    count = SDL_NumJoysticks();
+    for (i = 0; i < count; i++)
+    {
+        if (SDL_IsGameController(i))
+        {
+            SDL_GameController *c = SDL_GameControllerOpen(i);
+            if (c)
+            {
+                SDL_Joystick *j = SDL_GameControllerGetJoystick(c);
+                sdl2.pad = c;
+                sdl2.pad_id = j ? SDL_JoystickInstanceID(j) : -1;
+                break;
+            }
+        }
+    }
+}
+
+static void sdl2_pad_emit_move(int dir_ch)
+{
+    if (!dir_ch) return;
+    if (sdl2.pad_lb_held && inkey_flag)
+        Term_keypress('.');
+    Term_keypress(dir_ch);
+}
+
+static int sdl2_pad_compute_dir(void)
+{
+    int dx = 0, dy = 0;
+
+    if (sdl2.pad)
+    {
+        if (SDL_GameControllerGetButton(sdl2.pad, SDL_CONTROLLER_BUTTON_DPAD_LEFT))  dx -= 1;
+        if (SDL_GameControllerGetButton(sdl2.pad, SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) dx += 1;
+        if (SDL_GameControllerGetButton(sdl2.pad, SDL_CONTROLLER_BUTTON_DPAD_UP))    dy -= 1;
+        if (SDL_GameControllerGetButton(sdl2.pad, SDL_CONTROLLER_BUTTON_DPAD_DOWN))  dy += 1;
+    }
+
+    if (dx == 0 && dy == 0)
+    {
+        const int dz = 11000;
+        int ax = sdl2.pad_lx;
+        int ay = sdl2.pad_ly;
+        int absx = ax < 0 ? -ax : ax;
+        int absy = ay < 0 ? -ay : ay;
+
+        if (absx > dz || absy > dz)
+        {
+            if (ax < -dz && absx * 2 >= absy) dx = -1;
+            else if (ax > dz && absx * 2 >= absy) dx = 1;
+            if (ay < -dz && absy * 2 >= absx) dy = -1;
+            else if (ay > dz && absy * 2 >= absx) dy = 1;
+        }
+    }
+
+    if (dx == -1 && dy == -1) return '7';
+    if (dx ==  0 && dy == -1) return '8';
+    if (dx ==  1 && dy == -1) return '9';
+    if (dx == -1 && dy ==  0) return '4';
+    if (dx ==  1 && dy ==  0) return '6';
+    if (dx == -1 && dy ==  1) return '1';
+    if (dx ==  0 && dy ==  1) return '2';
+    if (dx ==  1 && dy ==  1) return '3';
+    return 0;
+}
+
+static void sdl2_pad_update_move(void)
+{
+    int dir = sdl2_pad_compute_dir();
+
+    if (dir != sdl2.pad_move_dir)
+    {
+        sdl2.pad_move_dir = dir;
+        if (dir)
+        {
+            sdl2_vfx_opts.input_mode = INPUT_MODE_GAMEPAD;
+            sdl2_pad_emit_move(dir);
+            sdl2.pad_next_repeat_ms = SDL_GetTicks() + 220;
+        }
+    }
+}
+
+static void sdl2_poll_gamepad_repeat(void)
+{
+    Uint32 now;
+
+    if (!sdl2.pad || !sdl2.pad_move_dir) return;
+    now = SDL_GetTicks();
+    if (now >= sdl2.pad_next_repeat_ms)
+    {
+        sdl2_pad_emit_move(sdl2.pad_move_dir);
+        sdl2.pad_next_repeat_ms = now + 95;
+    }
+}
+
+static void sdl2_handle_controller_button(Uint8 btn, bool pressed)
+{
+    if (pressed)
+    {
+        sdl2_dismiss_hover();
+        sdl2_vfx_opts.input_mode = INPUT_MODE_GAMEPAD;
+    }
+
+    if (btn == SDL_CONTROLLER_BUTTON_LEFTSHOULDER)
+    {
+        sdl2.pad_lb_held = pressed;
+        return;
+    }
+    if (btn == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)
+    {
+        sdl2.pad_rb_held = pressed;
+        return;
+    }
+    if (btn == SDL_CONTROLLER_BUTTON_DPAD_UP ||
+        btn == SDL_CONTROLLER_BUTTON_DPAD_DOWN ||
+        btn == SDL_CONTROLLER_BUTTON_DPAD_LEFT ||
+        btn == SDL_CONTROLLER_BUTTON_DPAD_RIGHT)
+    {
+        sdl2_pad_update_move();
+        return;
+    }
+
+    if (!pressed) return;
+
+    switch (btn)
+    {
+    case SDL_CONTROLLER_BUTTON_A:
+        if (!inkey_flag)
+            Term_keypress('\r');
+        else if (sdl2.pad_rb_held)
+            Term_keypress('i');
+        else if (character_dungeon && in_bounds2(py, px))
+        {
+            feature_type *f_ptr = &f_info[cave[py][px].feat];
+            if (have_flag(f_ptr->flags, FF_LESS))
+                Term_keypress('<');
+            else if (have_flag(f_ptr->flags, FF_MORE) ||
+                     have_flag(f_ptr->flags, FF_STORE) ||
+                     have_flag(f_ptr->flags, FF_BLDG))
+                Term_keypress('>');
+            else if (cave[py][px].o_idx)
+                Term_keypress('g');
+            else
+                Term_keypress('\r');
+        }
+        else
+            Term_keypress('\r');
+        break;
+
+    case SDL_CONTROLLER_BUTTON_B:
+        if (sdl2.pad_rb_held && inkey_flag)
+            Term_keypress('K');
+        else
+            Term_keypress(ESCAPE);
+        break;
+
+    case SDL_CONTROLLER_BUTTON_X:
+        if (!inkey_flag)
+            Term_keypress(' ');
+        else if (sdl2.pad_rb_held)
+            Term_keypress('|');
+        else if (sdl2.pad_lb_held)
+        {
+            Term_keypress('R');
+            Term_keypress('&');
+            Term_keypress('\r');
+        }
+        else
+            Term_keypress(KTRL('O'));
+        break;
+
+    case SDL_CONTROLLER_BUTTON_Y:
+        if (!inkey_flag)
+            Term_keypress('\t');
+        else if (sdl2.pad_rb_held)
+            Term_keypress(KTRL('F'));
+        else
+            Term_keypress('h');
+        break;
+
+    case SDL_CONTROLLER_BUTTON_BACK:
+        sdl2_toggle_tiles();
+        break;
+
+    case SDL_CONTROLLER_BUTTON_START:
+        if (inkey_flag)
+            Term_keypress('C');
+        else
+            Term_keypress('\r');
+        break;
+
+    default:
+        break;
+    }
+}
+
+static void sdl2_handle_controller_axis(Uint8 axis, Sint16 val)
+{
+    if (axis == SDL_CONTROLLER_AXIS_LEFTX)
+    {
+        sdl2.pad_lx = val;
+        sdl2_pad_update_move();
+    }
+    else if (axis == SDL_CONTROLLER_AXIS_LEFTY)
+    {
+        sdl2.pad_ly = val;
+        sdl2_pad_update_move();
+    }
+    else if (axis == SDL_CONTROLLER_AXIS_RIGHTX || axis == SDL_CONTROLLER_AXIS_RIGHTY)
+    {
+        int ax, ay;
+        if (axis == SDL_CONTROLLER_AXIS_RIGHTX) sdl2.pad_rx = val;
+        else sdl2.pad_ry = val;
+        ax = sdl2.pad_rx < 0 ? -sdl2.pad_rx : sdl2.pad_rx;
+        ay = sdl2.pad_ry < 0 ? -sdl2.pad_ry : sdl2.pad_ry;
+        if (ax > 16000 || ay > 16000)
+        {
+            if (!sdl2.pad_rstick_triggered)
+            {
+                sdl2.pad_rstick_triggered = TRUE;
+                sdl2_vfx_opts.input_mode = INPUT_MODE_GAMEPAD;
+                if (inkey_flag) Term_keypress('*');
+            }
+        }
+        else if (ax < 8000 && ay < 8000)
+        {
+            sdl2.pad_rstick_triggered = FALSE;
+        }
+    }
 }
 
 static void sdl2_handle_event(const SDL_Event *ev)
@@ -1863,7 +2582,7 @@ static void sdl2_handle_event(const SDL_Event *ev)
             float new_scale;
 
             SDL_GetWindowSize(sdl2.window, &ww, &wh);
-            if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ww <= 0) ow = ww;
+            if (!sdl2_get_output_size(&ow, &oh) || ww <= 0) ow = ww;
             new_scale = (ww > 0 && ow > 0) ? (float)ow / (float)ww : 1.0f;
             if (new_scale < 1.0f) new_scale = 1.0f;
 
@@ -1892,6 +2611,35 @@ static void sdl2_handle_event(const SDL_Event *ev)
         }
         break;
 
+    case SDL_CONTROLLERDEVICEADDED:
+        sdl2_open_first_pad();
+        break;
+
+    case SDL_CONTROLLERDEVICEREMOVED:
+        if (sdl2.pad && ev->cdevice.which == sdl2.pad_id)
+        {
+            SDL_GameControllerClose(sdl2.pad);
+            sdl2.pad = NULL;
+            sdl2.pad_id = -1;
+            sdl2.pad_move_dir = 0;
+            sdl2.pad_lb_held = FALSE;
+            sdl2.pad_rb_held = FALSE;
+            sdl2_open_first_pad();
+        }
+        break;
+
+    case SDL_CONTROLLERBUTTONDOWN:
+        sdl2_handle_controller_button(ev->cbutton.button, TRUE);
+        break;
+
+    case SDL_CONTROLLERBUTTONUP:
+        sdl2_handle_controller_button(ev->cbutton.button, FALSE);
+        break;
+
+    case SDL_CONTROLLERAXISMOTION:
+        sdl2_handle_controller_axis(ev->caxis.axis, ev->caxis.value);
+        break;
+
     case SDL_RENDER_TARGETS_RESET:
     case SDL_RENDER_DEVICE_RESET:
     {
@@ -1916,45 +2664,157 @@ static void sdl2_handle_event(const SDL_Event *ev)
 }
 
 #ifdef __EMSCRIPTEN__
+#define WEB_KEYQ_CAP 64
 static int web_tiles_avail = 0;
 static int web_pending_toggle_tiles = 0;
 static int web_pending_resize = 0;
 static int web_pending_resize_w = 0;
 static int web_pending_resize_h = 0;
 static float web_pending_resize_dpr = 1.0f;
+static int web_key_q[WEB_KEYQ_CAP];
+static int web_key_head = 0;
+static int web_key_tail = 0;
+static int web_pending_vfx_dirty = 0;
+static int web_pending_vfx_en = 1;
+static int web_pending_depth25d = 1;
+static int web_pending_idle = 1;
+static int web_pending_minimap = 0;
+static int web_pending_audio_dirty = 0;
+static int web_pending_audio_en = 0;
+static int web_pending_audio_vol = 35;
+static int web_pending_compact_dirty = 0;
+static int web_pending_compact_val = 0;
+static int web_pending_input_mode_dirty = 0;
+static int web_pending_input_mode_val = 0;
 
 static void sdl2_process_web_pending(void)
 {
+    bool need_reflow = FALSE;
+    bool need_present = FALSE;
+    bool need_save = FALSE;
+
+    if (web_pending_compact_dirty)
+    {
+        bool c = web_pending_compact_val ? TRUE : FALSE;
+        web_pending_compact_dirty = 0;
+        if (sdl2.compact_forced != c)
+        {
+            sdl2.compact_forced = c;
+            need_reflow = TRUE;
+        }
+    }
+    if (web_pending_vfx_dirty)
+    {
+        bool old_mm = sdl2_vfx_opts.minimap_enabled;
+        web_pending_vfx_dirty = 0;
+        sdl2_vfx_opts.vfx_enabled = web_pending_vfx_en ? TRUE : FALSE;
+        sdl2_vfx_opts.depth_25d = web_pending_depth25d ? TRUE : FALSE;
+        sdl2_vfx_opts.idle_motion = web_pending_idle ? TRUE : FALSE;
+        sdl2_vfx_opts.low_hp_vignette = web_pending_vfx_en ? TRUE : FALSE;
+        sdl2_vfx_opts.minimap_enabled = web_pending_minimap ? TRUE : FALSE;
+        if (!sdl2_vfx_opts.vfx_enabled)
+            sdl2_vfx_reset();
+        if (old_mm != sdl2_vfx_opts.minimap_enabled) need_reflow = TRUE;
+        need_present = TRUE;
+        need_save = TRUE;
+    }
+    if (web_pending_audio_dirty)
+    {
+        web_pending_audio_dirty = 0;
+        sdl2_vfx_opts.audio_enabled = web_pending_audio_en ? TRUE : FALSE;
+        sdl2_vfx_opts.audio_volume = sdl2_clamp_int(web_pending_audio_vol, 0, 100);
+        sdl2_audio_set_volume(sdl2_vfx_opts.audio_volume);
+        sdl2_audio_set_enabled(sdl2_vfx_opts.audio_enabled);
+        need_save = TRUE;
+    }
+    if (web_pending_input_mode_dirty)
+    {
+        int m = sdl2_clamp_int(web_pending_input_mode_val, INPUT_MODE_KEYBOARD, INPUT_MODE_TOUCH);
+        web_pending_input_mode_dirty = 0;
+        if (sdl2_vfx_opts.input_mode != m)
+        {
+            sdl2_vfx_opts.input_mode = m;
+            need_present = TRUE;
+        }
+    }
     if (web_pending_resize)
     {
-        int bw, bh;
-        float dpr = web_pending_resize_dpr;
+        int cw, ch;
         int css_w = web_pending_resize_w;
         int css_h = web_pending_resize_h;
+        (void)web_pending_resize_dpr;
         web_pending_resize = 0;
+        sdl2.last_css_w = css_w;
         if (sdl2.window && sdl2.renderer)
         {
-            if (dpr < 1.0f) dpr = 1.0f;
-            if (dpr > 2.0f) dpr = 2.0f;
-            bw = sdl2_clamp_int((int)(css_w * dpr + 0.5f), 640, 3840);
-            bh = sdl2_clamp_int((int)(css_h * dpr + 0.5f), 420, 2160);
-            if (bw != sdl2.win_w || bh != sdl2.win_h)
+            int ww = 0, wh = 0, ow = 0, oh = 0;
+            float new_scale = sdl2.scale;
+            /* Pass CSS logical pixels to SDL_SetWindowSize; SDL_WINDOW_ALLOW_HIGHDPI
+             * scales the backing canvas by devicePixelRatio once cleanly. */
+            cw = sdl2_clamp_int(css_w, 320, 3840);
+            ch = sdl2_clamp_int(css_h, 240, 2160);
+            if (cw != sdl2.win_w || ch != sdl2.win_h)
             {
-                sdl2.win_w = bw;
-                sdl2.win_h = bh;
-                SDL_SetWindowSize(sdl2.window, bw, bh);
-                sdl2_reflow_layout(TRUE);
+                sdl2.win_w = cw;
+                sdl2.win_h = ch;
+                SDL_SetWindowSize(sdl2.window, cw, ch);
+                need_reflow = TRUE;
+            }
+            SDL_GetWindowSize(sdl2.window, &ww, &wh);
+            if (sdl2_get_output_size(&ow, &oh) && ww > 0 && ow > 0)
+            {
+                new_scale = (float)ow / (float)ww;
+                if (new_scale < 1.0f) new_scale = 1.0f;
+            }
+            if ((new_scale - sdl2.scale > 0.02f) || (sdl2.scale - new_scale > 0.02f))
+            {
+                sdl2_load_fonts_and_atlas();
+                need_reflow = TRUE;
             }
         }
     }
+    if (need_reflow)
+        sdl2_reflow_layout(TRUE);
+    else if (need_present)
+        sdl2_present_all();
+    if (need_save)
+        sdl2_save_layout();
+
     if (web_pending_toggle_tiles)
     {
         web_pending_toggle_tiles = 0;
         if (sdl2.renderer)
             sdl2_toggle_tiles();
     }
+
+    while (web_key_tail != web_key_head)
+    {
+        int ch = web_key_q[web_key_tail];
+        web_key_tail = (web_key_tail + 1) % WEB_KEYQ_CAP;
+        if (ch > 0 && ch < 128)
+            Term_keypress((char)ch);
+    }
 }
 #endif
+
+static void sdl2_maybe_present_anim(void)
+{
+    bool vfx_active;
+    Uint32 now_ms;
+    Uint32 interval;
+
+    if (!sdl2.docked_mode || !sdl2.tile_mode || !sdl2_tiles_available())
+        return;
+
+    now_ms = SDL_GetTicks();
+    vfx_active = (sdl2_vfx_is_active() || sdl2_tiles_has_active_fade(now_ms)) ? TRUE : FALSE;
+    if (!vfx_active && !sdl2_vfx_opts.idle_motion)
+        return;
+
+    interval = vfx_active ? 16 : 33;
+    if (now_ms - sdl2.last_present_ms >= interval)
+        sdl2_present_all();
+}
 
 static errr sdl2_check_event(bool wait)
 {
@@ -1965,6 +2825,7 @@ static errr sdl2_check_event(bool wait)
 #endif
     sdl2_check_mode_transition();
     signals_handle_pending();
+    sdl2_poll_gamepad_repeat();
 
     if (wait)
     {
@@ -1980,9 +2841,16 @@ static errr sdl2_check_event(bool wait)
             signals_handle_pending();
             sdl2_check_mode_transition();
             sdl2_poll_hover_dwell();
+            sdl2_poll_gamepad_repeat();
+            sdl2_maybe_present_anim();
             emscripten_sleep(16);
 #else
-            int wait_ms = (sdl2.hover_in_map && !sdl2.hover_visible && !sdl2.hover_dismissed) ? 50 : 100;
+            bool anim_on = (sdl2.docked_mode && sdl2.tile_mode && sdl2_tiles_available() &&
+                            (sdl2_vfx_is_active() || sdl2_tiles_has_active_fade(SDL_GetTicks()) ||
+                             sdl2_vfx_opts.idle_motion)) ? TRUE : FALSE;
+            int wait_ms = anim_on ? 16 :
+                ((sdl2.hover_in_map && !sdl2.hover_visible && !sdl2.hover_dismissed) ? 50 : 100);
+            if (sdl2.pad_move_dir) wait_ms = MIN(wait_ms, 16);
             if (SDL_WaitEventTimeout(&ev, wait_ms))
             {
                 sdl2_handle_event(&ev);
@@ -1991,6 +2859,8 @@ static errr sdl2_check_event(bool wait)
             signals_handle_pending();
             sdl2_check_mode_transition();
             sdl2_poll_hover_dwell();
+            sdl2_poll_gamepad_repeat();
+            sdl2_maybe_present_anim();
 #endif
         }
     }
@@ -2024,6 +2894,7 @@ static errr Term_xtra_sdl2(int n, int v)
         return 0;
 
     case TERM_XTRA_FRESH:
+        if (!sdl2.in_reflow) sdl2_check_mode_transition();
         sdl2_present_all();
         return 0;
 
@@ -2070,10 +2941,14 @@ static errr Term_xtra_sdl2(int n, int v)
 
 static void sdl2_shutdown_shared(void)
 {
+    sdl2_audio_quit();
     sdl2_tiles_shutdown();
+    if (sdl2.pad) { SDL_GameControllerClose(sdl2.pad); sdl2.pad = NULL; }
     if (sdl2.cur_arrow) { SDL_FreeCursor(sdl2.cur_arrow); sdl2.cur_arrow = NULL; }
     if (sdl2.cur_we)    { SDL_FreeCursor(sdl2.cur_we);    sdl2.cur_we = NULL; }
     if (sdl2.cur_ns)    { SDL_FreeCursor(sdl2.cur_ns);    sdl2.cur_ns = NULL; }
+    if (sdl2.action_bar_tex) { SDL_DestroyTexture(sdl2.action_bar_tex); sdl2.action_bar_tex = NULL; }
+    if (sdl2.minimap_title_tex) { SDL_DestroyTexture(sdl2.minimap_title_tex); sdl2.minimap_title_tex = NULL; }
     if (sdl2.hint_tex)  { SDL_DestroyTexture(sdl2.hint_tex); sdl2.hint_tex = NULL; }
     if (sdl2.glyphs)    { SDL_DestroyTexture(sdl2.glyphs); sdl2.glyphs = NULL; }
     if (sdl2.chrome_font) { TTF_CloseFont(sdl2.chrome_font); sdl2.chrome_font = NULL; }
@@ -2138,11 +3013,16 @@ errr init_sdl2(int argc, char **argv)
 #endif
     SDL_SetHint("SDL_VIDEO_WAYLAND_APP_ID", "crawlband");
     SDL_SetHint("SDL_VIDEO_X11_WMCLASS", "crawlband");
-    if (SDL_Init(SDL_INIT_VIDEO) != 0)
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
     {
-        fprintf(stderr, "CrawlBand: SDL2 video init failed (%s); trying other frontends.\n", SDL_GetError());
-        return -1;
+        if (SDL_Init(SDL_INIT_VIDEO) != 0)
+        {
+            fprintf(stderr, "CrawlBand: SDL2 video init failed (%s); trying other frontends.\n", SDL_GetError());
+            return -1;
+        }
     }
+    sdl2_vfx_init();
+    sdl2_open_first_pad();
     if (TTF_Init() != 0)
     {
         fprintf(stderr, "CrawlBand: SDL2_ttf init failed (%s).\n", TTF_GetError());
@@ -2157,23 +3037,27 @@ errr init_sdl2(int argc, char **argv)
     }
 
 #ifdef __EMSCRIPTEN__
-    /* Size SDL2 canvas to browser viewport * devicePixelRatio */
+    /* Size SDL2 window in CSS logical pixels; SDL_WINDOW_ALLOW_HIGHDPI applies
+     * devicePixelRatio once to the backing canvas so fonts/tiles never double-scale. */
     {
-        int cw_px = EM_ASM_INT({
+        int css_w = EM_ASM_INT({
             var c = document.getElementById('canvas');
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var w = (c && c.clientWidth > 0) ? c.clientWidth : window.innerWidth;
-            return Math.max(800, Math.round(w * dpr));
+            var st = document.getElementById('play-stage');
+            var w = (st && st.clientWidth > 0) ? st.clientWidth :
+                    ((c && c.clientWidth > 0) ? c.clientWidth : window.innerWidth);
+            return Math.max(320, Math.round(w));
         });
-        int ch_px = EM_ASM_INT({
+        int css_h = EM_ASM_INT({
             var c = document.getElementById('canvas');
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var h = (c && c.clientHeight > 0) ? c.clientHeight : (window.innerHeight - 44);
-            return Math.max(520, Math.round(h * dpr));
+            var st = document.getElementById('play-stage');
+            var h = (st && st.clientHeight > 0) ? st.clientHeight :
+                    ((c && c.clientHeight > 0) ? c.clientHeight : (window.innerHeight - 44));
+            return Math.max(240, Math.round(h));
         });
-        sdl2.win_w = sdl2_clamp_int(cw_px, 800, 3840);
-        sdl2.win_h = sdl2_clamp_int(ch_px, 520, 2160);
-        sdl2.default_pt = sdl2_clamp_int(sdl2.win_h / 46, 13, 30);
+        sdl2.last_css_w = css_w;
+        sdl2.win_w = sdl2_clamp_int(css_w, 320, 3840);
+        sdl2.win_h = sdl2_clamp_int(css_h, 240, 2160);
+        sdl2.default_pt = sdl2_clamp_int(sdl2.win_h / 48, 13, 20);
         sdl2.logical_pt = sdl2.default_pt;
         (void)usable;
     }
@@ -2195,6 +3079,11 @@ errr init_sdl2(int argc, char **argv)
 
     /* Load saved user preferences (if any), then honor explicit env override */
     sdl2_load_layout();
+    sdl2_audio_init();
+#ifndef __EMSCRIPTEN__
+    sdl2_audio_set_volume(sdl2_vfx_opts.audio_volume);
+    sdl2_audio_set_enabled(sdl2_vfx_opts.audio_enabled);
+#endif
     sdl2.logical_pt = sdl2_env_int("CRAWLBAND_FONT_SIZE", sdl2.logical_pt, SDL2_MIN_PT, SDL2_MAX_PT);
 
     strnfmt(title, sizeof(title), "%s %d.%d.%s", VERSION_NAME, VER_MAJOR, VER_MINOR, VER_PATCH);
@@ -2216,7 +3105,11 @@ errr init_sdl2(int argc, char **argv)
         return -1;
     }
 
+#ifdef __EMSCRIPTEN__
+    SDL_SetWindowMinimumSize(sdl2.window, 320, 240);
+#else
     SDL_SetWindowMinimumSize(sdl2.window, SDL2_MIN_WIN_W, SDL2_MIN_WIN_H);
+#endif
 
     sdl2.renderer = SDL_CreateRenderer(sdl2.window, -1,
         SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_TARGETTEXTURE);
@@ -2318,6 +3211,42 @@ EMSCRIPTEN_KEEPALIVE void crawlband_web_resize(int css_w, int css_h, float dpr)
     web_pending_resize_h = css_h;
     web_pending_resize_dpr = dpr;
     web_pending_resize = 1;
+}
+
+EMSCRIPTEN_KEEPALIVE void crawlband_web_send_key(int ch)
+{
+    int next = (web_key_head + 1) % WEB_KEYQ_CAP;
+    if (next == web_key_tail) return;
+    web_key_q[web_key_head] = ch;
+    web_key_head = next;
+}
+
+EMSCRIPTEN_KEEPALIVE void crawlband_web_set_vfx(int vfx, int depth25d, int idle, int minimap)
+{
+    web_pending_vfx_en = vfx ? 1 : 0;
+    web_pending_depth25d = depth25d ? 1 : 0;
+    web_pending_idle = idle ? 1 : 0;
+    web_pending_minimap = minimap ? 1 : 0;
+    web_pending_vfx_dirty = 1;
+}
+
+EMSCRIPTEN_KEEPALIVE void crawlband_web_set_audio(int enabled, int vol)
+{
+    web_pending_audio_en = enabled ? 1 : 0;
+    web_pending_audio_vol = vol;
+    web_pending_audio_dirty = 1;
+}
+
+EMSCRIPTEN_KEEPALIVE void crawlband_web_set_compact(int compact)
+{
+    web_pending_compact_val = compact ? 1 : 0;
+    web_pending_compact_dirty = 1;
+}
+
+EMSCRIPTEN_KEEPALIVE void crawlband_web_set_input_mode(int mode)
+{
+    web_pending_input_mode_val = mode;
+    web_pending_input_mode_dirty = 1;
 }
 #endif /* __EMSCRIPTEN__ */
 

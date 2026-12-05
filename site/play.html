@@ -2,16 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Play CrawlBand in Browser — WebAssembly Desktop Client</title>
-  <meta name="description" content="Play CrawlBand directly in your browser via WebAssembly with the full 5-pane HiDPI SDL2 workstation, 32x32 CC0 layered tiles, F10 ASCII mode, and persistent IndexedDB saves.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Play CrawlBand in Browser — Offline PWA &amp; WebAssembly Workstation</title>
+  <meta name="description" content="Play CrawlBand directly in your browser or install as an Offline PWA with HiDPI SDL2 32x32 CC0 tiles, Combat VFX, HD-2D walls, procedural audio, Gamepad/Steam Deck support, and Mobile Touch controls.">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta property="og:title" content="Play CrawlBand in Browser">
-  <meta property="og:description" content="Launch CrawlBand's full 5-pane SDL2 client with 2,199 CC0 32x32 tiles directly in your browser — zero install required.">
+  <meta property="og:description" content="Launch CrawlBand's full 5-pane SDL2 client with 2,228 CC0 32x32 tiles and 8 Sprints directly in your browser — works offline!">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://crawlband.org/play">
   <meta property="og:image" content="https://crawlband.org/assets/screenshots/crawlband-tiles.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.2.1">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.3.2">
 </head>
 <body class="play-page">
   <!-- Compact 44px Top Workstation HUD -->
@@ -19,23 +24,37 @@
     <div class="play-hud-left">
       <a class="play-brand" href="index.html" title="Back to crawlband.org">
         <span class="play-brand-sigil" aria-hidden="true">@</span>
-        <span>CrawlBand</span>
+        <span class="play-brand-name">CrawlBand</span>
       </a>
       <span class="play-mode-pill" id="play-mode-pill">Standard</span>
-      <span class="play-save-pill" id="play-save-pill" role="status">Browser Saves Ready</span>
+      <span class="play-save-pill" id="play-save-pill" role="status">Saves Ready</span>
+      <span class="play-offline-pill hidden" id="play-offline-pill">Offline Ready</span>
     </div>
 
     <div class="play-hud-right">
+      <button type="button" class="play-btn play-btn-install hidden" id="btn-play-install" title="Install CrawlBand for 100% offline play">
+        <span>Install App</span>
+      </button>
       <button type="button" class="play-btn" id="btn-play-modes" title="Switch Between Standard CrawlBand and 8 Sprints & Micro-Games">
         <span>Modes</span>
         <span class="play-btn-label-hide">/ Sprints</span>
+      </button>
+      <button type="button" class="play-btn" id="btn-play-audio" title="Toggle Procedural Retro SFX Audio (Alt+A)">
+        <span id="btn-play-audio-label">SFX: OFF</span>
+      </button>
+      <button type="button" class="play-btn is-on" id="btn-play-juice" title="Master Toggle for Visual Juice: Combat VFX, HD-2D Walls, Idle Motion & Vignette (Alt+J)">
+        <span id="btn-play-juice-label">Juice: ON</span>
       </button>
       <button type="button" class="play-btn" id="btn-play-tiles" title="Toggle 32x32 CC0 Tiles and Crisp ASCII (F10)">
         <span>F10</span>
         <span class="play-btn-label-hide" id="btn-play-tiles-label">Tiles / ASCII</span>
       </button>
+      <button type="button" class="play-btn" id="btn-play-settings" title="Visual Polish, Audio, Minimap & Touch Settings">
+        <span>Settings</span>
+      </button>
       <button type="button" class="play-btn" id="btn-play-fullscreen" title="Toggle Fullscreen">
-        <span>Fullscreen</span>
+        <span class="play-btn-label-hide">Fullscreen</span>
+        <span aria-hidden="true">&#x26F6;</span>
       </button>
       <button type="button" class="play-btn" id="btn-play-controls" title="Controls Cheatsheet">
         <span>Controls</span>
@@ -44,31 +63,68 @@
         <span>Saves</span>
       </button>
       <button type="button" class="play-btn" id="btn-play-restart" title="Sync Saves & Restart Session">
-        <span>Restart</span>
+        <span class="play-btn-label-hide">Restart</span>
+        <span aria-hidden="true">&#x21BB;</span>
       </button>
     </div>
   </header>
 
-  <!-- Subtle Mobile / Small Viewport Notice -->
-  <div class="play-mobile-notice" id="play-mobile-notice" role="note">
-    <span>Desktop keyboard recommended for the full 5-pane CrawlBand workstation.</span>
-    <button type="button" class="play-btn" id="btn-dismiss-mobile">Dismiss</button>
-  </div>
-
   <!-- Full-Bleed SDL2 WebAssembly Stage -->
   <main class="play-stage" id="play-stage">
     <canvas id="canvas" class="play-canvas" tabindex="0" aria-label="CrawlBand WebAssembly Game Canvas"></canvas>
+
+    <!-- Mobile & Tablet Touch Controls Overlay (auto-enabled on coarse pointer / narrow screens) -->
+    <div class="touch-hud hidden" id="touch-hud" role="region" aria-label="Touch Controls">
+      <!-- Bottom-Left 8-Way Compass -->
+      <div class="touch-compass" id="touch-compass">
+        <button type="button" class="touch-btn touch-btn-compass" data-key="55" aria-label="Move Northwest">&#x2196;</button>
+        <button type="button" class="touch-btn touch-btn-compass" data-key="56" aria-label="Move North">&#x2191;</button>
+        <button type="button" class="touch-btn touch-btn-compass" data-key="57" aria-label="Move Northeast">&#x2197;</button>
+        <button type="button" class="touch-btn touch-btn-compass" data-key="52" aria-label="Move West">&#x2190;</button>
+        <button type="button" class="touch-btn touch-btn-compass touch-btn-center" data-key="53" aria-label="Wait 1 Turn">&#x2022;</button>
+        <button type="button" class="touch-btn touch-btn-compass" data-key="54" aria-label="Move East">&#x2192;</button>
+        <button type="button" class="touch-btn touch-btn-compass" data-key="49" aria-label="Move Southwest">&#x2199;</button>
+        <button type="button" class="touch-btn touch-btn-compass" data-key="50" aria-label="Move South">&#x2193;</button>
+        <button type="button" class="touch-btn touch-btn-compass" data-key="51" aria-label="Move Southeast">&#x2198;</button>
+      </div>
+
+      <!-- Bottom-Right Action Cluster & Collapsible Drawer -->
+      <div class="touch-actions-panel">
+        <div class="touch-drawer hidden" id="touch-drawer">
+          <button type="button" class="touch-btn" data-key="124"><span>Atlas</span><span class="touch-btn-sub">|</span></button>
+          <button type="button" class="touch-btn" data-key="6"><span>Stash</span><span class="touch-btn-sub">^F</span></button>
+          <button type="button" class="touch-btn" data-key="75"><span>Swap</span><span class="touch-btn-sub">K</span></button>
+          <button type="button" class="touch-btn" data-key="80"><span>Buffs</span><span class="touch-btn-sub">P</span></button>
+          <button type="button" class="touch-btn" data-key="67"><span>Sheet</span><span class="touch-btn-sub">C</span></button>
+          <button type="button" class="touch-btn" data-key="19"><span>Save</span><span class="touch-btn-sub">^S</span></button>
+          <button type="button" class="touch-btn" data-key="27"><span>Esc</span><span class="touch-btn-sub">Cancel</span></button>
+          <button type="button" class="touch-btn" data-key="13"><span>Enter</span><span class="touch-btn-sub">OK</span></button>
+        </div>
+
+        <div class="touch-quick-grid" id="touch-quick-grid">
+          <button type="button" class="touch-btn" id="tq-btn-0" data-key="105"><span>Inv</span><span class="touch-btn-sub">i</span></button>
+          <button type="button" class="touch-btn" id="tq-btn-1" data-key="104"><span>Evoke</span><span class="touch-btn-sub">h</span></button>
+          <button type="button" class="touch-btn" id="tq-btn-2" data-key="62"><span>Stairs</span><span class="touch-btn-sub">&gt;</span></button>
+          <button type="button" class="touch-btn" id="btn-touch-more" aria-expanded="false"><span>More</span><span class="touch-btn-sub">Drawer</span></button>
+        </div>
+
+        <div class="touch-primary-row">
+          <button type="button" class="touch-btn touch-btn-primary" data-key="15"><span>Explore</span><span class="touch-btn-sub">^O</span></button>
+          <button type="button" class="touch-btn touch-btn-primary" data-keys="82,38"><span>Rest</span><span class="touch-btn-sub">R&amp;</span></button>
+        </div>
+      </div>
+    </div>
 
     <!-- Boot & Download Progress Overlay -->
     <div class="play-overlay" id="play-boot-overlay" role="status" aria-live="polite">
       <div class="play-overlay-card">
         <span class="badge badge-gold" id="play-boot-badge">WebAssembly SDL2 Workstation</span>
         <h1 id="play-boot-title">Booting CrawlBand&hellip;</h1>
-        <p id="play-boot-desc">Downloading the C99 engine and 2,227 CC0 32&times;32 tiles. Saves persist automatically in your browser's IndexedDB storage.</p>
+        <p id="play-boot-desc">Downloading the C99 engine and 2,228 CC0 32&times;32 tiles. Saves persist automatically in your browser's IndexedDB storage.</p>
         <progress class="play-progress" id="play-progress" max="100" value="0"></progress>
         <div class="play-status-text" id="play-status-text">Initializing WebAssembly runtime&hellip;</div>
         <div class="play-overlay-tips">
-          Tip: Press <kbd>F10</kbd> anytime for Tiles &harr; ASCII &bull; <kbd>^O</kbd> Auto-Explore &bull; <kbd>^F</kbd> Stash Search &bull; <kbd>|</kbd> World Atlas
+          Tip: <kbd>F10</kbd> Tiles &harr; ASCII &bull; <kbd>Alt+M</kbd> Minimap &bull; <kbd>^O</kbd> Explore &bull; Works offline &amp; with Gamepads!
         </div>
       </div>
     </div>
@@ -88,39 +144,125 @@
     </div>
   </main>
 
-  <!-- Controls Cheatsheet Modal -->
-  <div class="modal-backdrop hidden" id="controls-modal" role="dialog" aria-modal="true" aria-labelledby="controls-modal-title">
+  <!-- Visual, Audio, PWA & Touch Settings Modal -->
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     <div class="modal-panel">
       <div class="modal-header">
         <div>
-          <span class="badge badge-cyan">Quick Reference</span>
-          <h3 id="controls-modal-title">CrawlBand Browser Controls</h3>
+          <span class="badge badge-gold">v1.3.0 Polish &amp; Handhelds</span>
+          <h3 id="settings-modal-title">Visuals, Audio &amp; Controls Settings</h3>
         </div>
-        <button type="button" class="modal-close" id="controls-modal-close" aria-label="Close controls modal">&times;</button>
+        <button type="button" class="modal-close" id="settings-modal-close" aria-label="Close settings modal">&times;</button>
       </div>
-      <table class="key-table">
-        <thead>
-          <tr>
-            <th>Key</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><kbd>F10</kbd></td><td>Toggle 32&times;32 CC0 Layered Tiles &harr; Crisp ASCII</td></tr>
-          <tr><td><kbd>^O</kbd></td><td>Smart Dijkstra Auto-Explore</td></tr>
-          <tr><td><kbd>^F</kbd></td><td>Global Stash Search (pack, floor, all town Homes)</td></tr>
-          <tr><td><kbd>|</kbd> / <kbd>X</kbd></td><td>World Fast-Travel Atlas (7 towns, 43 dungeons)</td></tr>
-          <tr><td><kbd>h</kbd> / <kbd>x</kbd></td><td>Unified Evoke (Wands, Staves, Rods)</td></tr>
-          <tr><td><kbd>K</kbd></td><td>Dualswap Quick Weapon Swap</td></tr>
-          <tr><td><kbd>P</kbd></td><td>Sustained Utility Buffs Toggle</td></tr>
-          <tr><td><kbd>!</kbd> (in item list)</td><td>One-Key Ignore / Autopick Rule</td></tr>
-          <tr><td><kbd>R</kbd> then <kbd>&amp;</kbd></td><td>Smart Rest (clears HP, SP, debuffs &amp; Slot-Suppression)</td></tr>
-          <tr><td><kbd>C</kbd> / <kbd>~g</kbd></td><td>Character Sheet (Resistance % &amp; Sets) / Ego Glossary</td></tr>
-          <tr><td><kbd>p</kbd></td><td>0-Turn Pet Orders &amp; Recall</td></tr>
-          <tr><td><kbd>^S</kbd> / <kbd>^X</kbd></td><td>Save Game / Save &amp; Quit (auto-syncs to browser IndexedDB)</td></tr>
-        </tbody>
-      </table>
-      <p class="entry-sub">Mouse: Hover cells for live tactical tooltips &bull; Left-click to travel &bull; Right-click to inspect &bull; Drag pane splitters to resize.</p>
+
+      <div class="settings-group">
+        <h4 class="settings-group-title">Procedural Retro SFX Audio (CC0)</h4>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>Sound Effects</strong>
+            <span>Clean-room Web Audio cues for hits, crits, spells, bowling, artifacts &amp; stairs.</span>
+          </div>
+          <div class="setting-control">
+            <button type="button" class="play-btn" id="set-audio-toggle">OFF</button>
+            <button type="button" class="play-btn" id="set-audio-test">Test</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>SFX Volume</strong>
+            <span>Adjust procedural audio loudness cleanly.</span>
+          </div>
+          <div class="setting-control">
+            <label for="set-audio-vol" class="sr-only">Audio Volume</label>
+            <input type="range" class="setting-range" id="set-audio-vol" min="0" max="100" value="35">
+            <span class="setting-value" id="set-audio-vol-val">35%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h4 class="settings-group-title">Visual Polish &amp; HUD (Zero Input Latency)</h4>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>Display Mode (<kbd>F10</kbd>)</strong>
+            <span>Switch instantaneously between 32&times;32 CC0 Tiles and Crisp HiDPI ASCII.</span>
+          </div>
+          <div class="setting-control">
+            <button type="button" class="play-btn" id="set-tiles-toggle">Toggle F10</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>Combat VFX (&lt;120ms Non-Blocking)</strong>
+            <span>Melee lunges, floating damage popups, Knockback-Bowling slides &amp; sparks.</span>
+          </div>
+          <div class="setting-control">
+            <button type="button" class="play-btn is-on" id="set-vfx-toggle">ON</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>HD-2D Raised Wall Depth</strong>
+            <span>Raised stone wall lips, floor drop shadows &amp; soft 120ms LOS fades (100% integer pixel art).</span>
+          </div>
+          <div class="setting-control">
+            <button type="button" class="play-btn is-on" id="set-depth-toggle">ON</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>Subtle Idle Motion</strong>
+            <span>Integer &plusmn;1px hover bob for flying creatures, vortices &amp; Sentient Rings.</span>
+          </div>
+          <div class="setting-control">
+            <button type="button" class="play-btn is-on" id="set-idle-toggle">ON</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>Explored Level Minimap (<kbd>Alt+M</kbd>)</strong>
+            <span>Compact floor overview in the right sidebar with live viewport rectangle.</span>
+          </div>
+          <div class="setting-control">
+            <button type="button" class="play-btn" id="set-minimap-toggle">OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h4 class="settings-group-title">Touch Controls &amp; Offline PWA</h4>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>On-Screen Touch HUD</strong>
+            <span>Auto-enables on phones &amp; tablets with 8-way compass + pinch-to-zoom.</span>
+          </div>
+          <div class="setting-control">
+            <label for="set-touch-mode" class="sr-only">Touch Controls Mode</label>
+            <select class="filter-select" id="set-touch-mode">
+              <option value="auto">Auto (Touch / Narrow)</option>
+              <option value="on">Always ON</option>
+              <option value="off">Always OFF</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>Touch Quick-Action Preset</strong>
+            <span>Swaps your thumb action row for Melee, Caster, or Ranged runs.</span>
+          </div>
+          <div class="setting-control">
+            <label for="set-touch-preset" class="sr-only">Touch Preset</label>
+            <select class="filter-select" id="set-touch-preset">
+              <option value="melee">Melee (Inv / Swap / Evoke / Stairs)</option>
+              <option value="caster">Caster (Cast / Evoke / Buffs / Stairs)</option>
+              <option value="ranged">Ranged (Fire / Inv / Evoke / Stairs)</option>
+            </select>
+          </div>
+        </div>
+        <p class="entry-sub" id="pwa-install-hint">
+          Offline PWA: Install CrawlBand from your browser address bar (or Share &rarr; Add to Home Screen on iOS/iPadOS) to play Standard &amp; all 8 Sprints 100% offline.
+        </p>
+      </div>
     </div>
   </div>
 
@@ -129,7 +271,7 @@
     <div class="modal-panel modal-panel-wide">
       <div class="modal-header">
         <div>
-          <span class="badge badge-violet">v1.2.0 Sprints &amp; Micro-Games</span>
+          <span class="badge badge-violet">Sprints &amp; Micro-Games</span>
           <h3 id="modes-modal-title">Switch Game Mode or Sprint</h3>
         </div>
         <button type="button" class="modal-close" id="modes-modal-close" aria-label="Close modes modal">&times;</button>
@@ -139,6 +281,42 @@
         so switching modes never overwrites your Standard CrawlBand character!
       </p>
       <div class="mode-switcher-grid" id="mode-switcher-grid"></div>
+    </div>
+  </div>
+
+  <!-- Controls Cheatsheet Modal -->
+  <div class="modal-backdrop hidden" id="controls-modal" role="dialog" aria-modal="true" aria-labelledby="controls-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-cyan">Keyboard, Gamepad &amp; Touch</span>
+          <h3 id="controls-modal-title">CrawlBand Controls Cheatsheet</h3>
+        </div>
+        <button type="button" class="modal-close" id="controls-modal-close" aria-label="Close controls modal">&times;</button>
+      </div>
+      <table class="key-table">
+        <thead>
+          <tr>
+            <th>Keyboard</th>
+            <th>Gamepad / Steam Deck</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>F10</kbd> / <kbd>Alt+M</kbd></td><td><kbd>View/Back</kbd></td><td>Toggle 32&times;32 Tiles &harr; ASCII / Toggle Minimap</td></tr>
+          <tr><td><kbd>Alt+J</kbd> / <kbd>Alt+A</kbd></td><td><kbd>Settings</kbd></td><td>Master Visual Juice ON/OFF / Procedural Audio SFX ON/OFF</td></tr>
+          <tr><td><kbd>^O</kbd></td><td><kbd>X</kbd></td><td>Smart Dijkstra Auto-Explore</td></tr>
+          <tr><td><kbd>R</kbd> then <kbd>&amp;</kbd></td><td><kbd>LB+X</kbd></td><td>Smart Rest (clears HP, SP, debuffs &amp; Slot-Suppression)</td></tr>
+          <tr><td><kbd>h</kbd> / <kbd>x</kbd></td><td><kbd>Y</kbd></td><td>Unified Evoke (Wands, Staves, Rods)</td></tr>
+          <tr><td><kbd>|</kbd> / <kbd>X</kbd></td><td><kbd>RB+X</kbd></td><td>World Fast-Travel Atlas (7 towns, 43 dungeons)</td></tr>
+          <tr><td><kbd>^F</kbd></td><td><kbd>RB+Y</kbd></td><td>Global Stash Search (pack, floor, all town Homes)</td></tr>
+          <tr><td><kbd>i</kbd> / <kbd>K</kbd></td><td><kbd>RB+A</kbd> / <kbd>RB+B</kbd></td><td>Inventory / Dualswap Quick Weapon Swap</td></tr>
+          <tr><td><kbd>C</kbd> / <kbd>~g</kbd></td><td><kbd>Start/Menu</kbd></td><td>Character Sheet (Resistance % &amp; Sets) / Ego Glossary</td></tr>
+          <tr><td><kbd>*</kbd></td><td><kbd>Right Stick</kbd></td><td>Look / Target Cursor</td></tr>
+          <tr><td><kbd>^S</kbd> / <kbd>^X</kbd></td><td><kbd>Settings/Saves</kbd></td><td>Save Game / Save &amp; Quit (syncs to IndexedDB)</td></tr>
+        </tbody>
+      </table>
+      <p class="entry-sub">Mouse &amp; Touch: Hover for live tactical tooltips &bull; Left-click/tap to travel &bull; Right-click to inspect &bull; Pinch to zoom on touch screens.</p>
     </div>
   </div>
 
@@ -153,8 +331,8 @@
         <button type="button" class="modal-close" id="saves-modal-close" aria-label="Close saves modal">&times;</button>
       </div>
       <p>
-        Browser saves are stored in <code>/persist/save</code> (IndexedDB) and are 100% compatible with the
-        desktop CrawlBand binary (v7.3.4). Download backups anytime or import a desktop savefile below.
+        Browser saves live in <code>/persist/save</code> (IndexedDB) and are 100% compatible with the
+        desktop CrawlBand binary (v7.3.5). Download backups anytime or import a desktop savefile below.
       </p>
 
       <div class="modal-section-title">Saved Characters in Browser</div>
@@ -171,7 +349,8 @@
     </div>
   </div>
 
-  <script src="/wasm/crawlband.js?v=1.2.1" defer></script>
-  <script src="js/play.js?v=1.2.1" defer></script>
+  <script src="js/audio.js?v=1.3.2" defer></script>
+  <script src="/wasm/crawlband.js?v=1.3.2" defer></script>
+  <script src="js/play.js?v=1.3.2" defer></script>
 </body>
 </html>

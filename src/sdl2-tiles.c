@@ -18,6 +18,7 @@
 #include <ctype.h>
 #include "str-map.h"
 #include "sdl2-tiles.h"
+#include "sdl2-vfx.h"
 
 #ifdef HAVE_LIBPNG
 #include <png.h>
@@ -667,6 +668,225 @@ bool sdl2_tiles_available(void)
     return ts.loaded;
 }
 
+/* ========================================================================
+ * Smooth 120ms LOS / Fog-of-War Cross-Fade Grid (Zero Allocation)
+ * ======================================================================== */
+
+#define TILE_LOS_FADE_MS 120u
+
+typedef struct los_fade_cell_t
+{
+    byte state;      /* 0=unseen, 1=dim_fog, 2=lit_los */
+    byte prev_state;
+    u32b change_ms;
+} los_fade_cell_t;
+
+static los_fade_cell_t los_grid[MAX_HGT][MAX_WID];
+static int los_last_dun_level = -999;
+static int los_last_dun_type  = -999;
+static u32b los_last_active_ms = 0;
+
+void sdl2_tiles_reset_los_fade(void)
+{
+    memset(los_grid, 0, sizeof(los_grid));
+    los_last_dun_level = dun_level;
+    los_last_dun_type  = dungeon_type;
+    los_last_active_ms = 0;
+}
+
+bool sdl2_tiles_has_active_fade(u32b now_ms)
+{
+    if (!sdl2_vfx_opts.depth_25d || no_screen_flash) return FALSE;
+    if (los_last_active_ms == 0) return FALSE;
+    return ((u32b)(now_ms - los_last_active_ms) < TILE_LOS_FADE_MS) ? TRUE : FALSE;
+}
+
+/* Returns lighting interpolation factor 0..100 (0 = dim_fog, 100 = full lit) */
+static int tile_los_lit_factor(const tile_cell_t *cell)
+{
+    byte target = cell->dim_fog ? 1 : 2;
+    int cy = (int)cell->cave_y;
+    int cx = (int)cell->cave_x;
+    los_fade_cell_t *lc;
+    u32b now;
+    u32b el;
+
+    if (!sdl2_vfx_opts.depth_25d || no_screen_flash ||
+        cy < 0 || cy >= MAX_HGT || cx < 0 || cx >= MAX_WID)
+    {
+        return cell->dim_fog ? 0 : 100;
+    }
+
+    if (dun_level != los_last_dun_level || dungeon_type != los_last_dun_type)
+        sdl2_tiles_reset_los_fade();
+
+    lc = &los_grid[cy][cx];
+    now = (u32b)SDL_GetTicks();
+
+    if (lc->state == 0)
+    {
+        lc->state = target;
+        lc->prev_state = target;
+        lc->change_ms = 0;
+        return (target == 2) ? 100 : 0;
+    }
+
+    if (lc->state != target)
+    {
+        lc->prev_state = lc->state;
+        lc->state = target;
+        lc->change_ms = now;
+        los_last_active_ms = now;
+    }
+
+    if (lc->change_ms == 0)
+        return (target == 2) ? 100 : 0;
+
+    el = (u32b)(now - lc->change_ms);
+    if (el >= TILE_LOS_FADE_MS)
+    {
+        lc->prev_state = lc->state;
+        lc->change_ms = 0;
+        return (target == 2) ? 100 : 0;
+    }
+
+    if (target == 2)
+        return (int)((el * 100u) / TILE_LOS_FADE_MS);
+    return (int)(100u - (el * 100u) / TILE_LOS_FADE_MS);
+}
+
+static void draw_actor_contact_shadow(SDL_Renderer *renderer, const SDL_Rect *dst, bool flying)
+{
+    SDL_Rect s1, s2;
+    int inset_x;
+    int h;
+
+    if (!sdl2_vfx_opts.depth_25d || dst->w < 10 || dst->h < 10) return;
+
+    inset_x = flying ? MAX(4, dst->w / 4) : MAX(3, dst->w / 6);
+    h = MAX(2, dst->h / 9);
+
+    s1.x = dst->x + inset_x;
+    s1.y = dst->y + dst->h - h - 1;
+    s1.w = MAX(2, dst->w - inset_x * 2);
+    s1.h = h;
+
+    s2.x = s1.x + 2;
+    s2.y = s1.y - 1;
+    s2.w = MAX(2, s1.w - 4);
+    s2.h = h + 1;
+
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(renderer, 4, 6, 12, flying ? 85 : 108);
+    SDL_RenderFillRect(renderer, &s1);
+    if (s2.w > 2)
+    {
+        SDL_SetRenderDrawColor(renderer, 4, 6, 12, flying ? 55 : 74);
+        SDL_RenderFillRect(renderer, &s2);
+    }
+}
+
+static void draw_25d_terrain_depth(SDL_Renderer *renderer, const tile_cell_t *cell, const SDL_Rect *dst)
+{
+    if (!sdl2_vfx_opts.depth_25d || dst->w < 8 || dst->h < 8) return;
+
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+
+    if (cell->is_wall)
+    {
+        if (cell->south_is_floor)
+        {
+            /* Subtle top bevel highlight + darkened south stone lip for raised tabletop block feel */
+            int lip_h = MAX(3, dst->h / 6);
+            SDL_Rect top_edge, lip, base_edge;
+
+            top_edge.x = dst->x;
+            top_edge.y = dst->y;
+            top_edge.w = dst->w;
+            top_edge.h = 1;
+            SDL_SetRenderDrawColor(renderer, 255, 255, 255, cell->dim_fog ? 12 : 28);
+            SDL_RenderFillRect(renderer, &top_edge);
+
+            lip.x = dst->x;
+            lip.y = dst->y + dst->h - lip_h;
+            lip.w = dst->w;
+            lip.h = lip_h;
+            SDL_SetRenderDrawColor(renderer, 6, 8, 14, cell->dim_fog ? 70 : 108);
+            SDL_RenderFillRect(renderer, &lip);
+
+            base_edge.x = dst->x;
+            base_edge.y = dst->y + dst->h - 1;
+            base_edge.w = dst->w;
+            base_edge.h = 1;
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, cell->dim_fog ? 115 : 168);
+            SDL_RenderFillRect(renderer, &base_edge);
+        }
+
+        if (cell->east_is_floor)
+        {
+            SDL_Rect r_edge;
+            r_edge.x = dst->x + dst->w - 1;
+            r_edge.y = dst->y;
+            r_edge.w = 1;
+            r_edge.h = dst->h;
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, cell->dim_fog ? 45 : 78);
+            SDL_RenderFillRect(renderer, &r_edge);
+        }
+    }
+    else
+    {
+        /* Soft cast drop shadow from wall immediately north onto this open floor */
+        if (cell->north_is_wall)
+        {
+            int sh = MAX(4, dst->h / 4);
+            int b1 = MAX(1, sh / 3);
+            int b2 = MAX(1, sh / 3);
+            int b3 = MAX(1, sh - b1 - b2);
+            SDL_Rect band;
+
+            band.x = dst->x;
+            band.w = dst->w;
+
+            band.y = dst->y;
+            band.h = b1;
+            SDL_SetRenderDrawColor(renderer, 4, 6, 12, cell->dim_fog ? 46 : 82);
+            SDL_RenderFillRect(renderer, &band);
+
+            band.y = dst->y + b1;
+            band.h = b2;
+            SDL_SetRenderDrawColor(renderer, 4, 6, 12, cell->dim_fog ? 26 : 46);
+            SDL_RenderFillRect(renderer, &band);
+
+            band.y = dst->y + b1 + b2;
+            band.h = b3;
+            SDL_SetRenderDrawColor(renderer, 4, 6, 12, cell->dim_fog ? 12 : 20);
+            SDL_RenderFillRect(renderer, &band);
+        }
+
+        /* Subtle side shadow from wall immediately west */
+        if (cell->west_is_wall)
+        {
+            int sw = MAX(2, dst->w / 8);
+            int w1 = MAX(1, sw / 2);
+            int w2 = MAX(1, sw - w1);
+            SDL_Rect band;
+
+            band.y = dst->y;
+            band.h = dst->h;
+
+            band.x = dst->x;
+            band.w = w1;
+            SDL_SetRenderDrawColor(renderer, 4, 6, 12, cell->dim_fog ? 24 : 44);
+            SDL_RenderFillRect(renderer, &band);
+
+            band.x = dst->x + w1;
+            band.w = w2;
+            SDL_SetRenderDrawColor(renderer, 4, 6, 12, cell->dim_fog ? 10 : 18);
+            SDL_RenderFillRect(renderer, &band);
+        }
+    }
+}
+
 
 /*** 5-Layer GPU Drawing Helpers ***/
 
@@ -704,6 +924,7 @@ static void apply_light_mod(const tile_cell_t *cell, byte in_r, byte in_g, byte 
     int r = in_r;
     int g = in_g;
     int b = in_b;
+    int lit_pct;
 
     if (allow_var)
     {
@@ -713,18 +934,34 @@ static void apply_light_mod(const tile_cell_t *cell, byte in_r, byte in_g, byte 
         b += nudge * 3;
     }
 
-    if (cell->dim_fog)
+    lit_pct = tile_los_lit_factor(cell);
+    if (lit_pct < 100)
     {
-        /* Cool slate-blue fog-of-war tint for out-of-LOS remembered terrain */
-        r = (r * 44) / 100;
-        g = (g * 48) / 100;
-        b = (b * 60) / 100;
+        /* Smoothly interpolate cool slate-blue fog-of-war (44/48/60%) <-> full lit (100%) */
+        int mr = 44 + ((100 - 44) * lit_pct) / 100;
+        int mg = 48 + ((100 - 48) * lit_pct) / 100;
+        int mb = 60 + ((100 - 60) * lit_pct) / 100;
+        r = (r * mr) / 100;
+        g = (g * mg) / 100;
+        b = (b * mb) / 100;
     }
     else if (!cell->torch_lit)
     {
         r = (r * 92) / 100;
         g = (g * 92) / 100;
         b = (b * 95) / 100;
+    }
+    else if (sdl2_vfx_opts.depth_25d && character_dungeon)
+    {
+        /* Subtle warm amber torchlight near player (py, px) */
+        int dist = ABS((int)cell->cave_y - py) + ABS((int)cell->cave_x - px);
+        if (dist <= 4)
+        {
+            int warmth = 5 - dist; /* 1..5 */
+            r += warmth * 2;
+            g += warmth;
+            b -= warmth;
+        }
     }
 
     if (r < 0) r = 0;
@@ -860,6 +1097,9 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
         blit_tile_tinted(renderer, terrain_ref, dst, lr, lg, lb, 255);
     }
 
+    /* HD-2D Tabletop raised wall south-faces & cast wall-to-floor drop shadows */
+    draw_25d_terrain_depth(renderer, cell, dst);
+
     /* --- LAYER 2: Floor Items & Stack Badge --- */
     if (cell->has_item)
     {
@@ -931,6 +1171,9 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
     {
         tile_ref_t pref = ts.fallback_player;
         byte pr = 255, pg = 255, pb = 255;
+        SDL_Rect adst = *dst;
+        int vdx = 0, vdy = 0;
+        bool hit_flash = FALSE;
 
         if (cell->player_race >= 0 && cell->player_race < TILE_MAX_RACE &&
             ts.race_map[cell->player_race].ref.valid)
@@ -941,35 +1184,57 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
             pb = ts.race_map[cell->player_race].b;
         }
 
+        draw_actor_contact_shadow(renderer, dst, cell->mon_can_fly);
+
+        if (cell->mon_can_fly && sdl2_vfx_opts.depth_25d)
+            adst.y -= 2;
+        if (cell->mon_can_fly && sdl2_vfx_opts.idle_motion && !no_screen_flash)
+        {
+            u32b ph = (SDL_GetTicks() / 220u) & 3u;
+            adst.y += (ph == 0u) ? -1 : (ph == 2u) ? 1 : 0;
+        }
+
+        sdl2_vfx_actor_offset(cell->cave_y, cell->cave_x, 0, TRUE, &vdx, &vdy, &hit_flash);
+        adst.x += vdx;
+        adst.y += vdy;
+
+        if (hit_flash)
+        {
+            pr = 255; pg = 190; pb = 185;
+        }
+
         if (pref.atlas_id == TILE_ATLAS_PLAYER)
         {
             /* Modular DCSS humanoid paperdoll: cloak behind body, gear in front */
             if (cell->pd_cloak > 0 && cell->pd_cloak < 3 && ts.pd_cloak[cell->pd_cloak].valid)
-                blit_tile_tinted(renderer, ts.pd_cloak[cell->pd_cloak], dst, 255, 255, 255, 255);
+                blit_tile_tinted(renderer, ts.pd_cloak[cell->pd_cloak], &adst, pr, pg, pb, 255);
 
-            blit_tile_tinted(renderer, pref, dst, pr, pg, pb, 255);
+            blit_tile_tinted(renderer, pref, &adst, pr, pg, pb, 255);
 
             if (cell->pd_boots > 0 && cell->pd_boots < 2 && ts.pd_boots[cell->pd_boots].valid)
-                blit_tile_tinted(renderer, ts.pd_boots[cell->pd_boots], dst, 255, 255, 255, 255);
+                blit_tile_tinted(renderer, ts.pd_boots[cell->pd_boots], &adst, pr, pg, pb, 255);
             if (cell->pd_armor > 0 && cell->pd_armor < 6 && ts.pd_armor[cell->pd_armor].valid)
-                blit_tile_tinted(renderer, ts.pd_armor[cell->pd_armor], dst, 255, 255, 255, 255);
+                blit_tile_tinted(renderer, ts.pd_armor[cell->pd_armor], &adst, pr, pg, pb, 255);
             if (cell->pd_helm > 0 && cell->pd_helm < 4 && ts.pd_helm[cell->pd_helm].valid)
-                blit_tile_tinted(renderer, ts.pd_helm[cell->pd_helm], dst, 255, 255, 255, 255);
+                blit_tile_tinted(renderer, ts.pd_helm[cell->pd_helm], &adst, pr, pg, pb, 255);
             if (cell->pd_weapon > 0 && cell->pd_weapon < 7 && ts.pd_weapon[cell->pd_weapon].valid)
-                blit_tile_tinted(renderer, ts.pd_weapon[cell->pd_weapon], dst, 255, 255, 255, 255);
+                blit_tile_tinted(renderer, ts.pd_weapon[cell->pd_weapon], &adst, pr, pg, pb, 255);
             if (cell->pd_shield > 0 && cell->pd_shield < 4 && ts.pd_shield[cell->pd_shield].valid)
-                blit_tile_tinted(renderer, ts.pd_shield[cell->pd_shield], dst, 255, 255, 255, 255);
+                blit_tile_tinted(renderer, ts.pd_shield[cell->pd_shield], &adst, pr, pg, pb, 255);
         }
         else
         {
             /* Non-humanoid monster, item, or custom race: render clean base sprite */
-            blit_tile_tinted(renderer, pref, dst, pr, pg, pb, 255);
+            blit_tile_tinted(renderer, pref, &adst, pr, pg, pb, 255);
         }
     }
     else if (cell->actor_kind == TILE_ACTOR_MONSTER)
     {
         tile_ref_t mref = ts.fallback_mon;
         byte mr = 255, mg = 255, mb = 255, ma = 255;
+        SDL_Rect adst = *dst;
+        int vdx = 0, vdy = 0;
+        bool hit_flash = FALSE;
 
         if (cell->mon_r_idx >= 0 && cell->mon_r_idx < TILE_MAX_MON &&
             ts.mon_map[cell->mon_r_idx].ref.valid)
@@ -989,7 +1254,34 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
             mr = 220; mg = 140; mb = 255; ma = 235;
         }
 
-        blit_tile_tinted(renderer, mref, dst, mr, mg, mb, ma);
+        draw_actor_contact_shadow(renderer, dst, cell->mon_can_fly);
+
+        if (cell->mon_can_fly && sdl2_vfx_opts.depth_25d)
+            adst.y -= 2;
+        if (cell->mon_can_fly && sdl2_vfx_opts.idle_motion && !no_screen_flash &&
+            !(cell->status_mask & TILE_STAT_SLEEPING))
+        {
+            /* Strict integer-only +-1px phase-staggered hover bob (zero pixel blur!) */
+            u32b ph = ((SDL_GetTicks() / 220u) + (u32b)(cell->mon_id * 3 + (int)(cell->var_hash & 7u))) & 3u;
+            adst.y += (ph == 0u) ? -1 : (ph == 2u) ? 1 : 0;
+        }
+
+        sdl2_vfx_actor_offset(cell->cave_y, cell->cave_x, cell->mon_id, FALSE, &vdx, &vdy, &hit_flash);
+        adst.x += vdx;
+        adst.y += vdy;
+
+        blit_tile_tinted(renderer, mref, &adst, mr, mg, mb, ma);
+
+        if (hit_flash)
+        {
+            SDL_Rect fl = adst;
+            fl.x += 2; fl.y += 2;
+            fl.w = MAX(1, fl.w - 4);
+            fl.h = MAX(1, fl.h - 4);
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(renderer, 255, 236, 224, 115);
+            SDL_RenderFillRect(renderer, &fl);
+        }
     }
     else if (cell->actor_kind == TILE_ACTOR_INVIS_GHOST)
     {
@@ -1044,15 +1336,18 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
         if ((m & TILE_STAT_SUMMONED) && slot < 3) draw_badge_slot(renderer, ts.misc_summoned, dst, slot++);
     }
 
-    /* 2px wounded monster HP bar along bottom edge */
+    /* 2px wounded monster HP bar along bottom edge + trailing damage drain ghost */
     if (cell->actor_kind == TILE_ACTOR_MONSTER && cell->hp_pct >= 0 && cell->hp_pct < 100)
     {
         int bar_h = MAX(2, dst->h / 12);
         int bar_w = MAX(2, dst->w - 4);
         int fill_w = (bar_w * cell->hp_pct) / 100;
-        SDL_Rect bg, fg;
+        int ghost_pct = sdl2_vfx_hp_ghost_pct(cell->mon_id, cell->hp_pct);
+        int ghost_w = (bar_w * ghost_pct) / 100;
+        SDL_Rect bg, fg, gh;
 
         if (fill_w < 1 && cell->hp_pct > 0) fill_w = 1;
+        if (ghost_w > bar_w) ghost_w = bar_w;
 
         bg.x = dst->x + 2;
         bg.y = dst->y + dst->h - bar_h - 1;
@@ -1063,8 +1358,18 @@ void sdl2_tiles_draw_cell(SDL_Renderer *renderer, const tile_cell_t *cell, const
         fg.w = fill_w;
 
         SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(renderer, 16, 16, 20, 215);
+        SDL_SetRenderDrawColor(renderer, 16, 16, 20, 225);
         SDL_RenderFillRect(renderer, &bg);
+
+        /* Trailing ghost chunk showing last-hit HP loss */
+        if (ghost_w > fill_w)
+        {
+            gh = bg;
+            gh.x = bg.x + fill_w;
+            gh.w = ghost_w - fill_w;
+            SDL_SetRenderDrawColor(renderer, 255, 206, 192, 225);
+            SDL_RenderFillRect(renderer, &gh);
+        }
 
         if (cell->hp_pct > 60)
             SDL_SetRenderDrawColor(renderer, 64, 214, 96, 245);

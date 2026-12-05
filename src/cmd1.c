@@ -12,6 +12,8 @@
 
 #include "angband.h"
 #include "sprint.h"
+#include "sdl2-vfx.h"
+#include "sdl2-audio.h"
 #include "equip.h"
 #include <assert.h>
 
@@ -1983,6 +1985,7 @@ static void innate_attacks(s16b m_idx, bool *fear, bool *mdeath, int mode)
             else
             {
                 sound(SOUND_MISS);
+                sdl2_audio_play(SFX_MELEE_MISS);
                 if (is_gaze)
                     msg_format("%^s avoids your gaze.", m_name_subject);
                 else
@@ -3156,6 +3159,12 @@ static bool py_attack_aux(int y, int x, bool *fear, bool *mdeath, s16b hand, int
 
             check_muscle_sprains(500, "You sprain a muscle!");
 
+            {
+                bool is_crit = BOOL(vorpal_cut || backstab || perfect_strike || (k >= 120));
+                sdl2_vfx_melee(py, px, y, x, k, is_crit, TRUE, c_ptr->m_idx);
+                sdl2_audio_play(is_crit ? SFX_MELEE_CRIT : SFX_MELEE_HIT);
+            }
+
             /* Damage, check for fear and death */
             if (mon_take_hit(c_ptr->m_idx, k, DAM_TYPE_MELEE, fear, NULL))
             {
@@ -3179,6 +3188,8 @@ static bool py_attack_aux(int y, int x, bool *fear, bool *mdeath, s16b hand, int
                             int bowl_dam = MAX(1, k / 4);
                             monster_desc(m2_name, m2_ptr, 0);
                             msg_format("The heavy blow bowls %s into %s!", m_name_object, m2_name);
+                            sdl2_vfx_bowling(y, x, by, bx, bowl_dam);
+                            sdl2_audio_play(SFX_BOWLING);
                             if (!mon_take_hit(m2_idx, bowl_dam, DAM_TYPE_MELEE, &bowl_fear, NULL)
                                 && m2_ptr->r_idx)
                             {
@@ -3656,6 +3667,7 @@ static bool py_attack_aux(int y, int x, bool *fear, bool *mdeath, s16b hand, int
             else
             {
                 sound(SOUND_MISS);
+                sdl2_audio_play(SFX_MELEE_MISS);
                 msg_format("You miss.", m_name_object);
             }
             check_muscle_sprains(250, "You sprain a muscle!");
@@ -4940,6 +4952,16 @@ bool move_player_effect(int ny, int nx, u32b mpe_mode)
     /* Handle "objects" */
     if (!(mpe_mode & MPE_DONT_PICKUP))
     {
+        s32b _vfx_old_au = p_ptr->au;
+        bool _vfx_had_art = FALSE;
+        {
+            int _oi;
+            for (_oi = c_ptr->o_idx; _oi; _oi = o_list[_oi].next_o_idx)
+            {
+                if (object_is_artifact(&o_list[_oi]))
+                    _vfx_had_art = TRUE;
+            }
+        }
         if (mpe_mode & MPE_DO_PICKUP)
         {
             check_useless_pickup_hack = (always_pickup && check_full_pack);
@@ -4963,6 +4985,20 @@ bool move_player_effect(int ny, int nx, u32b mpe_mode)
                 msg_format("You see %s.", name);
                 disturb(0, 0);
             }
+        }
+        if (p_ptr->au > _vfx_old_au)
+            sdl2_audio_play(SFX_GOLD);
+        if (_vfx_had_art)
+        {
+            bool _vfx_still_art = FALSE;
+            int _oi;
+            for (_oi = c_ptr->o_idx; _oi; _oi = o_list[_oi].next_o_idx)
+            {
+                if (object_is_artifact(&o_list[_oi]))
+                    _vfx_still_art = TRUE;
+            }
+            if (!_vfx_still_art)
+                sdl2_audio_play(SFX_ARTIFACT);
         }
     }
 

@@ -1,21 +1,25 @@
 /* ==========================================================================
    CrawlBand Browser-Playable Workstation Controller (site/js/play.js)
-   Implements the M6 Emscripten WASM Module Contract (#200):
-   - Factory: window.createCrawlBandModule(config)
-   - Persistent IDBFS mounted at /persist/{user,save,apex,bone,data,script}
-   - C Callbacks: crawlbandOnReady, crawlbandSyncSaves, crawlbandOnExit
-   - C Helpers: crawlband_web_toggle_tiles, crawlband_web_resize,
-     crawlband_web_get_tile_mode
-   - Savefile Export/Import + Gameplay Key Interception (strict CSP-clean)
+   v1.3.0:
+   - Offline PWA Service Worker registration + Install App prompt
+   - Persistent IDBFS at /persist + ?sprint=<slug> isolated save slots
+   - Visual/Audio Settings synced to C WASM helpers + Web Audio SFX
+   - Mobile & Tablet Touch HUD (8-way compass, Melee/Caster/Ranged presets,
+     collapsible drawer, pinch-to-zoom, automatic <=820px compact mode)
+   - Browser Gamepad API poller mirroring native SDL_GameController bindings
+   - Strict CSP-clean (zero inline styles / zero .style mutations)
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.2.1';
+  const ASSET_VER = '1.3.2';
   const PERSIST_ROOT = '/persist';
   const PERSIST_SUBDIRS = ['user', 'save', 'apex', 'bone', 'data', 'script'];
   const SPRINT_SLUG_RE = /^[a-z0-9_-]{1,24}$/;
+  const PREFS_KEY = 'crawlband_play_prefs_v1';
+
+  const INPUT_MODE = { KEYBOARD: 0, GAMEPAD: 1, TOUCH: 2 };
 
   const DEFAULT_SPRINTS = [
     {
@@ -84,8 +88,82 @@
     }
   ];
 
+  const TOUCH_PRESETS = {
+    melee: [
+      { label: 'Inv', sub: 'i', key: 105 },
+      { label: 'Swap', sub: 'K', key: 75 },
+      { label: 'Evoke', sub: 'h', key: 104 }
+    ],
+    caster: [
+      { label: 'Cast', sub: 'm', key: 109 },
+      { label: 'Evoke', sub: 'h', key: 104 },
+      { label: 'Buffs', sub: 'P', key: 80 }
+    ],
+    ranged: [
+      { label: 'Fire', sub: 'f', key: 102 },
+      { label: 'Inv', sub: 'i', key: 105 },
+      { label: 'Evoke', sub: 'h', key: 104 }
+    ]
+  };
+
+  const GAMEPLAY_CTRL_KEYS = new Set([
+    'a', 'd', 'e', 'f', 'g', 'o', 'p', 'r', 's', 'x'
+  ]);
+  const GAMEPLAY_SINGLE_KEYS = new Set([
+    'Tab', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    'PageUp', 'PageDown', 'Home', 'End', 'Backspace', '/', "'", 'F10'
+  ]);
+
   let sprintCatalog = DEFAULT_SPRINTS.slice();
   let activeSprint = '';
+  let wasmModule = null;
+  let runtimeReady = false;
+  let sessionExited = false;
+  let syncTimer = 0;
+  let syncInFlight = false;
+  let syncPendingAgain = false;
+  let resizeTimer = 0;
+  let maxRunDeps = 1;
+  let deferredInstallPrompt = null;
+  let currentInputMode = INPUT_MODE.KEYBOARD;
+
+  const prefs = {
+    vfx: true,
+    depth25d: true,
+    idle: true,
+    minimap: false,
+    touchMode: 'auto', // 'auto' | 'on' | 'off'
+    touchPreset: 'melee' // 'melee' | 'caster' | 'ranged'
+  };
+
+  try {
+    const raw = window.localStorage.getItem(PREFS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (typeof p.vfx === 'boolean') prefs.vfx = p.vfx;
+      if (typeof p.depth25d === 'boolean') prefs.depth25d = p.depth25d;
+      if (typeof p.idle === 'boolean') prefs.idle = p.idle;
+      if (typeof p.minimap === 'boolean') prefs.minimap = p.minimap;
+      if (p.touchMode === 'auto' || p.touchMode === 'on' || p.touchMode === 'off') {
+        prefs.touchMode = p.touchMode;
+      }
+      if (p.touchPreset === 'melee' || p.touchPreset === 'caster' || p.touchPreset === 'ranged') {
+        prefs.touchPreset = p.touchPreset;
+      }
+    }
+  } catch (_) {
+    // use defaults
+  }
+
+  function savePrefs() {
+    try {
+      window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  const els = {};
 
   function readSprintParam() {
     try {
@@ -93,7 +171,7 @@
       const raw = (params.get('sprint') || '').trim().toLowerCase();
       if (raw && SPRINT_SLUG_RE.test(raw)) return raw;
     } catch (_) {
-      // ignore URL parsing errors
+      // ignore
     }
     return '';
   }
@@ -113,38 +191,20 @@
     };
   }
 
-  const GAMEPLAY_CTRL_KEYS = new Set([
-    'a', 'd', 'e', 'f', 'g', 'o', 'p', 'r', 's', 'x'
-  ]);
-  const GAMEPLAY_SINGLE_KEYS = new Set([
-    'Tab', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    'PageUp', 'PageDown', 'Home', 'End', 'Backspace', '/', "'", 'F10'
-  ]);
-
-  let wasmModule = null;
-  let runtimeReady = false;
-  let sessionExited = false;
-  let syncTimer = 0;
-  let syncInFlight = false;
-  let syncPendingAgain = false;
-  let resizeTimer = 0;
-  let maxRunDeps = 1;
-
-  const els = {};
+  function isAnyModalOpen() {
+    return (
+      (els.controlsModal && !els.controlsModal.classList.contains('hidden')) ||
+      (els.modesModal && !els.modesModal.classList.contains('hidden')) ||
+      (els.settingsModal && !els.settingsModal.classList.contains('hidden')) ||
+      (els.savesModal && !els.savesModal.classList.contains('hidden')) ||
+      (els.exitOverlay && !els.exitOverlay.classList.contains('hidden'))
+    );
+  }
 
   function focusCanvas() {
     if (els.canvas && !isAnyModalOpen()) {
       els.canvas.focus({ preventScroll: true });
     }
-  }
-
-  function isAnyModalOpen() {
-    return (
-      (els.controlsModal && !els.controlsModal.classList.contains('hidden')) ||
-      (els.modesModal && !els.modesModal.classList.contains('hidden')) ||
-      (els.savesModal && !els.savesModal.classList.contains('hidden')) ||
-      (els.exitOverlay && !els.exitOverlay.classList.contains('hidden'))
-    );
   }
 
   function setBootStatus(text, pct) {
@@ -171,17 +231,9 @@
   }
 
   function ensurePersistDirs(M) {
-    try {
-      M.FS.mkdir(PERSIST_ROOT);
-    } catch (_) {
-      // already exists
-    }
+    try { M.FS.mkdir(PERSIST_ROOT); } catch (_) {}
     PERSIST_SUBDIRS.forEach((sub) => {
-      try {
-        M.FS.mkdir(PERSIST_ROOT + '/' + sub);
-      } catch (_) {
-        // already exists
-      }
+      try { M.FS.mkdir(PERSIST_ROOT + '/' + sub); } catch (_) {}
     });
   }
 
@@ -196,7 +248,7 @@
       return;
     }
     syncInFlight = true;
-    setSavePill('syncing', 'Syncing saves...');
+    setSavePill('syncing', 'Syncing...');
     try {
       wasmModule.FS.syncfs(false, (err) => {
         syncInFlight = false;
@@ -225,13 +277,80 @@
     syncTimer = window.setTimeout(() => flushSavesNow(), 200);
   }
 
+  /* ------------------------------------------------------------------------
+     WASM C Helper Bridges (safe-guarded for forward/backward compatibility)
+     ------------------------------------------------------------------------ */
+
+  function safeCcall(name, retType, argTypes, args) {
+    if (!wasmModule || !runtimeReady || typeof wasmModule.ccall !== 'function') return null;
+    try {
+      return wasmModule.ccall(name, retType, argTypes, args);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function sendGameKey(charCode) {
+    if (!runtimeReady || !charCode) return;
+    const res = safeCcall('crawlband_web_send_key', null, ['number'], [charCode]);
+    if (res === null && els.canvas) {
+      // Fallback synthetic keydown if helper unavailable
+      const ch = String.fromCharCode(charCode);
+      els.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true, cancelable: true }));
+    }
+  }
+
+  function sendKeySequence(codes) {
+    if (!Array.isArray(codes)) return;
+    codes.forEach((code, idx) => {
+      if (idx === 0) sendGameKey(code);
+      else window.setTimeout(() => sendGameKey(code), idx * 45);
+    });
+  }
+
+  function setInputMode(mode) {
+    if (mode === currentInputMode) return;
+    currentInputMode = mode;
+    safeCcall('crawlband_web_set_input_mode', null, ['number'], [mode]);
+  }
+
+  function pushVisualSettingsToWasm() {
+    safeCcall(
+      'crawlband_web_set_vfx',
+      null,
+      ['number', 'number', 'number', 'number'],
+      [prefs.vfx ? 1 : 0, prefs.depth25d ? 1 : 0, prefs.idle ? 1 : 0, prefs.minimap ? 1 : 0]
+    );
+  }
+
+  function pushAudioSettingsToWasm() {
+    const audioOn = window.CrawlBandAudio ? window.CrawlBandAudio.isEnabled() : false;
+    const audioVol = window.CrawlBandAudio ? window.CrawlBandAudio.getVolume() : 35;
+    safeCcall('crawlband_web_set_audio', null, ['number', 'number'], [audioOn ? 1 : 0, audioVol]);
+  }
+
+  function isTouchHudActive() {
+    if (prefs.touchMode === 'on') return true;
+    if (prefs.touchMode === 'off') return false;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    return coarse || window.innerWidth <= 820;
+  }
+
+  function updateTouchHudVisibility() {
+    const active = isTouchHudActive();
+    if (els.touchHud) {
+      els.touchHud.classList.toggle('hidden', !active);
+    }
+    const compact = active || window.innerWidth <= 820;
+    safeCcall('crawlband_web_set_compact', null, ['number'], [compact ? 1 : 0]);
+    if (active) setInputMode(INPUT_MODE.TOUCH);
+  }
+
   function updateTileModeLabel() {
     if (!els.tilesLabel || !wasmModule || !runtimeReady) return;
-    try {
-      const mode = wasmModule.ccall('crawlband_web_get_tile_mode', 'number', [], []);
+    const mode = safeCcall('crawlband_web_get_tile_mode', 'number', [], []);
+    if (mode !== null) {
       els.tilesLabel.textContent = mode ? 'Tiles (ON)' : 'ASCII (ON)';
-    } catch (_) {
-      els.tilesLabel.textContent = 'Tiles / ASCII';
     }
   }
 
@@ -241,16 +360,8 @@
     const cssW = Math.max(320, Math.floor(rect.width));
     const cssH = Math.max(240, Math.floor(rect.height));
     const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
-    try {
-      wasmModule.ccall(
-        'crawlband_web_resize',
-        null,
-        ['number', 'number', 'number'],
-        [cssW, cssH, dpr]
-      );
-    } catch (_) {
-      // Fallback if helper unavailable
-    }
+    safeCcall('crawlband_web_resize', null, ['number', 'number', 'number'], [cssW, cssH, dpr]);
+    updateTouchHudVisibility();
   }
 
   function scheduleResize() {
@@ -260,22 +371,424 @@
 
   function toggleTilesMode() {
     if (!wasmModule || !runtimeReady) return;
-    try {
-      wasmModule.ccall('crawlband_web_toggle_tiles', null, [], []);
+    const ok = safeCcall('crawlband_web_toggle_tiles', null, [], []);
+    if (ok !== null) {
       updateTileModeLabel();
-    } catch (_) {
-      // Fallback synthetic F10 event if ccall helper isn't present
-      const evt = new KeyboardEvent('keydown', {
-        key: 'F10',
-        code: 'F10',
-        keyCode: 121,
-        which: 121,
-        bubbles: true,
-        cancelable: true
-      });
-      els.canvas.dispatchEvent(evt);
+    } else if (els.canvas) {
+      els.canvas.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'F10', code: 'F10', keyCode: 121, which: 121, bubbles: true, cancelable: true
+      }));
     }
     focusCanvas();
+  }
+
+  /* ------------------------------------------------------------------------
+     Offline PWA Service Worker + Install Prompt
+     ------------------------------------------------------------------------ */
+
+  function initPwa() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        .then((reg) => {
+          const markReady = () => {
+            if (els.offlinePill && (!els.btnInstall || els.btnInstall.classList.contains('hidden'))) {
+              els.offlinePill.classList.remove('hidden');
+            }
+          };
+          if (reg.active) markReady();
+          reg.addEventListener('updatefound', () => {
+            const w = reg.installing;
+            if (!w) return;
+            w.addEventListener('statechange', () => {
+              if (w.state === 'activated') markReady();
+            });
+          });
+        })
+        .catch(() => {
+          // Non-HTTPS or restricted preview origin
+        });
+    }
+
+    window.addEventListener('beforeinstallprompt', (evt) => {
+      evt.preventDefault();
+      deferredInstallPrompt = evt;
+      if (els.btnInstall) els.btnInstall.classList.remove('hidden');
+      if (els.offlinePill) els.offlinePill.classList.add('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (els.btnInstall) els.btnInstall.classList.add('hidden');
+      if (els.offlinePill) {
+        els.offlinePill.textContent = 'Installed Offline';
+        els.offlinePill.classList.remove('hidden');
+      }
+    });
+
+    if (els.btnInstall) {
+      els.btnInstall.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+        } catch (_) {
+          // ignore
+        }
+        deferredInstallPrompt = null;
+        els.btnInstall.classList.add('hidden');
+        focusCanvas();
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Visual & Audio Settings Modal
+     ------------------------------------------------------------------------ */
+
+  function isJuiceOn() {
+    return Boolean(prefs.vfx || prefs.depth25d || prefs.idle);
+  }
+
+  function setMasterJuice(on) {
+    const val = Boolean(on);
+    prefs.vfx = val;
+    prefs.depth25d = val;
+    prefs.idle = val;
+    savePrefs();
+    syncSettingsUi();
+    pushVisualSettingsToWasm();
+  }
+
+  function syncSettingsUi() {
+    const audioOn = window.CrawlBandAudio ? window.CrawlBandAudio.isEnabled() : false;
+    const audioVol = window.CrawlBandAudio ? window.CrawlBandAudio.getVolume() : 35;
+    const juiceOn = isJuiceOn();
+
+    if (els.btnAudio) els.btnAudio.classList.toggle('is-on', audioOn);
+    if (els.btnAudioLabel) els.btnAudioLabel.textContent = audioOn ? 'SFX: ON' : 'SFX: OFF';
+
+    if (els.btnJuice) els.btnJuice.classList.toggle('is-on', juiceOn);
+    if (els.btnJuiceLabel) els.btnJuiceLabel.textContent = juiceOn ? 'Juice: ON' : 'Juice: OFF';
+
+    if (els.setAudioToggle) {
+      els.setAudioToggle.textContent = audioOn ? 'ON' : 'OFF';
+      els.setAudioToggle.classList.toggle('is-on', audioOn);
+    }
+    if (els.setAudioVol) els.setAudioVol.value = String(audioVol);
+    if (els.setAudioVolVal) els.setAudioVolVal.textContent = audioVol + '%';
+
+    const pairs = [
+      [els.setVfxToggle, prefs.vfx],
+      [els.setDepthToggle, prefs.depth25d],
+      [els.setIdleToggle, prefs.idle],
+      [els.setMinimapToggle, prefs.minimap]
+    ];
+    pairs.forEach(([btn, val]) => {
+      if (!btn) return;
+      btn.textContent = val ? 'ON' : 'OFF';
+      btn.classList.toggle('is-on', val);
+    });
+
+    if (els.setTouchMode) els.setTouchMode.value = prefs.touchMode;
+    if (els.setTouchPreset) els.setTouchPreset.value = prefs.touchPreset;
+    applyTouchPreset();
+  }
+
+  function applyTouchPreset() {
+    const preset = TOUCH_PRESETS[prefs.touchPreset] || TOUCH_PRESETS.melee;
+    preset.forEach((item, idx) => {
+      const btn = document.getElementById('tq-btn-' + idx);
+      if (!btn) return;
+      btn.setAttribute('data-key', String(item.key));
+      btn.innerHTML = '';
+      const s1 = document.createElement('span');
+      s1.textContent = item.label;
+      const s2 = document.createElement('span');
+      s2.className = 'touch-btn-sub';
+      s2.textContent = item.sub;
+      btn.appendChild(s1);
+      btn.appendChild(s2);
+    });
+  }
+
+  function initSettingsUi() {
+    const toggleAudio = () => {
+      if (!window.CrawlBandAudio) return;
+      const next = !window.CrawlBandAudio.isEnabled();
+      window.CrawlBandAudio.setEnabled(next);
+      syncSettingsUi();
+      pushAudioSettingsToWasm();
+      if (next) window.CrawlBandAudio.testSfx();
+      focusCanvas();
+    };
+
+    if (els.btnAudio) els.btnAudio.addEventListener('click', toggleAudio);
+    if (els.btnJuice) {
+      els.btnJuice.addEventListener('click', () => {
+        setMasterJuice(!isJuiceOn());
+        focusCanvas();
+      });
+    }
+    if (els.setAudioToggle) els.setAudioToggle.addEventListener('click', toggleAudio);
+    if (els.setAudioTest) {
+      els.setAudioTest.addEventListener('click', () => {
+        if (window.CrawlBandAudio) window.CrawlBandAudio.testSfx();
+      });
+    }
+    if (els.setAudioVol) {
+      els.setAudioVol.addEventListener('input', () => {
+        const vol = Number(els.setAudioVol.value);
+        if (window.CrawlBandAudio) window.CrawlBandAudio.setVolume(vol);
+        if (els.setAudioVolVal) els.setAudioVolVal.textContent = vol + '%';
+        pushAudioSettingsToWasm();
+      });
+    }
+
+    function bindBool(btn, key) {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        prefs[key] = !prefs[key];
+        savePrefs();
+        syncSettingsUi();
+        pushVisualSettingsToWasm();
+      });
+    }
+    bindBool(els.setVfxToggle, 'vfx');
+    bindBool(els.setDepthToggle, 'depth25d');
+    bindBool(els.setIdleToggle, 'idle');
+    bindBool(els.setMinimapToggle, 'minimap');
+
+    if (els.setTouchMode) {
+      els.setTouchMode.addEventListener('change', () => {
+        prefs.touchMode = els.setTouchMode.value;
+        savePrefs();
+        updateTouchHudVisibility();
+      });
+    }
+    if (els.setTouchPreset) {
+      els.setTouchPreset.addEventListener('change', () => {
+        prefs.touchPreset = els.setTouchPreset.value;
+        savePrefs();
+        applyTouchPreset();
+      });
+    }
+
+    if (els.setTilesToggle) {
+      els.setTilesToggle.addEventListener('click', toggleTilesMode);
+    }
+
+    window.addEventListener('crawlband:audiochange', syncSettingsUi);
+    syncSettingsUi();
+  }
+
+  /* ------------------------------------------------------------------------
+     Mobile & Tablet Touch Controls + Pinch-to-Zoom
+     ------------------------------------------------------------------------ */
+
+  function initTouchHud() {
+    if (!els.touchHud) return;
+
+    // Hold-to-repeat on 8-way compass buttons
+    let repeatDelay = 0;
+    let repeatInterval = 0;
+
+    function stopRepeat() {
+      window.clearTimeout(repeatDelay);
+      window.clearInterval(repeatInterval);
+    }
+
+    function triggerTouchBtn(btn) {
+      setInputMode(INPUT_MODE.TOUCH);
+      const seqAttr = btn.getAttribute('data-keys');
+      if (seqAttr) {
+        const codes = seqAttr.split(',').map((s) => Number(s.trim())).filter(Boolean);
+        sendKeySequence(codes);
+        return;
+      }
+      const keyAttr = btn.getAttribute('data-key');
+      if (keyAttr) {
+        sendGameKey(Number(keyAttr));
+      }
+    }
+
+    els.touchHud.querySelectorAll('.touch-btn-compass').forEach((btn) => {
+      btn.addEventListener('pointerdown', (evt) => {
+        evt.preventDefault();
+        stopRepeat();
+        triggerTouchBtn(btn);
+        repeatDelay = window.setTimeout(() => {
+          repeatInterval = window.setInterval(() => triggerTouchBtn(btn), 95);
+        }, 230);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => {
+        btn.addEventListener(ev, stopRepeat);
+      });
+    });
+
+    els.touchHud.addEventListener('click', (evt) => {
+      const btn = evt.target.closest('button');
+      if (!btn || btn.classList.contains('touch-btn-compass')) return;
+      if (btn.id === 'btn-touch-more') {
+        const open = !els.touchDrawer.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        return;
+      }
+      triggerTouchBtn(btn);
+    });
+
+    // Two-finger pinch-to-zoom on #canvas forwarding to SDL2 Ctrl+Wheel zoom
+    if (els.canvas) {
+      let lastPinchDist = 0;
+      els.canvas.addEventListener('touchstart', (evt) => {
+        if (evt.touches.length === 2) {
+          const dx = evt.touches[0].clientX - evt.touches[1].clientX;
+          const dy = evt.touches[0].clientY - evt.touches[1].clientY;
+          lastPinchDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+
+      els.canvas.addEventListener('touchmove', (evt) => {
+        if (evt.touches.length === 2 && lastPinchDist > 0) {
+          evt.preventDefault();
+          const dx = evt.touches[0].clientX - evt.touches[1].clientX;
+          const dy = evt.touches[0].clientY - evt.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const delta = dist - lastPinchDist;
+          if (Math.abs(delta) >= 24) {
+            lastPinchDist = dist;
+            els.canvas.dispatchEvent(new WheelEvent('wheel', {
+              deltaY: delta > 0 ? -120 : 120,
+              ctrlKey: true,
+              bubbles: true,
+              cancelable: true
+            }));
+          }
+        }
+      }, { passive: false });
+
+      els.canvas.addEventListener('touchend', (evt) => {
+        if (evt.touches.length < 2) lastPinchDist = 0;
+      }, { passive: true });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Browser Gamepad Poller (navigator.getGamepads -> native bindings parity)
+     ------------------------------------------------------------------------ */
+
+  function initGamepadPoller() {
+    if (typeof navigator.getGamepads !== 'function') return;
+
+    const prevButtons = new Array(20).fill(false);
+    let lastDir = 0;
+    let nextDirAt = 0;
+    let targetModeActive = false;
+    let nextTargetAt = 0;
+
+    function dirFromAxes(ax, ay, dpadUp, dpadDown, dpadLeft, dpadRight) {
+      let dx = 0;
+      let dy = 0;
+      if (dpadLeft) dx = -1;
+      else if (dpadRight) dx = 1;
+      else if (ax < -0.38) dx = -1;
+      else if (ax > 0.38) dx = 1;
+
+      if (dpadUp) dy = -1;
+      else if (dpadDown) dy = 1;
+      else if (ay < -0.38) dy = -1;
+      else if (ay > 0.38) dy = 1;
+
+      if (dx === 0 && dy === 0) return 0;
+      const grid = [
+        [55, 56, 57], // 7 8 9
+        [52, 53, 54], // 4 5 6
+        [49, 50, 51]  // 1 2 3
+      ];
+      return grid[dy + 1][dx + 1];
+    }
+
+    function poll() {
+      window.requestAnimationFrame(poll);
+      if (!runtimeReady || isAnyModalOpen()) return;
+      const pads = navigator.getGamepads();
+      if (!pads) return;
+
+      let gp = null;
+      for (let i = 0; i < pads.length; i += 1) {
+        if (pads[i] && pads[i].connected) {
+          gp = pads[i];
+          break;
+        }
+      }
+      if (!gp) return;
+
+      const now = performance.now();
+      const b = (idx) => Boolean(gp.buttons[idx] && gp.buttons[idx].pressed);
+      const lb = b(4);
+      const rb = b(5);
+
+      // 8-way movement (D-Pad / Left Stick)
+      const dir = dirFromAxes(gp.axes[0] || 0, gp.axes[1] || 0, b(12), b(13), b(14), b(15));
+      if (dir !== 0) {
+        setInputMode(INPUT_MODE.GAMEPAD);
+        if (dir !== lastDir) {
+          lastDir = dir;
+          nextDirAt = now + 220;
+          if (lb) sendKeySequence([46, dir]); // '.' + dir = Run
+          else sendGameKey(dir);
+        } else if (now >= nextDirAt) {
+          nextDirAt = now + 95;
+          sendGameKey(dir);
+        }
+      } else {
+        lastDir = 0;
+      }
+
+      // Right stick targeting ('*' then directional cursor)
+      const rdir = dirFromAxes(gp.axes[2] || 0, gp.axes[3] || 0, false, false, false, false);
+      if (rdir !== 0 && now >= nextTargetAt) {
+        setInputMode(INPUT_MODE.GAMEPAD);
+        if (!targetModeActive) {
+          targetModeActive = true;
+          sendKeySequence([42, rdir]); // '*' + dir
+        } else {
+          sendGameKey(rdir);
+        }
+        nextTargetAt = now + 130;
+      } else if (rdir === 0) {
+        targetModeActive = false;
+      }
+
+      // Edge-triggered face / shoulder / menu buttons
+      for (let i = 0; i < Math.min(gp.buttons.length, prevButtons.length); i += 1) {
+        const down = b(i);
+        const justPressed = down && !prevButtons[i];
+        prevButtons[i] = down;
+        if (!justPressed) continue;
+
+        setInputMode(INPUT_MODE.GAMEPAD);
+        if (i === 0) { // A
+          if (rb) sendGameKey(105); // 'i' Inventory
+          else sendGameKey(13);     // Enter / Confirm
+        } else if (i === 1) { // B
+          if (rb) sendGameKey(75);  // 'K' Dualswap
+          else sendGameKey(27);     // Esc
+        } else if (i === 2) { // X
+          if (rb) sendGameKey(124);           // '|' World Atlas
+          else if (lb) sendKeySequence([82, 38]); // 'R&' Smart Rest
+          else sendGameKey(15);               // '^O' Auto-Explore
+        } else if (i === 3) { // Y
+          if (rb) sendGameKey(6);   // '^F' Global Stash Search
+          else sendGameKey(104);    // 'h' Unified Evoke
+        } else if (i === 8) { // Back / View
+          toggleTilesMode();
+        } else if (i === 9) { // Start / Menu
+          sendGameKey(67); // 'C' Character Sheet
+        }
+      }
+    }
+
+    window.requestAnimationFrame(poll);
   }
 
   /* ------------------------------------------------------------------------
@@ -400,6 +913,31 @@
     });
   }
 
+  function handleSaveImport(file) {
+    if (!file || !wasmModule || !wasmModule.FS) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        ensurePersistDirs(wasmModule);
+        const safeName = sanitizeSaveName(file.name);
+        const data = new Uint8Array(reader.result);
+        wasmModule.FS.writeFile(PERSIST_ROOT + '/save/' + safeName, data);
+        flushSavesNow(() => {
+          if (els.saveImportStatus) {
+            els.saveImportStatus.textContent =
+              'Imported "' + safeName + '" (' + formatBytes(data.length) + ') into /persist/save/ and synced to IndexedDB.';
+          }
+          refreshSavesList();
+        });
+      } catch (e) {
+        if (els.saveImportStatus) {
+          els.saveImportStatus.textContent = 'Import failed: ' + e.message;
+        }
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
   /* ------------------------------------------------------------------------
      Mode & Sprint Switcher Modal (#modes-modal)
      ------------------------------------------------------------------------ */
@@ -414,9 +952,11 @@
       if (els.bootBadge) els.bootBadge.textContent = meta.category + ' • ' + meta.duration;
       if (els.bootTitle) els.bootTitle.textContent = 'Booting ' + meta.name + '...';
       if (els.bootDesc) {
+        const rawDesc = String(meta.tagline || meta.description || '').trim();
+        const punctuated = rawDesc && !/[.!?]$/.test(rawDesc) ? (rawDesc + '.') : rawDesc;
         els.bootDesc.textContent =
-          (meta.tagline || meta.description || '') +
-          ' Runs in isolated browser save slot sprint_' + meta.slug + '.';
+          (punctuated ? punctuated + ' ' : '') +
+          'Runs in isolated browser save slot sprint_' + meta.slug + '.';
       }
     }
   }
@@ -525,45 +1065,34 @@
     }
   }
 
-  function handleSaveImport(file) {
-    if (!file || !wasmModule || !wasmModule.FS) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        ensurePersistDirs(wasmModule);
-        const safeName = sanitizeSaveName(file.name);
-        const data = new Uint8Array(reader.result);
-        wasmModule.FS.writeFile(PERSIST_ROOT + '/save/' + safeName, data);
-        flushSavesNow(() => {
-          if (els.saveImportStatus) {
-            els.saveImportStatus.textContent =
-              'Imported "' + safeName + '" (' + formatBytes(data.length) + ') into /persist/save/ and synced to IndexedDB.';
-          }
-          refreshSavesList();
-        });
-      } catch (e) {
-        if (els.saveImportStatus) {
-          els.saveImportStatus.textContent = 'Import failed: ' + e.message;
-        }
-      }
-    };
-    reader.readAsArrayBuffer(file);
-  }
-
   /* ------------------------------------------------------------------------
-     Global C -> JS Callbacks (#200 Contract)
+     Global C -> JS Callbacks
      ------------------------------------------------------------------------ */
 
   window.crawlbandOnReady = function () {
     runtimeReady = true;
+    window._crawlbandWebAudioReady = true;
     hideBootOverlay();
+    pushVisualSettingsToWasm();
+    pushAudioSettingsToWasm();
     syncCanvasSize();
+    window.setTimeout(syncCanvasSize, 250);
     updateTileModeLabel();
     focusCanvas();
   };
 
   window.crawlbandSyncSaves = function () {
     scheduleSaveSync();
+  };
+
+  window.crawlbandSetJuice = function (on) {
+    if (!runtimeReady) return;
+    const val = Boolean(on);
+    prefs.vfx = val;
+    prefs.depth25d = val;
+    prefs.idle = val;
+    savePrefs();
+    syncSettingsUi();
   };
 
   window.crawlbandOnExit = function (code, msg) {
@@ -592,33 +1121,44 @@
 
   function initKeyGuards() {
     window.addEventListener('keydown', (evt) => {
-      // Allow Escape to close open modals first
       if (evt.key === 'Escape') {
-        if (els.modesModal && !els.modesModal.classList.contains('hidden')) {
-          els.modesModal.classList.add('hidden');
-          focusCanvas();
-          return;
-        }
-        if (els.controlsModal && !els.controlsModal.classList.contains('hidden')) {
-          els.controlsModal.classList.add('hidden');
-          focusCanvas();
-          return;
-        }
-        if (els.savesModal && !els.savesModal.classList.contains('hidden')) {
-          els.savesModal.classList.add('hidden');
-          focusCanvas();
-          return;
+        const modals = [els.settingsModal, els.modesModal, els.controlsModal, els.savesModal];
+        for (let i = 0; i < modals.length; i += 1) {
+          if (modals[i] && !modals[i].classList.contains('hidden')) {
+            modals[i].classList.add('hidden');
+            focusCanvas();
+            return;
+          }
         }
       }
 
       if (isAnyModalOpen()) return;
 
-      // Always keep F11 (browser fullscreen) & F12 / Ctrl+Shift+I (DevTools) usable
+      setInputMode(INPUT_MODE.KEYBOARD);
+
       if (evt.key === 'F11' || evt.key === 'F12') return;
       if (evt.ctrlKey && evt.shiftKey && evt.key.toLowerCase() === 'i') return;
 
       const onCanvas = document.activeElement === els.canvas || document.activeElement === document.body;
       if (!onCanvas) return;
+
+      // Alt+M toggles Explored Level Minimap
+      if (evt.altKey && !evt.ctrlKey && !evt.metaKey && evt.key.toLowerCase() === 'm') {
+        evt.preventDefault();
+        prefs.minimap = !prefs.minimap;
+        savePrefs();
+        syncSettingsUi();
+        pushVisualSettingsToWasm();
+        return;
+      }
+
+      // Alt+J toggles Master Visual Juice (VFX + HD-2D Walls + Idle Motion + Vignette)
+      if (evt.altKey && !evt.ctrlKey && !evt.metaKey && evt.key.toLowerCase() === 'j') {
+        evt.preventDefault();
+        evt.stopImmediatePropagation();
+        setMasterJuice(!isJuiceOn());
+        return;
+      }
 
       if (evt.ctrlKey && !evt.metaKey && !evt.altKey) {
         if (GAMEPLAY_CTRL_KEYS.has(evt.key.toLowerCase())) {
@@ -630,10 +1170,33 @@
       if (!evt.ctrlKey && !evt.metaKey && !evt.altKey && GAMEPLAY_SINGLE_KEYS.has(evt.key)) {
         evt.preventDefault();
         if (evt.key === 'F10') {
-          window.setTimeout(updateTileModeLabel, 60);
+          evt.stopImmediatePropagation();
+          toggleTilesMode();
         }
       }
     }, { capture: true });
+  }
+
+  function wireModal(triggerBtn, modalEl, closeBtn, onOpen) {
+    if (!modalEl) return;
+    if (triggerBtn) {
+      triggerBtn.addEventListener('click', () => {
+        if (onOpen) onOpen();
+        modalEl.classList.remove('hidden');
+      });
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        modalEl.classList.add('hidden');
+        focusCanvas();
+      });
+    }
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) {
+        modalEl.classList.add('hidden');
+        focusCanvas();
+      }
+    });
   }
 
   function initHudControls() {
@@ -642,9 +1205,7 @@
       els.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
-    if (els.btnTiles) {
-      els.btnTiles.addEventListener('click', toggleTilesMode);
-    }
+    if (els.btnTiles) els.btnTiles.addEventListener('click', toggleTilesMode);
 
     if (els.btnFullscreen) {
       els.btnFullscreen.addEventListener('click', () => {
@@ -663,56 +1224,15 @@
       });
     }
 
-    if (els.btnModes && els.modesModal) {
-      els.btnModes.addEventListener('click', () => {
-        renderModeSwitcher();
-        els.modesModal.classList.remove('hidden');
-      });
-      els.modesClose.addEventListener('click', () => {
-        els.modesModal.classList.add('hidden');
-        focusCanvas();
-      });
-      els.modesModal.addEventListener('click', (e) => {
-        if (e.target === els.modesModal) {
-          els.modesModal.classList.add('hidden');
-          focusCanvas();
-        }
-      });
-    }
+    wireModal(els.btnSettings, els.settingsModal, els.settingsClose, syncSettingsUi);
+    wireModal(els.btnModes, els.modesModal, els.modesClose, renderModeSwitcher);
+    wireModal(els.btnControls, els.controlsModal, els.controlsClose);
+    wireModal(els.btnSaves, els.savesModal, els.savesClose, refreshSavesList);
 
-    if (els.btnControls && els.controlsModal) {
-      els.btnControls.addEventListener('click', () => {
-        els.controlsModal.classList.remove('hidden');
-      });
-      els.controlsClose.addEventListener('click', () => {
-        els.controlsModal.classList.add('hidden');
-        focusCanvas();
-      });
-      els.controlsModal.addEventListener('click', (e) => {
-        if (e.target === els.controlsModal) {
-          els.controlsModal.classList.add('hidden');
-          focusCanvas();
-        }
-      });
-    }
-
-    if (els.btnSaves && els.savesModal) {
-      const openSaves = () => {
+    if (els.btnExitOpenSaves && els.savesModal) {
+      els.btnExitOpenSaves.addEventListener('click', () => {
         refreshSavesList();
         els.savesModal.classList.remove('hidden');
-      };
-      els.btnSaves.addEventListener('click', openSaves);
-      if (els.btnExitOpenSaves) els.btnExitOpenSaves.addEventListener('click', openSaves);
-
-      els.savesClose.addEventListener('click', () => {
-        els.savesModal.classList.add('hidden');
-        focusCanvas();
-      });
-      els.savesModal.addEventListener('click', (e) => {
-        if (e.target === els.savesModal) {
-          els.savesModal.classList.add('hidden');
-          focusCanvas();
-        }
       });
     }
 
@@ -729,14 +1249,6 @@
     };
     if (els.btnRestart) els.btnRestart.addEventListener('click', doRestart);
     if (els.btnExitPlayAgain) els.btnExitPlayAgain.addEventListener('click', doRestart);
-
-    if (els.btnDismissMobile && els.mobileNotice) {
-      els.btnDismissMobile.addEventListener('click', () => {
-        els.mobileNotice.classList.add('hidden');
-        scheduleResize();
-        focusCanvas();
-      });
-    }
 
     window.addEventListener('resize', scheduleResize);
     if (typeof ResizeObserver === 'function' && els.stage) {
@@ -778,17 +1290,11 @@
             wasmModule = M;
             M.addRunDependency('idbfs-sync');
             try {
-              try {
-                M.FS.mkdir(PERSIST_ROOT);
-              } catch (_) {
-                // exists
-              }
+              try { M.FS.mkdir(PERSIST_ROOT); } catch (_) {}
               M.FS.mount(M.IDBFS, {}, PERSIST_ROOT);
               M.FS.syncfs(true, (err) => {
                 ensurePersistDirs(M);
-                if (err) {
-                  console.warn('IDBFS initial load warning:', err);
-                }
+                if (err) console.warn('IDBFS initial load warning:', err);
                 M.removeRunDependency('idbfs-sync');
               });
             } catch (e) {
@@ -824,8 +1330,6 @@
           }
         },
         onRuntimeInitialized() {
-          // Wait briefly for window.crawlbandOnReady() from C first frame;
-          // safety fallback hides boot overlay if C didn't fire it.
           window.setTimeout(() => {
             if (!runtimeReady) {
               window.crawlbandOnReady();
@@ -852,17 +1356,37 @@
     els.statusText = document.getElementById('play-status-text');
     els.modePill = document.getElementById('play-mode-pill');
     els.savePill = document.getElementById('play-save-pill');
+    els.offlinePill = document.getElementById('play-offline-pill');
     els.exitOverlay = document.getElementById('play-exit-overlay');
     els.exitTitle = document.getElementById('play-exit-title');
     els.exitMsg = document.getElementById('play-exit-msg');
     els.btnExitPlayAgain = document.getElementById('btn-exit-play-again');
     els.btnExitOpenSaves = document.getElementById('btn-exit-open-saves');
+    els.btnInstall = document.getElementById('btn-play-install');
     els.btnModes = document.getElementById('btn-play-modes');
     els.modesModal = document.getElementById('modes-modal');
     els.modesClose = document.getElementById('modes-modal-close');
     els.modeSwitcherGrid = document.getElementById('mode-switcher-grid');
+    els.btnAudio = document.getElementById('btn-play-audio');
+    els.btnAudioLabel = document.getElementById('btn-play-audio-label');
+    els.btnJuice = document.getElementById('btn-play-juice');
+    els.btnJuiceLabel = document.getElementById('btn-play-juice-label');
     els.btnTiles = document.getElementById('btn-play-tiles');
     els.tilesLabel = document.getElementById('btn-play-tiles-label');
+    els.btnSettings = document.getElementById('btn-play-settings');
+    els.settingsModal = document.getElementById('settings-modal');
+    els.settingsClose = document.getElementById('settings-modal-close');
+    els.setAudioToggle = document.getElementById('set-audio-toggle');
+    els.setAudioTest = document.getElementById('set-audio-test');
+    els.setAudioVol = document.getElementById('set-audio-vol');
+    els.setAudioVolVal = document.getElementById('set-audio-vol-val');
+    els.setVfxToggle = document.getElementById('set-vfx-toggle');
+    els.setDepthToggle = document.getElementById('set-depth-toggle');
+    els.setIdleToggle = document.getElementById('set-idle-toggle');
+    els.setMinimapToggle = document.getElementById('set-minimap-toggle');
+    els.setTouchMode = document.getElementById('set-touch-mode');
+    els.setTouchPreset = document.getElementById('set-touch-preset');
+    els.setTilesToggle = document.getElementById('set-tiles-toggle');
     els.btnFullscreen = document.getElementById('btn-play-fullscreen');
     els.btnControls = document.getElementById('btn-play-controls');
     els.btnSaves = document.getElementById('btn-play-saves');
@@ -874,15 +1398,20 @@
     els.savesList = document.getElementById('saves-list');
     els.saveImportInput = document.getElementById('save-import-input');
     els.saveImportStatus = document.getElementById('save-import-status');
-    els.mobileNotice = document.getElementById('play-mobile-notice');
-    els.btnDismissMobile = document.getElementById('btn-dismiss-mobile');
+    els.touchHud = document.getElementById('touch-hud');
+    els.touchDrawer = document.getElementById('touch-drawer');
 
     activeSprint = readSprintParam();
     applyActiveModeChrome();
     renderModeSwitcher();
     hydrateSprintCatalog();
+    initPwa();
+    initSettingsUi();
+    initTouchHud();
+    initGamepadPoller();
     initKeyGuards();
     initHudControls();
+    updateTouchHudVisibility();
     bootWasm();
   });
 })();

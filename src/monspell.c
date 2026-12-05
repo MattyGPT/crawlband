@@ -1,4 +1,6 @@
 #include "angband.h"
+#include "sdl2-vfx.h"
+#include "sdl2-audio.h"
 
 #include "monspell.h"
 #include <assert.h>
@@ -1454,6 +1456,8 @@ bool mon_spell_cast(mon_ptr mon, mon_spell_ai ai)
         mon->windup_gf = (mon_race(mon)->d_attr == TERM_YELLOW) ? GF_LITE : GF_MANA;
         lite_spot(py, px);
         disturb(1, 0);
+        sdl2_vfx_popup(mon->fy, mon->fx, "CHARGE!", TERM_YELLOW);
+        sdl2_audio_play(SFX_WINDUP);
         cmsg_format(TERM_YELLOW, "%^s charges a devastating beam aimed at your square! Sidestep to dodge!", m_name);
         return TRUE;
     }
@@ -1499,6 +1503,7 @@ bool mon_spell_cast(mon_ptr mon, mon_spell_ai ai)
                 p_ptr->redraw |= PR_EQUIPPY | PR_STATUS;
                 p_ptr->window |= PW_EQUIP;
                 disturb(1, 0);
+                sdl2_vfx_popup(py, px, "SUPPRESSED", TERM_VIOLET);
                 cmsg_format(TERM_VIOLET, "%^s temporarily suppresses your %s for %d turns!",
                     m_name, o_name, p_ptr->tim_slot_suppress);
             }

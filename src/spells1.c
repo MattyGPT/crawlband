@@ -12,6 +12,8 @@
 /* Purpose: Spell projection */
 
 #include "angband.h"
+#include "sdl2-vfx.h"
+#include "sdl2-audio.h"
 #include <assert.h>
 
 int rakubadam_m;
@@ -2809,6 +2811,21 @@ bool project(int who, int rad, int y, int x, int dam, int typ, int flg)
     /* Default "destination" */
     y2 = y;
     x2 = x;
+
+    /* Clean-room cosmetic VFX & SFX cue (non-blocking, zero latency) */
+    if (dam > 0 && !(flg & PROJECT_HIDE))
+    {
+        if (y1 != y2 || x1 != x2)
+        {
+            if (flg & PROJECT_BEAM)
+                sdl2_vfx_beam(y1, x1, y2, x2, typ);
+            else
+                sdl2_vfx_projectile(y1, x1, y2, x2, typ);
+        }
+        if (rad != 0)
+            sdl2_vfx_sparks(y2, x2, typ, MIN(14, 6 + ABS(rad) * 2));
+        sdl2_audio_play(sdl2_audio_sfx_for_gf(typ));
+    }
 
 
     /* Hack -- verify stuff */

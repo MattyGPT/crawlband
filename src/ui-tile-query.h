@@ -84,6 +84,15 @@ typedef struct tile_cell_t
     bool has_trap;          /* FF_TRAP overlay */
     bool needs_floor_underlay; /* doors, trees, shops, mirrors, glyphs, stairs */
 
+    /* HD-2D Tabletop depth & spatial metadata (v1.3.0) */
+    s16b cave_y;            /* dungeon cy for VFX / LOS fade / torch warmth */
+    s16b cave_x;            /* dungeon cx for VFX / LOS fade / torch warmth */
+    bool is_wall;           /* FF_WALL terrain */
+    bool south_is_floor;    /* (cy+1, cx) is known non-wall -> raised wall lip */
+    bool east_is_floor;     /* (cy, cx+1) is known non-wall -> east wall edge */
+    bool north_is_wall;     /* (cy-1, cx) is known wall -> north cast shadow */
+    bool west_is_wall;      /* (cy, cx-1) is known wall -> west cast shadow */
+
     /* Layer 2: Floor items */
     bool has_item;
     bool item_stack_plus;   /* TRUE when 2+ known items share this tile */
@@ -97,6 +106,8 @@ typedef struct tile_cell_t
     byte actor_kind;
     s16b mon_r_idx;         /* apparent race index (m_ptr->ap_r_idx) */
     s16b mon_m_idx;         /* m_list index (0 if none) */
+    s16b mon_id;            /* m_list index alias (matches mon_m_idx) */
+    bool mon_can_fly;       /* hovering/flying actor (RF7_CAN_FLY or levitation) */
     bool mon_fuzzy;         /* fuzzy telepathy detection */
     bool mon_halluc;        /* player hallucinating */
     int  player_race;       /* 0..MAX_RACES-1 */

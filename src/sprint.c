@@ -2,6 +2,8 @@
 #include "rooms.h"
 #include "sprint.h"
 #include "crawlband_sets.h"
+#include "sdl2-vfx.h"
+#include "sdl2-audio.h"
 
 #include <ctype.h>
 
@@ -803,6 +805,8 @@ static void _sprint_trigger_victory(void)
     p_ptr->redraw |= PR_BASIC;
 
     msg_print(NULL);
+    sdl2_vfx_popup(py, px, "VICTORY!", TERM_YELLOW);
+    sdl2_audio_play(SFX_VICTORY);
     cmsg_format(TERM_L_GREEN, "********************************************************");
     cmsg_format(TERM_YELLOW,  "  VICTORY! You conquered %s!", d->name);
     cmsg_format(TERM_WHITE,   "  Turns: %d  |  Level: %d  |  Mode: %s",
@@ -1130,6 +1134,7 @@ void sprint_on_pickup(object_type *o_ptr)
         }
 
         cmsg_print(TERM_L_BLUE, "Choice locked in! The remaining draft pedestals dissolve.");
+        sdl2_audio_play(SFX_ARTIFACT);
         hp_player(MAX(25, p_ptr->mhp / 3));
         p_ptr->csp = MIN(p_ptr->msp, p_ptr->csp + p_ptr->msp / 3);
         p_ptr->redraw |= PR_MANA;
