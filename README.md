@@ -134,6 +134,8 @@ CRAWLBAND_FONT_SIZE=18 CRAWLBAND_COLS=120 CRAWLBAND_ROWS=40 \
 ./build/crawlband -mgcu -- -right 57x26,* -bottom *x10
 ```
 
+Detailed info on the syntax for the subopts (the options after '--') [can be found here](docs/TERMINAL_WINDOW_LAYOUT.md).
+
 ### Legacy Autotools Fallback
 
 Autotools remains available for curses/X11/MinGW builds:
