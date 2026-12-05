@@ -7,7 +7,10 @@ Welcome to **CrawlBand**! Whether you are a longtime Angband/FrogComposband vete
 ## 1. Install, Build & Launch
 
 ### Play Instantly in Your Browser (Zero Install)
-Open **[https://crawlband.org/play](https://crawlband.org/play)** to run the full 5-pane HiDPI WebAssembly edition directly in Chrome, Firefox, or Safari — complete with 32×32 CC0 tiles, instant `F10` ASCII switching, persistent browser IndexedDB saves (`Ctrl+S` + one-click backup downloads), and a top-HUD **Mode / Sprint Switcher**.
+Open **[https://crawlband.org/play](https://crawlband.org/play)** to run the full 5-pane HiDPI WebAssembly edition directly in Chrome, Firefox, or Safari:
+- **Zero install & persistent local saves:** Your progress saves directly to browser **IndexedDB** (`Ctrl+S` anytime), and the **Saves** HUD button lets you **Export / Import** portable backup files across devices.
+- **Instant Tiles ↔ ASCII (`F10`):** Tap `F10` (or click the top-HUD toggle) anytime to switch between all **2,228 CC0 32×32 tiles** and crisp HiDPI ASCII.
+- **Modes / Sprints HUD Switcher:** Switch between Standard CrawlBand and all **8 Sprints & Micro-Games** with 1 click — every Sprint gets its own isolated `sprint_<slug>` save slot.
 
 > **Brand new to CrawlBand?** Try the 10-minute **Beam & Bowling** interactive tactics dojo right in your browser at **[crawlband.org/play?sprint=dojo](https://crawlband.org/play?sprint=dojo)** (or `./build/crawlband -msdl2 -S dojo`) — it hands you curated gear to master Wind-Up Beams, Bunker Shields, Blunt Knockback-Bowling, Ricochet Slings, Elemental Bridges, and Venom Shred! See **[Sprints & Micro-Games (`docs/SPRINTS.md`)](SPRINTS.md)** for all 8 short-form modes.
 

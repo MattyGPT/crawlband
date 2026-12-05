@@ -23,7 +23,7 @@ This document organizes every major change in CrawlBand by **category and source
   8. **`ziggurat` (*The Infinite Ziggurat*)**: 12 themed compact wave floors + optional post-win Endless Mode.
 - **Browser Mode Switcher, Check 8 Validator & Modding Docs**:
   - Live **Mode / Sprint Switcher** in `crawlband.org/play`'s top HUD bar, 1-click **Sprints & Micro-Games** cards on `crawlband.org`, `site/data/sprints.json` catalog export, **Check 8 Sprint Validator** in `scripts/validate_data.py`, and full modding guide in [`docs/SPRINTS.md`](SPRINTS.md).
-- **Visual Polish (`v1.1.1`)**: Purged all DCSS `*_i_*` inventory corner overlay badges across classes, egos, items, WASM, and Check 7 (`0` badge leaks).
+- **Visual Polish (`v1.1.1`–`v1.2.1`)**: Purged all DCSS `*_i_*` inventory corner overlay badges across classes, egos, items, WASM, and Check 7 (`0` badge leaks), and added a bespoke 29th CC0 sprite (`custom/player_home`) for the cozy Player Home cottage (`F:81:HOME`, bringing total tiles to **2,228** across 6 atlases).
 
 ---
 

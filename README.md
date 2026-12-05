@@ -1,6 +1,6 @@
 # CrawlBand
 
-**CrawlBand (`v1.2.0` / Engine `7.3.pipari.5`)** is a modern, desktop-and-browser roguelike uniting **FrogComposband's maximalist sandbox** — **74 races (47 standard + 27 monster races), 52 classes, 113 body templates, 7 towns, 43 themed dungeons, 1,404 monsters, and 405 fixed artifacts** — with **8 15–35 minute Sprints & Micro-Games**, **Dungeon Crawl Stone Soup (`0.35.0`)-inspired anti-tedium ergonomics**, crash-safe engineering, a **WebAssembly browser edition**, and a native **HiDPI 5-pane SDL2 desktop client + 2,227 audited CC0 32×32 tiles (incl. 28 bespoke sprites)**.
+**CrawlBand (`v1.2.0` / Engine `7.3.pipari.5`)** is a modern, desktop-and-browser roguelike uniting **FrogComposband's maximalist sandbox** — **74 races (47 standard + 27 monster races), 52 classes, 113 body templates, 7 towns, 43 themed dungeons, 1,404 monsters, and 405 fixed artifacts** — with **8 15–35 minute Sprints & Micro-Games**, **Dungeon Crawl Stone Soup (`0.35.0`)-inspired anti-tedium ergonomics**, crash-safe engineering, a **WebAssembly browser edition**, and a native **HiDPI 5-pane SDL2 desktop client + 2,228 audited CC0 32×32 tiles (`2,199` DCSS `0.35.0` + `29` bespoke sprites)**.
 
 > *Keep the glorious kitchen-sink buildcraft and sprawling world. Cut the un-fun tedium.*
 
@@ -18,7 +18,7 @@
 | **[Sprints & Micro-Games Guide + Modding](docs/SPRINTS.md)** | All 8 15–35 minute modes (`pits`, `linesprint`, `draft`, `pocket`, `predator`, `vaults`, `dojo`, `ziggurat`) + how to author your own in `lib/edit/sprints/` |
 | **[How to Play (First 30 Minutes)](docs/TUTORIAL.md)** | SDL2 workstation controls (`F10` Tiles ↔ ASCII, mouse hybrid), starter builds, keybinding cheat sheet & survival fundamentals |
 | **[Organized Change List](docs/CHANGELOG.md)** | Complete breakdown of everything added or modernized from FroxComposband `v7.3.2`, organized by source & category |
-| **[Community Launch Kit](docs/LAUNCH_ANNOUNCEMENT.md)** | Ready-to-share overview, screenshots & veteran FAQ |
+| **[Community Launch Kit](docs/LAUNCH_ANNOUNCEMENT.md)** | Full long-form overview, screenshots & FAQ (plus **[Short Launch Post](docs/LAUNCH_SHORT.md)** & **[Social Drafts](docs/SOCIAL_POSTS.md)**) |
 | **[Live Web Compendium](https://crawlband.org/catalog)** | Searchable, Spoiler-Shielded catalog of all 1,404 monsters, 405 artifacts, 4 Artifact Sets, 169 egos, 43 dungeons, and 74 races × 52 classes |
 
 ---
@@ -28,7 +28,7 @@
 - **8 Sprints & Micro-Games (`15–35 min` Modes, Data-Driven & Moddable)**: Play *Crucible of Pits*, *The Iron Corridor*, *The Crucible Draft* (Pick-1-of-3 pedestals), *Pocket Band* (10-floor compressed Angband tower), *Apex Predator* (Monster-Race-only 8× XP + Mutagen Shrines), *The Four Vaults* (M4 Artifact Set heist), *Beam & Bowling* (10-room CrawlBand tactics dojo at **[crawlband.org/play?sprint=dojo](https://crawlband.org/play?sprint=dojo)**), and *The Infinite Ziggurat* (+ Endless Mode) — via Desktop Birth Menu, `-S <slug>`, or 1-click browser launch with isolated `sprint_<slug>` saves! See [`docs/SPRINTS.md`](docs/SPRINTS.md).
 - **Play Instantly in Your Browser (`https://crawlband.org/play`)**: Full client-side **WebAssembly (Emscripten + SDL2)** build of the 5-pane HiDPI workstation with top-HUD Sprint Switcher, `F10` Tiles ↔ ASCII toggle, live viewport resize, and **persistent IndexedDB saves** with one-click backup export/import — zero install required.
 - **Native 5-Pane HiDPI SDL2 Workstation (`-msdl2`) + Instant `F10` Tiles ↔ ASCII Toggle**: Docked 5-pane desktop layout (Dungeon, Monsters, Objects, Equipment, Messages), draggable splitters, live `Ctrl+`/`Ctrl-`/`Ctrl+Wheel` zoom, `F11` fullscreen, bundled SIL OFL `LiberationMono-Regular.ttf`, floating GPU hover tooltips, click-to-travel/inspect, and first-class `ncurses` (`-mgcu`) terminal play.
-- **100% Audited CC0 32×32 Layered Visuals + 28 Bespoke Sprites (`Atlas 5`)**: 2,199 sprites reproducibly ingested (`scripts/ingest_dcss_tiles.py`) strictly from DCSS `0.35.0`'s CC0 1.0 `rltiles/` subset (`0` unclear-license tiles) — upgraded in `v1.1.0` with **250 verified CC0 remaps**, **28 bespoke DCSS-matched 32×32 CC0 sprites (`atlas_custom.png`)**, **`A:<art_id>` artifact-specific art**, non-humanoid monster-race paperdoll fixes, behind-body cloaks, and branch floor underlays behind transparent features. Covers 100% of all 1,404 monsters, 536 object kinds, 188 terrain features, 74 player races, and 43 dungeon branches — plus all 52 Classes and 169 Egos in the web Catalog!
+- **100% Audited CC0 32×32 Layered Visuals (`2,228` Tiles, `6` Atlases)**: `2,199` sprites reproducibly ingested (`scripts/ingest_dcss_tiles.py`) strictly from DCSS `0.35.0`'s CC0 1.0 `rltiles/` subset (`0` unclear-license tiles) + **29 bespoke DCSS-matched 32×32 CC0 sprites (`atlas_custom.png`)** including Beholder, Morgoth, Tonberry, Chest Mimic, and a cozy Player Home cottage (`F:81`) — with **250 verified CC0 remaps**, **`A:<art_id>` artifact-specific art**, non-humanoid monster-race paperdoll fixes, behind-body cloaks, and branch floor underlays behind transparent features. Covers 100% of all 1,404 monsters, 536 object kinds, 188 terrain features, 74 player races, and 43 dungeon branches — plus all 52 Classes and 169 Egos in the web Catalog!
 - **DCSS 0.35.0-Inspired Anti-Tedium Ergonomics**: Smart BFS Auto-Explore (`^O`), Global Stash Search (`^F`), Safe World Fast-Travel Atlas (`|` / `X`) with `H:` theme/resist hints & `R:` capstone rewards on all 43 dungeons, Simulated Equipment Comparison Deltas (`[LOSES COVERAGE]` warnings), zero generic hunger clocks (racial diets stay!), zero random elemental pack destruction, Unified Evoke (`h`/`x`), Sustained Utility Buffs (`P`), Dualswap (`K`), 0-turn Pet Orders & Recall (`p`), Smart Rest (`R&`), One-Key Ignore (`!`), Ego Glossary (`~g`), Resistance `%` HUD (`C`), and Death Recaps.
 - **Clean-Room Tactical Kitchen-Sink Pack**: **4 Multi-Piece Artifact Sets** (`398..410`, 13 pieces), **6 Branded Caster Wizardstaves** (`270..275`), **3 Tactical Egos** (`of Bunkering`, `Clawed`, `of Ricochet`), **10 Tactical Monsters** (`1395..1404`) with 1-turn dodgeable Wind-Up Beams & non-destructive Slot-Suppression auras, **Venom Shredding**, **Heavy Blunt Knockback-Bowling**, and **Ice/Obsidian Terrain Bridges**.
 - **Crash-Safe Engineering & Automated QA**: Atomic `.tmp` + `fsync` + `.bak` + `rename()` saves (preserving Frox/Frog `7.3.x` compatibility), async-signal-safe crash handling, Clang ASan/UBSan CI, cross-platform Linux/Windows/macOS releases, and a 7-check, 29,233-token C-table data/keymap validator (`scripts/validate_data.py`).
@@ -39,7 +39,10 @@
 
 ### Play in Browser (Zero Install)
 
-Jump straight into the full 5-pane HiDPI WebAssembly edition with persistent IndexedDB saves at **[crawlband.org/play](https://crawlband.org/play)**.
+Jump straight into the full 5-pane HiDPI WebAssembly edition at **[crawlband.org/play](https://crawlband.org/play)**:
+- Click **Modes / Sprints** in the top HUD to switch between Standard CrawlBand and all 8 Sprints & Micro-Games (each uses its own isolated IndexedDB save slot!).
+- Press **`Ctrl+S`** anytime to save to browser IndexedDB, and use the **Saves** modal to Export/Import portable save backups.
+- Press **`F10`** (or click the HUD toggle) anytime to flip instantly between **32×32 CC0 Tiles** and **Crisp HiDPI ASCII**.
 
 ### Omarchy / Arch Linux
 
