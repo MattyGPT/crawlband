@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.5';
+  const ASSET_VER = '1.3.6';
   const PERSIST_ROOT = '/persist';
   const PERSIST_SUBDIRS = ['user', 'save', 'apex', 'bone', 'data', 'script'];
   const SPRINT_SLUG_RE = /^[a-z0-9_-]{1,24}$/;
