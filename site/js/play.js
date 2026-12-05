@@ -498,12 +498,7 @@
       if (!window.CrawlBandAudio) return;
       const next = !window.CrawlBandAudio.isEnabled();
       window.CrawlBandAudio.setEnabled(next);
-      if (els.setTilesToggle) {
-      els.setTilesToggle.addEventListener('click', toggleTilesMode);
-    }
-
-    window.addEventListener('crawlband:audiochange', syncSettingsUi);
-    syncSettingsUi();
+      syncSettingsUi();
       pushAudioSettingsToWasm();
       if (next) window.CrawlBandAudio.testSfx();
       focusCanvas();
@@ -530,12 +525,7 @@
       btn.addEventListener('click', () => {
         prefs[key] = !prefs[key];
         savePrefs();
-        if (els.setTilesToggle) {
-      els.setTilesToggle.addEventListener('click', toggleTilesMode);
-    }
-
-    window.addEventListener('crawlband:audiochange', syncSettingsUi);
-    syncSettingsUi();
+        syncSettingsUi();
         pushVisualSettingsToWasm();
       });
     }
@@ -1062,6 +1052,7 @@
     pushVisualSettingsToWasm();
     pushAudioSettingsToWasm();
     syncCanvasSize();
+    window.setTimeout(syncCanvasSize, 250);
     updateTileModeLabel();
     focusCanvas();
   };
@@ -1122,12 +1113,7 @@
         evt.preventDefault();
         prefs.minimap = !prefs.minimap;
         savePrefs();
-        if (els.setTilesToggle) {
-      els.setTilesToggle.addEventListener('click', toggleTilesMode);
-    }
-
-    window.addEventListener('crawlband:audiochange', syncSettingsUi);
-    syncSettingsUi();
+        syncSettingsUi();
         pushVisualSettingsToWasm();
         return;
       }
@@ -1142,7 +1128,8 @@
       if (!evt.ctrlKey && !evt.metaKey && !evt.altKey && GAMEPLAY_SINGLE_KEYS.has(evt.key)) {
         evt.preventDefault();
         if (evt.key === 'F10') {
-          window.setTimeout(updateTileModeLabel, 60);
+          evt.stopImmediatePropagation();
+          toggleTilesMode();
         }
       }
     }, { capture: true });

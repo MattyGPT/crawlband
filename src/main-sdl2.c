@@ -227,6 +227,20 @@ static float sdl2_clamp_float(float v, float lo, float hi)
     return v;
 }
 
+/* Always query the window backbuffer size, never a bound off-screen Term texture. */
+static bool sdl2_get_output_size(int *ow, int *oh)
+{
+    SDL_Texture *prev;
+    int rc;
+
+    if (!sdl2.renderer) return FALSE;
+    prev = SDL_GetRenderTarget(sdl2.renderer);
+    if (prev) SDL_SetRenderTarget(sdl2.renderer, NULL);
+    rc = SDL_GetRendererOutputSize(sdl2.renderer, ow, oh);
+    if (prev) SDL_SetRenderTarget(sdl2.renderer, prev);
+    return (rc == 0 && *ow > 0 && *oh > 0) ? TRUE : FALSE;
+}
+
 static int sdl2_env_int(cptr name, int def, int lo, int hi)
 {
     cptr s = getenv(name);
@@ -425,6 +439,7 @@ static void sdl2_load_layout(void)
         *eq = '\0';
         val = eq + 1;
 
+#ifndef __EMSCRIPTEN__
         if (streq(key, "win_w"))
             sdl2.win_w = sdl2_clamp_int(atoi(val), SDL2_MIN_WIN_W, 7680);
         else if (streq(key, "win_h"))
@@ -435,6 +450,15 @@ static void sdl2_load_layout(void)
             sdl2.fullscreen = atoi(val) ? TRUE : FALSE;
         else if (streq(key, "font_size"))
             sdl2.logical_pt = sdl2_clamp_int(atoi(val), SDL2_MIN_PT, SDL2_MAX_PT);
+#else
+        if (streq(key, "font_size"))
+        {
+            int saved_pt = atoi(val);
+            /* Auto-heal returning browser sessions poisoned by earlier 30pt double-DPR default */
+            if (saved_pt >= SDL2_MIN_PT && saved_pt <= 22)
+                sdl2.logical_pt = saved_pt;
+        }
+#endif
         else if (streq(key, "split_x"))
             sdl2.split_x = sdl2_clamp_float((float)atof(val), 0.45f, 0.85f);
         else if (streq(key, "split_y"))
@@ -532,7 +556,7 @@ static bool sdl2_load_fonts_and_atlas(void)
     int i;
 
     SDL_GetWindowSize(sdl2.window, &ww, &wh);
-    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ww <= 0) ow = ww;
+    if (!sdl2_get_output_size(&ow, &oh) || ww <= 0) ow = ww;
     sdl2.scale = (ww > 0 && ow > 0) ? (float)ow / (float)ww : 1.0f;
     if (sdl2.scale < 1.0f) sdl2.scale = 1.0f;
 
@@ -1013,7 +1037,7 @@ static void sdl2_draw_hover_tooltip(void)
         return;
     }
 
-    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ow <= 0 || oh <= 0)
+    if (!sdl2_get_output_size(&ow, &oh))
         return;
 
     pad_x = MAX(8, (int)(9.0f * sdl2.scale + 0.5f));
@@ -1395,7 +1419,7 @@ static void sdl2_present_all(void)
     int i;
     Uint32 now_ms;
 
-    if (!sdl2.renderer) return;
+    if (!sdl2.renderer || sdl2.in_reflow) return;
 
     now_ms = SDL_GetTicks();
     sdl2.last_present_ms = now_ms;
@@ -1516,7 +1540,9 @@ static void sdl2_reflow_layout(bool trigger_game_redraw)
     if (sdl2.in_reflow || !sdl2.renderer) return;
     sdl2.in_reflow = TRUE;
 
-    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ow <= 0 || oh <= 0)
+    /* Detach any pane texture before querying backbuffer size or recreating textures */
+    SDL_SetRenderTarget(sdl2.renderer, NULL);
+    if (!sdl2_get_output_size(&ow, &oh))
     {
         sdl2.in_reflow = FALSE;
         return;
@@ -1722,6 +1748,7 @@ static void sdl2_toggle_tiles(void)
             return;
     }
 
+    sdl2_check_mode_transition();
     sdl2.tile_mode = !sdl2.tile_mode;
     sdl2.tile_mode_pref_set = TRUE;
     sdl2.cached_hint_tile = -1;
@@ -1787,7 +1814,7 @@ static void sdl2_apply_splitter_drag(int mx_px, int my_px)
     int ow = 0, oh = 0;
 
     if (sdl2.drag_split == SPLIT_NONE) return;
-    if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ow <= 0 || oh <= 0) return;
+    if (!sdl2_get_output_size(&ow, &oh)) return;
 
     switch (sdl2.drag_split)
     {
@@ -2534,7 +2561,7 @@ static void sdl2_handle_event(const SDL_Event *ev)
             float new_scale;
 
             SDL_GetWindowSize(sdl2.window, &ww, &wh);
-            if (SDL_GetRendererOutputSize(sdl2.renderer, &ow, &oh) != 0 || ww <= 0) ow = ww;
+            if (!sdl2_get_output_size(&ow, &oh) || ww <= 0) ow = ww;
             new_scale = (ww > 0 && ow > 0) ? (float)ow / (float)ww : 1.0f;
             if (new_scale < 1.0f) new_scale = 1.0f;
 
@@ -2688,23 +2715,36 @@ static void sdl2_process_web_pending(void)
     }
     if (web_pending_resize)
     {
-        int bw, bh;
-        float dpr = web_pending_resize_dpr;
+        int cw, ch;
         int css_w = web_pending_resize_w;
         int css_h = web_pending_resize_h;
+        (void)web_pending_resize_dpr;
         web_pending_resize = 0;
         sdl2.last_css_w = css_w;
         if (sdl2.window && sdl2.renderer)
         {
-            if (dpr < 1.0f) dpr = 1.0f;
-            if (dpr > 2.0f) dpr = 2.0f;
-            bw = sdl2_clamp_int((int)(css_w * dpr + 0.5f), 320, 3840);
-            bh = sdl2_clamp_int((int)(css_h * dpr + 0.5f), 240, 2160);
-            if (bw != sdl2.win_w || bh != sdl2.win_h)
+            int ww = 0, wh = 0, ow = 0, oh = 0;
+            float new_scale = sdl2.scale;
+            /* Pass CSS logical pixels to SDL_SetWindowSize; SDL_WINDOW_ALLOW_HIGHDPI
+             * scales the backing canvas by devicePixelRatio once cleanly. */
+            cw = sdl2_clamp_int(css_w, 320, 3840);
+            ch = sdl2_clamp_int(css_h, 240, 2160);
+            if (cw != sdl2.win_w || ch != sdl2.win_h)
             {
-                sdl2.win_w = bw;
-                sdl2.win_h = bh;
-                SDL_SetWindowSize(sdl2.window, bw, bh);
+                sdl2.win_w = cw;
+                sdl2.win_h = ch;
+                SDL_SetWindowSize(sdl2.window, cw, ch);
+                need_reflow = TRUE;
+            }
+            SDL_GetWindowSize(sdl2.window, &ww, &wh);
+            if (sdl2_get_output_size(&ow, &oh) && ww > 0 && ow > 0)
+            {
+                new_scale = (float)ow / (float)ww;
+                if (new_scale < 1.0f) new_scale = 1.0f;
+            }
+            if ((new_scale - sdl2.scale > 0.02f) || (sdl2.scale - new_scale > 0.02f))
+            {
+                sdl2_load_fonts_and_atlas();
                 need_reflow = TRUE;
             }
         }
@@ -2830,6 +2870,7 @@ static errr Term_xtra_sdl2(int n, int v)
         return 0;
 
     case TERM_XTRA_FRESH:
+        if (!sdl2.in_reflow) sdl2_check_mode_transition();
         sdl2_present_all();
         return 0;
 
@@ -2972,23 +3013,27 @@ errr init_sdl2(int argc, char **argv)
     }
 
 #ifdef __EMSCRIPTEN__
-    /* Size SDL2 canvas to browser viewport * devicePixelRatio */
+    /* Size SDL2 window in CSS logical pixels; SDL_WINDOW_ALLOW_HIGHDPI applies
+     * devicePixelRatio once to the backing canvas so fonts/tiles never double-scale. */
     {
-        int cw_px = EM_ASM_INT({
+        int css_w = EM_ASM_INT({
             var c = document.getElementById('canvas');
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var w = (c && c.clientWidth > 0) ? c.clientWidth : window.innerWidth;
-            return Math.max(800, Math.round(w * dpr));
+            var st = document.getElementById('play-stage');
+            var w = (st && st.clientWidth > 0) ? st.clientWidth :
+                    ((c && c.clientWidth > 0) ? c.clientWidth : window.innerWidth);
+            return Math.max(320, Math.round(w));
         });
-        int ch_px = EM_ASM_INT({
+        int css_h = EM_ASM_INT({
             var c = document.getElementById('canvas');
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var h = (c && c.clientHeight > 0) ? c.clientHeight : (window.innerHeight - 44);
-            return Math.max(520, Math.round(h * dpr));
+            var st = document.getElementById('play-stage');
+            var h = (st && st.clientHeight > 0) ? st.clientHeight :
+                    ((c && c.clientHeight > 0) ? c.clientHeight : (window.innerHeight - 44));
+            return Math.max(240, Math.round(h));
         });
-        sdl2.win_w = sdl2_clamp_int(cw_px, 800, 3840);
-        sdl2.win_h = sdl2_clamp_int(ch_px, 520, 2160);
-        sdl2.default_pt = sdl2_clamp_int(sdl2.win_h / 46, 13, 30);
+        sdl2.last_css_w = css_w;
+        sdl2.win_w = sdl2_clamp_int(css_w, 320, 3840);
+        sdl2.win_h = sdl2_clamp_int(css_h, 240, 2160);
+        sdl2.default_pt = sdl2_clamp_int(sdl2.win_h / 48, 13, 20);
         sdl2.logical_pt = sdl2.default_pt;
         (void)usable;
     }
