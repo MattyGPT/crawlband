@@ -50,6 +50,10 @@ extern void sdl2_tiles_draw_cursor(SDL_Renderer *renderer, const SDL_Rect *dst,
 extern void sdl2_tiles_draw_fx(SDL_Renderer *renderer, const SDL_Rect *dst,
                                byte attr, char ch);
 
+/* Reset LOS cross-fade grid (e.g. on level change) & query active transitions. */
+extern void sdl2_tiles_reset_los_fade(void);
+extern bool sdl2_tiles_has_active_fade(u32b now_ms);
+
 #endif /* USE_SDL2 */
 
 #endif /* INCLUDED_SDL2_TILES_H */
