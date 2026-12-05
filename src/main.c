@@ -263,13 +263,27 @@ static void init_stuff(void)
 	}
 
 #if !defined(_WIN32) && !defined(PRIVATE_USER_PATH)
-	/* If resolved lib/ is read-only (e.g. /usr/share/crawlband/lib), store user
-	 * saves, scores, and SDL2 layout safely in XDG_DATA_HOME/crawlband. */
-	if (access(datapath, W_OK) != 0)
+	/* If resolved lib/ is read-only (e.g. /usr/share/crawlband/lib) or lives
+	 * inside a signed macOS .app bundle, store user saves, scores, and SDL2
+	 * layout safely outside the bundle/system tree. */
+	if (access(datapath, W_OK) != 0
+# if defined(__APPLE__)
+		|| strstr(datapath, ".app/Contents/") != NULL
+# endif
+	)
 	{
 		cptr xdg = getenv("XDG_DATA_HOME");
 		cptr home = getenv("HOME");
 
+# if defined(__APPLE__)
+		if (home && home[0])
+		{
+			char app_support[512];
+			path_build(app_support, sizeof(app_support), home, "Library/Application Support");
+			path_build(datapath, sizeof(datapath), app_support, "CrawlBand");
+		}
+		else
+# endif
 		if (xdg && xdg[0])
 		{
 			path_build(datapath, sizeof(datapath), xdg, "crawlband");
@@ -540,6 +554,11 @@ int main(int argc, char *argv[])
 		if (argv[i][0] != '-') goto usage;
 
 		if (package_test_parse_arg(argv[i])) continue;
+
+#if defined(__APPLE__)
+		/* Ignore macOS LaunchServices process serial number arguments */
+		if (prefix(argv[i], "-psn_")) continue;
+#endif
 
 		/* Analyze option */
 		switch (argv[i][1])
