@@ -298,6 +298,17 @@ jobs:
           cp build/crawlband "${app}/Contents/MacOS/CrawlBand"
           chmod +x "${app}/Contents/MacOS/CrawlBand"
           cp -a lib "${app}/Contents/Resources/lib"
+          # Pre-generate help_upd.txt and spoiler/help tables inside Resources/lib
+          # before signing so first-run launch never mutates the signed .app bundle.
+          set +e
+          (
+            cd "${app}/Contents/Resources"
+            SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software SDL_AUDIODRIVER=dummy \
+              "${GITHUB_WORKSPACE}/build/crawlband" -msdl2 -t=/tmp/cb-pregen.log >/dev/null 2>&1
+          )
+          set -e
+          rm -f /tmp/cb-pregen.log "${app}/Contents/Resources/lib/data"/*.raw
+          test -f "${app}/Contents/Resources/lib/edit/help_upd.txt"
           cp README.md COPYING "dist/${pkg}/"
           cat > "${app}/Contents/Info.plist" << EOF
           <?xml version="1.0" encoding="UTF-8"?>
