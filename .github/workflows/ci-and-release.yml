@@ -328,15 +328,52 @@ jobs:
           tar -C /tmp/cb-macos-smoke -xzf "dist/${pkg}.tar.gz"
           smoke_app="/tmp/cb-macos-smoke/${pkg}/CrawlBand.app"
           codesign --verify --strict --verbose=2 "${smoke_app}"
+
+          echo "=== Step 1: Headless dyld & path check (-T) ==="
           set +e
           (
             cd /tmp
-            SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software \
-              "${smoke_app}/Contents/MacOS/CrawlBand" \
-              -msdl2 -t=/tmp/cb-macos-smoke/smoke.log > /tmp/cb-macos-smoke/out.log 2>&1
+            "${smoke_app}/Contents/MacOS/CrawlBand" \
+              -T=/tmp/cb-macos-smoke/headless.log > /tmp/cb-macos-smoke/headless-out.log 2>&1
           )
           set -e
+          cat /tmp/cb-macos-smoke/headless-out.log
+          test -f /tmp/cb-macos-smoke/headless.log
+          cat /tmp/cb-macos-smoke/headless.log
+          grep -q "Library/Application Support/CrawlBand" /tmp/cb-macos-smoke/headless.log
+
+          echo "=== Step 2: Headless SDL2 render smoke test (-msdl2 -t) ==="
+          set +e
+          (
+            cd /tmp
+            SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software SDL_AUDIODRIVER=dummy \
+              "${smoke_app}/Contents/MacOS/CrawlBand" \
+              -msdl2 -t=/tmp/cb-macos-smoke/smoke.log > /tmp/cb-macos-smoke/out.log 2>&1 &
+            pid=$!
+            for _ in $(seq 1 30); do
+              if ! kill -0 "${pid}" 2>/dev/null; then
+                break
+              fi
+              sleep 1
+            done
+            if kill -0 "${pid}" 2>/dev/null; then
+              echo "ERROR: CrawlBand SDL2 smoke test timed out after 30s; capturing stack sample..."
+              sample "${pid}" 1 -file /tmp/cb-macos-smoke/sample.txt || true
+              kill -9 "${pid}" 2>/dev/null || true
+              wait "${pid}" 2>/dev/null || true
+              cat /tmp/cb-macos-smoke/out.log || true
+              cat /tmp/cb-macos-smoke/smoke.log || true
+              head -n 80 /tmp/cb-macos-smoke/sample.txt || true
+              exit 124
+            fi
+            wait "${pid}"
+          )
+          smoke_rc=$?
+          set -e
           cat /tmp/cb-macos-smoke/out.log
+          if [ "${smoke_rc}" -eq 124 ]; then
+            exit 1
+          fi
           test -f /tmp/cb-macos-smoke/smoke.log
           cat /tmp/cb-macos-smoke/smoke.log
           grep -q "Frontend: sdl2" /tmp/cb-macos-smoke/smoke.log
