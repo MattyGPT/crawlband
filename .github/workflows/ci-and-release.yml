@@ -364,6 +364,14 @@ jobs:
           if [ "${headless_rc}" -eq 124 ]; then
             exit 1
           fi
+          grep -q "Contents/Frameworks/libSDL2-2.0.0.dylib" /tmp/cb-macos-smoke/headless-out.log
+          grep -q "Contents/Frameworks/libSDL2_ttf-2.0.0.dylib" /tmp/cb-macos-smoke/headless-out.log
+          grep -q "Contents/Frameworks/libpng16.16.dylib" /tmp/cb-macos-smoke/headless-out.log
+          if grep -Eq "/opt/homebrew/|/usr/local/" /tmp/cb-macos-smoke/headless-out.log; then
+            echo "ERROR: External Homebrew/local library was loaded at runtime!"
+            grep -E "/opt/homebrew/|/usr/local/" /tmp/cb-macos-smoke/headless-out.log
+            exit 1
+          fi
           test -f /tmp/cb-macos-smoke/headless.log
           cat /tmp/cb-macos-smoke/headless.log
           grep -q "Library/Application Support/CrawlBand" /tmp/cb-macos-smoke/headless.log
