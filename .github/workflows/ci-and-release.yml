@@ -292,20 +292,14 @@ jobs:
           cmake --build build --parallel
           pkg="crawlband-${RELEASE_TAG}-macos-arm64"
           app="dist/${pkg}/CrawlBand.app"
+          ver="${RELEASE_TAG#v}"
           rm -rf dist
-          mkdir -p "${app}/Contents/MacOS" "${app}/Contents/Resources"
-          cp build/crawlband "${app}/Contents/MacOS/crawlband-bin"
+          mkdir -p "${app}/Contents/MacOS" "${app}/Contents/Frameworks" "${app}/Contents/Resources"
+          cp build/crawlband "${app}/Contents/MacOS/CrawlBand"
+          chmod +x "${app}/Contents/MacOS/CrawlBand"
           cp -a lib "${app}/Contents/Resources/lib"
           cp README.md COPYING "dist/${pkg}/"
-          cat > "${app}/Contents/MacOS/CrawlBand" << 'EOF'
-          #!/usr/bin/env bash
-          set -euo pipefail
-          HERE="$(cd "$(dirname "$0")" && pwd)"
-          cd "${HERE}/../Resources"
-          exec "${HERE}/crawlband-bin" -msdl2 "$@"
-          EOF
-          chmod +x "${app}/Contents/MacOS/CrawlBand" "${app}/Contents/MacOS/crawlband-bin"
-          cat > "${app}/Contents/Info.plist" << 'EOF'
+          cat > "${app}/Contents/Info.plist" << EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
@@ -313,13 +307,43 @@ jobs:
             <key>CFBundleName</key><string>CrawlBand</string>
             <key>CFBundleDisplayName</key><string>CrawlBand</string>
             <key>CFBundleIdentifier</key><string>org.crawlband.desktop</string>
+            <key>CFBundleVersion</key><string>${ver}</string>
+            <key>CFBundleShortVersionString</key><string>${ver}</string>
             <key>CFBundleExecutable</key><string>CrawlBand</string>
             <key>CFBundlePackageType</key><string>APPL</string>
             <key>NSHighResolutionCapable</key><true/>
           </dict>
           </plist>
           EOF
-          tar -C dist -czf "dist/${pkg}.tar.gz" "${pkg}"
+          python3 scripts/release/bundle-macos-dylibs.py \
+            --binary "${app}/Contents/MacOS/CrawlBand" \
+            --frameworks-dir "${app}/Contents/Frameworks" \
+            --app "${app}"
+          COPYFILE_DISABLE=1 tar -C dist -czf "dist/${pkg}.tar.gz" "${pkg}"
+      - name: Verify packaged macOS CrawlBand.app end-to-end
+        run: |
+          pkg="crawlband-${RELEASE_TAG}-macos-arm64"
+          rm -rf /tmp/cb-macos-smoke
+          mkdir -p /tmp/cb-macos-smoke
+          tar -C /tmp/cb-macos-smoke -xzf "dist/${pkg}.tar.gz"
+          smoke_app="/tmp/cb-macos-smoke/${pkg}/CrawlBand.app"
+          codesign --verify --strict --verbose=2 "${smoke_app}"
+          set +e
+          (
+            cd /tmp
+            SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software \
+              "${smoke_app}/Contents/MacOS/CrawlBand" \
+              -msdl2 -t=/tmp/cb-macos-smoke/smoke.log > /tmp/cb-macos-smoke/out.log 2>&1
+          )
+          set -e
+          cat /tmp/cb-macos-smoke/out.log
+          test -f /tmp/cb-macos-smoke/smoke.log
+          cat /tmp/cb-macos-smoke/smoke.log
+          grep -q "Frontend: sdl2" /tmp/cb-macos-smoke/smoke.log
+          grep -q "Frontend final render: completed" /tmp/cb-macos-smoke/smoke.log
+          grep -q "Library/Application Support/CrawlBand" /tmp/cb-macos-smoke/smoke.log
+          codesign --verify --strict --verbose=2 "${smoke_app}"
+          rm -rf /tmp/cb-macos-smoke
       - uses: actions/upload-artifact@v4
         with:
           name: crawlband-macos-arm64-${{ env.RELEASE_TAG }}

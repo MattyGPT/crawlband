@@ -538,6 +538,9 @@ endif()
 if(UNIX)
     target_link_libraries(crawlband PRIVATE m)
 endif()
+if(APPLE)
+    target_link_options(crawlband PRIVATE -Wl,-headerpad_max_install_names)
+endif()
 
 # ----------------------------------------------------------------------------
 # Install Rules (works for both system /usr and user ~/.local prefixes)
