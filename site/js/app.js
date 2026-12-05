@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.2.1';
+  const ASSET_VER = '1.3.0';
   const ATLAS_PATHS = [
     'assets/tiles/atlas_dngn.png?v=' + ASSET_VER,
     'assets/tiles/atlas_mon.png?v=' + ASSET_VER,
@@ -522,13 +522,53 @@
       ctx.fillText(ch, px + CELL / 2, py + CELL / 2 + 1);
     }
 
+    const juiceBtn = document.getElementById('btn-hero-juice');
+    const juice = {
+      activeUntil: 0,
+      startAt: 0,
+      sparks: []
+    };
+
+    function triggerCombatJuice() {
+      const now = performance.now();
+      juice.startAt = now;
+      juice.activeUntil = now + 750;
+      juice.sparks = [];
+      for (let i = 0; i < 12; i += 1) {
+        const angle = (Math.PI * 2 * i) / 12 + (i % 3) * 0.15;
+        const speed = 14 + (i % 4) * 7;
+        juice.sparks.push({
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: i % 2 === 0 ? '#f5c542' : '#f87171'
+        });
+      }
+      if (logEl) {
+        logEl.textContent = 'CRIT! Your Dwarf Warrior lunges for 68 dmg — Solar Sentinel discharges Wind-Up Beam (<120ms non-blocking VFX)!';
+      }
+      draw();
+    }
+
+    if (juiceBtn) {
+      juiceBtn.addEventListener('click', triggerCombatJuice);
+    }
+
+    function isWallAt(x, y) {
+      if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
+      const c = MAP[y][x];
+      return c === '#' || c === 'V';
+    }
+
     function draw() {
       const ascii = window.CrawlBandSprites.getDisplayMode() === 'ascii' || !loadedAtlases;
+      const now = performance.now();
+      const juiceElapsed = now < juice.activeUntil ? (now - juice.startAt) : -1;
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#06090f';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const pulseAlpha = 0.22 + 0.14 * Math.sin(state.pulse);
+      const hoverBob = Math.round(Math.sin(state.pulse * 0.7)); // strict integer -1..+1px
 
       for (let y = 0; y < ROWS; y += 1) {
         for (let x = 0; x < COLS; x += 1) {
@@ -550,6 +590,28 @@
               drawTile(inVault ? SP.floorVault : SP.floor, px, py);
               if (ch === '+') drawTile(SP.door, px, py);
               if (ch === '>') drawTile(SP.stairs, px, py);
+            }
+
+            // HD-2D Tabletop wall lip & cast floor shadows (100% integer crispness)
+            if (ch === '#' || ch === 'V') {
+              if (!isWallAt(x, y + 1)) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+                ctx.fillRect(px, py, CELL, 1);
+                ctx.fillStyle = 'rgba(4, 6, 12, 0.42)';
+                ctx.fillRect(px, py + CELL - 5, CELL, 5);
+              }
+            } else {
+              if (isWallAt(x, y - 1)) {
+                const grad = ctx.createLinearGradient(px, py, px, py + 7);
+                grad.addColorStop(0, 'rgba(0, 0, 0, 0.46)');
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(px, py, CELL, 7);
+              }
+              if (isWallAt(x - 1, y)) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+                ctx.fillRect(px, py, 3, CELL);
+              }
             }
           } else {
             if (ch === '#') drawAsciiCell('#', '#64748b', px, py);
@@ -573,20 +635,38 @@
           // Entities
           const ent = ENTITIES[x + ',' + y];
           if (ent) {
+            const isFloating = (x === 9 && y === 5) || (x === 10 && y === 2);
+            const entDy = (!ascii && isFloating) ? (-1 + hoverBob) : 0;
+            const recoilDx = (x === 9 && y === 6 && juiceElapsed >= 35 && juiceElapsed < 115) ? 3 : 0;
+
             if (!ascii) {
-              drawTile(ent.sprite, px, py);
+              // Subtle contact / hover shadow
+              ctx.fillStyle = isFloating ? 'rgba(0, 0, 0, 0.28)' : 'rgba(0, 0, 0, 0.36)';
+              ctx.beginPath();
+              ctx.ellipse(px + CELL / 2, py + CELL - 5, isFloating ? 9 : 12, 3, 0, 0, Math.PI * 2);
+              ctx.fill();
+              drawTile(ent.sprite, px + recoilDx, py + entDy);
+              if (x === 9 && y === 6 && juiceElapsed >= 35 && juiceElapsed < 105) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+                ctx.fillRect(px + 4 + recoilDx, py + 4, CELL - 8, CELL - 8);
+              }
             } else {
               ctx.fillStyle = '#06090f';
               ctx.fillRect(px + 4, py + 4, CELL - 8, CELL - 8);
               drawAsciiCell(ent.ch, ent.color, px, py);
             }
             if (ent.kind === 'monster' && typeof ent.hpPct === 'number') {
-              // Authentic 2px CrawlBand monster HP bar
+              // Authentic 2px CrawlBand monster HP bar + trailing drain ghost on hit
               const barW = CELL - 8;
               ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
               ctx.fillRect(px + 4, py + CELL - 6, barW, 4);
-              ctx.fillStyle = ent.hpPct > 0.65 ? '#34d399' : '#fbbf24';
-              ctx.fillRect(px + 4, py + CELL - 6, Math.round(barW * ent.hpPct), 4);
+              const effPct = (x === 9 && y === 6 && juiceElapsed >= 35 && juiceElapsed < 500) ? 0.34 : ent.hpPct;
+              if (x === 9 && y === 6 && juiceElapsed >= 35 && juiceElapsed < 220) {
+                ctx.fillStyle = '#f87171';
+                ctx.fillRect(px + 4, py + CELL - 6, Math.round(barW * ent.hpPct), 4);
+              }
+              ctx.fillStyle = effPct > 0.65 ? '#34d399' : '#fbbf24';
+              ctx.fillRect(px + 4, py + CELL - 6, Math.round(barW * effPct), 4);
             }
             if (ent.badge) {
               ctx.fillStyle = 'rgba(8, 11, 16, 0.88)';
@@ -599,10 +679,17 @@
             }
           }
 
-          // Hero paperdoll
+          // Hero paperdoll (+ snappy <90ms melee lunge on juice preview)
           if (x === state.heroX && y === state.heroY) {
+            const lungeDx = (juiceElapsed >= 0 && juiceElapsed < 90)
+              ? Math.round(6 * Math.sin((juiceElapsed / 90) * Math.PI))
+              : 0;
             if (!ascii) {
-              SP.heroLayers.forEach((layer) => drawTile(layer, px, py));
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+              ctx.beginPath();
+              ctx.ellipse(px + CELL / 2 + lungeDx, py + CELL - 5, 12, 3, 0, 0, Math.PI * 2);
+              ctx.fill();
+              SP.heroLayers.forEach((layer) => drawTile(layer, px + lungeDx, py));
             } else {
               ctx.fillStyle = '#06090f';
               ctx.fillRect(px + 4, py + 4, CELL - 8, CELL - 8);
@@ -616,6 +703,48 @@
             ctx.lineWidth = 2;
             ctx.strokeRect(px + 1, py + 1, CELL - 2, CELL - 2);
           }
+        }
+      }
+
+      // Live Combat Juice overlay: Wind-Up Beam discharge + elemental sparks + floating CRIT popup
+      if (juiceElapsed >= 0) {
+        if (juiceElapsed >= 120 && juiceElapsed < 280) {
+          const beamAlpha = 1 - ((juiceElapsed - 120) / 160);
+          ctx.strokeStyle = 'rgba(250, 204, 21, ' + (beamAlpha * 0.95).toFixed(2) + ')';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(9 * CELL + 6, 5 * CELL + CELL / 2);
+          ctx.lineTo(4 * CELL + 10, 5 * CELL + CELL / 2);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, ' + (beamAlpha * 0.9).toFixed(2) + ')';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        if (juiceElapsed >= 35 && juiceElapsed < 320) {
+          const t = (juiceElapsed - 35) / 285;
+          const cx = 9 * CELL + CELL / 2;
+          const cy = 6 * CELL + CELL / 2;
+          juice.sparks.forEach((sp) => {
+            ctx.fillStyle = sp.color;
+            ctx.globalAlpha = Math.max(0, 1 - t);
+            ctx.fillRect(Math.round(cx + sp.vx * t), Math.round(cy + sp.vy * t), 3, 3);
+          });
+          ctx.globalAlpha = 1;
+        }
+        if (juiceElapsed >= 30 && juiceElapsed < 650) {
+          const t = (juiceElapsed - 30) / 620;
+          const tx = 9 * CELL + CELL / 2;
+          const ty = Math.round(6 * CELL + 8 - t * 18);
+          ctx.globalAlpha = Math.max(0, 1 - t * 0.85);
+          ctx.font = '800 12px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.strokeStyle = '#05070b';
+          ctx.lineWidth = 3;
+          ctx.strokeText('CRIT -68!', tx, ty);
+          ctx.fillStyle = '#f5c542';
+          ctx.fillText('CRIT -68!', tx, ty);
+          ctx.globalAlpha = 1;
         }
       }
     }

@@ -1,0 +1,61 @@
+{
+  "name": "CrawlBand — Modern Kitchen-Sink Roguelike",
+  "short_name": "CrawlBand",
+  "description": "FrogComposband's 74-race, 52-class, 43-dungeon sandbox united with modern DCSS ergonomics, 8 Sprints & Micro-Games, 32x32 CC0 layered tiles, and offline play.",
+  "start_url": "/play",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080b10",
+  "theme_color": "#0b0e14",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/crawlband.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Play Standard Campaign",
+      "short_name": "Standard",
+      "description": "Launch the full 7-town, 43-dungeon CrawlBand sandbox",
+      "url": "/play",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Crucible of Pits (Sprint)",
+      "short_name": "Pits Sprint",
+      "description": "Launch the 14-chamber flagship Sprint in an isolated save slot",
+      "url": "/play?sprint=pits",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "The Iron Corridor (LineSprint)",
+      "short_name": "LineSprint",
+      "description": "Launch the 1-tile linear gauntlet Sprint in an isolated save slot",
+      "url": "/play?sprint=linesprint",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

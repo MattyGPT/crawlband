@@ -10,8 +10,11 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://crawlband.org/">
   <meta property="og:image" content="https://crawlband.org/assets/screenshots/crawlband-tiles.png">
+  <meta name="theme-color" content="#0b0e14">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.2.1">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.3.0">
 </head>
 <body>
   <header class="site-header">
@@ -50,7 +53,7 @@
             <strong>CrawlBand</strong> pairs the wild, kitchen-sink buildcraft of FrogComposband &amp; FroxComposband
             (74 races including 27 monster races, 52 classes, 7 towns, 43 dungeons) with modern
             Dungeon Crawl Stone Soup ergonomics, transparent combat math, and a native 5-pane
-            HiDPI SDL2 client with 2,199 audited CC0 32&times;32 layered tiles.
+            HiDPI SDL2 client with 2,228 audited CC0 32&times;32 layered tiles.
           </p>
           <div class="hero-ctas">
             <a class="btn btn-primary" href="play.html">Play in Browser Now</a>
@@ -70,7 +73,10 @@
               <span class="status-dot" aria-hidden="true"></span>
               <span>Live Preview &mdash; DL 42 Tactical Encounter</span>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" data-display-toggle>Mode: 32x32 Tiles (F10)</button>
+            <div class="dungeon-stage-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-hero-juice">Preview Combat Juice</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-display-toggle>Mode: 32x32 Tiles (F10)</button>
+            </div>
           </div>
           <div class="dungeon-canvas-wrap">
             <canvas id="hero-dungeon-canvas" width="520" height="360" aria-label="Interactive mini-dungeon showing paperdoll hero, Wind-Up Beam telegraph, Venom-Shred Basilisk, Ancient Lich, and Golem Core-Plate"></canvas>
@@ -179,11 +185,12 @@
           </article>
 
           <article class="card">
-            <div class="card-tag"><span class="badge badge-amber">Modern Foundations</span></div>
-            <h3>Atomic Saves &amp; Clean Verification</h3>
+            <div class="card-tag"><span class="badge badge-amber">Offline PWA &amp; Handhelds</span></div>
+            <h3>Offline PWA, Steam Deck &amp; Mobile Ready</h3>
             <p>
-              Rebased on FroxComposband's 323 bugfix commits with atomic crash-safe savefiles, backward-compatible
-              v7.3.4 saves, async-signal safety, ASan/UBSan CI checks, and classic toggleable options for purists.
+              Install <a href="play.html">crawlband.org/play</a> as a 100% <strong>Offline PWA</strong> on phone, tablet, or desktop;
+              play natively on <strong>Steam Deck &amp; Gamepads</strong> (<code>SDL_GameController</code> + Web Gamepad);
+              or tap with the responsive 8-way Mobile Touch HUD, non-blocking Combat VFX, HD-2D walls &amp; opt-in CC0 audio!
             </p>
           </article>
         </div>
@@ -644,7 +651,7 @@ cmake --build build -j
     </div>
   </footer>
 
-  <script src="js/app.js?v=1.2.1" defer></script>
-  <script src="js/easter-eggs.js?v=1.2.1" defer></script>
+  <script src="js/app.js?v=1.3.0" defer></script>
+  <script src="js/easter-eggs.js?v=1.3.0" defer></script>
 </body>
 </html>
