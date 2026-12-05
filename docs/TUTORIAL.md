@@ -153,4 +153,19 @@ CrawlBand supports both **Original** (numpad/arrows, default) and **Roguelike** 
 3. **Minute 15–25 (Gear Upgrades & Stash)**: Use **`^F`** whenever you need a specific scroll/potion across town shops or your Home, and check **`I`** on every ego or glowing drop to see live stat deltas.
 4. **Minute 25–30 (Branch Out)**: Use the **World Atlas (`|`)** from town to fast-travel safely to newly discovered towns and dungeons, chasing dungeon capstone rewards (`R:`) and pieces of CrawlBand's **4 Multi-Piece Artifact Sets**.
 
+---
+
+## 7. Where Are My Savefiles?
+
+CrawlBand stores saves and user preferences (`sdl2-layout.ini`, autopick, keymaps) in predictable, per-platform locations:
+
+| Platform / Install Method | Savefile Directory | Preferences & Layout (`user/`) |
+|---|---|---|
+| **Windows** *(portable `.zip`)* | `<CrawlBand folder>\lib\save\` | `<CrawlBand folder>\lib\user\` |
+| **macOS** *(`CrawlBand.app`)* | `~/Library/Application Support/CrawlBand/save/` | `~/Library/Application Support/CrawlBand/user/` |
+| **macOS** *(source build outside `.app`)* | `<repo>/lib/save/` | `<repo>/lib/user/` |
+| **Linux** *(`install.sh` / portable / source)* | `~/.local/share/crawlband/lib/save/` *(or `<repo>/lib/save/`)* | `~/.local/share/crawlband/lib/user/` *(or `<repo>/lib/user/`)* |
+| **Linux** *(Arch / Omarchy `.pkg.tar.zst` system install in `/usr/share/crawlband/lib`)* | `$XDG_DATA_HOME/crawlband/save/` *(default `~/.local/share/crawlband/save/`)* | `$XDG_DATA_HOME/crawlband/user/` *(default `~/.local/share/crawlband/user/`)* |
+| **Browser** *(`crawlband.org/play`)* | Browser IndexedDB (`/persist/save/`) | Browser IndexedDB (`/persist/user/`) + `localStorage` *(export/import anytime via the **Saves** HUD button)* |
+
 Good luck in the depths — and remember: **Phase Door early, check `[LOSES COVERAGE]`, and never stand on a red Wind-Up line!**

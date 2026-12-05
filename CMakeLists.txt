@@ -474,6 +474,9 @@ add_executable(crawlband
     ${CRAWLBAND_CORE_SOURCES}
     ${CRAWLBAND_FRONTEND_SOURCES}
 )
+if(WIN32)
+    target_sources(crawlband PRIVATE share/crawlband.rc)
+endif()
 
 set_target_properties(crawlband PROPERTIES
     C_STANDARD 99

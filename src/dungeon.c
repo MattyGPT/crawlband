@@ -3508,7 +3508,7 @@ static bool enter_wizard_mode(void)
         /* Wizard mode is not permitted */
         if (!allow_debug_opts || arg_wizard)
         {
-            msg_print("Wizard mode is not permitted.");
+            msg_print("Wizard mode is not permitted (enable 'allow_debug_opts' in '=' -> Gameplay options).");
             return FALSE;
         }
         else

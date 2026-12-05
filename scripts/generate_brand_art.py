@@ -8,6 +8,8 @@ emerald/cyan SVG crest with audited CC0 32x32 sprites from lib/xtra/dcss32/:
   site/assets/icons/icon-192.png          (192x192 RGBA PNG)
   site/assets/icons/icon-512.png          (512x512 RGBA PNG)
   site/assets/icons/icon-maskable-512.png (512x512 RGBA PNG, 80% safe-zone)
+  share/crawlband-1024.png                (1024x1024 RGBA PNG, macOS HIG squircle)
+  share/crawlband.ico                     (Multi-res Windows ICO: 16..256 RGBA)
   share/steam/icon.png                    (256x256 RGBA PNG)
   share/steam/grid_portrait.png           (600x900 RGBA PNG)
   share/steam/hero.png                    (1920x620 RGBA PNG)
@@ -182,6 +184,55 @@ def build_crest_svg(maskable=False):
 """
 
 
+def build_macos_crest_svg():
+    """Return 1024x1024 Apple HIG inset rounded squircle obsidian-gold crest SVG."""
+    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b263d"/>
+      <stop offset="100%" stop-color="#0b0e14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#ffd23f" stop-opacity="0.26"/>
+      <stop offset="65%" stop-color="#60c4ff" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#0b0e14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe048"/>
+      <stop offset="50%" stop-color="#4ce878"/>
+      <stop offset="100%" stop-color="#60c4ff"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4b0"/>
+      <stop offset="52%" stop-color="#ffd23f"/>
+      <stop offset="100%" stop-color="#c98212"/>
+    </linearGradient>
+    <filter id="drop" x="-12%" y="-10%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.46"/>
+    </filter>
+  </defs>
+  <!-- Apple HIG ~10% inset (824x824 squircle centered in 1024x1024 canvas) -->
+  <g filter="url(#drop)">
+    <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)" stroke="url(#rim)" stroke-width="26"/>
+    <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#glow)"/>
+  </g>
+  <rect x="158" y="158" width="708" height="708" rx="136" fill="none" stroke="#2c3a54" stroke-width="11"/>
+  <g opacity="0.24" stroke="#60c4ff" stroke-width="6">
+    <line x1="176" y1="358" x2="848" y2="358"/>
+    <line x1="176" y1="666" x2="848" y2="666"/>
+    <line x1="358" y1="176" x2="358" y2="848"/>
+    <line x1="666" y1="176" x2="666" y2="848"/>
+  </g>
+  <rect x="224" y="224" width="62" height="62" rx="14" fill="#4ce878" opacity="0.90"/>
+  <rect x="738" y="224" width="62" height="62" rx="14" fill="#ff5656" opacity="0.90"/>
+  <rect x="224" y="738" width="62" height="62" rx="14" fill="#60c4ff" opacity="0.90"/>
+  <rect x="738" y="738" width="62" height="62" rx="14" fill="#c660ff" opacity="0.90"/>
+  <text x="512" y="654" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="524" fill="#070a10" opacity="0.65" dy="14">@</text>
+  <text x="512" y="654" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="524" fill="url(#gold)">@</text>
+</svg>
+"""
+
+
 def render_svg_png(svg_text, out_png, width, height, tmp_dir):
     svg_path = os.path.join(tmp_dir, "tmp.svg")
     with open(svg_path, "w", encoding="ascii") as f:
@@ -191,6 +242,25 @@ def render_svg_png(svg_text, out_png, width, height, tmp_dir):
         "-resize", f"{width}x{height}!",
         "PNG32:" + out_png,
     ], check=True)
+
+
+def generate_windows_ico(svg_text, out_ico, tmp_dir):
+    """Build multi-resolution RGBA Windows ICO (16, 24, 32, 48, 64, 128, 256)."""
+    sizes = [16, 24, 32, 48, 64, 128, 256]
+    frames = []
+    for sz in sizes:
+        frame = os.path.join(tmp_dir, f"ico_{sz}.png")
+        render_svg_png(svg_text, frame, sz, sz, tmp_dir)
+        frames.append(frame)
+    subprocess.run(["magick"] + frames + [out_ico], check=True)
+    lines = subprocess.check_output(
+        ["magick", "identify", "-format", "%wx%h\n", out_ico]
+    ).decode("utf-8").strip().splitlines()
+    expected = [f"{s}x{s}" for s in sizes]
+    if lines != expected:
+        raise RuntimeError(f"{out_ico}: expected ICO frames {expected}, got {lines}")
+    kb = os.path.getsize(out_ico) / 1024.0
+    print(f"[brand] {os.path.relpath(out_ico)} -> {len(lines)} frames ({','.join(lines)}), {kb:.1f} KiB")
 
 
 def build_tiled_dungeon_backdrop(dcss_dir, idx, width, height, tile_scale, tmp_dir, out_png):
@@ -456,19 +526,24 @@ def main():
 
     tmp_dir = tempfile.mkdtemp(prefix="crawlband_brand_")
     try:
-        # 1. PWA Icons + Steam Icon
+        # 1. PWA Icons + Native Desktop Icons (macOS 1024px & Windows ICO) + Steam Icon
         crest_std = build_crest_svg(maskable=False)
         crest_mask = build_crest_svg(maskable=True)
+        crest_macos = build_macos_crest_svg()
 
         p192 = os.path.join(icons_dir, "icon-192.png")
         p512 = os.path.join(icons_dir, "icon-512.png")
         pmask = os.path.join(icons_dir, "icon-maskable-512.png")
         sicon = os.path.join(steam_dir, "icon.png")
+        mac1024 = os.path.join(repo, "share", "crawlband-1024.png")
+        winico = os.path.join(repo, "share", "crawlband.ico")
 
         render_svg_png(crest_std, p192, 192, 192, tmp_dir)
         render_svg_png(crest_std, p512, 512, 512, tmp_dir)
         render_svg_png(crest_mask, pmask, 512, 512, tmp_dir)
         render_svg_png(crest_std, sicon, 256, 256, tmp_dir)
+        render_svg_png(crest_macos, mac1024, 1024, 1024, tmp_dir)
+        generate_windows_ico(crest_std, winico, tmp_dir)
 
         # 2. Steam Library Suite
         sgrid = os.path.join(steam_dir, "grid_portrait.png")
@@ -484,6 +559,7 @@ def main():
         verify_rgba_png(p512, 512, 512)
         verify_rgba_png(pmask, 512, 512)
         verify_rgba_png(sicon, 256, 256)
+        verify_rgba_png(mac1024, 1024, 1024)
         verify_rgba_png(sgrid, 600, 900)
         verify_rgba_png(shero, 1920, 620)
         verify_rgba_png(slogo, 1280, 400)

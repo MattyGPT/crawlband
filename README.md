@@ -164,4 +164,15 @@ See [`COPYING`](COPYING) and [`docs/WHAT_IS_CRAWLBAND.md`](docs/WHAT_IS_CRAWLBAN
 
 ## In-Game Help & Save Compatibility
 
+### Where Are My Savefiles?
+
+| Platform / Install Method | Savefile Directory | Preferences & Layout (`user/`) |
+|---|---|---|
+| **Windows** *(portable `.zip`)* | `<CrawlBand folder>\lib\save\` | `<CrawlBand folder>\lib\user\` |
+| **macOS** *(`CrawlBand.app`)* | `~/Library/Application Support/CrawlBand/save/` | `~/Library/Application Support/CrawlBand/user/` |
+| **macOS** *(source build outside `.app`)* | `<repo>/lib/save/` | `<repo>/lib/user/` |
+| **Linux** *(`install.sh` / portable / source)* | `~/.local/share/crawlband/lib/save/` *(or `<repo>/lib/save/`)* | `~/.local/share/crawlband/lib/user/` *(or `<repo>/lib/user/`)* |
+| **Linux** *(Arch / Omarchy `.pkg.tar.zst` in `/usr/share/crawlband/lib`)* | `$XDG_DATA_HOME/crawlband/save/` *(default `~/.local/share/crawlband/save/`)* | `$XDG_DATA_HOME/crawlband/user/` *(default `~/.local/share/crawlband/user/`)* |
+| **Browser** *(`crawlband.org/play`)* | Browser IndexedDB (`/persist/save/`) | Browser IndexedDB (`/persist/user/`) *(export/import via **Saves** button)* |
+
 Press `?` in-game to open the built-in rich-text help browser (`a` for General Information, `c` for Commands). Existing FroxComposband `7.3.x` / FrogComposband `7.x` savefiles remain backward-compatible through `v7.3.pipari.5`, and CrawlBand automatically offers to import prior FroxComposband / FrogComposband user directories when running with private paths.
