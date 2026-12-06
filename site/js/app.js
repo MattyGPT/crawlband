@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.6';
+  const ASSET_VER = '1.3.7';
   const ATLAS_PATHS = [
     'assets/tiles/atlas_dngn.png?v=' + ASSET_VER,
     'assets/tiles/atlas_mon.png?v=' + ASSET_VER,
@@ -140,6 +140,7 @@
       }
     });
     window.dispatchEvent(new CustomEvent('crawlband:displaymode', { detail: { mode: next, silent: Boolean(silent) } }));
+    if (!silent && window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('toggle_tiles', next);
   }
 
   function toggleDisplayMode(silent) {
@@ -228,6 +229,7 @@
     const cmdEl = document.getElementById('install-cmd');
     if (copyBtn && cmdEl) {
       copyBtn.addEventListener('click', async () => {
+        if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('install_copy', 'install_sh');
         try {
           await navigator.clipboard.writeText(cmdEl.textContent.trim());
           copyBtn.textContent = 'Copied!';
@@ -237,6 +239,18 @@
         }
       });
     }
+
+    document.querySelectorAll('.os-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (!window.CrawlBandAnalytics) return;
+        const href = (link.getAttribute('href') || '').toLowerCase();
+        const os = href.includes('.pkg.tar.zst') ? 'arch'
+          : href.includes('macos') ? 'macos'
+          : href.includes('windows') ? 'windows'
+          : 'linux';
+        window.CrawlBandAnalytics.track('download_click', os);
+      });
+    });
   }
 
   function initLightbox() {
@@ -451,12 +465,18 @@
       if (inspectBody) inspectBody.textContent = 'Melee lunge, elemental sparks, floating damage popup, and trailing HP bar drain \u2014 zero input lock.';
     }
 
-    if (btnJuice) btnJuice.addEventListener('click', triggerJuice);
+    if (btnJuice) {
+      btnJuice.addEventListener('click', () => {
+        triggerJuice();
+        if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('combat_preview', 'juice');
+      });
+    }
     if (btnBeam) {
       btnBeam.addEventListener('click', () => {
         state.beamActive = !state.beamActive;
         btnBeam.classList.toggle('is-active', state.beamActive);
         btnBeam.setAttribute('aria-pressed', state.beamActive ? 'true' : 'false');
+        if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('combat_preview', state.beamActive ? 'beam_on' : 'beam_off');
         if (state.beamActive) {
           if (inspectTag) inspectTag.textContent = 'TACTICAL TELEGRAPH \u00b7 WIND-UP BEAM';
           if (inspectTitle) inspectTitle.textContent = 'Beholder Winding Up Disintegration Gaze!';

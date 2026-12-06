@@ -13,7 +13,8 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.6';
+  const ASSET_VER = '1.3.7';
+  const bootStartMs = performance.now();
   const PERSIST_ROOT = '/persist';
   const PERSIST_SUBDIRS = ['user', 'save', 'apex', 'bone', 'data', 'script'];
   const SPRINT_SLUG_RE = /^[a-z0-9_-]{1,24}$/;
@@ -374,6 +375,10 @@
     const ok = safeCcall('crawlband_web_toggle_tiles', null, [], []);
     if (ok !== null) {
       updateTileModeLabel();
+      if (window.CrawlBandAnalytics) {
+        const mode = safeCcall('crawlband_web_get_tile_mode', 'number', [], []);
+        window.CrawlBandAnalytics.track('toggle_tiles', mode ? 'tiles' : 'ascii');
+      }
     } else if (els.canvas) {
       els.canvas.dispatchEvent(new KeyboardEvent('keydown', {
         key: 'F10', code: 'F10', keyCode: 121, which: 121, bubbles: true, cancelable: true
@@ -418,6 +423,7 @@
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
+      if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('pwa_install', 'accepted');
       if (els.btnInstall) els.btnInstall.classList.add('hidden');
       if (els.offlinePill) {
         els.offlinePill.textContent = 'Installed Offline';
@@ -518,6 +524,7 @@
       window.CrawlBandAudio.setEnabled(next);
       syncSettingsUi();
       pushAudioSettingsToWasm();
+      if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('toggle_audio', next ? 'on' : 'off');
       if (next) window.CrawlBandAudio.testSfx();
       focusCanvas();
     };
@@ -525,7 +532,9 @@
     if (els.btnAudio) els.btnAudio.addEventListener('click', toggleAudio);
     if (els.btnJuice) {
       els.btnJuice.addEventListener('click', () => {
-        setMasterJuice(!isJuiceOn());
+        const next = !isJuiceOn();
+        setMasterJuice(next);
+        if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('toggle_juice', next ? 'on' : 'off');
         focusCanvas();
       });
     }
@@ -823,6 +832,7 @@
       a.click();
       document.body.removeChild(a);
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('save_export', activeSprint || 'standard');
     } catch (e) {
       if (els.saveImportStatus) {
         els.saveImportStatus.textContent = 'Export failed: ' + e.message;
@@ -962,6 +972,7 @@
   }
 
   function navigateToMode(slug) {
+    if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('sprint_select', slug || 'standard');
     const target = slug ? ('play.html?sprint=' + encodeURIComponent(slug)) : 'play.html';
     flushSavesNow(() => {
       window.location.href = target;
@@ -1079,6 +1090,9 @@
     window.setTimeout(syncCanvasSize, 250);
     updateTileModeLabel();
     focusCanvas();
+    if (window.CrawlBandAnalytics) {
+      window.CrawlBandAnalytics.track('game_boot', activeSprint || 'standard', Math.round(performance.now() - bootStartMs));
+    }
   };
 
   window.crawlbandSyncSaves = function () {

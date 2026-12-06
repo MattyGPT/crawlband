@@ -6,7 +6,7 @@
 
 'use strict';
 
-const ASSET_VER = '1.3.6';
+const ASSET_VER = '1.3.7';
 const CACHE_NAME = 'crawlband-pwa-v' + ASSET_VER;
 
 const PRECACHE_URLS = [
@@ -14,6 +14,7 @@ const PRECACHE_URLS = [
   '/play.html',
   '/manifest.webmanifest',
   '/css/crawlband.css?v=' + ASSET_VER,
+  '/js/analytics.js?v=' + ASSET_VER,
   '/js/audio.js?v=' + ASSET_VER,
   '/js/play.js?v=' + ASSET_VER,
   '/wasm/crawlband.js?v=' + ASSET_VER,
@@ -58,6 +59,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   // Navigation requests (/play?sprint=..., /index.html, etc.):
   // network-first when online so fresh deploys load immediately, falling back to cache offline.
