@@ -1,13 +1,15 @@
 {
   "project": "FrogCrawl",
-  "version": "v0.1",
-  "spec": "docs/design/frogcrawl_ux_portal_and_ops.md#44",
+  "version": "v0.2",
+  "spec": "docs/design/frogcrawl_content_and_branches.md",
   "generator": "scripts/generate_frogcrawl_sprites.py",
   "license": "CC0-1.0",
   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "tile_size": 32,
   "house_style": "DCSS 0.35.0 32x32 RGBA (hard binary alpha, 1px #0a080e outline, 45deg top-left lighting)",
-  "tier2_bespoke_count": 11,
+  "tier2_bespoke_count": 25,
+  "tier2_v01_count": 11,
+  "tier2_v02_count": 14,
   "tier1_shared_custom_sprites": [
     {
       "slug": "beholder",
@@ -29,6 +31,7 @@
       "title": "Arthur Pendragon",
       "category": "Branch 1: Camelot",
       "role": "Camelot Final Boss",
+      "release": "v0.1",
       "grounding": "standing",
       "dcss_context": "camelot",
       "tier": 2,
@@ -57,6 +60,7 @@
       "title": "Shelob, Spider of Darkness",
       "category": "Branch 2: Witch Wood",
       "role": "Witch Wood Boss",
+      "release": "v0.1",
       "grounding": "standing",
       "dcss_context": "witch_wood",
       "tier": 2,
@@ -85,6 +89,7 @@
       "title": "Bramble Rune",
       "category": "Branch 2: Witch Wood",
       "role": "Witch Wood Rune of Zot",
+      "release": "v0.1",
       "grounding": "centered",
       "dcss_context": "witch_wood",
       "tier": 2,
@@ -113,6 +118,7 @@
       "title": "Diamond Dragon",
       "category": "Branch 3: Crystal Castle",
       "role": "Crystal Castle Final Boss",
+      "release": "v0.1",
       "grounding": "standing",
       "dcss_context": "crystal_castle",
       "tier": 2,
@@ -141,6 +147,7 @@
       "title": "Crystal Rune",
       "category": "Branch 3: Crystal Castle",
       "role": "Crystal Castle Rune of Zot",
+      "release": "v0.1",
       "grounding": "centered",
       "dcss_context": "crystal_castle",
       "tier": 2,
@@ -169,6 +176,7 @@
       "title": "Fairy (Species Base)",
       "category": "v0.1 Species",
       "role": "Playable Fairy Base Sprite",
+      "release": "v0.1",
       "grounding": "floating",
       "dcss_context": "witch_wood",
       "tier": 2,
@@ -197,6 +205,7 @@
       "title": "Dragon Hatchling (XL 1)",
       "category": "v0.1 Species",
       "role": "XL-Evolving Dragon (Hatchling Stage)",
+      "release": "v0.1",
       "grounding": "standing",
       "dcss_context": "dungeon",
       "tier": 2,
@@ -225,6 +234,7 @@
       "title": "Elder Great Wyrm (XL 21+)",
       "category": "v0.1 Species",
       "role": "XL-Evolving Dragon (Elder Wyrm Stage)",
+      "release": "v0.1",
       "grounding": "standing",
       "dcss_context": "dungeon",
       "tier": 2,
@@ -253,6 +263,7 @@
       "title": "Shattered Altar",
       "category": "Gods & Systems",
       "role": "Kimchi Altar Smashing Terrain",
+      "release": "v0.1",
       "grounding": "standing",
       "dcss_context": "dungeon",
       "tier": 2,
@@ -281,6 +292,7 @@
       "title": "Reforge Anvil",
       "category": "Gods & Systems",
       "role": "Artifact Reforging Dungeon Feature",
+      "release": "v0.1",
       "grounding": "standing",
       "dcss_context": "camelot",
       "tier": 2,
@@ -309,6 +321,7 @@
       "title": "Bunker Shield",
       "category": "Gods & Systems",
       "role": "Tower Pavise Item & Deployable Barricade",
+      "release": "v0.1",
       "grounding": "standing",
       "dcss_context": "camelot",
       "tier": 2,
@@ -328,6 +341,412 @@
           2,
           23,
           29
+        ]
+      }
+    },
+    {
+      "slug": "rune_frost",
+      "file": "rune_frost.png",
+      "title": "Frost Rune",
+      "category": "v0.2 Branch: Snow Castle",
+      "role": "Snow Castle Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "snow_castle",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "d6d2ceb9d9674e853ca0985a90902d7d36a7c441d03e4dc2b96c498e925b4d41",
+      "bytes": 367,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 361,
+        "unique_opaque_colors": 10,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          3,
+          3,
+          26,
+          27
+        ]
+      }
+    },
+    {
+      "slug": "rune_hoard",
+      "file": "rune_hoard.png",
+      "title": "Hoard Rune",
+      "category": "v0.2 Branch: Lonely Mountain",
+      "role": "Lonely Mountain Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "lonely_mountain",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "ffbfc19d0ee0490021797c37b094d00278f070b121f6e73c0fadafe1ab901073",
+      "bytes": 366,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 381,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          4,
+          3,
+          25,
+          26
+        ]
+      }
+    },
+    {
+      "slug": "rune_wyrm",
+      "file": "rune_wyrm.png",
+      "title": "Wyrm Rune",
+      "category": "v0.2 Branch: Dragon's Lair",
+      "role": "Dragon's Lair Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "dragons_lair",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "5f47b1f48bde8857a72093bef80713dfb8eb5c2ae7283353286ca167b9b881b6",
+      "bytes": 391,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 332,
+        "unique_opaque_colors": 15,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          4,
+          4,
+          26,
+          26
+        ]
+      }
+    },
+    {
+      "slug": "rune_sunken",
+      "file": "rune_sunken.png",
+      "title": "Sunken Rune",
+      "category": "v0.2 Branch: Numenor / Atlantis",
+      "role": "Numenor / Atlantis Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "sunken_atlantis",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "45436f07fffa92db9c9f3479d31e6b75becf99e34b9ad7e929ddba565b79ea35",
+      "bytes": 389,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 357,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          3,
+          4,
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "rune_eldritch",
+      "file": "rune_eldritch.png",
+      "title": "Eldritch Rune",
+      "category": "v0.2 Branch: R'lyeh",
+      "role": "R'lyeh Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "rlyeh",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "eb4a1fda71eaee53ee029f1c759fdeb75c489d3bcdc16234cb40b697e31e9183",
+      "bytes": 378,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 345,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          3,
+          26,
+          24
+        ]
+      }
+    },
+    {
+      "slug": "rune_olympian",
+      "file": "rune_olympian.png",
+      "title": "Olympian Rune",
+      "category": "v0.2 Branch: Mount Olympus",
+      "role": "Mount Olympus Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "olympus",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "b54460494e63c16226e840c809cf1d14e35042870e6a770eca93aa8bff8a7240",
+      "bytes": 343,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 343,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          3,
+          5,
+          25,
+          24
+        ]
+      }
+    },
+    {
+      "slug": "rune_aesir",
+      "file": "rune_aesir.png",
+      "title": "Aesir Rune",
+      "category": "v0.2 Branch: Asgard",
+      "role": "Asgard Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "asgard",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "a82fa2a4654a3025dfb7ea9630448afa3bbae989be97766dda0d20634b17e177",
+      "bytes": 361,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 370,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          3,
+          29,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "rune_pharaonic",
+      "file": "rune_pharaonic.png",
+      "title": "Pharaonic Rune",
+      "category": "v0.2 Branch: Pyramidal Mound",
+      "role": "Pyramidal Mound Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "pyramidal_mound",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "c9d4707f9926bece695c91ae3dce26c12fb89821f744446ad6f14c5fb910f2c9",
+      "bytes": 392,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 336,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          3,
+          27,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "rune_devic",
+      "file": "rune_devic.png",
+      "title": "Devic Rune",
+      "category": "v0.2 Branch: Mount Meru",
+      "role": "Mount Meru Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "mount_meru",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "f6a9100f01afd73b1f9b18303b7873657e626fc185cac44bdfa29dd40f3a86e2",
+      "bytes": 390,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 317,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          5,
+          3,
+          23,
+          26
+        ]
+      }
+    },
+    {
+      "slug": "smaug",
+      "file": "smaug.png",
+      "title": "Smaug the Golden",
+      "category": "v0.2 Boss: Lonely Mountain",
+      "role": "Lonely Mountain Final Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "lonely_mountain",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "5b470b56f1c1f84b39647a978020dd6a0b388f8c1a6784279659a20adcf4d6f1",
+      "bytes": 540,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 614,
+        "unique_opaque_colors": 15,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          30,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "cthulhu",
+      "file": "cthulhu.png",
+      "title": "Great Cthulhu",
+      "category": "v0.2 Boss: R'lyeh",
+      "role": "R'lyeh Final Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "rlyeh",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "7dddcbcdb2c740fe3171ebff12c2847a6d3e9c0f375a4409d5421e19198d1795",
+      "bytes": 490,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 518,
+        "unique_opaque_colors": 14,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          28,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "oberon",
+      "file": "oberon.png",
+      "title": "Oberon, King of Amber",
+      "category": "v0.2 Boss: Throne of Chaos",
+      "role": "Throne of Chaos Floor 1 Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "throne_of_chaos",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "befc1075a82ad06af72991d638a4d4e88838b0b87486f2716078df701bc04cf6",
+      "bytes": 465,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 498,
+        "unique_opaque_colors": 16,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          1,
+          29,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "serpent_of_chaos",
+      "file": "serpent_of_chaos.png",
+      "title": "The Serpent of Chaos",
+      "category": "v0.2 Boss: Throne of Chaos",
+      "role": "Throne of Chaos Final Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "throne_of_chaos",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "281c30d014f69cf8d8c3ea09cf3916a347f222a3376278ce7eb6b74bcb63f902",
+      "bytes": 464,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 553,
+        "unique_opaque_colors": 14,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          1,
+          29,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "zeus",
+      "file": "zeus.png",
+      "title": "Zeus",
+      "category": "v0.2 Boss: Mount Olympus",
+      "role": "Mount Olympus Final Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "olympus",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "41831e60af580024104ae8007fbcaede368ecdcb43641dd64dd6b7e9f6e544bf",
+      "bytes": 443,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 481,
+        "unique_opaque_colors": 17,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          1,
+          29,
+          28
         ]
       }
     }

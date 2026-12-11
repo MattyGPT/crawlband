@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FrogCrawl v0.1 Automated Sprite QA & 5x5 DCSS 0.35.0 Contact-Sheet Generator.
+FrogCrawl v0.1 + v0.2 Automated Sprite QA & 5x5 DCSS 0.35.0 Contact-Sheet Generator.
 
 Pure Python 3 stdlib (zero external dependencies -- no Pillow / ImageMagick).
 
@@ -10,16 +10,17 @@ Features:
      - Hard binary alpha (no 1..239 semi-transparent halo pixels above y=25)
      - Safe bounding-box check (warns/fails on hard edge clipping)
      - Color-count budget (<= 28 unique opaque colors per sprite)
-     - CC0-1.0 manifest & SHA-256 provenance verification
+     - CC0-1.0 manifest & SHA-256 provenance verification across ALL manifest PNGs
   2. Real 5x5 DCSS 0.35.0 tile vignette compositing:
      - Loads native DCSS 0.35.0 floors, walls, monsters, and items directly
        from lib/xtra/dcss32/atlas_*.png + tiles_index.txt
-     - Composites all 11 bespoke FrogCrawl v0.1 Tier-2 sprites PLUS key
-       Tier-1 reused CrawlBand custom sprites (beholder, mirror_crystal)
+     - Supports all v0.1 & v0.2 FrogCrawl biomes (Snow Castle, Lonely Mountain,
+       Dragon's Lair, Numenor/Atlantis, R'lyeh, Olympus, Asgard, Pyramidal Mound,
+       Mount Meru, Throne of Chaos, plus Camelot, Witch Wood, Crystal Castle, Dungeon)
      - Renders BOTH 2x nearest-neighbor and 1x native 5x5 vignettes, plus
        a dimmed fog-of-war 3x3 check and 2x isolated silhouette check
-  3. Outputs labeled PNG contact sheet to docs/design/frogcrawl_v01_sprite_qa.png
-     (and optional --copy-to path for inspection/artifacts).
+  3. Outputs labeled PNG contact sheet to docs/design/frogcrawl_v02_sprite_qa.png
+     by default (or --release v0.1 / --release all / --out ...).
 """
 
 import argparse
@@ -85,6 +86,7 @@ FONT_5X7 = {
     "+": ["00000", "00100", "00100", "11111", "00100", "00100", "00000"],
     "#": ["01010", "11111", "01010", "01010", "11111", "01010", "00000"],
     ",": ["00000", "00000", "00000", "00000", "00110", "00100", "01000"],
+    "'": ["00100", "00100", "01000", "00000", "00000", "00000", "00000"],
     "!": ["00100", "00100", "00100", "00100", "00100", "00000", "00100"],
 }
 
@@ -399,6 +401,136 @@ BIOME_SCENES = {
             (2, 0): ["dngn/stair_down"],
         },
     },
+    "snow_castle": {
+        "label": "SNOW CASTLE (DCSS ICE+FROST)",
+        "floor": "dngn/floor_snow",
+        "floor_alt": "dngn/floor_ice",
+        "wall": "dngn/wall_ice",
+        "neighbors": {
+            (1, 1): ["mon/humanoids_frost_giant"],
+            (3, 1): ["mon/demons_ice_fiend"],
+            (1, 3): ["mon/statues_ice_statue"],
+            (3, 3): ["item/rune_cocytus"],
+            (2, 0): ["dngn/tree_snow"],
+        },
+    },
+    "lonely_mountain": {
+        "label": "LONELY MOUNTAIN (DCSS GOLD+WYRM)",
+        "floor": "dngn/floor_depthstone",
+        "floor_alt": "dngn/floor_pebble",
+        "wall": "dngn/wall_vein_gold",
+        "neighbors": {
+            (1, 1): ["mon/dragons_golden_dragon"],
+            (3, 1): ["mon/humanoids_deep_dwarf"],
+            (1, 3): ["item/gold_01"],
+            (3, 3): ["item/rune_vaults"],
+            (2, 0): ["dngn/stair_down"],
+        },
+    },
+    "dragons_lair": {
+        "label": "DRAGON'S LAIR (DCSS MAGMA+WYRM)",
+        "floor": "dngn/floor_depthstone",
+        "floor_alt": "dngn/floor_cobble",
+        "wall": "dngn/wall_magma",
+        "neighbors": {
+            (1, 1): ["mon/unique_tiamat_red"],
+            (3, 1): ["mon/dragons_fire_dragon"],
+            (1, 3): ["mon/dragons_storm_dragon"],
+            (3, 3): ["item/rune_gehenna"],
+            (2, 0): ["dngn/lava_deep"],
+        },
+    },
+    "sunken_atlantis": {
+        "label": "NUMENOR/ATLANTIS (DCSS SHOALS)",
+        "floor": "dngn/floor_limestone",
+        "floor_alt": "dngn/floor_cobble",
+        "wall": "dngn/wall_cobalt",
+        "neighbors": {
+            (1, 1): ["mon/demihumanoids_merfolk_avatar"],
+            (3, 1): ["mon/aquatic_kraken_head"],
+            (1, 3): ["mon/demihumanoids_merfolk_siren"],
+            (3, 3): ["item/rune_shoals"],
+            (2, 0): ["dngn/water_deep"],
+        },
+    },
+    "rlyeh": {
+        "label": "R'LYEH (DCSS ABYSS+ELDRITCH)",
+        "floor": "dngn/floor_bmaus",
+        "floor_alt": "dngn/floor_void",
+        "wall": "dngn/wall_abyss",
+        "neighbors": {
+            (1, 1): ["mon/aberrations_tentacled_monstrosity"],
+            (3, 1): ["mon/aberrations_nameless_horror"],
+            (1, 3): ["mon/aberrations_screaming_refraction"],
+            (3, 3): ["item/rune_abyss"],
+            (2, 0): ["dngn/water_murky"],
+        },
+    },
+    "olympus": {
+        "label": "MOUNT OLYMPUS (DCSS MARBLE+STORM)",
+        "floor": "dngn/floor_marble",
+        "floor_alt": "dngn/floor_pedestal",
+        "wall": "dngn/wall_marble",
+        "neighbors": {
+            (1, 1): ["mon/humanoids_titan"],
+            (3, 1): ["mon/nonliving_ball_lightning"],
+            (1, 3): ["mon/statues_lightning_spire"],
+            (3, 3): ["item/rune_elven"],
+            (2, 0): ["dngn/portal_arena"],
+        },
+    },
+    "asgard": {
+        "label": "ASGARD (DCSS SILVER+BIFROST)",
+        "floor": "dngn/floor_cobalt",
+        "floor_alt": "dngn/floor_marble",
+        "wall": "dngn/wall_silver",
+        "neighbors": {
+            (1, 1): ["mon/humanoids_frost_giant"],
+            (3, 1): ["mon/humanoids_ironbound_frostheart"],
+            (1, 3): ["mon/holy_angel"],
+            (3, 3): ["item/rune_dis"],
+            (2, 0): ["dngn/gate_closed"],
+        },
+    },
+    "pyramidal_mound": {
+        "label": "PYRAMIDAL MOUND (DCSS TOMB)",
+        "floor": "dngn/floor_limestone",
+        "floor_alt": "dngn/floor_dirt",
+        "wall": "dngn/wall_sandstone",
+        "neighbors": {
+            (1, 1): ["mon/undead_royal_mummy"],
+            (3, 1): ["mon/demihumanoids_guardian_sphinx"],
+            (1, 3): ["mon/nonliving_ushabti"],
+            (3, 3): ["item/rune_tomb"],
+            (2, 0): ["mon/animals_bennu"],
+        },
+    },
+    "mount_meru": {
+        "label": "MOUNT MERU (DCSS HOLY+DEVA)",
+        "floor": "dngn/floor_marble",
+        "floor_alt": "dngn/floor_rune",
+        "wall": "dngn/wall_marble",
+        "neighbors": {
+            (1, 1): ["mon/holy_daeva"],
+            (3, 1): ["mon/holy_seraph"],
+            (1, 3): ["mon/holy_ophan"],
+            (3, 3): ["item/rune_vaults"],
+            (2, 0): ["mon/statues_lightning_spire"],
+        },
+    },
+    "throne_of_chaos": {
+        "label": "THRONE OF CHAOS (DCSS VOID+PAN)",
+        "floor": "dngn/floor_void",
+        "floor_alt": "dngn/floor_rune",
+        "wall": "dngn/wall_abyss",
+        "neighbors": {
+            (1, 1): ["mon/unique_cerebov"],
+            (3, 1): ["mon/demons_chaos_spawn1"],
+            (1, 3): ["mon/unique_mnoleg"],
+            (3, 3): ["item/rune_demonic"],
+            (2, 0): ["dngn/portal_dungeon"],
+        },
+    },
 }
 
 
@@ -504,7 +636,15 @@ def render_vignette_5x5(canvas, bank, biome_key, candidate_rgba, ox, oy, scale=1
                     canvas.blit_tile(candidate_rgba, px, py, scale=scale, dim_factor=dim_factor)
 
 
-def build_contact_sheet(dcss_dir, frogcrawl_dir, out_path, copy_to=None, strict_warnings=False):
+def build_contact_sheet(
+    dcss_dir,
+    frogcrawl_dir,
+    out_path,
+    copy_to=None,
+    strict_warnings=False,
+    release="v0.2",
+    include_shared=None,
+):
     manifest_path = os.path.join(frogcrawl_dir, "manifest.json")
     with open(manifest_path, "r", encoding="utf-8") as f:
         manifest = json.load(f)
@@ -522,7 +662,11 @@ def build_contact_sheet(dcss_dir, frogcrawl_dir, out_path, copy_to=None, strict_
     if missing:
         raise SystemExit(f"FAIL: missing PNGs referenced in manifest.json: {sorted(missing)}")
 
-    # Assemble candidate cards: 11 Tier-2 bespoke + 2 Tier-1 shared CrawlBand custom sprites
+    # Always audit ALL Tier-2 sprites in manifest.json; render cards matching `release`
+    if include_shared is None:
+        include_shared = release == "v0.1"
+
+    all_audited = []
     cards = []
     total_errors = 0
     total_warnings = 0
@@ -532,43 +676,50 @@ def build_contact_sheet(dcss_dir, frogcrawl_dir, out_path, copy_to=None, strict_
         res = validate_sprite_png(png_path, expected_sha=entry.get("sha256"))
         total_errors += len(res["errors"])
         total_warnings += len(res["warnings"])
-        cards.append(
-            {
-                "slug": entry["slug"],
-                "title": entry["title"],
-                "tier_tag": "TIER-2 BESPOKE",
-                "biome": entry["dcss_context"],
-                "qa": res,
-            }
-        )
+        entry_rel = entry.get("release", "v0.1")
+        card = {
+            "slug": entry["slug"],
+            "title": entry["title"],
+            "release": entry_rel,
+            "tier_tag": f"TIER-2 {entry_rel.upper()}",
+            "biome": entry["dcss_context"],
+            "qa": res,
+        }
+        all_audited.append(card)
+        if release == "all" or entry_rel == release:
+            cards.append(card)
 
-    # Add key Tier-1 reused CrawlBand custom sprites for side-by-side continuity QA
-    shared_customs = [
-        ("beholder", "Beholder (Reused)", "dungeon", os.path.join(dcss_dir, "custom", "beholder.png")),
-        ("mirror_crystal", "Arcane Mirror (Reused)", "crystal_castle", os.path.join(dcss_dir, "custom", "mirror_crystal.png")),
-    ]
-    for slug, title, biome, path in shared_customs:
-        if os.path.exists(path):
-            res = validate_sprite_png(path, expected_sha=None)
-            total_errors += len(res["errors"])
-            total_warnings += len(res["warnings"])
-            cards.append(
-                {
+    if include_shared:
+        shared_customs = [
+            ("beholder", "Beholder (Reused)", "dungeon", os.path.join(dcss_dir, "custom", "beholder.png")),
+            ("mirror_crystal", "Arcane Mirror (Reused)", "crystal_castle", os.path.join(dcss_dir, "custom", "mirror_crystal.png")),
+        ]
+        for slug, title, biome, path in shared_customs:
+            if os.path.exists(path):
+                res = validate_sprite_png(path, expected_sha=None)
+                total_errors += len(res["errors"])
+                total_warnings += len(res["warnings"])
+                card = {
                     "slug": slug,
                     "title": title,
+                    "release": "shared",
                     "tier_tag": "TIER-1 SHARED",
                     "biome": biome,
                     "qa": res,
                 }
-            )
+                all_audited.append(card)
+                cards.append(card)
 
     # Print structured QA report to stdout
-    print(f"[qa-sprite-sheet] Audited {len(cards)} sprites against DCSS 0.35.0 rules:")
-    for c in cards:
+    print(
+        f"[qa-sprite-sheet] Audited {len(all_audited)} sprites against DCSS 0.35.0 rules "
+        f"(rendering {len(cards)} for release={release}):"
+    )
+    for c in all_audited:
         qa = c["qa"]
         status = "FAIL" if qa["errors"] else ("WARN" if qa["warnings"] else "PASS")
         print(
-            f"  [{status:4s}] {c['slug']:20s} ({c['tier_tag']:14s}) "
+            f"  [{status:4s}] {c['slug']:20s} ({c['tier_tag']:13s}) "
             f"cols={qa['unique_colors']:2d} px={qa['opaque_pixels']:3d} "
             f"lum={qa['avg_lum']:5.1f} bbox={qa['bbox']}"
         )
@@ -603,19 +754,29 @@ def build_contact_sheet(dcss_dir, frogcrawl_dir, out_path, copy_to=None, strict_
     canvas = Canvas(sheet_w, sheet_h, bg=(11, 10, 14, 255))
 
     # Top Banner
+    banner_title = (
+        f"FROGCRAWL {release.upper()} -- 5X5 DCSS 0.35.0 SPRITE QA CONTACT SHEET"
+        if release != "all"
+        else "FROGCRAWL V0.1+V0.2 -- 5X5 DCSS 0.35.0 SPRITE QA CONTACT SHEET"
+    )
+    banner_sub = (
+        f"{len(cards)} BESPOKE TIER-2 CC0 SPRITES (9 BRANCH RUNES + 5 ICONIC BOSSES) | LEFT: 2X 5X5 DCSS | RIGHT: 1X 5X5 + FOG + 2X ISO"
+        if release == "v0.2"
+        else f"{len(cards)} SPRITES AUDITED AGAINST DCSS 0.35.0 | LEFT: 2X 5X5 DCSS | RIGHT: 1X 5X5 + FOG-OF-WAR + 2X ISO"
+    )
     canvas.fill_rect(0, 0, sheet_w, banner_h, (19, 17, 24, 255))
     canvas.fill_rect(0, banner_h - 2, sheet_w, 2, (77, 139, 102, 255))
     canvas.draw_text(
         pad,
         12,
-        "FROGCRAWL V0.1 -- 5X5 DCSS 0.35.0 SPRITE QA CONTACT SHEET",
+        banner_title,
         color=(121, 191, 149, 255),
         scale=2,
     )
     canvas.draw_text(
         pad,
         34,
-        "11 BESPOKE TIER-2 CC0 SPRITES + 2 SHARED TIER-1 CUSTOMS | LEFT: 2X 5X5 DCSS | RIGHT: 1X 5X5 + FOG-OF-WAR + 2X ISO",
+        banner_sub,
         color=(180, 174, 165, 255),
         scale=1,
     )
@@ -719,7 +880,7 @@ def build_contact_sheet(dcss_dir, frogcrawl_dir, out_path, copy_to=None, strict_
 def main():
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ap = argparse.ArgumentParser(
-        description="Validate FrogCrawl v0.1 sprites and render 5x5 DCSS 0.35.0 QA contact sheet."
+        description="Validate FrogCrawl v0.1+v0.2 sprites and render 5x5 DCSS 0.35.0 QA contact sheet."
     )
     ap.add_argument(
         "--dcss-dir",
@@ -730,8 +891,20 @@ def main():
         default=os.path.join(repo_root, "lib", "xtra", "dcss32", "frogcrawl"),
     )
     ap.add_argument(
+        "--release",
+        choices=("v0.1", "v0.2", "all"),
+        default="v0.2",
+        help="Which sprite release wave to render on the contact sheet (all sprites are always audited).",
+    )
+    ap.add_argument(
+        "--verify-all",
+        action="store_true",
+        help="Shortcut for --release all --strict-warnings.",
+    )
+    ap.add_argument(
         "--out",
-        default=os.path.join(repo_root, "docs", "design", "frogcrawl_v01_sprite_qa.png"),
+        default=None,
+        help="Output PNG path (defaults to docs/design/frogcrawl_<release>_sprite_qa.png).",
     )
     ap.add_argument(
         "--copy-to",
@@ -744,12 +917,24 @@ def main():
         help="Exit non-zero if any sprite triggers a bounding-box warning.",
     )
     args = ap.parse_args()
+    release = "all" if args.verify_all else args.release
+    strict = args.strict_warnings or args.verify_all
+    if args.out:
+        out_path = args.out
+    elif release == "v0.1":
+        out_path = os.path.join(repo_root, "docs", "design", "frogcrawl_v01_sprite_qa.png")
+    elif release == "all":
+        out_path = os.path.join(repo_root, "docs", "design", "frogcrawl_all_sprite_qa.png")
+    else:
+        out_path = os.path.join(repo_root, "docs", "design", "frogcrawl_v02_sprite_qa.png")
+
     build_contact_sheet(
         args.dcss_dir,
         args.frogcrawl_dir,
-        args.out,
+        out_path,
         copy_to=args.copy_to,
-        strict_warnings=args.strict_warnings,
+        strict_warnings=strict,
+        release=release,
     )
 
 
