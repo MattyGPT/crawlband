@@ -1,1 +1,461 @@
-[{"id":1,"enum":"GOD_ZIN","name":"Zin","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Zin is a god of discipline. Followers must remain pure of body and soul, refraining from dark magic and chaotic acts. They must also tithe a fraction of all gold gained, preferably followed by donations of more. In exchange, worshippers may invoke Zin's wrath upon sinners, and eventually gain various divine protections. Zin's followers can convert to Elyvilo","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":2,"enum":"GOD_SHINING_ONE","name":"Shining One","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Deity Shining One (zero piety decay in DCSS 0.35).","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":3,"enum":"GOD_KIKUBAAQUDGHA","name":"Kikubaaqudgha","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Kikubaaqudgha is a terrible Demon-God, served by those who wish to indulge in the powers of death. An evil god, Kikubaaqudgha requires worshippers to cause the death and destruction of as many creatures as possible. In exchange, Kikubaaqudgha offers great assistance to the aspiring necromancer: a supply of useful bodies, knowledge of dark magic, and protecti","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":4,"enum":"GOD_YREDELEMNUL","name":"Yredelemnul","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Cast down by the good gods eons ago, Yredelemnul seeks to despoil their creations and chain all living souls within their inexorable grip. Followers who would conquer in Yredelemnul's name are granted the power to reap an army of the dead and bind powerful souls into eternal service - provided they can sweep across the land in a tide as inexorable as their g","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":5,"enum":"GOD_XOM","name":"Xom","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Xom is a wild and unpredictable god of chaos, who seeks not worshippers but playthings with which to toy. Many choose to follow Xom in the hope of receiving fabulous rewards and mighty powers, but Xom is nothing if not capricious - throwing followers into peril almost as readily as saving them from it.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":6,"enum":"GOD_VEHUMET","name":"Vehumet","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Vehumet is a god of the destructive powers of magic. Followers will gain divine assistance in commanding the hermetic arts, and the most favoured stand to gain access to some of the fearsome spells in Vehumet's library. One's devotion to Vehumet can be proven by the causing of as much carnage and destruction as possible.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":7,"enum":"GOD_OKAWARU","name":"Okawaru","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Okawaru is a dangerous and powerful god of battle. Followers are expected to constantly prove themselves in combat, and may channel Okawaru's might to enhance their prowess. Okawaru demands that followers prove themselves by their own strength alone, and so worshippers are forbidden from gaining allies by any means. Okawaru pays little heed to easy victories","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":8,"enum":"GOD_MAKHLEB","name":"Makhleb","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Makhleb the Destroyer is a fearsome deity of bloodshed and mortification of the flesh. Followers are expected to cleanse others by inflicting suffering and death on them in Makhleb's name. Dedicated followers may also access the raw energies and hell-spawned servants of chaos, so that they may better break the impure world and its false laws for their evil g","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":9,"enum":"GOD_SIF_MUNA","name":"Sif Muna","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Sif Muna the Loreminder is a contemplative but powerful deity, served by those who seek magical knowledge. Followers who tirelessly pursue new horizons can call upon the Loreminder for magical power and the ability to cast spells beyond their magical training. The devout are rewarded with a supply of spellbooks taken directly from Sif Muna's legendary librar","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":10,"enum":"GOD_TROG","name":"Trog","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Trog is an ancient god of anger and violence. Followers are expected to kill in Trog's name, and especially to slay wizards. In return, worshippers of Trog gain the ability to go berserk at will in combat, and will be granted assistance in the form of powerful weapons and mighty allies. Followers are absolutely forbidden the use of spell magic.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":11,"enum":"GOD_NEMELEX_XOBEH","name":"Nemelex Xobeh","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Nemelex is a strange and unpredictable chaotic trickster god, whose powers are invoked through magical packs of cards painted in the ichor of demons. Followers will be granted decks of cards as they traverse the dungeon, and are encouraged to trust in the cards to provide them with divine assistance. However, the Trickster can also ensure that fortune favour","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":12,"enum":"GOD_ELYVILON","name":"Elyvilon","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Elyvilon the Healer welcomes all kind souls prepared to help others. Those individuals can expect to gain powerful healing abilities, by which they can avoid bloodshed. Elyvilon appreciates exploration of the dungeon. Elyvilon's followers can convert to the Shining One or Zin while keeping some piety.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":13,"enum":"GOD_LUGONU","name":"Lugonu","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Banished to the chaotic realm of the Abyss, Lugonu the Unformed seeks followers to spread bloodshed and corruption in the overworld. Those who gain Lugonu's favour will be granted some of the power of the Abyss itself, allowing them to call forth eldritch horrors, and even to travel between the overworld and the Abyss at will.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":14,"enum":"GOD_BEOGH","name":"Beogh","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"A god of outcasts, pariahs, and the dispossessed, Beogh's altars are rarely found among those of other faiths, but Beogh's missionaries may always be sought by those looking for a place to belong. Worshippers will find many friends within the dungeon, and those who prove their strength to Beogh may gain lifelong companions the equal of any adventurer. To wor","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":15,"enum":"GOD_JIYVA","name":"Jiyva","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Jiyva is the ancient deity of the slimes. Followers are expected to support the spread and satiation of their fellow slimes by allowing them to consume items, and are prevented from harming any slimes. Especially favoured followers will become as shapeless as their god, mutating wildly.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":16,"enum":"GOD_FEDHAS","name":"Fedhas","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Fedhas is the god of plant and fungal life. Followers are prevented from harming any species under Fedhas' protection. In return, Fedhas grants a number of abilities that promote the growth of plants and fungi. These abilities may incidentally prove useful to adventurers.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":17,"enum":"GOD_CHEIBRIADOS","name":"Cheibriados","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Cheibriados is a god of deliberation. Those following Cheibriados travel more slowly the further they progress in their faith, and are forbidden from using any means to hasten themselves. In the process of so imitating their god, they attain perfection of mind and body, and the mysteries of time unfold before them. Especially devout followers may even moment","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":18,"enum":"GOD_ASHENZARI","name":"Ashenzari","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"While it seems inconceivable that the divine could be shackled, Ashenzari is just that: bound to the sky for eternity, the unbudging god is all-knowing, all-seeing. Devoted worshippers are allowed to grasp shreds of this knowledge and foresight, but be warned: to Ashenzari, power and blessing and curse are all the same thing.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":19,"enum":"GOD_DITHMENOS","name":"Dithmenos","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Dithmenos is the god of night and of things half-seen in flickering torchlight. Worshipped by actors as often as thieves, followers of Dithmenos can learn to control their own shadow as if it were an extension of their body - misdirecting onlookers and acting upon the world with force as tangible as anything that has ever been imagined lurking in the dark.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":20,"enum":"GOD_GOZAG","name":"Gozag","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Gozag Ym Sagoz the Greedy teaches that the world belongs to the rich. Those accepting this principle may exchange their gold for divine assistance. Followers of Gozag do not earn piety; the only way to impress this god is by amassing a fortune, and worshippers may request as much assistance as they can afford. Fortunately, Gozag's worshippers are said to hav","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":21,"enum":"GOD_QAZLAL","name":"Qazlal","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Qazlal Stormbringer is a violent god of tempests, who delights in unleashing the forces of nature against the unsuspecting. Those who invite Qazlal's gaze will find themselves the eye in a storm of elemental destruction, from which only their God can protect them. Pious worshippers of Qazlal will gain the ability to direct and control the destructive might o","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":22,"enum":"GOD_RU","name":"Ru","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Of all the gods, only Ru opposed creation. Not as folly, but as distraction. Initiates of Ru can open channels to the powers underlying the visible world by renouncing the fetters that bind them here. These sacrifices are not made to Ru, but rather given up freely and permanently. Having made such sacrifices, initiates will become able to draw upon this imme","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":23,"enum":"GOD_PAKELLAS","name":"Pakellas","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Pakellas the Inventive believes in the supremacy of devices, magical or otherwise, over spells and other forms of magic. Followers, although cut off from ambient magical power, are provided with magical energy to empower their devices so long as they use them to assert Pakellas' supremacy. Pakellas will grant devout worshippers access to increasingly powerfu","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":24,"enum":"GOD_USKAYAW","name":"Uskayaw","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Uskayaw the Reveller is a god of ecstatic dance. In the dungeon, Uskayaw appreciates the passion and rhythm of combat, rewarding followers for each strike they deliver and for the damage they deal their foes. The longer the dance continues, the greater powers Uskayaw offers. When the dance ends, Uskayaw quickly loses interest.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":25,"enum":"GOD_HEPLIAKLQANA","name":"Hepliaklqana","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Hepliaklqana the Forgotten accepts the worship of those who would remember their forebears, and fight alongside the greatest of them all. Acolytes of Hepliaklqana sacrifice a small part of their life essence to manifest their ancestor into the world; as they explore and form new experiences, they will find themselves able to shape and control their ancestor'","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":26,"enum":"GOD_WU_JIAN","name":"Wu Jian","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"The Wu Jian Council is a congregation of martial monks, ascended to divinity after battling their way out of the afterlife. Disciples of the Council are able to execute acrobatic martial maneuvers, such as wall jumps, spinning attacks and punishing lunges. They will eventually become able to request help in the form of a storm of heavenly clouds.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}},{"id":27,"enum":"GOD_IGNIS","name":"Ignis","category":"DCSS 0.35 / FrogCrawl God","depth":1,"notes":"Ignis the Dying Flame offers followers power over fire in many forms. All of Ignis' power is offered unconditionally to any who would deign to worship, but once used, it can never be replenished. Ignis' other worshippers deserted long ago; the divine fire burns low, and soon it will go out.","flags":["ZERO_PIETY_DECAY"],"sprite":{"a":2,"c":22,"r":0,"tint":"79BF95"}}]
+[
+  {
+    "id": 1,
+    "enum": "GOD_ZIN",
+    "name": "Zin",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Zin is a god of discipline. Followers must remain pure of body and soul, refraining from dark magic and chaotic acts. They must also tithe a fraction of all gold gained, preferably followed by donations of more. In exchange, worshippers may invoke Zin's wrath upon sinners, and eventually gain various divine protections. Zin's followers can convert to Elyvilo",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 0,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 2,
+    "enum": "GOD_SHINING_ONE",
+    "name": "Shining One",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Deity Shining One (zero piety decay in DCSS 0.35).",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 1,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 3,
+    "enum": "GOD_KIKUBAAQUDGHA",
+    "name": "Kikubaaqudgha",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Kikubaaqudgha is a terrible Demon-God, served by those who wish to indulge in the powers of death. An evil god, Kikubaaqudgha requires worshippers to cause the death and destruction of as many creatures as possible. In exchange, Kikubaaqudgha offers great assistance to the aspiring necromancer: a supply of useful bodies, knowledge of dark magic, and protecti",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 2,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 4,
+    "enum": "GOD_YREDELEMNUL",
+    "name": "Yredelemnul",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Cast down by the good gods eons ago, Yredelemnul seeks to despoil their creations and chain all living souls within their inexorable grip. Followers who would conquer in Yredelemnul's name are granted the power to reap an army of the dead and bind powerful souls into eternal service - provided they can sweep across the land in a tide as inexorable as their g",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 3,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 5,
+    "enum": "GOD_XOM",
+    "name": "Xom",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Xom is a wild and unpredictable god of chaos, who seeks not worshippers but playthings with which to toy. Many choose to follow Xom in the hope of receiving fabulous rewards and mighty powers, but Xom is nothing if not capricious - throwing followers into peril almost as readily as saving them from it.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 4,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 6,
+    "enum": "GOD_VEHUMET",
+    "name": "Vehumet",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Vehumet is a god of the destructive powers of magic. Followers will gain divine assistance in commanding the hermetic arts, and the most favoured stand to gain access to some of the fearsome spells in Vehumet's library. One's devotion to Vehumet can be proven by the causing of as much carnage and destruction as possible.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 5,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 7,
+    "enum": "GOD_OKAWARU",
+    "name": "Okawaru",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Okawaru is a dangerous and powerful god of battle. Followers are expected to constantly prove themselves in combat, and may channel Okawaru's might to enhance their prowess. Okawaru demands that followers prove themselves by their own strength alone, and so worshippers are forbidden from gaining allies by any means. Okawaru pays little heed to easy victories",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 6,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 8,
+    "enum": "GOD_MAKHLEB",
+    "name": "Makhleb",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Makhleb the Destroyer is a fearsome deity of bloodshed and mortification of the flesh. Followers are expected to cleanse others by inflicting suffering and death on them in Makhleb's name. Dedicated followers may also access the raw energies and hell-spawned servants of chaos, so that they may better break the impure world and its false laws for their evil g",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 7,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 9,
+    "enum": "GOD_SIF_MUNA",
+    "name": "Sif Muna",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Sif Muna the Loreminder is a contemplative but powerful deity, served by those who seek magical knowledge. Followers who tirelessly pursue new horizons can call upon the Loreminder for magical power and the ability to cast spells beyond their magical training. The devout are rewarded with a supply of spellbooks taken directly from Sif Muna's legendary librar",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 8,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 10,
+    "enum": "GOD_TROG",
+    "name": "Trog",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Trog is an ancient god of anger and violence. Followers are expected to kill in Trog's name, and especially to slay wizards. In return, worshippers of Trog gain the ability to go berserk at will in combat, and will be granted assistance in the form of powerful weapons and mighty allies. Followers are absolutely forbidden the use of spell magic.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 9,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 11,
+    "enum": "GOD_NEMELEX_XOBEH",
+    "name": "Nemelex Xobeh",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Nemelex is a strange and unpredictable chaotic trickster god, whose powers are invoked through magical packs of cards painted in the ichor of demons. Followers will be granted decks of cards as they traverse the dungeon, and are encouraged to trust in the cards to provide them with divine assistance. However, the Trickster can also ensure that fortune favour",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 10,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 12,
+    "enum": "GOD_ELYVILON",
+    "name": "Elyvilon",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Elyvilon the Healer welcomes all kind souls prepared to help others. Those individuals can expect to gain powerful healing abilities, by which they can avoid bloodshed. Elyvilon appreciates exploration of the dungeon. Elyvilon's followers can convert to the Shining One or Zin while keeping some piety.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 11,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 13,
+    "enum": "GOD_LUGONU",
+    "name": "Lugonu",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Banished to the chaotic realm of the Abyss, Lugonu the Unformed seeks followers to spread bloodshed and corruption in the overworld. Those who gain Lugonu's favour will be granted some of the power of the Abyss itself, allowing them to call forth eldritch horrors, and even to travel between the overworld and the Abyss at will.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 12,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 14,
+    "enum": "GOD_BEOGH",
+    "name": "Beogh",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "A god of outcasts, pariahs, and the dispossessed, Beogh's altars are rarely found among those of other faiths, but Beogh's missionaries may always be sought by those looking for a place to belong. Worshippers will find many friends within the dungeon, and those who prove their strength to Beogh may gain lifelong companions the equal of any adventurer. To wor",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 13,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 15,
+    "enum": "GOD_JIYVA",
+    "name": "Jiyva",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Jiyva is the ancient deity of the slimes. Followers are expected to support the spread and satiation of their fellow slimes by allowing them to consume items, and are prevented from harming any slimes. Especially favoured followers will become as shapeless as their god, mutating wildly.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 14,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 16,
+    "enum": "GOD_FEDHAS",
+    "name": "Fedhas",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Fedhas is the god of plant and fungal life. Followers are prevented from harming any species under Fedhas' protection. In return, Fedhas grants a number of abilities that promote the growth of plants and fungi. These abilities may incidentally prove useful to adventurers.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 15,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 17,
+    "enum": "GOD_CHEIBRIADOS",
+    "name": "Cheibriados",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Cheibriados is a god of deliberation. Those following Cheibriados travel more slowly the further they progress in their faith, and are forbidden from using any means to hasten themselves. In the process of so imitating their god, they attain perfection of mind and body, and the mysteries of time unfold before them. Especially devout followers may even moment",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 16,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 18,
+    "enum": "GOD_ASHENZARI",
+    "name": "Ashenzari",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "While it seems inconceivable that the divine could be shackled, Ashenzari is just that: bound to the sky for eternity, the unbudging god is all-knowing, all-seeing. Devoted worshippers are allowed to grasp shreds of this knowledge and foresight, but be warned: to Ashenzari, power and blessing and curse are all the same thing.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 17,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 19,
+    "enum": "GOD_DITHMENOS",
+    "name": "Dithmenos",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Dithmenos is the god of night and of things half-seen in flickering torchlight. Worshipped by actors as often as thieves, followers of Dithmenos can learn to control their own shadow as if it were an extension of their body - misdirecting onlookers and acting upon the world with force as tangible as anything that has ever been imagined lurking in the dark.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 18,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 20,
+    "enum": "GOD_GOZAG",
+    "name": "Gozag",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Gozag Ym Sagoz the Greedy teaches that the world belongs to the rich. Those accepting this principle may exchange their gold for divine assistance. Followers of Gozag do not earn piety; the only way to impress this god is by amassing a fortune, and worshippers may request as much assistance as they can afford. Fortunately, Gozag's worshippers are said to hav",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 19,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 21,
+    "enum": "GOD_QAZLAL",
+    "name": "Qazlal",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Qazlal Stormbringer is a violent god of tempests, who delights in unleashing the forces of nature against the unsuspecting. Those who invite Qazlal's gaze will find themselves the eye in a storm of elemental destruction, from which only their God can protect them. Pious worshippers of Qazlal will gain the ability to direct and control the destructive might o",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 20,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 22,
+    "enum": "GOD_RU",
+    "name": "Ru",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Of all the gods, only Ru opposed creation. Not as folly, but as distraction. Initiates of Ru can open channels to the powers underlying the visible world by renouncing the fetters that bind them here. These sacrifices are not made to Ru, but rather given up freely and permanently. Having made such sacrifices, initiates will become able to draw upon this imme",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 21,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 23,
+    "enum": "GOD_PAKELLAS",
+    "name": "Pakellas",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Pakellas the Inventive believes in the supremacy of devices, magical or otherwise, over spells and other forms of magic. Followers, although cut off from ambient magical power, are provided with magical energy to empower their devices so long as they use them to assert Pakellas' supremacy. Pakellas will grant devout worshippers access to increasingly powerfu",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 22,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 24,
+    "enum": "GOD_USKAYAW",
+    "name": "Uskayaw",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Uskayaw the Reveller is a god of ecstatic dance. In the dungeon, Uskayaw appreciates the passion and rhythm of combat, rewarding followers for each strike they deliver and for the damage they deal their foes. The longer the dance continues, the greater powers Uskayaw offers. When the dance ends, Uskayaw quickly loses interest.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 23,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 25,
+    "enum": "GOD_HEPLIAKLQANA",
+    "name": "Hepliaklqana",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Hepliaklqana the Forgotten accepts the worship of those who would remember their forebears, and fight alongside the greatest of them all. Acolytes of Hepliaklqana sacrifice a small part of their life essence to manifest their ancestor into the world; as they explore and form new experiences, they will find themselves able to shape and control their ancestor'",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 24,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 26,
+    "enum": "GOD_WU_JIAN",
+    "name": "Wu Jian",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "The Wu Jian Council is a congregation of martial monks, ascended to divinity after battling their way out of the afterlife. Disciples of the Council are able to execute acrobatic martial maneuvers, such as wall jumps, spinning attacks and punishing lunges. They will eventually become able to request help in the form of a storm of heavenly clouds.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 25,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 27,
+    "enum": "GOD_IGNIS",
+    "name": "Ignis",
+    "category": "DCSS 0.35 / FrogCrawl God",
+    "depth": 1,
+    "notes": "Ignis the Dying Flame offers followers power over fire in many forms. All of Ignis' power is offered unconditionally to any who would deign to worship, but once used, it can never be replenished. Ignis' other worshippers deserted long ago; the divine fire burns low, and soon it will go out.",
+    "flags": [
+      "ZERO_PIETY_DECAY"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 26,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  }
+]

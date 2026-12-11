@@ -21,7 +21,8 @@
     '/assets/tiles/atlas_misc.png?v=' + ASSET_VER,
     '/assets/tiles/atlas_custom.png?v=' + ASSET_VER,
     '/assets/tiles/atlas_frogcrawl_dngn.png?v=' + ASSET_VER,
-    '/assets/tiles/atlas_frogcrawl_mons.png?v=' + ASSET_VER
+    '/assets/tiles/atlas_frogcrawl_mons.png?v=' + ASSET_VER,
+    '/assets/tiles/atlas_frogcrawl_misc.png?v=' + ASSET_VER
   ];
 
   const reducedMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');

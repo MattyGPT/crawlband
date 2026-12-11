@@ -428,6 +428,10 @@
     }
 
     if (state.tab === 'items') {
+      if (state.game === 'frogcrawl') {
+        els.sortSlot.innerHTML = '';
+        return;
+      }
       els.filtersDynamic.appendChild(
         makePillGroup(
           ['All', 'Potions', 'Scrolls', 'Mushrooms & Provisions', 'Rings', 'Amulets', 'Wands', 'Staves', 'Rods', 'Spellbooks', 'Lights & Utility'],
@@ -443,16 +447,22 @@
     }
 
     if (state.tab === 'artifacts') {
+      const isFrog = state.game === 'frogcrawl';
       els.filtersDynamic.appendChild(
         makePillGroup(
-          [
-            { value: 'All', label: 'All Tiers' },
-            { value: 'set', label: 'CrawlBand Sets (13 pcs)' },
-            { value: 'early', label: 'Early (DL 1-25)' },
-            { value: 'mid', label: 'Mid (DL 26-50)' },
-            { value: 'deep', label: 'Deep (DL 51-80)' },
-            { value: 'endgame', label: 'Endgame (DL 81+)' }
-          ],
+          isFrog
+            ? [
+                { value: 'All', label: 'All Artifacts (148)' },
+                { value: 'set', label: 'FrogCrawl Sets (12 pcs)' }
+              ]
+            : [
+                { value: 'All', label: 'All Tiers' },
+                { value: 'set', label: 'CrawlBand Sets (13 pcs)' },
+                { value: 'early', label: 'Early (DL 1-25)' },
+                { value: 'mid', label: 'Mid (DL 26-50)' },
+                { value: 'deep', label: 'Deep (DL 51-80)' },
+                { value: 'endgame', label: 'Endgame (DL 81+)' }
+              ],
           state.artifactTier,
           (v) => { state.artifactTier = v; }
         )
@@ -1019,7 +1029,7 @@
     let subText = '';
     if (tab === 'weapons') subText = item.category + ' | DL ' + item.depth;
     else if (tab === 'armor') subText = item.slot + ' | DL ' + item.depth;
-    else if (tab === 'items') subText = item.category + ' | DL ' + item.depth;
+    else if (tab === 'items') subText = state.game === 'frogcrawl' ? (item.category || 'FrogCrawl Pantheon') : (item.category + ' | DL ' + item.depth);
     else if (tab === 'artifacts') subText = item.slot + ' | DL ' + item.depth + (item.set_name ? ' | ' + item.set_name : '');
     else if (tab === 'egos') subText = (item.slots || []).join(', ');
     else if (tab === 'monsters') subText = (state.game === 'frogcrawl' ? 'HD ' : 'DL ') + item.level + ' | ' + item.family + ' | Glyph "' + (item.char || '?') + '"';
@@ -1040,8 +1050,13 @@
       stats.appendChild(el('span', 'stat-chip', item.weight + ' lb'));
       if (item.cost) stats.appendChild(el('span', 'stat-chip', item.cost + ' Au'));
     } else if (tab === 'items') {
-      if (item.cost) stats.appendChild(el('span', 'stat-chip', item.cost + ' Au'));
-      if (item.flags && item.flags.length) stats.appendChild(el('span', 'stat-chip', item.flags.length + ' flags'));
+      if (state.game === 'frogcrawl') {
+        stats.appendChild(el('span', 'badge badge-emerald', 'Zero Piety Decay'));
+        if (item.name === 'Pakellas') stats.appendChild(el('span', 'badge badge-frog', 'FrogCrawl Restoration'));
+      } else {
+        if (item.cost) stats.appendChild(el('span', 'stat-chip', item.cost + ' Au'));
+        if (item.flags && item.flags.length) stats.appendChild(el('span', 'stat-chip', item.flags.length + ' flags'));
+      }
     } else if (tab === 'artifacts') {
       if (item.tier === 'set') stats.appendChild(el('span', 'badge badge-violet', 'Artifact Set'));
       else stats.appendChild(el('span', 'badge badge-gold', item.tier));

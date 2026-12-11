@@ -32,8 +32,10 @@ DEFAULT_FC_SRC = Path("/home/mgarland/Work/frogcrawl/crawl-ref/source")
 
 ATLAS_DNGN_ID = 6
 ATLAS_MONS_ID = 7
+ATLAS_MISC_ID = 8
 DNGN_COLS = 16
 MONS_COLS = 32
+MISC_COLS = 32
 
 # 41 unique, authentic DCSS 0.35.0 biome floor + wall PNG pairs (relative to rltiles/)
 BRANCH_BIOME_TILES: Dict[str, Tuple[str, str]] = {
@@ -692,6 +694,273 @@ def sync_monsters(fc_src: Path, rltiles: Path) -> None:
     print(f"[monsters] Packed {len(tile_order)} unique monster sprites -> {atlas_out.name} ({w}x{h}, {size_kb:.1f} KB); {len(monsters)}/{len(monsters)} monsters matched.")
 
 
+# 27 real DCSS 0.35.0 god altars (relative to rltiles/)
+GOD_ALTAR_PNGS: Dict[str, str] = {
+    "Zin":            "dngn/altars/zin1.png",
+    "Shining One":    "dngn/altars/shining_one.png",
+    "Kikubaaqudgha":  "dngn/altars/kikubaaqudgha.png",
+    "Yredelemnul":    "dngn/altars/yredelemnul.png",
+    "Xom":            "dngn/altars/xom0.png",
+    "Vehumet":        "dngn/altars/vehumet1.png",
+    "Okawaru":        "dngn/altars/okawaru.png",
+    "Makhleb":        "dngn/altars/makhleb_flame1.png",
+    "Sif Muna":       "dngn/altars/sif_muna1.png",
+    "Trog":           "dngn/altars/trog.png",
+    "Nemelex Xobeh":  "dngn/altars/nemelex1.png",
+    "Elyvilon":       "dngn/altars/elyvilon.png",
+    "Lugonu":         "dngn/altars/lugonu.png",
+    "Beogh":          "dngn/altars/beogh.png",
+    "Jiyva":          "dngn/altars/jiyva01.png",
+    "Fedhas":         "dngn/altars/fedhas.png",
+    "Cheibriados":    "dngn/altars/cheibriados.png",
+    "Ashenzari":      "dngn/altars/ashenzari.png",
+    "Dithmenos":      "dngn/altars/dithmenos1.png",
+    "Gozag":          "dngn/altars/gozag0.png",
+    "Qazlal":         "dngn/altars/qazlal0.png",
+    "Ru":             "dngn/altars/ru.png",
+    "Pakellas":       "dngn/altars/pakellas0.png",
+    "Uskayaw":        "dngn/altars/uskayaw.png",
+    "Hepliaklqana":   "dngn/altars/hep0.png",
+    "Wu Jian":        "dngn/altars/wu_jian.png",
+    "Ignis":          "dngn/altars/ignis.png",
+}
+
+EXPLICIT_SPELL_PNGS: Dict[str, str] = {
+    "SPELL_SONIC_WAVE":          "gui/spells/air/airstrike.png",
+    "SPELL_UNLEASH_DESTRUCTION": "gui/invocations/makhleb_minor_destruction.png",
+    "SPELL_HURL_TORCHLIGHT":     "gui/invocations/yred_hurl_torchlight.png",
+}
+
+SPECIES_PNGS: Dict[str, str] = {
+    "SP_BARACHI":        "player/base/frog_m.png",
+    "SP_BEHOLDER":       "frogcrawl/beholder.png",
+    "SP_COGLIN":         "player/base/coglin.png",
+    "SP_DEEP_ELF":       "player/base/deep_elf_f.png",
+    "SP_DEMIGOD":        "player/base/demigod_m.png",
+    "SP_DEMONSPAWN":     "player/base/demonspawn_red_m.png",
+    "SP_DJINNI":         "player/base/djinni_red_m.png",
+    "SP_BASE_DRACONIAN": "player/base/draconian.png",
+    "SP_FROG_DRAGON":    "frogcrawl/dragon_hatchling.png",
+    "SP_FAIRY":          "frogcrawl/fairy_player.png",
+    "SP_FELID":          "player/felids/cat1.png",
+    "SP_FORMICID":       "player/base/formicid.png",
+    "SP_GALE_CENTAUR":   "player/base/gale_centaur_m.png",
+    "SP_GARGOYLE":       "player/base/gargoyle_m.png",
+    "SP_GNOLL":          "player/base/gnoll_m.png",
+    "SP_GOBLIN":         "mon/humanoids/goblin.png",
+    "SP_HUMAN":          "player/base/human_m.png",
+    "SP_HYDRA":          "mon/dragons/hydra4.png",
+    "SP_KOBOLD":         "player/base/kobold_m.png",
+    "SP_MERFOLK":        "player/base/merfolk_f.png",
+    "SP_MINOTAUR":       "player/base/minotaur_m.png",
+    "SP_MOUNTAIN_DWARF": "player/base/dwarf_m.png",
+    "SP_MUMMY":          "player/base/mummy_m.png",
+    "SP_NAGA":           "player/base/naga_green_m.png",
+    "SP_OCTOPODE":       "player/base/octopode1.png",
+    "SP_ONI":            "player/base/oni_blue_m.png",
+    "SP_POLTERGEIST":    "player/base/poltergeist.png",
+    "SP_REVENANT":       "player/base/revenant.png",
+    "SP_SPRIGGAN":       "player/base/spriggan_m.png",
+    "SP_TENGU":          "player/base/tengu_winged_m.png",
+    "SP_TROLL":          "player/base/troll_m.png",
+    "SP_VINE_STALKER":   "player/base/vine_stalker_green_m.png",
+}
+
+PERSONALITY_PNGS: Dict[str, str] = {
+    "Ordinary (Personality)": "item/armour/leather_armour1.png",
+    "Mighty (Personality)":   "item/weapon/battle_axe1.png",
+    "Shrewd (Personality)":   "item/book/cyan.png",
+    "Hasty (Personality)":    "gui/abilities/blinkbolt.png",
+    "Patient (Personality)":  "item/armour/shields/tower_shield1.png",
+    "Sneaky (Personality)":   "item/weapon/athame1.png",
+    "Pious (Personality)":    "dngn/altars/ecumenical.png",
+    "Chaotic (Personality)":  "gui/abilities/wordofchaos.png",
+    "Lucky (Personality)":    "dngn/altars/nemelex1.png",
+    "Fragile (Personality)":  "frogcrawl/mirror_crystal.png",
+}
+
+BACKGROUND_PNGS: Dict[str, str] = {
+    "JOB_AIR_ELEMENTALIST":   "gui/spells/air/shock.png",
+    "JOB_ALCHEMIST":          "gui/spells/alchemy/mephitic_cloud.png",
+    "JOB_ARTIFICER":          "item/wand/gem_gold.png",
+    "JOB_BERSERKER":          "dngn/altars/trog.png",
+    "JOB_BRIGAND":            "item/weapon/athame2.png",
+    "JOB_CHAOS_KNIGHT":       "dngn/altars/xom0.png",
+    "JOB_CINDER_ACOLYTE":     "dngn/altars/ignis.png",
+    "JOB_CONJURER":           "gui/spells/conjuration/magic_dart.png",
+    "JOB_DELVER":             "gui/abilities/shaft_self.png",
+    "JOB_EARTH_ELEMENTALIST": "gui/spells/earth/sandblast.png",
+    "JOB_ENCHANTER":          "item/book/copper.png",
+    "JOB_FIGHTER":            "item/weapon/long_sword1.png",
+    "JOB_FIRE_ELEMENTALIST":  "gui/spells/fire/foxfire.png",
+    "JOB_FORGEWRIGHT":        "gui/spells/forgecraft/kinetic_grapnel.png",
+    "JOB_GLADIATOR":          "item/weapon/trident1.png",
+    "JOB_HEDGE_WIZARD":       "item/armour/headgear/hat1.png",
+    "JOB_HEXSLINGER":         "item/weapon/ranged/sling1.png",
+    "JOB_HUNTER":             "item/weapon/ranged/shortbow1.png",
+    "JOB_ICE_ELEMENTALIST":   "gui/spells/ice/freeze.png",
+    "JOB_MIRROR_MASTER":      "frogcrawl/mirror_crystal.png",
+    "JOB_MONK":               "item/armour/robe1.png",
+    "JOB_MYSTIC":             "item/talisman/maw.png",
+    "JOB_NECROMANCER":        "gui/spells/necromancy/animate_dead.png",
+    "JOB_NOBLE":              "player/head/crown_gold1.png",
+    "JOB_REAVER":             "item/weapon/morningstar1.png",
+    "JOB_SHAPESHIFTER":       "item/talisman/dragon.png",
+    "JOB_STALKER":            "item/talisman/blade.png",
+    "JOB_SUMMONER":           "gui/spells/summoning/summon_small_mammal.png",
+    "JOB_WANDERER":           "gui/abilities/hop.png",
+    "JOB_WARPER":             "gui/spells/translocation/blink.png",
+}
+
+
+def sync_misc_atlas(fc_src: Path, rltiles: Path) -> None:
+    """Pack real sprites for Gods (27), Artifacts (148), Spells (171), and Builds (72) into atlas 8."""
+    tile_order: List[Path] = []
+    tile_index: Dict[Path, Tuple[int, int]] = {}
+
+    def register(png: Path) -> Dict[str, object]:
+        if not png.exists():
+            raise FileNotFoundError(f"Missing misc sprite PNG: {png}")
+        if png not in tile_index:
+            idx = len(tile_order)
+            tile_order.append(png)
+            tile_index[png] = (idx % MISC_COLS, idx // MISC_COLS)
+        c, r = tile_index[png]
+        return {"a": ATLAS_MISC_ID, "c": c, "r": r, "tint": "FFFFFF"}
+
+    # 1. Gods (27)
+    gods_path = REPO_ROOT / "site/data/frogcrawl/gods.json"
+    gods = json.loads(gods_path.read_text(encoding="utf-8"))
+    for g in gods:
+        rel = GOD_ALTAR_PNGS.get(g["name"])
+        if not rel:
+            raise KeyError(f"No altar sprite mapped for god {g['name']!r}")
+        g["sprite"] = register(rltiles / rel)
+
+    # 2. Artifacts (148)
+    stem_to_png: Dict[str, Path] = {}
+    for sub in ("frogcrawl", "item"):
+        base = rltiles / sub
+        if not base.is_dir():
+            continue
+        for root, _, files in os.walk(base):
+            for fn in sorted(files):
+                if fn.endswith(".png"):
+                    st = Path(fn).stem.lower()
+                    if st not in stem_to_png:
+                        stem_to_png[st] = Path(root) / fn
+
+    art_txt = (fc_src / "art-data.txt").read_text(encoding="utf-8", errors="ignore")
+    art_info: Dict[str, Dict[str, Optional[str]]] = {}
+    for blk in re.split(r"\n(?=NAME:\s)", art_txt):
+        m_nm = re.search(r"^NAME:\s*(.+)$", blk, re.M)
+        if not m_nm:
+            continue
+        nm = m_nm.group(1).strip()
+        m_en = re.search(r"^ENUM:\s*(.+)$", blk, re.M)
+        m_tl = re.search(r"^TILE:\s*(.+)$", blk, re.M)
+        info = {
+            "enum": m_en.group(1).strip() if m_en else None,
+            "tile": m_tl.group(1).strip().lower() if m_tl else None,
+        }
+        art_info[nm.lower()] = info
+        if info["enum"]:
+            art_info[info["enum"].lower()] = info
+
+    arts_path = REPO_ROOT / "site/data/frogcrawl/artifacts.json"
+    arts_doc = json.loads(arts_path.read_text(encoding="utf-8"))
+    for a in arts_doc["items"]:
+        nm = str(a["name"]).lower()
+        en = str(a.get("enum") or "").lower()
+        info = art_info.get(en) or art_info.get(nm) or art_info.get("the " + nm)
+        png: Optional[Path] = None
+        if info and info["tile"]:
+            t = info["tile"]
+            for cand in (t, t.replace("tile_", ""), t.replace("urand_", "unrand_"), t.replace("unrand_", "urand_"), t.replace("spwpn_", "")):
+                if cand in stem_to_png:
+                    png = stem_to_png[cand]
+                    break
+        if png is None and en:
+            short = en.replace("unrand_", "")
+            for cand in (en, short, "urand_" + short, "spwpn_" + short):
+                if cand in stem_to_png:
+                    png = stem_to_png[cand]
+                    break
+        if png is None:
+            raise RuntimeError(f"Unmatched FrogCrawl artifact sprite: {a['name']} ({en})")
+        a["sprite"] = register(png)
+
+    # 3. Spells (171)
+    spell_tiles: Dict[str, Path] = {}
+    parse_tile_txt(rltiles, "dc-spells.txt", spell_tiles)
+    spl_txt = (fc_src / "spl-data.h").read_text(encoding="utf-8", errors="ignore")
+    spl_map: Dict[str, str] = {}
+    for blk in re.split(r"\n\{\s*\n\s*SPELL_", spl_txt)[1:]:
+        m_en = re.match(r"([A-Z0-9_]+)\s*,", blk)
+        m_tl = re.search(r"(TILEG_[A-Z0-9_]+)", blk)
+        if m_en and m_tl:
+            spl_map["SPELL_" + m_en.group(1)] = m_tl.group(1).replace("TILEG_", "")
+
+    spells_path = REPO_ROOT / "site/data/frogcrawl/spells.json"
+    spells = json.loads(spells_path.read_text(encoding="utf-8"))
+    for s in spells:
+        en = str(s.get("enum") or "")
+        png = None
+        if en in EXPLICIT_SPELL_PNGS:
+            png = rltiles / EXPLICIT_SPELL_PNGS[en]
+        else:
+            sym = spl_map.get(en)
+            if sym and sym in spell_tiles:
+                png = spell_tiles[sym]
+        if png is None:
+            raise RuntimeError(f"Unmatched FrogCrawl spell sprite: {s['name']} ({en})")
+        s["sprite"] = register(png)
+
+    # 4. Builds (32 Species + 10 Personalities + 30 Backgrounds = 72)
+    builds_path = REPO_ROOT / "site/data/frogcrawl/builds.json"
+    builds = json.loads(builds_path.read_text(encoding="utf-8"))
+    for r in builds.get("races", []):
+        en = r.get("enum")
+        rel = SPECIES_PNGS.get(en) if en else PERSONALITY_PNGS.get(r["name"])
+        if not rel:
+            raise KeyError(f"No sprite mapped for race/personality {r['name']!r} ({en})")
+        r["sprite"] = register(rltiles / rel)
+    for c in builds.get("classes", []):
+        en = c.get("enum")
+        rel = BACKGROUND_PNGS.get(en)
+        if not rel:
+            raise KeyError(f"No sprite mapped for background {c['name']!r} ({en})")
+        c["sprite"] = register(rltiles / rel)
+
+    error_pngs = [str(p) for p in tile_order if p.name == "error.png"]
+    if error_pngs:
+        raise RuntimeError(f"Fallback error.png leaked into misc atlas: {error_pngs}")
+
+    atlas_out = REPO_ROOT / "site/assets/tiles/atlas_frogcrawl_misc.png"
+    w, h = build_montage(tile_order, MISC_COLS, atlas_out)
+    max_c, max_r = w // 32, h // 32
+    for sp in (
+        [g["sprite"] for g in gods]
+        + [a["sprite"] for a in arts_doc["items"]]
+        + [s["sprite"] for s in spells]
+        + [r["sprite"] for r in builds.get("races", [])]
+        + [c["sprite"] for c in builds.get("classes", [])]
+    ):
+        assert 0 <= sp["c"] < max_c and 0 <= sp["r"] < max_r, f"OOB misc sprite: {sp}"
+
+    gods_path.write_text(json.dumps(gods, indent=2) + "\n", encoding="utf-8")
+    arts_path.write_text(json.dumps(arts_doc, indent=2) + "\n", encoding="utf-8")
+    spells_path.write_text(json.dumps(spells, indent=2) + "\n", encoding="utf-8")
+    builds_path.write_text(json.dumps(builds, indent=2) + "\n", encoding="utf-8")
+
+    size_kb = atlas_out.stat().st_size / 1024.0
+    print(
+        f"[misc] Packed {len(tile_order)} unique icons -> {atlas_out.name} ({w}x{h}, {size_kb:.1f} KB); "
+        f"{len(gods)} gods, {len(arts_doc['items'])} artifacts, {len(spells)} spells, "
+        f"{len(builds.get('races', [])) + len(builds.get('classes', []))} builds matched."
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build FrogCrawl Compendium 32x32 sprite atlases.")
     ap.add_argument("--frogcrawl-source", type=Path, default=DEFAULT_FC_SRC)
@@ -705,6 +974,7 @@ def main() -> int:
 
     sync_branches(rltiles)
     sync_monsters(fc_src, rltiles)
+    sync_misc_atlas(fc_src, rltiles)
     return 0
 
 

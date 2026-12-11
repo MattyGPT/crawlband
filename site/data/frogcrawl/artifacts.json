@@ -1,1 +1,4307 @@
-{"sets":[{"id":"golem_mech","name":"Golem Mech-Panoply","bonus_2pc":"+4 AC, rCorr, rF+","bonus_3pc":"+8 AC, +20 Max HP, Clarity, halved Bunker cooldown","pieces":["UNRAND_GOLEM_PLATE","UNRAND_GOLEM_HELM","UNRAND_GOLEM_GAUNTLETS"]},{"id":"archmage_regalia","name":"Archmage's Regalia","bonus_2pc":"+15% Spellpower, +10 Max MP","bonus_3pc":"+25% Spellpower, +18 Max MP, Wiz++","pieces":["UNRAND_ARCHMAGE_STAFF","UNRAND_ARCHMAGE_ROBE","UNRAND_ARCHMAGE_HAT"]},{"id":"olympian_aegis","name":"Olympian Aegis","bonus_2pc":"+4 Slay, rElec, Reflect","bonus_3pc":"+4 EV, rC+, Lightning Retaliation","pieces":["UNRAND_OLYMPIAN_SPEAR","UNRAND_MIRROR_SHIELD_CAMELOT","UNRAND_OLYMPIAN_CLOAK"]},{"id":"shadowstalker_kit","name":"Shadowstalker's Kit","bonus_2pc":"Stealth++, See Invis","bonus_3pc":"+5 EV, +20% stab damage, Shadow Step","pieces":["UNRAND_SHADOWSTALKER_DAGGER","UNRAND_SHADOWSTALKER_ARMOUR","UNRAND_SHADOWSTALKER_BOOTS"]}],"items":[{"id":1,"enum":"","name":"Singing Sword","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+11","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["sonic wave"],"desc":"Sonic Wave: It radiates damaging sonic waves as it strikes, especially in combat involving dangerous or numerous foes.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":2,"enum":"","name":"Wrath of Trog","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_ANTIMAGIC","RAMPAGE","RageSunder"],"desc":"RageSunder: After you perform multiple consecutive attacks, its next attack will deal greatly increased damage and also cleave into targets an extra space away. This effect charges faster and partially retains its charge between attacks while you are berserk. It causes slowness and exhaustion when equipped. It extends the wielder's berserk rage when killing foes.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":3,"enum":"","name":"mace of Variability","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_CHAOS","chaos arc"],"desc":"Chaos Arc: It occasionally unleashes arcs of chaos on nearby creatures upon striking a foe.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":4,"enum":"","name":"partisan of Prune","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+12","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_FREEZING","CHAOTIC","Prune"],"desc":"Prune:     It halves damage taken while paralysed, petrified or unconscious.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":5,"enum":"","name":"staff of Olgreb","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+9","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["rPois∞"],"desc":"Radiate: It can be activated via the 'a'bility menu to radiate toxic energy, with effectiveness depending on Evocations skill. Alch: It enhances your alchemy magic. rPois∞: It grants immunity to poison.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":6,"enum":"","name":"crystal ball of Wucad Mu","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_ENERGY","Mindtap"],"desc":"Mindtap:  Whenever a successful spell causes magic to be channelled from it, it may also drain additional magic from other enemies in sight, with a chance increasing with spell level.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":7,"enum":"","name":"Vampire's Tooth","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_VAMPIRISM","SKIP_EGO","megavamp"],"desc":"Megavamp:  It occasionally heals its wielder for the full amount of damage dealt when it wounds a living foe.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":8,"enum":"","name":"scythe of Curses","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+13","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_DRAINING","DRAIN","curses,"],"desc":"Curses:    It inflicts powerful necromantic curses on any foe it strikes.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":9,"enum":"","name":"sceptre of Torment","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_PAIN","torment"],"desc":"Torment:   It occasionally torments all nearby living foes when it strikes in combat.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":10,"enum":"","name":"sword of Cerebov","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_FLAMING","EVIL","NOGEN"],"desc":"Hellfire:  It temporarily reduces the fire resistance of those it strikes.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":11,"enum":"","name":"orb of Dispater","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["EVIL","NOGEN","CORRODE","+Damnation"],"desc":"+Damnation: It grants the ability to hurl damnation at the cost of health and magic, with strength depending on Evocations skill.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":12,"enum":"","name":"sceptre of Asmodeus","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+13","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["EVIL","NOGEN"],"desc":"Hellfire Court: It may summon demons of flame and damnation when striking foes.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":13,"enum":"UNRAND_FAERIE","name":"faerie dragon scales","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["NOGEN","NO_UPGRADE"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":14,"enum":"","name":"eveningstar \"Brilliance\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+1","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_FOUL_FLAME","Umbra"],"desc":"Umbra:     It surrounds you with an aura of shadow, increasing your stealth and reducing the accuracy of all others within it.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":15,"enum":"","name":"demon blade \"Leech\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_VAMPIRISM","DRAIN","HARM","SKIP_EGO","evervamp,"],"desc":"Evervamp:  It heals its wielder for a portion of the damage dealt every time it strikes a living foe.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":16,"enum":"","name":"scythe \"Finisher\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_SPEED","execute"],"desc":"Execute:   It may instantly slay those it strikes, especially weaker foes.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":17,"enum":"","name":"greatsling \"Punk\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_ACID","RCORR"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":18,"enum":"","name":"longbow \"Zephyr\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["FLY","Salvo,"],"desc":"Salvo: Any attack performed with it also shoots at up to 4 other unobstructed targets in range.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":19,"enum":"","name":"giant club \"Skullcrusher\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_SPEED"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":20,"enum":"","name":"glaive of the Guard","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_ELECTROCUTION","spectral,"],"desc":"Spectral:  When it strikes, its spirit leaps out and fights alongside the wielder.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":21,"enum":"UNRAND_ZEALOT_SWORD","name":"zealot's sword","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+10","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_HOLY_WRATH","Zealotry,"],"desc":"Zealotry:  Whenever the wielder enters a berserk rage, their allies are berserked alongside them.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":22,"enum":"","name":"arbalest \"Damnation\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["EVIL","damnation"],"desc":"Damnation: Any ammunition fired from it explodes in a burst of damnation on striking a foe, dealing damage which bypasses armour.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":23,"enum":"","name":"sword of the Dread Knight","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+13","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SILENCE","EVIL","DRAIN","decimate"],"desc":"Decimate: It inflicts additional damage proportional to its victim's maximum health.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":24,"enum":"","name":"morningstar \"Eos\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+10","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_ELECTROCUTION","ELEC","Halo"],"desc":"Halo:      It grants its wielder a halo, revealing invisible creatures and increasing accuracy against all within it other than the wielder.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":25,"enum":"","name":"trident of the Octopus King","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8 # Messed with sometimes","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_VENOM","ELEC","POISON","NO_UPGRADE"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":26,"enum":"","name":"mithril axe \"Arga\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_SPEED"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":27,"enum":"","name":"Elemental Staff","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ELEC","ele,"],"desc":"Ele:       It enhances your fire, ice, earth and air magic. If skilled in Evocations, you can discharge powerful blasts of elemental energy when striking with it.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":28,"enum":"","name":"heavy crossbow \"Sniper\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+27","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_HEAVY","SEEINV","Acc+∞"],"desc":"Acc+∞:     It never misses its target.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":29,"enum":"","name":"lance \"Wyrmbane\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["POISON","NO_UPGRADE","slay drac,"],"desc":"Slay Drac: It inflicts extra damage against dragons and draconians.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":30,"enum":"","name":"Spriggan's Knife","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["stab,"],"desc":"Stab:      It is more effective when stabbing unaware enemies, sometimes treating them as though they were completely helpless.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":31,"enum":"","name":"plutonium sword","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+11","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["MUTATE","CHAOTIC","mutate,"],"desc":"Mutate:    It occasionally inflicts wild transmutation effects on those it strikes, inflicting malmutation or extra damage, or polymorphing them into a new form.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":32,"enum":"","name":"great mace \"Undeadhunter\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["deathbane,"],"desc":"Deathbane: It inflicts significantly more damage against the undead.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":33,"enum":"","name":"whip \"Snakebite\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_VENOM","POISON","curare,"],"desc":"Curare:    It occasionally inflicts asphyxiating poison on those it strikes, dealing poison damage and causing slowness.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":34,"enum":"UNRAND_CAPTAIN","name":"captain's cutlass","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_SPEED","disarm"],"desc":"Disarm:    It may disarm weapon-wielding foes when striking them, dealing extra damage in the process.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":35,"enum":"","name":"storm bow","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_ELECTROCUTION","TILERIM","penet"],"desc":"Penet:     Any ammunition fired by it passes through the targets it hits, potentially hitting all targets in its path until it reaches maximum range.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":36,"enum":"","name":"tower shield of Ignorance","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+10","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":37,"enum":"","name":"robe of Augmentation","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+4","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":38,"enum":"","name":"cloak of the Thief","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SEEINV","Quiet"],"desc":"Quiet:      All noise in your surroundings is dampened.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":39,"enum":"","name":"crown of Dyrovepreva","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ELEC","SEEINV"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":40,"enum":"","name":"hat of the Bear Spirit","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_SPIRIT_SHIELD","Bear,"],"desc":"Bear:      Going berserk makes the wearer exceptionally tough, and they are slowed for a shorter time afterward.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":41,"enum":"","name":"robe of Misfortune","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["HARM","SLOW","CORRODE"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":42,"enum":"UNRAND_HOOD_ASSASSIN","name":"hood of the Assassin","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["Detect Stab+"],"desc":"Detect:    It allows the wearer to sense nearby creatures. Stab+:     It allows the wearer to make particularly effective stabbing attacks against helpless or unaware enemies with any melee weapon.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":43,"enum":"UNRAND_LEAR","name":"Lear's hauberk","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"18","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPECIAL"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":44,"enum":"","name":"skin of Zhor","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+4","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SEEINV","*Englaciate"],"desc":"*Englaciate: It radiates cold, occasionally slowing all nearby creatures who are not resistant to cold.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":45,"enum":"UNRAND_SALAMANDER","name":"salamander hide armour","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ENH_FIRE","SPECIAL","Flames, rFlCloud"],"desc":"Flames:    It surrounds you with flame clouds. rFlCloud:  It grants immunity to flame clouds.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":46,"enum":"","name":"gauntlets of War","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":47,"enum":"","name":"shield of Resistance","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":48,"enum":"","name":"robe of Folly","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"4","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["Brill Will-∞"],"desc":"Brill:     It increases the power of your magical spells and halves their MP cost (rounding up). Will-∞:    It reduces your willpower to zero.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":49,"enum":"UNRAND_MAXWELL","name":"Maxwell's patent armour","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+15","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SILENCE","NOTELEP","ELEC","RCORR"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":50,"enum":"UNRAND_DRAGONMASK","name":"mask of the Dragon","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SEEINV","Dragonpray"],"desc":"Dragonpray: It occasionally summons a dragon when using divine abilities with hostile monsters in sight. Chance is 10% + twice the piety cost of the ability used.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":51,"enum":"","name":"robe of Night","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SEEINV","Dark"],"desc":"Dark:      It shrouds the wearer in darkness, reducing the range at which they can see and be seen by others.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":52,"enum":"","name":"scales of the Dragon King","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+9","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_COMMAND"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":53,"enum":"","name":"hat of the Alchemist","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"-2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ELEC","POISON","RMUT","RCORR"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":54,"enum":"UNRAND_FENCERS","name":"fencer's gloves","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["Riposte"],"desc":"Riposte:   It allows the wearer to riposte with melee weapons, swiftly retaliating against missed or blocked melee attacks.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":55,"enum":"","name":"cloak of Starlight","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+1","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["*Dazzle"],"desc":"*Dazzle:   It may blind adjacent enemies who miss an attack against the wearer in melee combat.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":56,"enum":"","name":"ratskin cloak","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["POISON","*Rats"],"desc":"*Rats:     When the wearer is hurt, rats may emerge from it to assist them.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":57,"enum":"","name":"shield of the Gong","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+18","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["RCORR","Loud"],"desc":"Loud:      It is deafeningly noisy when blocking attacks.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":58,"enum":"","name":"amulet of the Air","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ENH_AIR","ELEC","FLY","RMSL","Inacc"],"desc":"Inacc:     It reduces the accuracy of your attacks and spells.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":59,"enum":"","name":"ring of Shadows","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["INV","Umbra"],"desc":"Umbra:     It surrounds you with an aura of shadow, increasing your stealth and reducing the accuracy of all others within it.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":60,"enum":"","name":"amulet of Tranquillity","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["CLARITY"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":61,"enum":"","name":"necklace of Bloodlust","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["Fury"],"desc":"Fury:      It extends the wearer's berserk rage when killing foes.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":62,"enum":"","name":"ring of the Hare","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"+10","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":63,"enum":"","name":"ring of the Tortoise","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":64,"enum":"","name":"ring of the Mage","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ARCHMAGI"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":65,"enum":"","name":"brooch of Shielding","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":66,"enum":"UNRAND_RCLOUDS","name":"robe of Clouds","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ELEC","*Thunder rCloud"],"desc":"*Thunder:  It occasionally creates storm clouds above nearby enemies. rCloud:    It grants its wearer immunity to clouds.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":67,"enum":"","name":"hat of Pondering","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_PONDEROUSNESS"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":68,"enum":"UNRAND_DEMON_AXE","name":"obsidian axe","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+16","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_DRAINING","SEEINV","FLY","DRAIN","demonic, Mesm"],"desc":"Mesm:      Its wielder is mesmerised by any visible foes, and it cannot be unequipped while any foes are visible.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":69,"enum":"","name":"lightning scales","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ELEC","swift,"],"desc":"Swift:     It allows the wearer to cover ground more swiftly.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":70,"enum":"UNRAND_BLACK_KNIGHT_HORSE","name":"Black Knight's barding","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+10","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_PONDEROUSNESS","POISON","EVIL"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":71,"enum":"","name":"amulet of Vitality","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SKIP_EGO"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":72,"enum":"","name":"autumn katana","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["manifold assault"],"desc":"Manifold Assault: It sometimes launches melee attacks against multiple visible enemies.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":73,"enum":"","name":"shillelagh \"Devastator\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPECIAL","shatter"],"desc":"Shatter:   It releases a powerful concussive burst when it strikes, dealing extra damage to the target and all other creatures adjacent to them.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":74,"enum":"UNRAND_DRAGONSKIN","name":"dragonskin cloak","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+4","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["NOGEN","Aegis"],"desc":"Avatar's Aegis: It grants the wearer a chance to resist fire, cold, poison, electricity, acid, and negative energy.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":75,"enum":"UNRAND_OCTOPUS_KING_RING","name":"ring of the Octopus King","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["UNIDED","NO_UPGRADE"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":76,"enum":"UNRAND_WOE","name":"Axe of Woe","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["NOGEN","NO_UPGRADE"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":77,"enum":"","name":"moon troll leather armour","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_SPIRIT_SHIELD"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":78,"enum":"UNRAND_FINGER_AMULET","name":"macabre finger necklace","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["EVIL","Ring+"],"desc":"Ring+:   It enables you to equip an extra ring.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":79,"enum":"","name":"dark maul","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+10","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_HEAVY"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":80,"enum":"","name":"arc blade","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ELEC","discharge,"],"desc":"Discharge: It occasionally unleashes powerful arcs of lightning upon striking a foe. These may arc to other adjacent creatures (including the wielder, but dealing reduced damage to them) before grounding out.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":81,"enum":"UNRAND_SPELLBINDER","name":"demon whip \"Spellbinder\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_ANTIMAGIC","disrupt,"],"desc":"Disrupt:   It unleashes wild and unpredictable magical effects upon striking a wizard or a creature with magical abilities.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":82,"enum":"","name":"lajatang of Order","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["RMUT","silver,"],"desc":"Silver:    It inflicts extra damage upon those it strikes, and deals substantially increased damage to chaotic, mutated and magically transformed beings.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":83,"enum":"UNRAND_FIRESTARTER","name":"great mace \"Firestarter\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_FLAMING","immolate, rFlCloud"],"desc":"rFlCloud:  It grants immunity to clouds of flame.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":84,"enum":"","name":"orange crystal plate armour","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_ARCHMAGI","CLARITY"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":85,"enum":"UNRAND_MAJIN","name":"Majin-Bo","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_VAMPIRISM","SKIP_EGO","spellvamp,"],"desc":"Spellvamp: It heals its wielder for a portion of the damage dealt when they wound a living foe with it or with a spell, but its wielder's spells cost health as well as magical power.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":86,"enum":"UNRAND_GYRE","name":"pair of quick blades \"Gyre\" and \"Gimble\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_PROTECTION"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":87,"enum":"UNRAND_VINES","name":"robe of Vines","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+1","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["NoPotionHeal"],"desc":"NoPotionHeal: Its wearer cannot be healed by potions.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":88,"enum":"UNRAND_KRYIAS","name":"Kryia's mail coat","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["PotionHeal*2"],"desc":"PotionHeal*2: Potions heal its wearer twice as much.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":89,"enum":"UNRAND_FROSTBITE","name":"frozen axe \"Frostbite\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_FREEZING","FLY","NOISES","freezing cloud,"],"desc":"Freezing Cloud: It occasionally leaves clouds of freezing vapour upon striking a foe, and grants immunity to clouds of freezing vapour.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":90,"enum":"UNRAND_WARLOCK_MIRROR","name":"warlock's mirror","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_REFLECTION","SKIP_EGO","omnireflect"],"desc":"Omnireflect: It can block and reflect piercing ranged attacks, explosive projectiles, and magical attacks against the wielder's willpower.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":91,"enum":"UNRAND_AMULET_INVISIBILITY","name":"amulet of invisibility","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["INV","NOGEN"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":92,"enum":"UNRAND_THERMIC_ENGINE","name":"Maxwell's thermic engine","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_FLAMING","freeze, rev,"],"desc":"Freeze:    It freezes victims, dealing an additional one-quarter of any damage that pierces defenders' armour. It may also slow down cold-blooded creatures. Rev:       It becomes more effective when it hits something. This effect fades over time.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":93,"enum":"UNRAND_RIFT","name":"demon trident \"Rift\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_DISTORTION","reach+"],"desc":"Reach+:    It can reach especially far, and its reaching attacks ignore other creatures in the way.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":94,"enum":"UNRAND_BATTLE","name":"sphere of Battle","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Battle: It summons a battlesphere in combat, with strength depending on Conjurations skill. Destructive: It enhances your destructive magic, and weakens non-destructive magic.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":95,"enum":"UNRAND_EMBRACE","name":"Cigotuvi's embrace","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+4 # varies with corpse count","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["DRAIN","EVIL","SPECIAL","NO_UPGRADE","Corpsefed rMiasma"],"desc":"Corpsefed: It gathers nearby corpses to temporarily increase the armour it provides. rMiasma:   It protects you from foul pestilence.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":96,"enum":"","name":"seven-league boots","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["Rampage+∞"],"desc":"Rampage+∞: When moving toward enemies, its wearer moves as far as possible, alerting their target en route.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":97,"enum":"UNRAND_POWER_GLOVES","name":"Mad Mage's Maulers","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["NOSPELL","Infuse+∞ VampMP"],"desc":"Infuse+∞:  It empowers its wearer's blows with all of their magic. VampMP:    Blows struck in melee replenish the wearer's magic.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":98,"enum":"","name":"dreamshard necklace","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPECIAL","*Dream"],"desc":"*Dream:    It absorbs a single lethal wound into itself, holding its wearer just short of death and releasing dream-creatures to guard them.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":99,"enum":"","name":"Delatra's gloves","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+1","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ID++"],"desc":"ID++:      It heals its wearer when they drink unknown potions, and restores their MP when they read unknown scrolls.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":100,"enum":"","name":"woodcutter's axe","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":101,"enum":"","name":"Throatcutter","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_DRAINING","coup de grace"],"desc":"Coup de Grace: It may instantly kill foes which have little health.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":102,"enum":"","name":"staff of the Meek","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_PROTECTION","meekguard"],"desc":"Meekguard: It provides extra protection to wielders with little health.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":103,"enum":"UNRAND_CONDEMNATION","name":"trishula \"Condemnation\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_HOLY_WRATH","FLY","NOISES","anguish,"],"desc":"Anguish:   It makes its victims' attacks reflect back on them.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":104,"enum":"","name":"amulet of Elemental Vulnerability","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["POISON"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":105,"enum":"","name":"mountain boots","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPECIAL","steadfast,"],"desc":"Steadfast: It prevents involuntary movement, except for blinking, teleportation, or banishment.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":106,"enum":"","name":"Lochaber axe","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["DRAIN","reach-cleave, Poleaxe"],"desc":"Poleaxe:   It uses either Axes or Polearms skill, whichever is higher.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":107,"enum":"","name":"Hermit's Pendant","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["Invo=14 Evo=0"],"desc":"Invo=14:   It sets your Invocations skill to 14. Evo=0:    It sets your Evocations skill to 0.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":108,"enum":"","name":"slick slippers","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["slick, slippery,"],"desc":"Slick:     Its wearer cannot be constricted, netted, webbed, or stopped by binding sigils. Slippery:  Its wearer slips away from damaging melee attacks, pulling the attacker onward.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":109,"enum":"","name":"Force Lance","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_HEAVY","knockback,"],"desc":"Knockback: It sometimes drives back enemies it hits.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":110,"enum":"UNRAND_HOLY_AXE","name":"consecrated labrys","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+4","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_HOLY_WRATH","NO_UPGRADE","FLY","SEEINV","FRAGILE","Valiant"],"desc":"Valiant:   It becomes more powerful as more dangerous foes come into view.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":111,"enum":"","name":"toga \"Victory\"","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+0 # varies with kills and consumable use","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["CLARITY","NO_UPGRADE","*Victory"],"desc":"*Victory:  When the wearer kills a threatening monster, it has a chance to gain +1 AC, +1 Slay, and +1 Int, capping at +7. When the wearer uses a scroll or a potion with a hostile monster in sight, its bonuses reset to +0. Unequipping it also resets its bonuses to +0.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":112,"enum":"UNRAND_STORM_QUEEN","name":"Storm Queen's Shield","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["ELEC","FLY","shock,"],"desc":"Shock:     When it blocks an attack, it may electrocute the attacker. This works even against foes who are a short distance away.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":113,"enum":"","name":"dreamdust necklace","slot":"Jewellery","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPECIAL","NOGEN"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":114,"enum":"","name":"hand cannon \"Mule\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_FLAMING","backblast,"],"desc":"Backblast: When fired, it often launches its wielder backwards.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":115,"enum":"UNRAND_GADGETEER","name":"gloves of the gadgeteer","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["FRAGILE","Gadgeteer Wandboost"],"desc":"Gadgeteer:   Your evocable items recharge 30% faster and wands have a 30% chance to not spend a charge. Wandboost:   Your wands are more powerful.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":116,"enum":"","name":"Charlatan's Orb","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["orb Charlatan"],"desc":"It massively reduces your stealth. It interferes with translocations, delaying teleports. Charlatan: It boosts your other skills by 20% of your base Evocations skill.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":117,"enum":"UNRAND_JUSTICARS_REGALIA","name":"justicar's regalia","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["Inspire Amulet+"],"desc":"Inspire:   When you summon or create an ally, it gains Regeneration. Amulet+:   You can equip an additional amulet.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":118,"enum":"UNRAND_SKULL_OF_ZONGULDROK","name":"skull of Zonguldrok","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["EVIL","Reaping Hat+"],"desc":"Reaping:   When you kill an enemy with your weapon, its spirit may be forced to fight for you. Hat+:   You can equip an additional hat (on the skull).","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":119,"enum":"UNRAND_FISTICLOAK","name":"fungal fisticloak","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["Shroompunch Gloves+"],"desc":"Shroompunch:   The cloak sometimes lashes out at its wearer's enemies, inflicting confusion with its spores. Gloves+:   Your cloak can equip an additional pair of gloves.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":120,"enum":"UNRAND_VAINGLORY","name":"crown of vainglory","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["FRAGILE","Majesty Ring++"],"desc":"Majesty:   You are bathed in light that prevents you from turning invisible. Whenever you enter another floor, you announce yourself to nearby enemies and refuse to leave the floor again for some time. Ring++:   You can equip two additional rings.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":121,"enum":"UNRAND_SCARF_INVISIBILITY","name":"scarf of invisibility","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["INV","NOGEN"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":122,"enum":"UNRAND_SWAMP_WITCH_SCALES","name":"swamp witch's dragon scales","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["TrickPois"],"desc":"TrickPois: Whenever you inflict a negative status on an enemy, you also fully poison it. Those with rPois+ will only be lightly poisoned, and those with rPois∞ won't be poisoned at all.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":123,"enum":"UNRAND_FIMBULWINTER","name":"athame \"Fimbulwinter\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+9","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_FREEZING","BANE","IceDoom"],"desc":"IceDoom:   Whenever you deal cold damage to an enemy without rCold∞, you inflict some doom upon it. Sufficient doom upon those who do not defy fate as you do will eventually result in long amounts of slowing, weakness, vitrification, blinding, or heavy draining.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":124,"enum":"UNRAND_FIRE_DRAGON_OCCULTIST_SCALES","name":"fire dragon occultist's scales","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["FireExpos FireWiz"],"desc":"FireExpos: Whenever you deal fire damage to an enemy without rFire∞, you may briefly leave it exposed, making it take increased damage for non-attack sources, less capable of dodging non-attack projectiles, and mildly reducing its Willpower. FireWiz:  It increases the success rate of your Fire Magic spells.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":125,"enum":"UNRAND_ICE_DRAGON_ARCANIST_SCALES","name":"ice dragon arcanist's scales","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["IceExpos IceWiz"],"desc":"IceExpos:  Whenever you deal cold damage to an enemy without rCold∞, you may briefly leave it exposed, making it take increased damage for non-attack sources, less capable of dodging non-attack projectiles, and mildly reducing its Willpower. IceWiz:   It increases the success rate of your Ice Magic spells.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":126,"enum":"UNRAND_CARINA","name":"giant spiked club \"Carina at Dusk\"","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+9","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_CONCUSSION","ShootingStar"],"desc":"ShootingStar: When knocking back an enemy, and on one in four other hits, it spawns a shooting star with power proportional to the damage dealt.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":127,"enum":"UNRAND_COOLIBAH_BARDICHE","name":"coolibah bardiche","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_ENTANGLING","POISON","ConstrDrown ConstrBog"],"desc":"ConstrDrown: When attacking a constricted enemy, it has a one in three chance to flood their lungs with water. ConstrBog: When attacking a constricted enemy, it has a one in three chance to tempoarily transform the ground beneath them into a noxious bog.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":128,"enum":"UNRAND_FIVE_VIRTUES","name":"staff of Five Virtues","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_REBUKE","FRAGILE","VirtueSH VirtueRefl"],"desc":"VirtueSH: It provides +5 SH for each of five conditions: You have at least 20 intelligence; at least 25 base EV; at least 15 base Invocations skill; at least +++++ stealth; your Staves skill is your highest skill, or is at the maximum skill level. VirtueRefl: If you meet at least three of the five conditions, it provides reflection and an extra maximum block per turn.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":129,"enum":"UNRAND_STAGEHANDS_SWORD","name":"Stagehand's Sword","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_DEVIOUS","DevInvis"],"desc":"DevInvis: When you attack an enemy while devious, you have a chance to turn invisible. The chance increases the more devious you are.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":130,"enum":"UNRAND_HANAS_SCIMITAR","name":"Hana's Scimitar","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+10","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_VALOUR","ValArchmagi ^Dim"],"desc":"ValArchmagi: Enhances your magic if you have at least 80% of your maximum magical power remaining (before spending MP to cast the spell). ^Dim: Unequipping it temporarily diminishes your spells.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":131,"enum":"UNRAND_ARCANE_SPLINT","name":"arcane splint mail","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+8","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_ARCHERY","ELEC","Corona"],"desc":"Corona: Enemies hit by the wearer's projectiles are outlined in light.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":132,"enum":"UNRAND_BONE_DRAGON_ARMOUR","name":"bone dragon armour","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_DEATH","POISON","BANE"],"desc":"","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":133,"enum":"UNRAND_FORGEWARDEN","name":"Forgewarden's cuirass","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+12","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_RESONANCE","ENH_FORGE","EVIL","Apostate"],"desc":"Apostate: Equipping it will reduce your piety. While worn, you gain piety at three quarters of the normal rate.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":134,"enum":"UNRAND_CRAB_CLAWS","name":"ghost crab claws","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["EVIL","ENH_NECRO","SPECIAL","Mist"],"desc":"Mist:   It may create clouds of spectral mist when the wearer attacks or casts spells, and grants immunity from such clouds. Necromancy spells have a greater chance to produce spectral mist.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":135,"enum":"","name":"Boreal Bulwark","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"0","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["RAMPAGE","SecondWind"],"desc":"SecondWind: When you are badly injured, it rapidly regenerates a percentage of your health.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":136,"enum":"UNRAND_GOLEM_HELM","name":"Golem Mech-Helm","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Part of the Golem Mech-Panoply set (2pc: +4 AC, rCorr, rF+; 3pc: +8 AC, +20 Max HP, Clarity, halved Bunker cooldown).","tier":"deep","set_id":"golem_mech","set_name":"Golem Mech-Panoply","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":137,"enum":"UNRAND_GOLEM_PLATE","name":"Golem Mech-Plate","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Part of the Golem Mech-Panoply set (2pc: +4 AC, rCorr, rF+; 3pc: +8 AC, +20 Max HP, Clarity, halved Bunker cooldown).","tier":"deep","set_id":"golem_mech","set_name":"Golem Mech-Panoply","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":138,"enum":"UNRAND_GOLEM_GAUNTLETS","name":"Golem Mech-Gauntlets","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Part of the Golem Mech-Panoply set (2pc: +4 AC, rCorr, rF+; 3pc: +8 AC, +20 Max HP, Clarity, halved Bunker cooldown).","tier":"deep","set_id":"golem_mech","set_name":"Golem Mech-Panoply","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":139,"enum":"UNRAND_ARCHMAGE_STAFF","name":"Archmage's Sceptre","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+5","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Part of the Archmage's Regalia set (2pc: +3 Int, +10% Max MP; 3pc: +15% spellpower, +1 MP regen, Will+).","tier":"deep","set_id":"archmage_regalia","set_name":"Archmage's Regalia","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":140,"enum":"UNRAND_ARCHMAGE_ROBE","name":"Archmage's Mantle","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+3","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Part of the Archmage's Regalia set (2pc: +3 Int, +10% Max MP; 3pc: +15% spellpower, +1 MP regen, Will+).","tier":"deep","set_id":"archmage_regalia","set_name":"Archmage's Regalia","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":141,"enum":"UNRAND_ARCHMAGE_HAT","name":"Archmage's Diadem","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Part of the Archmage's Regalia set (2pc: +3 Int, +10% Max MP; 3pc: +15% spellpower, +1 MP regen, Will+).","tier":"deep","set_id":"archmage_regalia","set_name":"Archmage's Regalia","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":142,"enum":"UNRAND_OLYMPIAN_SPEAR","name":"Olympian Trident","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_ELECTROCUTION"],"desc":"Part of the Olympian Aegis set (2pc: +4 Slay, rElec, Reflect; 3pc: +4 EV, rC+, Lightning Retaliation).","tier":"deep","set_id":"olympian_aegis","set_name":"Olympian Aegis","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":143,"enum":"UNRAND_MIRROR_SHIELD_CAMELOT","name":"Mirror Shield of Camelot","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+6","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPARM_REFLECTION"],"desc":"Arthur Pendragon's gleaming shield. Part of the Olympian Aegis set (2pc: +4 Slay, rElec, Reflect; 3pc: +4 EV, rC+, Lightning Retaliation).","tier":"deep","set_id":"olympian_aegis","set_name":"Olympian Aegis","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":144,"enum":"UNRAND_OLYMPIAN_CLOAK","name":"Olympian Mantle","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Part of the Olympian Aegis set (2pc: +4 Slay, rElec, Reflect; 3pc: +4 EV, rC+, Lightning Retaliation).","tier":"deep","set_id":"olympian_aegis","set_name":"Olympian Aegis","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":145,"enum":"UNRAND_SHADOWSTALKER_DAGGER","name":"Shadowstalker's Fang","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+7","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_VENOM"],"desc":"Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).","tier":"deep","set_id":"shadowstalker_kit","set_name":"Shadowstalker's Kit","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":146,"enum":"UNRAND_SHADOWSTALKER_ARMOUR","name":"Shadowstalker's Leathers","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+4","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).","tier":"deep","set_id":"shadowstalker_kit","set_name":"Shadowstalker's Kit","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":147,"enum":"UNRAND_SHADOWSTALKER_BOOTS","name":"Shadowstalker's Boots","slot":"Armour","depth":15,"rarity":1,"ac":0,"damage":"+2","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":[],"desc":"Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).","tier":"deep","set_id":"shadowstalker_kit","set_name":"Shadowstalker's Kit","spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}},{"id":148,"enum":"UNRAND_DIAMOND_EDGE","name":"Diamond Edge","slot":"Weapons","depth":15,"rarity":1,"ac":0,"damage":"+10","to_h":0,"to_d":0,"to_a":0,"weight":0,"flags":["SPWPN_HEAVY"],"desc":"A razor-sharp blade hewn from the Diamond Dragon's hoard. Cuts cleanly through heavy armour.","tier":"deep","set_id":null,"set_name":null,"spoiler":true,"sprite":{"a":2,"c":18,"r":22,"tint":"FFFFFF"}}]}
+{
+  "sets": [
+    {
+      "id": "golem_mech",
+      "name": "Golem Mech-Panoply",
+      "bonus_2pc": "+4 AC, rCorr, rF+",
+      "bonus_3pc": "+8 AC, +20 Max HP, Clarity, halved Bunker cooldown",
+      "pieces": [
+        "UNRAND_GOLEM_PLATE",
+        "UNRAND_GOLEM_HELM",
+        "UNRAND_GOLEM_GAUNTLETS"
+      ]
+    },
+    {
+      "id": "archmage_regalia",
+      "name": "Archmage's Regalia",
+      "bonus_2pc": "+15% Spellpower, +10 Max MP",
+      "bonus_3pc": "+25% Spellpower, +18 Max MP, Wiz++",
+      "pieces": [
+        "UNRAND_ARCHMAGE_STAFF",
+        "UNRAND_ARCHMAGE_ROBE",
+        "UNRAND_ARCHMAGE_HAT"
+      ]
+    },
+    {
+      "id": "olympian_aegis",
+      "name": "Olympian Aegis",
+      "bonus_2pc": "+4 Slay, rElec, Reflect",
+      "bonus_3pc": "+4 EV, rC+, Lightning Retaliation",
+      "pieces": [
+        "UNRAND_OLYMPIAN_SPEAR",
+        "UNRAND_MIRROR_SHIELD_CAMELOT",
+        "UNRAND_OLYMPIAN_CLOAK"
+      ]
+    },
+    {
+      "id": "shadowstalker_kit",
+      "name": "Shadowstalker's Kit",
+      "bonus_2pc": "Stealth++, See Invis",
+      "bonus_3pc": "+5 EV, +20% stab damage, Shadow Step",
+      "pieces": [
+        "UNRAND_SHADOWSTALKER_DAGGER",
+        "UNRAND_SHADOWSTALKER_ARMOUR",
+        "UNRAND_SHADOWSTALKER_BOOTS"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "enum": "",
+      "name": "Singing Sword",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+11",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "sonic wave"
+      ],
+      "desc": "Sonic Wave: It radiates damaging sonic waves as it strikes, especially in combat involving dangerous or numerous foes.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 27,
+        "r": 0,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 2,
+      "enum": "",
+      "name": "Wrath of Trog",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_ANTIMAGIC",
+        "RAMPAGE",
+        "RageSunder"
+      ],
+      "desc": "RageSunder: After you perform multiple consecutive attacks, its next attack will deal greatly increased damage and also cleave into targets an extra space away. This effect charges faster and partially retains its charge between attacks while you are berserk. It causes slowness and exhaustion when equipped. It extends the wielder's berserk rage when killing foes.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 28,
+        "r": 0,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 3,
+      "enum": "",
+      "name": "mace of Variability",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_CHAOS",
+        "chaos arc"
+      ],
+      "desc": "Chaos Arc: It occasionally unleashes arcs of chaos on nearby creatures upon striking a foe.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 29,
+        "r": 0,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 4,
+      "enum": "",
+      "name": "partisan of Prune",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+12",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_FREEZING",
+        "CHAOTIC",
+        "Prune"
+      ],
+      "desc": "Prune:     It halves damage taken while paralysed, petrified or unconscious.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 30,
+        "r": 0,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 5,
+      "enum": "",
+      "name": "staff of Olgreb",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+9",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "rPois\u221e"
+      ],
+      "desc": "Radiate: It can be activated via the 'a'bility menu to radiate toxic energy, with effectiveness depending on Evocations skill. Alch: It enhances your alchemy magic. rPois\u221e: It grants immunity to poison.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 31,
+        "r": 0,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 6,
+      "enum": "",
+      "name": "crystal ball of Wucad Mu",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_ENERGY",
+        "Mindtap"
+      ],
+      "desc": "Mindtap:  Whenever a successful spell causes magic to be channelled from it, it may also drain additional magic from other enemies in sight, with a chance increasing with spell level.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 0,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 7,
+      "enum": "",
+      "name": "Vampire's Tooth",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_VAMPIRISM",
+        "SKIP_EGO",
+        "megavamp"
+      ],
+      "desc": "Megavamp:  It occasionally heals its wielder for the full amount of damage dealt when it wounds a living foe.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 1,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 8,
+      "enum": "",
+      "name": "scythe of Curses",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+13",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_DRAINING",
+        "DRAIN",
+        "curses,"
+      ],
+      "desc": "Curses:    It inflicts powerful necromantic curses on any foe it strikes.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 2,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 9,
+      "enum": "",
+      "name": "sceptre of Torment",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_PAIN",
+        "torment"
+      ],
+      "desc": "Torment:   It occasionally torments all nearby living foes when it strikes in combat.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 3,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 10,
+      "enum": "",
+      "name": "sword of Cerebov",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_FLAMING",
+        "EVIL",
+        "NOGEN"
+      ],
+      "desc": "Hellfire:  It temporarily reduces the fire resistance of those it strikes.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 4,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 11,
+      "enum": "",
+      "name": "orb of Dispater",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "EVIL",
+        "NOGEN",
+        "CORRODE",
+        "+Damnation"
+      ],
+      "desc": "+Damnation: It grants the ability to hurl damnation at the cost of health and magic, with strength depending on Evocations skill.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 5,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 12,
+      "enum": "",
+      "name": "sceptre of Asmodeus",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+13",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "EVIL",
+        "NOGEN"
+      ],
+      "desc": "Hellfire Court: It may summon demons of flame and damnation when striking foes.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 6,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 13,
+      "enum": "UNRAND_FAERIE",
+      "name": "faerie dragon scales",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "NOGEN",
+        "NO_UPGRADE"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 7,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 14,
+      "enum": "",
+      "name": "eveningstar \"Brilliance\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+1",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_FOUL_FLAME",
+        "Umbra"
+      ],
+      "desc": "Umbra:     It surrounds you with an aura of shadow, increasing your stealth and reducing the accuracy of all others within it.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 8,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 15,
+      "enum": "",
+      "name": "demon blade \"Leech\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_VAMPIRISM",
+        "DRAIN",
+        "HARM",
+        "SKIP_EGO",
+        "evervamp,"
+      ],
+      "desc": "Evervamp:  It heals its wielder for a portion of the damage dealt every time it strikes a living foe.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 9,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 16,
+      "enum": "",
+      "name": "scythe \"Finisher\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_SPEED",
+        "execute"
+      ],
+      "desc": "Execute:   It may instantly slay those it strikes, especially weaker foes.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 10,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 17,
+      "enum": "",
+      "name": "greatsling \"Punk\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_ACID",
+        "RCORR"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 11,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 18,
+      "enum": "",
+      "name": "longbow \"Zephyr\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "FLY",
+        "Salvo,"
+      ],
+      "desc": "Salvo: Any attack performed with it also shoots at up to 4 other unobstructed targets in range.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 12,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 19,
+      "enum": "",
+      "name": "giant club \"Skullcrusher\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_SPEED"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 13,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 20,
+      "enum": "",
+      "name": "glaive of the Guard",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_ELECTROCUTION",
+        "spectral,"
+      ],
+      "desc": "Spectral:  When it strikes, its spirit leaps out and fights alongside the wielder.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 14,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 21,
+      "enum": "UNRAND_ZEALOT_SWORD",
+      "name": "zealot's sword",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+10",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_HOLY_WRATH",
+        "Zealotry,"
+      ],
+      "desc": "Zealotry:  Whenever the wielder enters a berserk rage, their allies are berserked alongside them.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 15,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 22,
+      "enum": "",
+      "name": "arbalest \"Damnation\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "EVIL",
+        "damnation"
+      ],
+      "desc": "Damnation: Any ammunition fired from it explodes in a burst of damnation on striking a foe, dealing damage which bypasses armour.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 16,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 23,
+      "enum": "",
+      "name": "sword of the Dread Knight",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+13",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SILENCE",
+        "EVIL",
+        "DRAIN",
+        "decimate"
+      ],
+      "desc": "Decimate: It inflicts additional damage proportional to its victim's maximum health.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 17,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 24,
+      "enum": "",
+      "name": "morningstar \"Eos\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+10",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_ELECTROCUTION",
+        "ELEC",
+        "Halo"
+      ],
+      "desc": "Halo:      It grants its wielder a halo, revealing invisible creatures and increasing accuracy against all within it other than the wielder.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 18,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 25,
+      "enum": "",
+      "name": "trident of the Octopus King",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8 # Messed with sometimes",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_VENOM",
+        "ELEC",
+        "POISON",
+        "NO_UPGRADE"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 19,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 26,
+      "enum": "",
+      "name": "mithril axe \"Arga\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_SPEED"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 20,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 27,
+      "enum": "",
+      "name": "Elemental Staff",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ELEC",
+        "ele,"
+      ],
+      "desc": "Ele:       It enhances your fire, ice, earth and air magic. If skilled in Evocations, you can discharge powerful blasts of elemental energy when striking with it.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 21,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 28,
+      "enum": "",
+      "name": "heavy crossbow \"Sniper\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+27",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_HEAVY",
+        "SEEINV",
+        "Acc+\u221e"
+      ],
+      "desc": "Acc+\u221e:     It never misses its target.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 22,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 29,
+      "enum": "",
+      "name": "lance \"Wyrmbane\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "POISON",
+        "NO_UPGRADE",
+        "slay drac,"
+      ],
+      "desc": "Slay Drac: It inflicts extra damage against dragons and draconians.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 23,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 30,
+      "enum": "",
+      "name": "Spriggan's Knife",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "stab,"
+      ],
+      "desc": "Stab:      It is more effective when stabbing unaware enemies, sometimes treating them as though they were completely helpless.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 24,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 31,
+      "enum": "",
+      "name": "plutonium sword",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+11",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "MUTATE",
+        "CHAOTIC",
+        "mutate,"
+      ],
+      "desc": "Mutate:    It occasionally inflicts wild transmutation effects on those it strikes, inflicting malmutation or extra damage, or polymorphing them into a new form.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 25,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 32,
+      "enum": "",
+      "name": "great mace \"Undeadhunter\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "deathbane,"
+      ],
+      "desc": "Deathbane: It inflicts significantly more damage against the undead.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 26,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 33,
+      "enum": "",
+      "name": "whip \"Snakebite\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_VENOM",
+        "POISON",
+        "curare,"
+      ],
+      "desc": "Curare:    It occasionally inflicts asphyxiating poison on those it strikes, dealing poison damage and causing slowness.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 27,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 34,
+      "enum": "UNRAND_CAPTAIN",
+      "name": "captain's cutlass",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_SPEED",
+        "disarm"
+      ],
+      "desc": "Disarm:    It may disarm weapon-wielding foes when striking them, dealing extra damage in the process.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 28,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 35,
+      "enum": "",
+      "name": "storm bow",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_ELECTROCUTION",
+        "TILERIM",
+        "penet"
+      ],
+      "desc": "Penet:     Any ammunition fired by it passes through the targets it hits, potentially hitting all targets in its path until it reaches maximum range.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 29,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 36,
+      "enum": "",
+      "name": "tower shield of Ignorance",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+10",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 30,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 37,
+      "enum": "",
+      "name": "robe of Augmentation",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+4",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 31,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 38,
+      "enum": "",
+      "name": "cloak of the Thief",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SEEINV",
+        "Quiet"
+      ],
+      "desc": "Quiet:      All noise in your surroundings is dampened.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 0,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 39,
+      "enum": "",
+      "name": "crown of Dyrovepreva",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ELEC",
+        "SEEINV"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 1,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 40,
+      "enum": "",
+      "name": "hat of the Bear Spirit",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_SPIRIT_SHIELD",
+        "Bear,"
+      ],
+      "desc": "Bear:      Going berserk makes the wearer exceptionally tough, and they are slowed for a shorter time afterward.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 2,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 41,
+      "enum": "",
+      "name": "robe of Misfortune",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "HARM",
+        "SLOW",
+        "CORRODE"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 3,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 42,
+      "enum": "UNRAND_HOOD_ASSASSIN",
+      "name": "hood of the Assassin",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "Detect Stab+"
+      ],
+      "desc": "Detect:    It allows the wearer to sense nearby creatures. Stab+:     It allows the wearer to make particularly effective stabbing attacks against helpless or unaware enemies with any melee weapon.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 4,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 43,
+      "enum": "UNRAND_LEAR",
+      "name": "Lear's hauberk",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "18",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPECIAL"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 5,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 44,
+      "enum": "",
+      "name": "skin of Zhor",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+4",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SEEINV",
+        "*Englaciate"
+      ],
+      "desc": "*Englaciate: It radiates cold, occasionally slowing all nearby creatures who are not resistant to cold.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 6,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 45,
+      "enum": "UNRAND_SALAMANDER",
+      "name": "salamander hide armour",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ENH_FIRE",
+        "SPECIAL",
+        "Flames, rFlCloud"
+      ],
+      "desc": "Flames:    It surrounds you with flame clouds. rFlCloud:  It grants immunity to flame clouds.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 7,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 46,
+      "enum": "",
+      "name": "gauntlets of War",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 8,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 47,
+      "enum": "",
+      "name": "shield of Resistance",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 9,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 48,
+      "enum": "",
+      "name": "robe of Folly",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "4",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "Brill Will-\u221e"
+      ],
+      "desc": "Brill:     It increases the power of your magical spells and halves their MP cost (rounding up). Will-\u221e:    It reduces your willpower to zero.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 10,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 49,
+      "enum": "UNRAND_MAXWELL",
+      "name": "Maxwell's patent armour",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+15",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SILENCE",
+        "NOTELEP",
+        "ELEC",
+        "RCORR"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 11,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 50,
+      "enum": "UNRAND_DRAGONMASK",
+      "name": "mask of the Dragon",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SEEINV",
+        "Dragonpray"
+      ],
+      "desc": "Dragonpray: It occasionally summons a dragon when using divine abilities with hostile monsters in sight. Chance is 10% + twice the piety cost of the ability used.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 12,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 51,
+      "enum": "",
+      "name": "robe of Night",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SEEINV",
+        "Dark"
+      ],
+      "desc": "Dark:      It shrouds the wearer in darkness, reducing the range at which they can see and be seen by others.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 13,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 52,
+      "enum": "",
+      "name": "scales of the Dragon King",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+9",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_COMMAND"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 14,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 53,
+      "enum": "",
+      "name": "hat of the Alchemist",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "-2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ELEC",
+        "POISON",
+        "RMUT",
+        "RCORR"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 15,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 54,
+      "enum": "UNRAND_FENCERS",
+      "name": "fencer's gloves",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "Riposte"
+      ],
+      "desc": "Riposte:   It allows the wearer to riposte with melee weapons, swiftly retaliating against missed or blocked melee attacks.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 16,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 55,
+      "enum": "",
+      "name": "cloak of Starlight",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+1",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "*Dazzle"
+      ],
+      "desc": "*Dazzle:   It may blind adjacent enemies who miss an attack against the wearer in melee combat.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 17,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 56,
+      "enum": "",
+      "name": "ratskin cloak",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "POISON",
+        "*Rats"
+      ],
+      "desc": "*Rats:     When the wearer is hurt, rats may emerge from it to assist them.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 18,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 57,
+      "enum": "",
+      "name": "shield of the Gong",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+18",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "RCORR",
+        "Loud"
+      ],
+      "desc": "Loud:      It is deafeningly noisy when blocking attacks.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 19,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 58,
+      "enum": "",
+      "name": "amulet of the Air",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ENH_AIR",
+        "ELEC",
+        "FLY",
+        "RMSL",
+        "Inacc"
+      ],
+      "desc": "Inacc:     It reduces the accuracy of your attacks and spells.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 20,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 59,
+      "enum": "",
+      "name": "ring of Shadows",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "INV",
+        "Umbra"
+      ],
+      "desc": "Umbra:     It surrounds you with an aura of shadow, increasing your stealth and reducing the accuracy of all others within it.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 21,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 60,
+      "enum": "",
+      "name": "amulet of Tranquillity",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "CLARITY"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 22,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 61,
+      "enum": "",
+      "name": "necklace of Bloodlust",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "Fury"
+      ],
+      "desc": "Fury:      It extends the wearer's berserk rage when killing foes.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 23,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 62,
+      "enum": "",
+      "name": "ring of the Hare",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+10",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 24,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 63,
+      "enum": "",
+      "name": "ring of the Tortoise",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 25,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 64,
+      "enum": "",
+      "name": "ring of the Mage",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ARCHMAGI"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 26,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 65,
+      "enum": "",
+      "name": "brooch of Shielding",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 27,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 66,
+      "enum": "UNRAND_RCLOUDS",
+      "name": "robe of Clouds",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ELEC",
+        "*Thunder rCloud"
+      ],
+      "desc": "*Thunder:  It occasionally creates storm clouds above nearby enemies. rCloud:    It grants its wearer immunity to clouds.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 28,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 67,
+      "enum": "",
+      "name": "hat of Pondering",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_PONDEROUSNESS"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 29,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 68,
+      "enum": "UNRAND_DEMON_AXE",
+      "name": "obsidian axe",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+16",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_DRAINING",
+        "SEEINV",
+        "FLY",
+        "DRAIN",
+        "demonic, Mesm"
+      ],
+      "desc": "Mesm:      Its wielder is mesmerised by any visible foes, and it cannot be unequipped while any foes are visible.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 30,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 69,
+      "enum": "",
+      "name": "lightning scales",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ELEC",
+        "swift,"
+      ],
+      "desc": "Swift:     It allows the wearer to cover ground more swiftly.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 31,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 70,
+      "enum": "UNRAND_BLACK_KNIGHT_HORSE",
+      "name": "Black Knight's barding",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+10",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_PONDEROUSNESS",
+        "POISON",
+        "EVIL"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 0,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 71,
+      "enum": "",
+      "name": "amulet of Vitality",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SKIP_EGO"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 1,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 72,
+      "enum": "",
+      "name": "autumn katana",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "manifold assault"
+      ],
+      "desc": "Manifold Assault: It sometimes launches melee attacks against multiple visible enemies.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 2,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 73,
+      "enum": "",
+      "name": "shillelagh \"Devastator\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPECIAL",
+        "shatter"
+      ],
+      "desc": "Shatter:   It releases a powerful concussive burst when it strikes, dealing extra damage to the target and all other creatures adjacent to them.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 3,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 74,
+      "enum": "UNRAND_DRAGONSKIN",
+      "name": "dragonskin cloak",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+4",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "NOGEN",
+        "Aegis"
+      ],
+      "desc": "Avatar's Aegis: It grants the wearer a chance to resist fire, cold, poison, electricity, acid, and negative energy.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 4,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 75,
+      "enum": "UNRAND_OCTOPUS_KING_RING",
+      "name": "ring of the Octopus King",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "UNIDED",
+        "NO_UPGRADE"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 5,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 76,
+      "enum": "UNRAND_WOE",
+      "name": "Axe of Woe",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "NOGEN",
+        "NO_UPGRADE"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 6,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 77,
+      "enum": "",
+      "name": "moon troll leather armour",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_SPIRIT_SHIELD"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 7,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 78,
+      "enum": "UNRAND_FINGER_AMULET",
+      "name": "macabre finger necklace",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "EVIL",
+        "Ring+"
+      ],
+      "desc": "Ring+:   It enables you to equip an extra ring.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 8,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 79,
+      "enum": "",
+      "name": "dark maul",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+10",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_HEAVY"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 9,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 80,
+      "enum": "",
+      "name": "arc blade",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ELEC",
+        "discharge,"
+      ],
+      "desc": "Discharge: It occasionally unleashes powerful arcs of lightning upon striking a foe. These may arc to other adjacent creatures (including the wielder, but dealing reduced damage to them) before grounding out.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 10,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 81,
+      "enum": "UNRAND_SPELLBINDER",
+      "name": "demon whip \"Spellbinder\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_ANTIMAGIC",
+        "disrupt,"
+      ],
+      "desc": "Disrupt:   It unleashes wild and unpredictable magical effects upon striking a wizard or a creature with magical abilities.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 11,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 82,
+      "enum": "",
+      "name": "lajatang of Order",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "RMUT",
+        "silver,"
+      ],
+      "desc": "Silver:    It inflicts extra damage upon those it strikes, and deals substantially increased damage to chaotic, mutated and magically transformed beings.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 12,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 83,
+      "enum": "UNRAND_FIRESTARTER",
+      "name": "great mace \"Firestarter\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_FLAMING",
+        "immolate, rFlCloud"
+      ],
+      "desc": "rFlCloud:  It grants immunity to clouds of flame.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 13,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 84,
+      "enum": "",
+      "name": "orange crystal plate armour",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_ARCHMAGI",
+        "CLARITY"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 14,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 85,
+      "enum": "UNRAND_MAJIN",
+      "name": "Majin-Bo",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_VAMPIRISM",
+        "SKIP_EGO",
+        "spellvamp,"
+      ],
+      "desc": "Spellvamp: It heals its wielder for a portion of the damage dealt when they wound a living foe with it or with a spell, but its wielder's spells cost health as well as magical power.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 15,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 86,
+      "enum": "UNRAND_GYRE",
+      "name": "pair of quick blades \"Gyre\" and \"Gimble\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_PROTECTION"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 16,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 87,
+      "enum": "UNRAND_VINES",
+      "name": "robe of Vines",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+1",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "NoPotionHeal"
+      ],
+      "desc": "NoPotionHeal: Its wearer cannot be healed by potions.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 17,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 88,
+      "enum": "UNRAND_KRYIAS",
+      "name": "Kryia's mail coat",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "PotionHeal*2"
+      ],
+      "desc": "PotionHeal*2: Potions heal its wearer twice as much.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 18,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 89,
+      "enum": "UNRAND_FROSTBITE",
+      "name": "frozen axe \"Frostbite\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_FREEZING",
+        "FLY",
+        "NOISES",
+        "freezing cloud,"
+      ],
+      "desc": "Freezing Cloud: It occasionally leaves clouds of freezing vapour upon striking a foe, and grants immunity to clouds of freezing vapour.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 19,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 90,
+      "enum": "UNRAND_WARLOCK_MIRROR",
+      "name": "warlock's mirror",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_REFLECTION",
+        "SKIP_EGO",
+        "omnireflect"
+      ],
+      "desc": "Omnireflect: It can block and reflect piercing ranged attacks, explosive projectiles, and magical attacks against the wielder's willpower.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 20,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 91,
+      "enum": "UNRAND_AMULET_INVISIBILITY",
+      "name": "amulet of invisibility",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "INV",
+        "NOGEN"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 21,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 92,
+      "enum": "UNRAND_THERMIC_ENGINE",
+      "name": "Maxwell's thermic engine",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_FLAMING",
+        "freeze, rev,"
+      ],
+      "desc": "Freeze:    It freezes victims, dealing an additional one-quarter of any damage that pierces defenders' armour. It may also slow down cold-blooded creatures. Rev:       It becomes more effective when it hits something. This effect fades over time.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 22,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 93,
+      "enum": "UNRAND_RIFT",
+      "name": "demon trident \"Rift\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_DISTORTION",
+        "reach+"
+      ],
+      "desc": "Reach+:    It can reach especially far, and its reaching attacks ignore other creatures in the way.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 23,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 94,
+      "enum": "UNRAND_BATTLE",
+      "name": "sphere of Battle",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Battle: It summons a battlesphere in combat, with strength depending on Conjurations skill. Destructive: It enhances your destructive magic, and weakens non-destructive magic.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 24,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 95,
+      "enum": "UNRAND_EMBRACE",
+      "name": "Cigotuvi's embrace",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+4 # varies with corpse count",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "DRAIN",
+        "EVIL",
+        "SPECIAL",
+        "NO_UPGRADE",
+        "Corpsefed rMiasma"
+      ],
+      "desc": "Corpsefed: It gathers nearby corpses to temporarily increase the armour it provides. rMiasma:   It protects you from foul pestilence.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 25,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 96,
+      "enum": "",
+      "name": "seven-league boots",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "Rampage+\u221e"
+      ],
+      "desc": "Rampage+\u221e: When moving toward enemies, its wearer moves as far as possible, alerting their target en route.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 26,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 97,
+      "enum": "UNRAND_POWER_GLOVES",
+      "name": "Mad Mage's Maulers",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "NOSPELL",
+        "Infuse+\u221e VampMP"
+      ],
+      "desc": "Infuse+\u221e:  It empowers its wearer's blows with all of their magic. VampMP:    Blows struck in melee replenish the wearer's magic.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 27,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 98,
+      "enum": "",
+      "name": "dreamshard necklace",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPECIAL",
+        "*Dream"
+      ],
+      "desc": "*Dream:    It absorbs a single lethal wound into itself, holding its wearer just short of death and releasing dream-creatures to guard them.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 28,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 99,
+      "enum": "",
+      "name": "Delatra's gloves",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+1",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ID++"
+      ],
+      "desc": "ID++:      It heals its wearer when they drink unknown potions, and restores their MP when they read unknown scrolls.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 29,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 100,
+      "enum": "",
+      "name": "woodcutter's axe",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 30,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 101,
+      "enum": "",
+      "name": "Throatcutter",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_DRAINING",
+        "coup de grace"
+      ],
+      "desc": "Coup de Grace: It may instantly kill foes which have little health.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 31,
+        "r": 3,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 102,
+      "enum": "",
+      "name": "staff of the Meek",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_PROTECTION",
+        "meekguard"
+      ],
+      "desc": "Meekguard: It provides extra protection to wielders with little health.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 0,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 103,
+      "enum": "UNRAND_CONDEMNATION",
+      "name": "trishula \"Condemnation\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_HOLY_WRATH",
+        "FLY",
+        "NOISES",
+        "anguish,"
+      ],
+      "desc": "Anguish:   It makes its victims' attacks reflect back on them.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 1,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 104,
+      "enum": "",
+      "name": "amulet of Elemental Vulnerability",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "POISON"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 2,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 105,
+      "enum": "",
+      "name": "mountain boots",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPECIAL",
+        "steadfast,"
+      ],
+      "desc": "Steadfast: It prevents involuntary movement, except for blinking, teleportation, or banishment.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 3,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 106,
+      "enum": "",
+      "name": "Lochaber axe",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "DRAIN",
+        "reach-cleave, Poleaxe"
+      ],
+      "desc": "Poleaxe:   It uses either Axes or Polearms skill, whichever is higher.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 4,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 107,
+      "enum": "",
+      "name": "Hermit's Pendant",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "Invo=14 Evo=0"
+      ],
+      "desc": "Invo=14:   It sets your Invocations skill to 14. Evo=0:    It sets your Evocations skill to 0.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 5,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 108,
+      "enum": "",
+      "name": "slick slippers",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "slick, slippery,"
+      ],
+      "desc": "Slick:     Its wearer cannot be constricted, netted, webbed, or stopped by binding sigils. Slippery:  Its wearer slips away from damaging melee attacks, pulling the attacker onward.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 6,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 109,
+      "enum": "",
+      "name": "Force Lance",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_HEAVY",
+        "knockback,"
+      ],
+      "desc": "Knockback: It sometimes drives back enemies it hits.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 7,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 110,
+      "enum": "UNRAND_HOLY_AXE",
+      "name": "consecrated labrys",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+4",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_HOLY_WRATH",
+        "NO_UPGRADE",
+        "FLY",
+        "SEEINV",
+        "FRAGILE",
+        "Valiant"
+      ],
+      "desc": "Valiant:   It becomes more powerful as more dangerous foes come into view.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 8,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 111,
+      "enum": "",
+      "name": "toga \"Victory\"",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+0 # varies with kills and consumable use",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "CLARITY",
+        "NO_UPGRADE",
+        "*Victory"
+      ],
+      "desc": "*Victory:  When the wearer kills a threatening monster, it has a chance to gain +1 AC, +1 Slay, and +1 Int, capping at +7. When the wearer uses a scroll or a potion with a hostile monster in sight, its bonuses reset to +0. Unequipping it also resets its bonuses to +0.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 9,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 112,
+      "enum": "UNRAND_STORM_QUEEN",
+      "name": "Storm Queen's Shield",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "ELEC",
+        "FLY",
+        "shock,"
+      ],
+      "desc": "Shock:     When it blocks an attack, it may electrocute the attacker. This works even against foes who are a short distance away.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 10,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 113,
+      "enum": "",
+      "name": "dreamdust necklace",
+      "slot": "Jewellery",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPECIAL",
+        "NOGEN"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 11,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 114,
+      "enum": "",
+      "name": "hand cannon \"Mule\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_FLAMING",
+        "backblast,"
+      ],
+      "desc": "Backblast: When fired, it often launches its wielder backwards.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 12,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 115,
+      "enum": "UNRAND_GADGETEER",
+      "name": "gloves of the gadgeteer",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "FRAGILE",
+        "Gadgeteer Wandboost"
+      ],
+      "desc": "Gadgeteer:   Your evocable items recharge 30% faster and wands have a 30% chance to not spend a charge. Wandboost:   Your wands are more powerful.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 13,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 116,
+      "enum": "",
+      "name": "Charlatan's Orb",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "orb Charlatan"
+      ],
+      "desc": "It massively reduces your stealth. It interferes with translocations, delaying teleports. Charlatan: It boosts your other skills by 20% of your base Evocations skill.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 14,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 117,
+      "enum": "UNRAND_JUSTICARS_REGALIA",
+      "name": "justicar's regalia",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "Inspire Amulet+"
+      ],
+      "desc": "Inspire:   When you summon or create an ally, it gains Regeneration. Amulet+:   You can equip an additional amulet.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 15,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 118,
+      "enum": "UNRAND_SKULL_OF_ZONGULDROK",
+      "name": "skull of Zonguldrok",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "EVIL",
+        "Reaping Hat+"
+      ],
+      "desc": "Reaping:   When you kill an enemy with your weapon, its spirit may be forced to fight for you. Hat+:   You can equip an additional hat (on the skull).",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 16,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 119,
+      "enum": "UNRAND_FISTICLOAK",
+      "name": "fungal fisticloak",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "Shroompunch Gloves+"
+      ],
+      "desc": "Shroompunch:   The cloak sometimes lashes out at its wearer's enemies, inflicting confusion with its spores. Gloves+:   Your cloak can equip an additional pair of gloves.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 17,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 120,
+      "enum": "UNRAND_VAINGLORY",
+      "name": "crown of vainglory",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "FRAGILE",
+        "Majesty Ring++"
+      ],
+      "desc": "Majesty:   You are bathed in light that prevents you from turning invisible. Whenever you enter another floor, you announce yourself to nearby enemies and refuse to leave the floor again for some time. Ring++:   You can equip two additional rings.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 18,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 121,
+      "enum": "UNRAND_SCARF_INVISIBILITY",
+      "name": "scarf of invisibility",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "INV",
+        "NOGEN"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 19,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 122,
+      "enum": "UNRAND_SWAMP_WITCH_SCALES",
+      "name": "swamp witch's dragon scales",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "TrickPois"
+      ],
+      "desc": "TrickPois: Whenever you inflict a negative status on an enemy, you also fully poison it. Those with rPois+ will only be lightly poisoned, and those with rPois\u221e won't be poisoned at all.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 20,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 123,
+      "enum": "UNRAND_FIMBULWINTER",
+      "name": "athame \"Fimbulwinter\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+9",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_FREEZING",
+        "BANE",
+        "IceDoom"
+      ],
+      "desc": "IceDoom:   Whenever you deal cold damage to an enemy without rCold\u221e, you inflict some doom upon it. Sufficient doom upon those who do not defy fate as you do will eventually result in long amounts of slowing, weakness, vitrification, blinding, or heavy draining.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 21,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 124,
+      "enum": "UNRAND_FIRE_DRAGON_OCCULTIST_SCALES",
+      "name": "fire dragon occultist's scales",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "FireExpos FireWiz"
+      ],
+      "desc": "FireExpos: Whenever you deal fire damage to an enemy without rFire\u221e, you may briefly leave it exposed, making it take increased damage for non-attack sources, less capable of dodging non-attack projectiles, and mildly reducing its Willpower. FireWiz:  It increases the success rate of your Fire Magic spells.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 22,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 125,
+      "enum": "UNRAND_ICE_DRAGON_ARCANIST_SCALES",
+      "name": "ice dragon arcanist's scales",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "IceExpos IceWiz"
+      ],
+      "desc": "IceExpos:  Whenever you deal cold damage to an enemy without rCold\u221e, you may briefly leave it exposed, making it take increased damage for non-attack sources, less capable of dodging non-attack projectiles, and mildly reducing its Willpower. IceWiz:   It increases the success rate of your Ice Magic spells.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 23,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 126,
+      "enum": "UNRAND_CARINA",
+      "name": "giant spiked club \"Carina at Dusk\"",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+9",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_CONCUSSION",
+        "ShootingStar"
+      ],
+      "desc": "ShootingStar: When knocking back an enemy, and on one in four other hits, it spawns a shooting star with power proportional to the damage dealt.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 24,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 127,
+      "enum": "UNRAND_COOLIBAH_BARDICHE",
+      "name": "coolibah bardiche",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_ENTANGLING",
+        "POISON",
+        "ConstrDrown ConstrBog"
+      ],
+      "desc": "ConstrDrown: When attacking a constricted enemy, it has a one in three chance to flood their lungs with water. ConstrBog: When attacking a constricted enemy, it has a one in three chance to tempoarily transform the ground beneath them into a noxious bog.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 25,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 128,
+      "enum": "UNRAND_FIVE_VIRTUES",
+      "name": "staff of Five Virtues",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_REBUKE",
+        "FRAGILE",
+        "VirtueSH VirtueRefl"
+      ],
+      "desc": "VirtueSH: It provides +5 SH for each of five conditions: You have at least 20 intelligence; at least 25 base EV; at least 15 base Invocations skill; at least +++++ stealth; your Staves skill is your highest skill, or is at the maximum skill level. VirtueRefl: If you meet at least three of the five conditions, it provides reflection and an extra maximum block per turn.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 26,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 129,
+      "enum": "UNRAND_STAGEHANDS_SWORD",
+      "name": "Stagehand's Sword",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_DEVIOUS",
+        "DevInvis"
+      ],
+      "desc": "DevInvis: When you attack an enemy while devious, you have a chance to turn invisible. The chance increases the more devious you are.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 27,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 130,
+      "enum": "UNRAND_HANAS_SCIMITAR",
+      "name": "Hana's Scimitar",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+10",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_VALOUR",
+        "ValArchmagi ^Dim"
+      ],
+      "desc": "ValArchmagi: Enhances your magic if you have at least 80% of your maximum magical power remaining (before spending MP to cast the spell). ^Dim: Unequipping it temporarily diminishes your spells.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 28,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 131,
+      "enum": "UNRAND_ARCANE_SPLINT",
+      "name": "arcane splint mail",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+8",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_ARCHERY",
+        "ELEC",
+        "Corona"
+      ],
+      "desc": "Corona: Enemies hit by the wearer's projectiles are outlined in light.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 29,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 132,
+      "enum": "UNRAND_BONE_DRAGON_ARMOUR",
+      "name": "bone dragon armour",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_DEATH",
+        "POISON",
+        "BANE"
+      ],
+      "desc": "",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 30,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 133,
+      "enum": "UNRAND_FORGEWARDEN",
+      "name": "Forgewarden's cuirass",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+12",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_RESONANCE",
+        "ENH_FORGE",
+        "EVIL",
+        "Apostate"
+      ],
+      "desc": "Apostate: Equipping it will reduce your piety. While worn, you gain piety at three quarters of the normal rate.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 31,
+        "r": 4,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 134,
+      "enum": "UNRAND_CRAB_CLAWS",
+      "name": "ghost crab claws",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "EVIL",
+        "ENH_NECRO",
+        "SPECIAL",
+        "Mist"
+      ],
+      "desc": "Mist:   It may create clouds of spectral mist when the wearer attacks or casts spells, and grants immunity from such clouds. Necromancy spells have a greater chance to produce spectral mist.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 0,
+        "r": 5,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 135,
+      "enum": "",
+      "name": "Boreal Bulwark",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "0",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "RAMPAGE",
+        "SecondWind"
+      ],
+      "desc": "SecondWind: When you are badly injured, it rapidly regenerates a percentage of your health.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 1,
+        "r": 5,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 136,
+      "enum": "UNRAND_GOLEM_HELM",
+      "name": "Golem Mech-Helm",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Part of the Golem Mech-Panoply set (2pc: +4 AC, rCorr, rF+; 3pc: +8 AC, +20 Max HP, Clarity, halved Bunker cooldown).",
+      "tier": "deep",
+      "set_id": "golem_mech",
+      "set_name": "Golem Mech-Panoply",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 2,
+        "r": 5,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 137,
+      "enum": "UNRAND_GOLEM_PLATE",
+      "name": "Golem Mech-Plate",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Part of the Golem Mech-Panoply set (2pc: +4 AC, rCorr, rF+; 3pc: +8 AC, +20 Max HP, Clarity, halved Bunker cooldown).",
+      "tier": "deep",
+      "set_id": "golem_mech",
+      "set_name": "Golem Mech-Panoply",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 3,
+        "r": 5,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 138,
+      "enum": "UNRAND_GOLEM_GAUNTLETS",
+      "name": "Golem Mech-Gauntlets",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Part of the Golem Mech-Panoply set (2pc: +4 AC, rCorr, rF+; 3pc: +8 AC, +20 Max HP, Clarity, halved Bunker cooldown).",
+      "tier": "deep",
+      "set_id": "golem_mech",
+      "set_name": "Golem Mech-Panoply",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 8,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 139,
+      "enum": "UNRAND_ARCHMAGE_STAFF",
+      "name": "Archmage's Sceptre",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+5",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Part of the Archmage's Regalia set (2pc: +3 Int, +10% Max MP; 3pc: +15% spellpower, +1 MP regen, Will+).",
+      "tier": "deep",
+      "set_id": "archmage_regalia",
+      "set_name": "Archmage's Regalia",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 31,
+        "r": 0,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 140,
+      "enum": "UNRAND_ARCHMAGE_ROBE",
+      "name": "Archmage's Mantle",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+3",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Part of the Archmage's Regalia set (2pc: +3 Int, +10% Max MP; 3pc: +15% spellpower, +1 MP regen, Will+).",
+      "tier": "deep",
+      "set_id": "archmage_regalia",
+      "set_name": "Archmage's Regalia",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 31,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 141,
+      "enum": "UNRAND_ARCHMAGE_HAT",
+      "name": "Archmage's Diadem",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Part of the Archmage's Regalia set (2pc: +3 Int, +10% Max MP; 3pc: +15% spellpower, +1 MP regen, Will+).",
+      "tier": "deep",
+      "set_id": "archmage_regalia",
+      "set_name": "Archmage's Regalia",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 1,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 142,
+      "enum": "UNRAND_OLYMPIAN_SPEAR",
+      "name": "Olympian Trident",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_ELECTROCUTION"
+      ],
+      "desc": "Part of the Olympian Aegis set (2pc: +4 Slay, rElec, Reflect; 3pc: +4 EV, rC+, Lightning Retaliation).",
+      "tier": "deep",
+      "set_id": "olympian_aegis",
+      "set_name": "Olympian Aegis",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 19,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 143,
+      "enum": "UNRAND_MIRROR_SHIELD_CAMELOT",
+      "name": "Mirror Shield of Camelot",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+6",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPARM_REFLECTION"
+      ],
+      "desc": "Arthur Pendragon's gleaming shield. Part of the Olympian Aegis set (2pc: +4 Slay, rElec, Reflect; 3pc: +4 EV, rC+, Lightning Retaliation).",
+      "tier": "deep",
+      "set_id": "olympian_aegis",
+      "set_name": "Olympian Aegis",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 9,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 144,
+      "enum": "UNRAND_OLYMPIAN_CLOAK",
+      "name": "Olympian Mantle",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Part of the Olympian Aegis set (2pc: +4 Slay, rElec, Reflect; 3pc: +4 EV, rC+, Lightning Retaliation).",
+      "tier": "deep",
+      "set_id": "olympian_aegis",
+      "set_name": "Olympian Aegis",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 4,
+        "r": 5,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 145,
+      "enum": "UNRAND_SHADOWSTALKER_DAGGER",
+      "name": "Shadowstalker's Fang",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+7",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_VENOM"
+      ],
+      "desc": "Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).",
+      "tier": "deep",
+      "set_id": "shadowstalker_kit",
+      "set_name": "Shadowstalker's Kit",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 24,
+        "r": 1,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 146,
+      "enum": "UNRAND_SHADOWSTALKER_ARMOUR",
+      "name": "Shadowstalker's Leathers",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+4",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).",
+      "tier": "deep",
+      "set_id": "shadowstalker_kit",
+      "set_name": "Shadowstalker's Kit",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 7,
+        "r": 2,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 147,
+      "enum": "UNRAND_SHADOWSTALKER_BOOTS",
+      "name": "Shadowstalker's Boots",
+      "slot": "Armour",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+2",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [],
+      "desc": "Part of the Shadowstalker's Kit set (2pc: Stealth++, See Invis; 3pc: +5 EV, +20% stab damage, Shadow Step).",
+      "tier": "deep",
+      "set_id": "shadowstalker_kit",
+      "set_name": "Shadowstalker's Kit",
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 5,
+        "r": 5,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 148,
+      "enum": "UNRAND_DIAMOND_EDGE",
+      "name": "Diamond Edge",
+      "slot": "Weapons",
+      "depth": 15,
+      "rarity": 1,
+      "ac": 0,
+      "damage": "+10",
+      "to_h": 0,
+      "to_d": 0,
+      "to_a": 0,
+      "weight": 0,
+      "flags": [
+        "SPWPN_HEAVY"
+      ],
+      "desc": "A razor-sharp blade hewn from the Diamond Dragon's hoard. Cuts cleanly through heavy armour.",
+      "tier": "deep",
+      "set_id": null,
+      "set_name": null,
+      "spoiler": true,
+      "sprite": {
+        "a": 8,
+        "c": 6,
+        "r": 5,
+        "tint": "FFFFFF"
+      }
+    }
+  ]
+}
