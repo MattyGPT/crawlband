@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.8';
+  const ASSET_VER = '1.3.9';
   const SPOILER_KEY = 'crawlband_spoilers_revealed';
   const PAGE_SIZE = 48;
 
@@ -26,11 +26,12 @@
       { id: 'builds', label: 'Races & Classes', file: 'data/builds.json', countKey: 'races' }
     ],
     frogcrawl: [
-      { id: 'dungeons', label: 'Branches (6-Tier)', file: 'data/frogcrawl/branches.json', countKey: 'branches', commKey: 'branches' },
+      { id: 'dungeons', label: 'Branches', file: 'data/frogcrawl/branches.json', countKey: 'branches', commKey: 'branches' },
       { id: 'builds', label: 'Species & Personalities', file: 'data/frogcrawl/builds.json', countKey: 'builds', commKey: 'builds' },
-      { id: 'artifacts', label: 'Artifacts, Sets & Staves', file: 'data/frogcrawl/artifacts.json', countKey: 'artifacts', commKey: 'artifacts' },
-      { id: 'monsters', label: 'Bosses & Denizens', file: 'data/frogcrawl/monsters.json', countKey: 'monsters', commKey: 'monsters' },
-      { id: 'items', label: 'Gods & Systems', file: 'data/frogcrawl/gods.json', countKey: 'gods', commKey: 'gods' }
+      { id: 'artifacts', label: 'Artifacts & Sets', file: 'data/frogcrawl/artifacts.json', countKey: 'artifacts', commKey: 'artifacts' },
+      { id: 'spells', label: 'Spells', file: 'data/frogcrawl/spells.json', countKey: 'spells', commKey: 'spells' },
+      { id: 'monsters', label: 'Bestiary', file: 'data/frogcrawl/monsters.json', countKey: 'monsters', commKey: 'monsters' },
+      { id: 'items', label: 'Gods & Altars', file: 'data/frogcrawl/gods.json', countKey: 'gods', commKey: 'gods' }
     ]
   };
 
@@ -77,6 +78,8 @@
     monSort: 'level',
     buildView: 'All',
     buildBadge: 'All',
+    spellSchool: 'All',
+    spellSort: 'level',
     // Modal state
     activeModalEntry: null
   };
@@ -197,8 +200,11 @@
       return { ch: '+', color: item.crawlband_new ? '#38bdf8' : '#f5c542' };
     }
     if (tab === 'builds') {
-      if (item._kind === 'Class') return { ch: '@', color: '#38bdf8' };
+      if (item._kind === 'Class' || item._kind === 'Background') return { ch: '@', color: '#38bdf8' };
       return { ch: '@', color: item.group === 'Monster' ? '#c084fc' : '#f5c542' };
+    }
+    if (tab === 'spells') {
+      return { ch: '*', color: '#bda4f5' };
     }
     return { ch: '*', color: '#f5c542' };
   }
@@ -545,6 +551,34 @@
       return;
     }
 
+    if (state.tab === 'spells') {
+      const schoolSet = new Set();
+      (data || []).forEach((sp) => {
+        (sp.schools || []).forEach((sc) => {
+          const clean = String(sc || '').trim();
+          if (clean) schoolSet.add(clean);
+        });
+      });
+      const schools = ['All'].concat(Array.from(schoolSet).sort());
+      els.filtersDynamic.appendChild(
+        makePillGroup(schools, state.spellSchool, (v) => { state.spellSchool = v; })
+      );
+      els.sortSlot.innerHTML = '';
+      els.sortSlot.appendChild(
+        makeSelect(
+          [
+            { value: 'level', label: 'Sort: Spell Level' },
+            { value: 'name', label: 'Sort: Name' },
+            { value: 'power', label: 'Sort: Power Cap' }
+          ],
+          state.spellSort,
+          'Sort spells',
+          (v) => { state.spellSort = v; }
+        )
+      );
+      return;
+    }
+
     if (state.tab === 'builds') {
       const viewOpts = state.game === 'frogcrawl'
         ? ['All', 'Species', 'Personalities', 'Backgrounds']
@@ -571,6 +605,15 @@
      Featured Multi-Piece Artifact Sets Banner (Artifacts Tab)
      ------------------------------------------------------------------------ */
 
+  function normalizeSetBonuses(setObj) {
+    if (Array.isArray(setObj.bonuses) && setObj.bonuses.length) return setObj.bonuses;
+    const list = [];
+    if (setObj.bonus_2pc) list.push({ count: 2, text: setObj.bonus_2pc });
+    if (setObj.bonus_3pc) list.push({ count: 3, text: setObj.bonus_3pc });
+    if (setObj.bonus_4pc) list.push({ count: 4, text: setObj.bonus_4pc });
+    return list;
+  }
+
   function renderSetsShowcase(sets, allArtifacts) {
     els.setsShowcase.innerHTML = '';
     if (state.tab !== 'artifacts' || !Array.isArray(sets) || sets.length === 0) {
@@ -579,13 +622,14 @@
     }
     els.setsShowcase.classList.remove('hidden');
 
-    sets.forEach((setObj) => {
-      const setKey = 'set:' + setObj.set_id;
+    sets.forEach((setObj, idx) => {
+      const sid = setObj.set_id !== undefined ? setObj.set_id : (setObj.id !== undefined ? setObj.id : idx);
+      const setKey = 'set:' + sid;
       const hidden = isEntrySpoilerHidden('artifacts', setKey, true);
       const card = el('div', 'set-card' + (hidden ? ' spoiler-redacted' : ''));
 
       const head = el('div', 'set-card-head');
-      head.appendChild(el('h3', '', hidden ? 'Multi-Piece Artifact Set #' + (setObj.set_id + 1) : setObj.name));
+      head.appendChild(el('h3', '', hidden ? 'Multi-Piece Artifact Set #' + (idx + 1) : setObj.name));
       head.appendChild(el('span', 'badge badge-violet', (setObj.pieces ? setObj.pieces.length : 0) + '-Piece Set'));
       card.appendChild(head);
 
@@ -605,16 +649,24 @@
           card.appendChild(el('p', 'entry-sub', comm[setObj.name]));
         }
         const piecesRow = el('div', 'set-pieces-row');
-        (setObj.pieces || []).forEach((pc) => {
+        (setObj.pieces || []).forEach((rawPc) => {
+          const isStr = typeof rawPc === 'string';
+          const matched = isStr
+            ? (allArtifacts || []).find((a) => a.enum === rawPc)
+            : (allArtifacts || []).find((a) => a.id === rawPc.id);
+          const pcName = isStr
+            ? (matched ? matched.name : rawPc.replace(/^UNRAND_/, '').replace(/_/g, ' '))
+            : rawPc.name;
+          const pcSprite = matched ? matched.sprite : (!isStr ? rawPc.sprite : null);
+
           const chip = el('button', 'set-piece-chip');
           chip.type = 'button';
-          chip.appendChild(makeSpriteBox(pc.sprite, { ch: '*', color: '#c084fc' }, 'sprite-box-sm'));
-          chip.appendChild(el('span', '', pc.name));
+          chip.appendChild(makeSpriteBox(pcSprite, { ch: '*', color: '#c084fc' }, 'sprite-box-sm'));
+          chip.appendChild(el('span', '', pcName));
           chip.addEventListener('click', () => {
-            const full = (allArtifacts || []).find((a) => a.id === pc.id);
-            if (full) {
-              state.revealedKeys.add(state.game + ':artifacts:' + full.id);
-              openDetailModal('artifacts', full);
+            if (matched) {
+              state.revealedKeys.add(state.game + ':artifacts:' + matched.id);
+              openDetailModal('artifacts', matched);
             }
           });
           piecesRow.appendChild(chip);
@@ -622,7 +674,7 @@
         card.appendChild(piecesRow);
 
         const ul = el('ul', 'set-bonuses-list');
-        (setObj.bonuses || []).forEach((b) => {
+        normalizeSetBonuses(setObj).forEach((b) => {
           const li = el('li');
           li.appendChild(el('strong', '', b.count + '-Piece: '));
           li.appendChild(document.createTextNode(b.text));
@@ -728,6 +780,18 @@
       return data.filter((d) => matchesQuery(q, [d.name, d.tier, d.origin, d.release, d.parent, d.rune, d.hint, d.reward, d.guardian_name, d.artifact_name]))
         .slice()
         .sort((a, b) => (a.min_depth || 0) - (b.min_depth || 0) || (a.max_depth || 0) - (b.max_depth || 0));
+    }
+
+    if (state.tab === 'spells') {
+      let arr = data.filter((sp) => {
+        if (state.spellSchool !== 'All' && !(sp.schools || []).some((sc) => String(sc || '').trim() === state.spellSchool)) return false;
+        return matchesQuery(q, [sp.name, sp.enum, sp.schools, sp.desc]);
+      });
+      arr = arr.slice();
+      if (state.spellSort === 'name') arr.sort((a, b) => a.name.localeCompare(b.name));
+      else if (state.spellSort === 'power') arr.sort((a, b) => (b.power_cap || 0) - (a.power_cap || 0));
+      else arr.sort((a, b) => (a.level || 0) - (b.level || 0) || a.name.localeCompare(b.name));
+      return arr;
     }
 
     if (state.tab === 'builds') {
@@ -914,7 +978,8 @@
     else if (tab === 'items') subText = item.category + ' | DL ' + item.depth;
     else if (tab === 'artifacts') subText = item.slot + ' | DL ' + item.depth + (item.set_name ? ' | ' + item.set_name : '');
     else if (tab === 'egos') subText = (item.slots || []).join(', ');
-    else if (tab === 'monsters') subText = 'DL ' + item.level + ' | ' + item.family + ' | Glyph "' + (item.char || '?') + '"';
+    else if (tab === 'monsters') subText = (state.game === 'frogcrawl' ? 'HD ' : 'DL ') + item.level + ' | ' + item.family + ' | Glyph "' + (item.char || '?') + '"';
+    else if (tab === 'spells') subText = 'Level ' + item.level + ' Spell | Power Cap ' + (item.power_cap || 0);
     else if (tab === 'builds') subText = item._kind === 'Race' ? (item.group + ' Race') : (item._kind === 'Class' ? 'Playable Class' : (item.group || item._kind));
     tw.appendChild(el('div', 'entry-sub', subText));
     head.appendChild(tw);
@@ -954,6 +1019,13 @@
         const cls = (tr === 'Wind-Up Beam' || tr === 'Slot-Suppress') ? 'badge-crimson' : 'badge-slate';
         stats.appendChild(el('span', 'badge ' + cls, tr));
       });
+    } else if (tab === 'spells') {
+      stats.appendChild(el('span', 'badge badge-zot', 'Lvl ' + item.level));
+      (item.schools || []).forEach((sc) => {
+        const clean = String(sc || '').trim();
+        if (clean) stats.appendChild(el('span', 'badge badge-frog', clean));
+      });
+      if (item.power_cap) stats.appendChild(el('span', 'stat-chip', 'Cap ' + item.power_cap));
     } else if (tab === 'builds') {
       if (item.badge) stats.appendChild(el('span', 'badge ' + badgeClassFor(item.badge), item.badge));
       stats.appendChild(el('span', 'stat-chip', item._kind));
@@ -1125,6 +1197,11 @@
       addKv(kv, 'Depth Range', 'DL ' + item.min_depth + ' - ' + item.max_depth);
       addKv(kv, 'Final Guardian', item.guardian_name || 'None');
       addKv(kv, 'Final Artifact', item.artifact_name || 'Random / None');
+    } else if (tab === 'spells') {
+      addKv(kv, 'Spell Level', item.level);
+      addKv(kv, 'Schools', (item.schools || []).map((sc) => String(sc || '').trim()).filter(Boolean).join(' / ') || 'None');
+      addKv(kv, 'Power Cap', item.power_cap);
+      addKv(kv, 'Enum', item.enum);
     } else if (tab === 'builds') {
       addKv(kv, 'Kind', item._kind);
       addKv(kv, 'Group', item.group);
@@ -1135,11 +1212,11 @@
     // Artifact Set Bonuses inside modal
     if (tab === 'artifacts' && item.set_id !== null && item.set_id !== undefined) {
       const artData = state.cache.get(cacheKey('artifacts'));
-      const setObj = artData && (artData.sets || []).find((s) => s.set_id === item.set_id);
+      const setObj = artData && (artData.sets || []).find((s) => s.set_id === item.set_id || s.id === item.set_id);
       if (setObj) {
         els.modalBody.appendChild(el('div', 'modal-section-title', 'Artifact Set: ' + setObj.name));
         const ul = el('ul', 'set-bonuses-list');
-        (setObj.bonuses || []).forEach((b) => {
+        normalizeSetBonuses(setObj).forEach((b) => {
           const li = el('li');
           li.appendChild(el('strong', '', b.count + '-Piece: '));
           li.appendChild(document.createTextNode(b.text));
@@ -1239,17 +1316,17 @@
     if (els.topbarSwitchFrogCrawl) els.topbarSwitchFrogCrawl.classList.toggle('is-active', isFrog);
     if (els.heroTitle) {
       els.heroTitle.textContent = isFrog
-        ? 'FrogCrawl v0.1 Preview Compendium'
+        ? 'FrogCrawl v0.1.0 Compendium'
         : 'CrawlBand Compendium & Catalog';
     }
     if (els.heroDesc) {
       els.heroDesc.textContent = isFrog
-        ? 'Curated v0.1 preview dataset for FrogCrawl (DCSS 0.35.0 + Multi-Floor Frog Branches + Kimchi/BCadren Systems) with shared Spoiler Shield and live F10 Tiles/ASCII preview.'
+        ? 'Auto-generated directly from FrogCrawl v0.1.0 (DCSS 0.35.0 engine data: 41 branches, 32 species, 10 personalities, 30 backgrounds, 148 artifacts & 4 sets, 171 spells, 682 monsters, 27 gods) with Spoiler Shield and live F10 Tiles/ASCII.'
         : 'Generated directly from CrawlBand\'s live game tables (v7.3.pipari.5) with 100% mapped 32x32 CC0 sprites, curated veteran commentary, and a persistent Spoiler Shield.';
     }
     if (els.gameNote) {
       els.gameNote.textContent = isFrog
-        ? 'Browsing FrogCrawl v0.1 Preview (auto-generated Stage B tables will drop into site/data/frogcrawl/).'
+        ? 'Browsing FrogCrawl v0.1.0 Engine Data (synced directly from MattyGPT/frogcrawl).'
         : 'Browsing CrawlBand (FrogComposband + DCSS Ergonomics). Switch anytime with zero reload.';
     }
   }
@@ -1261,6 +1338,7 @@
     state.page = 1;
     state.buildView = 'All';
     state.buildBadge = 'All';
+    state.spellSchool = 'All';
     state.itemCat = 'All';
     state.monFamily = 'All';
     state.monBand = 'All';

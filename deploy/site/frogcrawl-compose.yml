@@ -34,6 +34,8 @@ services:
       # RLIMIT_AS=1024 MB prevents 64-bit C++17 + LuaJIT + SQLite mmap crashes
       # while mem_limit + pids_limit enforce real container RAM safety.
       - FROGCRAWL_STATE_DIR=/var/lib/frogcrawl
+      - FROGCRAWL_DATA_DIR=/var/lib/frogcrawl
+      - FROGCRAWL_HTTP_XHEADERS=1
       - FROGCRAWL_MAX_CONNECTIONS=64
       - FROGCRAWL_MAX_GUESTS=16
       - FROGCRAWL_MAX_GAMES_PER_IP=2
