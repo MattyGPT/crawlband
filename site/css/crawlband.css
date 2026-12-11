@@ -3480,11 +3480,11 @@ body.theme-frogcrawl {
     var(--bg-abyss);
 }
 
-body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):not(.topbar-nav-link) {
+body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):not(.topbar-nav-link):not(.chip-btn) {
   color: var(--frog-bright);
 }
 
-body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):hover {
+body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):not(.chip-btn):hover {
   color: #a4dfc0;
 }
 
@@ -3728,10 +3728,102 @@ body.theme-frogcrawl .topbar-nav a:hover {
   text-align: center;
 }
 
+/* FrogCrawl Framed Hero Gameplay Screenshot (mirrors CrawlBand .diorama-frame) */
+.frog-hero-frame {
+  border-color: var(--frog-hairline);
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.58), 0 0 36px rgba(121, 191, 149, 0.08);
+}
+
+.frog-hero-frame .torch-halo {
+  background:
+    radial-gradient(ellipse 46% 62% at 22% 52%, rgba(121, 191, 149, 0.14), transparent 72%),
+    radial-gradient(ellipse 48% 68% at 72% 48%, rgba(155, 123, 232, 0.12), transparent 72%);
+}
+
+.frog-hero-frame .loc-arrow,
+.frog-hero-frame .loc-pill-depth {
+  color: var(--frog-bright);
+}
+
+.frog-hero-frame .inspect-tag {
+  color: var(--frog-bright);
+  background: var(--frog-glow);
+  border-color: var(--frog-hairline);
+}
+
+body.theme-frogcrawl a.chip-btn.chip-btn-emerald,
+body.theme-frogcrawl a.chip-btn.chip-btn-emerald:hover {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: #08120c;
+  background: linear-gradient(180deg, #8ed0a9, #63ad81);
+  border-color: rgba(159, 224, 184, 0.55);
+  font-weight: 700;
+}
+
+body.theme-frogcrawl .chip-btn-emerald:hover {
+  filter: brightness(1.06);
+}
+
+.frog-hero-media {
+  background: #070609;
+}
+
+.frog-hero-shot-link {
+  display: block;
+  line-height: 0;
+  text-decoration: none;
+}
+
+.frog-hero-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1320 / 780;
+  image-rendering: auto;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.frog-hero-shot-link:hover .frog-hero-shot,
+.frog-hero-shot-link:focus-visible .frog-hero-shot {
+  transform: scale(1.006);
+  filter: brightness(1.04);
+}
+
+.frog-inspect-sigil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--frog-bright);
+  background: var(--frog-glow);
+  border: 1px solid var(--frog-hairline);
+}
+
+.frog-hero-frame .inspect-hint {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  flex-shrink: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
 /* FrogCrawl Live "Now Descending" WebTiles Ticker */
 .live-ticker {
   position: relative;
-  margin-top: 2rem;
+  max-width: 992px;
+  margin: 1.5rem auto 0;
   padding: 1.15rem 1.35rem;
   border-radius: var(--radius-lg);
   background: var(--bg-stone);
