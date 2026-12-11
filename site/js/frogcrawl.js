@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.9';
+  const ASSET_VER = '1.3.10';
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -153,13 +153,15 @@
      ------------------------------------------------------------------------ */
   const TIER_FILTERS = [
     { id: 'v01', label: 'Flagship Frog & Core Spine' },
-    { id: 'frog', label: 'Frog Branches Only (3)' },
+    { id: 'frog', label: 'Frog Branches (3)' },
     { id: 'all', label: 'All Engine Branches (41)' },
     { id: 'spine', label: 'Tier 1 · Early & Spine' },
     { id: 'mid', label: 'Tier 2 · Mid Dungeon' },
     { id: 'lair', label: 'Tier 3 · Lair & S-Branches' },
     { id: 'depths', label: 'Tier 4 · Vaults & Depths' },
-    { id: 'extended', label: 'Tier 5 · Extended' }
+    { id: 'extended', label: 'Tier 5 · Extended' },
+    { id: 'portal', label: 'Timed Portals (11)' },
+    { id: 'god', label: 'God Pockets (4)' }
   ];
 
   const CORE_SPINE_ENUMS = new Set([
@@ -202,9 +204,11 @@
         if (activeFilter === 'v01') return b.origin === 'FROG' || CORE_SPINE_ENUMS.has(b.enum);
         return b.tier_key === activeFilter;
       }).slice().sort((a, b) => {
-        if (a.origin === 'FROG' && b.origin !== 'FROG') return -1;
-        if (b.origin === 'FROG' && a.origin !== 'FROG') return 1;
-        return (a.min_depth || 0) - (b.min_depth || 0);
+        if (activeFilter === 'v01') {
+          if (a.origin === 'FROG' && b.origin !== 'FROG') return -1;
+          if (b.origin === 'FROG' && a.origin !== 'FROG') return 1;
+        }
+        return (a.category_order ?? 9) - (b.category_order ?? 9) || (a.min_depth || 0) - (b.min_depth || 0);
       });
 
       gridEl.innerHTML = '';
@@ -227,8 +231,16 @@
         card.appendChild(head);
 
         const badges = el('div', 'branch-node-badges');
-        badges.appendChild(el('span', 'badge ' + (b.origin === 'FROG' ? 'badge-frog' : 'badge-slate'), b.origin));
-        badges.appendChild(el('span', 'badge ' + (b.release === 'v0.1' ? 'badge-emerald' : 'badge-zot'), b.release === 'v0.1' ? 'v0.1 Live' : (b.release + ' Roadmap')));
+        if (b.category) {
+          const catCls = b.category === 'Frog Branch' ? 'badge-frog'
+            : b.category === 'Core Spine' ? 'badge-emerald'
+            : b.category === 'Timed Portal' ? 'badge-amber'
+            : b.category === 'God Pocket' ? 'badge-zot'
+            : 'badge-slate';
+          badges.appendChild(el('span', 'badge ' + catCls, b.category));
+        } else {
+          badges.appendChild(el('span', 'badge ' + (b.origin === 'FROG' ? 'badge-frog' : 'badge-slate'), b.origin));
+        }
         badges.appendChild(el('span', 'stat-chip', b.tier));
         if (b.rune) badges.appendChild(el('span', 'badge badge-zot', '⬦ ' + b.rune));
         card.appendChild(badges);
