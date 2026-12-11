@@ -1,0 +1,335 @@
+{
+  "project": "FrogCrawl",
+  "version": "v0.1",
+  "spec": "docs/design/frogcrawl_ux_portal_and_ops.md#44",
+  "generator": "scripts/generate_frogcrawl_sprites.py",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "tile_size": 32,
+  "house_style": "DCSS 0.35.0 32x32 RGBA (hard binary alpha, 1px #0a080e outline, 45deg top-left lighting)",
+  "tier2_bespoke_count": 11,
+  "tier1_shared_custom_sprites": [
+    {
+      "slug": "beholder",
+      "source": "lib/xtra/dcss32/custom/beholder.png",
+      "role": "Playable Beholder Species (v0.1)",
+      "license": "CC0-1.0"
+    },
+    {
+      "slug": "mirror_crystal",
+      "source": "lib/xtra/dcss32/custom/mirror_crystal.png",
+      "role": "Mirror-Master Background & Crystal Castle Floor Mirrors (v0.1)",
+      "license": "CC0-1.0"
+    }
+  ],
+  "sprites": [
+    {
+      "slug": "arthur_pendragon",
+      "file": "arthur_pendragon.png",
+      "title": "Arthur Pendragon",
+      "category": "Branch 1: Camelot",
+      "role": "Camelot Final Boss",
+      "grounding": "standing",
+      "dcss_context": "camelot",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "9e886a3b5a1831026834f1b738f377ac7c8d503e9e7e57a9aa4ba35675e08b89",
+      "bytes": 480,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 531,
+        "unique_opaque_colors": 18,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          1,
+          28,
+          29
+        ]
+      }
+    },
+    {
+      "slug": "shelob",
+      "file": "shelob.png",
+      "title": "Shelob, Spider of Darkness",
+      "category": "Branch 2: Witch Wood",
+      "role": "Witch Wood Boss",
+      "grounding": "standing",
+      "dcss_context": "witch_wood",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "2af49e221829fd2df5294c7a4942764839d8408706ff291a69b03ecd6522ed48",
+      "bytes": 491,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 541,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          30,
+          27
+        ]
+      }
+    },
+    {
+      "slug": "rune_bramble",
+      "file": "rune_bramble.png",
+      "title": "Bramble Rune",
+      "category": "Branch 2: Witch Wood",
+      "role": "Witch Wood Rune of Zot",
+      "grounding": "centered",
+      "dcss_context": "witch_wood",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "1bd958ca99b9575e314c0602067bd331a19cb0fdcff6c204e393037f98973f7e",
+      "bytes": 354,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 310,
+        "unique_opaque_colors": 11,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          4,
+          4,
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "diamond_dragon",
+      "file": "diamond_dragon.png",
+      "title": "Diamond Dragon",
+      "category": "Branch 3: Crystal Castle",
+      "role": "Crystal Castle Final Boss",
+      "grounding": "standing",
+      "dcss_context": "crystal_castle",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "aa8a58a7537f5d57166026dab7b8be8df932f77a1d0346becd14dd096a078990",
+      "bytes": 461,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 543,
+        "unique_opaque_colors": 10,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          29,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "rune_crystal",
+      "file": "rune_crystal.png",
+      "title": "Crystal Rune",
+      "category": "Branch 3: Crystal Castle",
+      "role": "Crystal Castle Rune of Zot",
+      "grounding": "centered",
+      "dcss_context": "crystal_castle",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "d512e00a00dc6a52f3c91bba5a4cd6bbf601466e06eabca2ba2e86fc33909a5f",
+      "bytes": 288,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 263,
+        "unique_opaque_colors": 11,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          5,
+          3,
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "fairy_player",
+      "file": "fairy_player.png",
+      "title": "Fairy (Species Base)",
+      "category": "v0.1 Species",
+      "role": "Playable Fairy Base Sprite",
+      "grounding": "floating",
+      "dcss_context": "witch_wood",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "4cd0fd66d38b9f8b98456bf0b2c51fc840e7880024f1221dc7cb84ca36b2f6ad",
+      "bytes": 429,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 345,
+        "unique_opaque_colors": 14,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          2,
+          26,
+          26
+        ]
+      }
+    },
+    {
+      "slug": "dragon_hatchling",
+      "file": "dragon_hatchling.png",
+      "title": "Dragon Hatchling (XL 1)",
+      "category": "v0.1 Species",
+      "role": "XL-Evolving Dragon (Hatchling Stage)",
+      "grounding": "standing",
+      "dcss_context": "dungeon",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "3964432430980b2f8207d22833850e974af2cf1d3fc1bba0c9256c502622ca96",
+      "bytes": 382,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 326,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          3,
+          8,
+          26,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "dragon_elder_wyrm",
+      "file": "dragon_elder_wyrm.png",
+      "title": "Elder Great Wyrm (XL 21+)",
+      "category": "v0.1 Species",
+      "role": "XL-Evolving Dragon (Elder Wyrm Stage)",
+      "grounding": "standing",
+      "dcss_context": "dungeon",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "fc571d43dd0f07fe1b09a53f412737f3cd1ed89e2031ec0b6df88a0f20bcbe70",
+      "bytes": 506,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 581,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          29,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "shattered_altar",
+      "file": "shattered_altar.png",
+      "title": "Shattered Altar",
+      "category": "Gods & Systems",
+      "role": "Kimchi Altar Smashing Terrain",
+      "grounding": "standing",
+      "dcss_context": "dungeon",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "e1adf9fca142312bd56d0cf016410b544734fcb30e3af98ade0162d0bfd8cdfd",
+      "bytes": 403,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 429,
+        "unique_opaque_colors": 11,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          2,
+          25,
+          27
+        ]
+      }
+    },
+    {
+      "slug": "reforge_anvil",
+      "file": "reforge_anvil.png",
+      "title": "Reforge Anvil",
+      "category": "Gods & Systems",
+      "role": "Artifact Reforging Dungeon Feature",
+      "grounding": "standing",
+      "dcss_context": "camelot",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "ab1c480361c3d8a87660974abdc15a7d3559e2c0f7a96e3ee1cac2d937a13f21",
+      "bytes": 366,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 411,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          4,
+          27,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "bunker_shield",
+      "file": "bunker_shield.png",
+      "title": "Bunker Shield",
+      "category": "Gods & Systems",
+      "role": "Tower Pavise Item & Deployable Barricade",
+      "grounding": "standing",
+      "dcss_context": "camelot",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "e970dd11001bf1ddae2f6f5e4328a2ae0c3c2b8693c140f54e4fb3b27ad6e05e",
+      "bytes": 361,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 465,
+        "unique_opaque_colors": 14,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          5,
+          2,
+          23,
+          29
+        ]
+      }
+    }
+  ]
+}
