@@ -2,14 +2,14 @@
    FrogCrawl Portal Interactive Controller (site/js/frogcrawl.js)
    - Same-origin /api/frogcrawl/live hydration ("Now Descending" ticker)
    - Interactive 6-Tier Multi-Branch Tree Explorer with F10 Tiles <-> ASCII
-   - FrogCrawl v0.1 Sprints Grid
+   - FrogCrawl Sprints Grid (16 Sprints)
    - Strict CSP compliant (zero inline styles, zero element.style.* mutations)
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.13';
+  const ASSET_VER = '1.3.14';
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -133,16 +133,16 @@
 
     // Graceful Staging / Offline State
     if (dot) dot.className = 'live-dot is-staging';
-    if (text) text.textContent = 'WebTiles Staging — frogcrawl.crawlband.org (v0.2.0 Launch)';
+    if (text) text.textContent = 'WebTiles Staging — frogcrawl.crawlband.org (v0.3.0 Engine)';
     const note = el('div', 'live-empty-note');
     note.appendChild(
       el(
         'span',
         '',
-        'Live WebTiles server runs on frogcrawl.crawlband.org (1-click Guest Play, Live Spectating, and verified Morgues). Explore all 6 tiers of FrogCrawl branches, Desktop Downloads, and the full v0.2.0 Compendium below!'
+        'Live WebTiles server runs on frogcrawl.crawlband.org (1-click Guest Play, Combat Juice/SFX, Visual RC Editor, and verified Morgues). Explore all 6 tiers of FrogCrawl branches, Desktop Downloads, and the full v0.3.0 Compendium below!'
       )
     );
-    const link = el('a', 'btn btn-zot btn-sm', 'Browse v0.2 Compendium →');
+    const link = el('a', 'btn btn-zot btn-sm', 'Browse v0.3 Compendium →');
     link.href = '/catalog.html?game=frogcrawl';
     note.appendChild(link);
     container.appendChild(note);
@@ -263,7 +263,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. FrogCrawl v0.1 Sprints Grid
+     3. FrogCrawl Sprints Grid (16 Sprints)
      ------------------------------------------------------------------------ */
   async function initFrogSprints() {
     const grid = document.getElementById('frogcrawl-sprints-grid');

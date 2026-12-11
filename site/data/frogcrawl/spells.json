@@ -8,10 +8,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Causes fear in those near to the caster, causing those affected to be unable to approach the caster, and to sometimes fail to attack them in melee. Leaving the caster's line of sight will end the effect.",
     "sprite": {
       "a": 8,
-      "c": 7,
+      "c": 8,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -25,10 +25,10 @@
     "schools": [
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "Fires a small bolt of magical energy which never misses.",
     "sprite": {
       "a": 8,
-      "c": 8,
+      "c": 9,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -43,10 +43,10 @@
       "Conjuration",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Hurls an explosive ball of fire.",
     "sprite": {
       "a": 8,
-      "c": 9,
+      "c": 10,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -60,10 +60,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Pulls all items at a given location on the floor towards the caster. With low power, items might not be moved all the way to the caster's position. Extremely powerful magical items, such as the Orb of Zot, may actively resist the pull of this spell.",
     "sprite": {
       "a": 8,
-      "c": 10,
+      "c": 11,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -78,10 +78,10 @@
       "Fire",
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Brings forth a cloud of volatile blastmotes around the caster. These explode on contact with open flame or with creatures - including any caster foolish enough to linger in them! The explosion is concussive, knocking adjacent creatures away. Damage done rises with the spell's power.",
     "sprite": {
       "a": 8,
-      "c": 11,
+      "c": 12,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -95,10 +95,10 @@
     "schools": [
       "Earth"
     ],
-    "desc": "",
+    "desc": "Digs a tunnel through unworked rock.",
     "sprite": {
       "a": 8,
-      "c": 12,
+      "c": 13,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -113,10 +113,10 @@
       "Conjuration",
       "Air"
     ],
-    "desc": "",
+    "desc": "Sends a wave of electricity through everything adjacent or near-adjacent to the caster. The electricity continues to arc through everything in a connected chain, though the caster themself is unaffected. The damage dealt bypasses half of defenders' armour.",
     "sprite": {
       "a": 8,
-      "c": 13,
+      "c": 14,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -131,10 +131,10 @@
       "Fire",
       "Air"
     ],
-    "desc": "",
+    "desc": "Fires a penetrating beam of plasma at one of the caster's most distant visible foes. The ionised beam bypasses half of defenders' armour, and a second beam of fire follows in its wake.",
     "sprite": {
       "a": 8,
-      "c": 14,
+      "c": 15,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -149,10 +149,10 @@
       "Ice",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Calls on the ancient cold lurking within the earth to emerge - violently. The force of its emergence blasts rock from the ceiling, smashing into the target with unavoidable force. The cold itself is brief but unbearably bitter, bypassing armour entirely as it freezes the target and their neighbours. It will always attempt to blast the lar",
     "sprite": {
       "a": 8,
-      "c": 15,
+      "c": 16,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -167,10 +167,10 @@
       "Air",
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Sends the caster hurtling at a chosen nearby enemy, launching a high-accuracy melee attack on arrival. Additional electric damage will be dealt based on the length of the charge, the power of the spell, and the physical damage of the attack. The caster is wrapped in an envelope of twisted space, allowing them to safely pass through creatu",
     "sprite": {
       "a": 8,
-      "c": 16,
+      "c": 17,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -185,10 +185,10 @@
       "Alchemy",
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Randomly alters the form of a creature. It is especially effective against shape-changing creatures.",
     "sprite": {
       "a": 8,
-      "c": 17,
+      "c": 18,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -202,10 +202,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Slows the actions of a creature.",
     "sprite": {
       "a": 8,
-      "c": 18,
+      "c": 19,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -220,10 +220,10 @@
       "Alchemy",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Petrifies a targeted creature and up to two other foes in a chain. Those which do not muster the Will to resist are briefly slowed, and then turned to stone. Until they return to flesh, they are unable to act, but also take half damage. The spell's power is lessened against secondary targets.",
     "sprite": {
       "a": 8,
-      "c": 19,
+      "c": 20,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -238,10 +238,10 @@
       "Conjuration",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Throws a small puff of flame.",
     "sprite": {
       "a": 8,
-      "c": 20,
+      "c": 21,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -255,10 +255,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Destabilises the space in a sphere around the caster for a while, causing anyone nearby to blink away from the caster. The chance of blinking depends on the distance from the caster, being nearly certain when directly adjacent.",
     "sprite": {
       "a": 8,
-      "c": 21,
+      "c": 22,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -274,10 +274,10 @@
       "Ice",
       "Air"
     ],
-    "desc": "",
+    "desc": "Conjures up a large cloud of lethally cold vapour.",
     "sprite": {
       "a": 8,
-      "c": 22,
+      "c": 23,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -293,10 +293,10 @@
       "Alchemy",
       "Air"
     ],
-    "desc": "",
+    "desc": "Conjures a fragile flask that explodes into short-lived clouds of noxious fumes. These clouds may cause confusion in any creature not resistant to poison. Tougher, more experienced creatures are less likely to be affected.",
     "sprite": {
       "a": 8,
-      "c": 23,
+      "c": 24,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -310,10 +310,10 @@
     "schools": [
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Causes the caster to radiate toxic energy, continuously inflicting poison on everything in line of sight for as long as the spell lasts.",
     "sprite": {
       "a": 8,
-      "c": 24,
+      "c": 25,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -327,10 +327,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Attempts to teleport a targeted creature out of the caster's sight, after a short delay.",
     "sprite": {
       "a": 8,
-      "c": 25,
+      "c": 26,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -344,10 +344,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Renders the caster nigh invulnerable to harm for a brief period, but brings them dangerously close to death in the process. So close, in fact, that the body believes itself to be dead \u2014 healing effects will do nothing. The caster will receive one warning shortly before the spell expires. After expiry, the spell cannot immediately be recas",
     "sprite": {
       "a": 8,
-      "c": 26,
+      "c": 27,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -361,10 +361,10 @@
     "schools": [
       "None"
     ],
-    "desc": "",
+    "desc": "Smites any targeted enemy within sight, with no direct line of fire required.",
     "sprite": {
       "a": 8,
-      "c": 27,
+      "c": 28,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -378,10 +378,10 @@
     "schools": [
       "Summoning"
     ],
-    "desc": "",
+    "desc": "Summons a rat, bat, or quokka to the caster's aid. Spell power increases the chance of summoning a quokka.",
     "sprite": {
       "a": 8,
-      "c": 28,
+      "c": 29,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -396,10 +396,10 @@
       "Conjuration",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Hurls a lethally sharp shard of crystal.",
     "sprite": {
       "a": 8,
-      "c": 29,
+      "c": 30,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -413,10 +413,10 @@
     "schools": [
       "Ice"
     ],
-    "desc": "",
+    "desc": "Turns the air around the caster into a freezing vortex, doing tremendous damage to everyone caught in it that can only be half-mitigated by resistance to cold. Those affected will also be swept up into the air and tossed around. Only the eye of the storm is a safe place, and it follows the caster. The spell's effectiveness is greatly dimi",
     "sprite": {
       "a": 8,
-      "c": 30,
+      "c": 31,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -431,11 +431,11 @@
       "Conjuration",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Calls forth a mighty storm of roaring flame directly onto the target, dealing damage in a large area and leaving behind short-lived fire vortices. Half of its damage bypasses fire resistance.",
     "sprite": {
       "a": 8,
-      "c": 31,
-      "r": 5,
+      "c": 0,
+      "r": 6,
       "tint": "FFFFFF"
     }
   },
@@ -448,10 +448,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Randomly translocates the caster a short distance. After translocating in this way, the spell cannot be cast again for a short period of time depending on spell power.",
     "sprite": {
       "a": 8,
-      "c": 0,
+      "c": 1,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -466,10 +466,10 @@
       "Conjuration",
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Detonates a crackling sphere of destructive energy. The explosion will hit all nearby monsters with physical force, knocking them back if damage is done. Spellpower increases damage and knockback distance.",
     "sprite": {
       "a": 8,
-      "c": 1,
+      "c": 2,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -483,10 +483,10 @@
     "schools": [
       "Summoning"
     ],
-    "desc": "",
+    "desc": "Opens a gate to the Abyss and calls through two or more hideous abominations from that dreadful place. While powerful, brushing one's mind against the fabric of the Abyss in this manner invites Doom upon the caster and may eventually cost them greatly.",
     "sprite": {
       "a": 8,
-      "c": 2,
+      "c": 3,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -501,10 +501,10 @@
       "Summoning",
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Tears a gash in reality, creating a self-sustained but temporary portal to an unknown, tainted otherworld. It requires open space to succeed. After a short time, a powerful clawed tentacle will reach through the portal, remaining bound to the caster's will for a duration depending on power. With the portal's expiry, the tentacle will be s",
     "sprite": {
       "a": 8,
-      "c": 3,
+      "c": 4,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -518,10 +518,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Causes an otherwise hostile creature to fight on the caster's side for a while. Adventurers, set on their quest for the ORB, instead suffer momentary confusion.",
     "sprite": {
       "a": 8,
-      "c": 4,
+      "c": 5,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -535,10 +535,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "For some time after casting this, living creatures killed by the caster will rise as zombies. The chance of reanimating a monster and the duration of the effect increase with spell power. Re-casting this spell will return zombies to dust, as will leaving the floor.",
     "sprite": {
       "a": 8,
-      "c": 5,
+      "c": 6,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -552,10 +552,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Attempts to force a tiny fragment of a living, holy, or demonic being's soul to take leave of their body and manifest as a soul wisp. This wisp is nominally under the necromancer's control, but will focus its attacks foremost on the creature it was created from, instinctually trying to return to its proper home once more. The victim will ",
     "sprite": {
       "a": 8,
-      "c": 6,
+      "c": 7,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -569,10 +569,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Steals the life force from an adjacent creature and grants it to the caster.",
     "sprite": {
       "a": 8,
-      "c": 7,
+      "c": 8,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -587,10 +587,10 @@
       "Summoning",
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Calls wraiths and ghosts to haunt the caster's target. They will only attack the creature they are haunting, and will dissipate quickly once their target dies. The number of spectres summoned increases with spell power.",
     "sprite": {
       "a": 8,
-      "c": 8,
+      "c": 9,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -605,10 +605,10 @@
       "Summoning",
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Beckons forth the soul of a long-dead martyr to shield your allies for a time. This soul suffers a portion of the damage your allies would otherwise receive. If it is slain (again!), it will transform into a flayed ghost, inflicting illusory wounds on foes. Such wounds are fleeting, and will disappear when the ghost departs - unless you k",
     "sprite": {
       "a": 8,
-      "c": 9,
+      "c": 10,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -622,10 +622,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Instantly heals any and all wounds suffered by the caster, but also permanently damages their health, to a degree dependent on (and inversely related to) power. It is powerful enough to cancel the effects of Death's Door, although doing so will briefly paralyse the caster. It has no effect on the undead.",
     "sprite": {
       "a": 8,
-      "c": 10,
+      "c": 11,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -639,10 +639,10 @@
     "schools": [
       "Ice"
     ],
-    "desc": "",
+    "desc": "Freezes an adjacent creature, dealing damage that bypasses any armour the target may have. This may temporarily slow cold-blooded creatures.",
     "sprite": {
       "a": 8,
-      "c": 11,
+      "c": 12,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -656,10 +656,10 @@
     "schools": [
       "Ice"
     ],
-    "desc": "",
+    "desc": "Turns the air bitterly cold, freezing all other creatures in line of sight. This is less effective against creatures packed tightly together - those adjacent to their allies will be partly insulated from the cold, taking less damage.",
     "sprite": {
       "a": 8,
-      "c": 12,
+      "c": 13,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -674,10 +674,10 @@
       "Alchemy",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Unleashes a short-ranged spray of incendiary goo that clings to an adjacent creature and deals armour-ignoring fire damage over several turns. If the victim is allowed to move, it will put out the fire prematurely. If the target is insubstantial, the liquid fire will fail to stick.",
     "sprite": {
       "a": 8,
-      "c": 13,
+      "c": 14,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -692,10 +692,10 @@
       "Ice",
       "Summoning"
     ],
-    "desc": "",
+    "desc": "Calls forth a beast of ice to serve the caster. The strength of the beast depends on spell power.",
     "sprite": {
       "a": 8,
-      "c": 14,
+      "c": 15,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -709,10 +709,10 @@
     "schools": [
       "Ice"
     ],
-    "desc": "",
+    "desc": "Envelops the caster's body in a protective layer of thick ice, granting a substantial bonus to armour as long as they remain in their current location. The ice will crack and fall away if the caster moves to a new position. The spell decreases in effectiveness in heavier armour, granting a lower bonus the higher the encumbrance rating of ",
     "sprite": {
       "a": 8,
-      "c": 15,
+      "c": 16,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -726,10 +726,10 @@
     "schools": [
       "Summoning"
     ],
-    "desc": "",
+    "desc": "Calls forth a minor demon from the pits of Hell, equipped with a spear with which to jab at the caster's enemies. The quality of the imp's weaponry rises with spell power.",
     "sprite": {
       "a": 8,
-      "c": 16,
+      "c": 17,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -743,10 +743,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Harms an adjacent undead creature greatly by interfering with the forces binding it together.",
     "sprite": {
       "a": 8,
-      "c": 17,
+      "c": 18,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -760,10 +760,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Converts some of the caster's blood into magical energy. The process is painful but never directly lethal. The efficiency of the conversion increases with the spell's power.",
     "sprite": {
       "a": 8,
-      "c": 18,
+      "c": 19,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -777,10 +777,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Animates the weapon of a targeted foe, ripping it from their hands and causing it to attack them relentlessly. Once the target dies, the weapon will fall to the ground shortly thereafter. Certain powerful named artefacts cannot be animated, and any properties that require skill in evocations will not be active.",
     "sprite": {
       "a": 8,
-      "c": 19,
+      "c": 20,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -795,10 +795,10 @@
       "Necromancy",
       "Air"
     ],
-    "desc": "",
+    "desc": "Magically accelerates the decay of damaged living tissue, causing great clouds of miasma to billow forth from a targeted victim's wounds over several turns which may slow and heavily poison any living creature who stands in them. Air currents will prevent this pestilence from forming wherever the caster is standing, but they are not other",
     "sprite": {
       "a": 8,
-      "c": 20,
+      "c": 21,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -813,10 +813,10 @@
       "Conjuration",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Blasts an iron ball toward a target. The force of the blast often sends the caster staggering backwards.",
     "sprite": {
       "a": 8,
-      "c": 21,
+      "c": 22,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -831,10 +831,10 @@
       "Conjuration",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Fires a sharp spine of rock.",
     "sprite": {
       "a": 8,
-      "c": 22,
+      "c": 23,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -849,10 +849,10 @@
       "Conjuration",
       "Air"
     ],
-    "desc": "",
+    "desc": "Throws a bouncing bolt of electricity. It bypasses half of defenders' armour.",
     "sprite": {
       "a": 8,
-      "c": 23,
+      "c": 24,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -866,10 +866,10 @@
     "schools": [
       "Air"
     ],
-    "desc": "",
+    "desc": "Calls forth winds to greatly increase the caster's movement speed. After the effect ends, the caster's movements will be sluggish for a time.",
     "sprite": {
       "a": 8,
-      "c": 24,
+      "c": 25,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -883,10 +883,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Curses a foe, halving their remaining health after each of the next two times that the caster strikes them in melee.",
     "sprite": {
       "a": 8,
-      "c": 25,
+      "c": 26,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -900,10 +900,10 @@
     "schools": [
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "Launches a psychic attack. If it overcomes the victim's willpower, it 'blows their mind' in a violently literal fashion, dealing damage that bypasses their armour entirely. It is useless against mindless creatures.",
     "sprite": {
       "a": 8,
-      "c": 26,
+      "c": 27,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -917,10 +917,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Binds the souls of slain living, demonic and holy creatures, forcing their spectres to remain and fight for the caster for as long as the channel lasts.",
     "sprite": {
       "a": 8,
-      "c": 27,
+      "c": 28,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -934,10 +934,10 @@
     "schools": [
       "Air"
     ],
-    "desc": "",
+    "desc": "Causes the air around a creature to twist itself into a whirling vortex of meteorological fury. It does more damage to targets surrounded by empty space.",
     "sprite": {
       "a": 8,
-      "c": 28,
+      "c": 29,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -952,10 +952,10 @@
       "Conjuration",
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Blasts a target with energy borrowed from the caster's own future movement. For a short time afterward, the caster will be left immotile - unable to walk, fly around, slither, etc. Only motile creatures can cast this spell.",
     "sprite": {
       "a": 8,
-      "c": 29,
+      "c": 30,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -969,10 +969,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Enchants the caster's dominant hand with magical energy. This energy is released when the caster touches a monster, and may induce a state of confusion in the monster. The caster's attacks do no damage while attempting to touch a monster in this way.",
     "sprite": {
       "a": 8,
-      "c": 30,
+      "c": 31,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -986,11 +986,11 @@
     "schools": [
       "Earth"
     ],
-    "desc": "",
+    "desc": "Allows the caster to travel a short distance through an adjacent rock wall and emerge again on the other side. This spell takes an unusally long time to cast, during which the caster will be unable to act, but also gain increased armour from their attunement to the rock.",
     "sprite": {
       "a": 8,
-      "c": 31,
-      "r": 6,
+      "c": 0,
+      "r": 7,
       "tint": "FFFFFF"
     }
   },
@@ -1004,10 +1004,10 @@
       "Fire",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Converts all nearby poison into liquid flame, burning poisoned creatures from within. It also turns clouds of poison and mephitic gases into flame. The caster is not affected directly.",
     "sprite": {
       "a": 8,
-      "c": 0,
+      "c": 1,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1021,10 +1021,10 @@
     "schools": [
       "Summoning"
     ],
-    "desc": "",
+    "desc": "Summons an inugami to the caster's aid. These mystical canines form a bond with their summoner, strengthening them in direct proportion with the caster's spellpower. Recasting this spell while your familiar is nearby will imbue it with additional magic, mending some of its wounds, cleansing it of poison, and causing its next attack to str",
     "sprite": {
       "a": 8,
-      "c": 1,
+      "c": 2,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1039,10 +1039,10 @@
       "Hexes",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Lowers its target's metabolic rate, inducing hibernation. After awakening, the target will be unable to be put to sleep again for some time. Creatures who resist cold are immune to this spell.",
     "sprite": {
       "a": 8,
-      "c": 2,
+      "c": 3,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1057,10 +1057,10 @@
       "Hexes",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Lowers the metabolic rate of every creature in the caster's vicinity, slowing all those who are not resistant to cold. Cold-blooded creatures will be affected much more strongly, and tougher creatures will be slowed for a shorter time.",
     "sprite": {
       "a": 8,
-      "c": 3,
+      "c": 4,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1075,10 +1075,10 @@
       "Hexes",
       "Air"
     ],
-    "desc": "",
+    "desc": "Eliminates all sound near the caster. This makes reading scrolls, casting spells, invoking divine abilities, or shouting impossible in the caster's vicinity. Certain monsters have innate magical or special abilities which will still be usable while silenced. The effect starts out with a radius depending on power, which will then shrink, e",
     "sprite": {
       "a": 8,
-      "c": 4,
+      "c": 5,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1092,10 +1092,10 @@
     "schools": [
       "Earth"
     ],
-    "desc": "",
+    "desc": "Causes an enormous burst of concussive force around the caster, dealing severe damage to all nearby creatures. It is especially effective against those made from ice, bone, or any wall-like substance (such as rock, metal or crystal), as well as those turned to stone by petrification. It is less effective against flying, gelatinous and ins",
     "sprite": {
       "a": 8,
-      "c": 5,
+      "c": 6,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1109,10 +1109,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Teleports away any creatures within a short distance of the caster. Any creature with the Will to resist will still be irresistibly blinked a shorter distance, and any monster it affects at all has a separate Will-based chance of being confused by the warping of space.",
     "sprite": {
       "a": 8,
-      "c": 6,
+      "c": 7,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1127,10 +1127,10 @@
       "Conjuration",
       "Air"
     ],
-    "desc": "",
+    "desc": "Releases electrical charges against those next to the caster. These may arc to other adjacent creatures, or back to the caster, before eventually grounding out. It deals reduced damage when arcing to the caster, and the damage dealt bypasses half of defenders' armour.",
     "sprite": {
       "a": 8,
-      "c": 7,
+      "c": 8,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1144,10 +1144,10 @@
     "schools": [
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Converts a small portion of the brain matter of those around you into alcohol, attempting to confuse all intelligent creatures within view (although poison-resistant creatures may resist the effects). The caster will experience vertigo briefly if they successfully make contact with other minds. It is frequently used as an icebreaker at wi",
     "sprite": {
       "a": 8,
-      "c": 8,
+      "c": 9,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1161,10 +1161,10 @@
     "schools": [
       "Earth"
     ],
-    "desc": "",
+    "desc": "Fragments a wall or a suitably brittle visible monster into an explosion of deadly shrapnel. It can be used on monsters made of ice, bone, or any wall-like substance, as well as those turned to stone by petrification. Its damage is strongly reduced by armour. Targets made from rock, stone, ice or bone will cause a small explosion. Metal t",
     "sprite": {
       "a": 8,
-      "c": 9,
+      "c": 10,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1178,10 +1178,10 @@
     "schools": [
       "Earth"
     ],
-    "desc": "",
+    "desc": "Blasts a target with high-velocity rock shards. Gathering the rock from ambient grit is slow, making this spell take one-and-a-half times as long to cast as most. Its damage is strongly reduced by armour.",
     "sprite": {
       "a": 8,
-      "c": 10,
+      "c": 11,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1196,10 +1196,10 @@
       "Ice",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Forms icy simulacra of an adjacent living, demonic, or holy creature. These fragile doppelgangers will take shape over a short period of time, eventually gaining the ability to move and attack the caster's enemies. The good gods frown on this spell, as it works blood and ichor into unnatural facsimiles. You can maintain up to 5 simulacra ",
     "sprite": {
       "a": 8,
-      "c": 11,
+      "c": 12,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1214,10 +1214,10 @@
       "Air",
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "Creates a pack of ball lightnings, which seek out the nearest enemy before exploding in a huge blast of electricity. The damage dealt bypasses half of defenders' armour. Casters are advised to use caution; the lightning is not mindful of what it may hit. The magic which keeps ball lightnings cohesive has limited range, so they may dissipa",
     "sprite": {
       "a": 8,
-      "c": 12,
+      "c": 13,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1232,10 +1232,10 @@
       "Air",
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "Releases a massive electrical discharge that arcs to the creature nearest the caster and then outward from it. The further it travels, the less damage it does. Secondary arcs have limited range and do little damage to the caster. The spell bypasses half of defenders' armour and resistance to electricity.",
     "sprite": {
       "a": 8,
-      "c": 13,
+      "c": 14,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1249,10 +1249,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Opens two gateways (one always near the caster), which allow instantaneous transport to random other open gateways to any creature entering them. There is no limit to the number of gateways that can be open at one time. However, gateways close a short time after being opened, or immediately once entered.",
     "sprite": {
       "a": 8,
-      "c": 14,
+      "c": 15,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1267,10 +1267,10 @@
       "Conjuration",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Conjures a shining prism of an unstable soft gold alloy. This is useless as legal tender, however, as it will unfortunately violently explode with arcane force after a short duration. If destroyed prematurely, its blast will be much weaker.",
     "sprite": {
       "a": 8,
-      "c": 15,
+      "c": 16,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1284,10 +1284,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Prevents a creature from taking any action for a short time.",
     "sprite": {
       "a": 8,
-      "c": 16,
+      "c": 17,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1301,10 +1301,10 @@
     "schools": [
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "<Hurl Damnation ability>",
     "sprite": {
       "a": 8,
-      "c": 17,
+      "c": 18,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1318,10 +1318,10 @@
     "schools": [
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "Fires a penetrating bolt of dispelling energy at a targeted creature, possibly removing some of its enchantments.",
     "sprite": {
       "a": 8,
-      "c": 18,
+      "c": 19,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1336,10 +1336,10 @@
       "Conjuration",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "<Caustic Breath ability>",
     "sprite": {
       "a": 8,
-      "c": 19,
+      "c": 20,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1354,10 +1354,10 @@
       "Conjuration",
       "Ice"
     ],
-    "desc": "",
+    "desc": "<Glacial Breath ability>",
     "sprite": {
       "a": 8,
-      "c": 20,
+      "c": 21,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1371,10 +1371,10 @@
     "schools": [
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "Conjures an orb made of pure destructive magic. Compared to most other projectiles, these orbs travel at a relatively slow pace. The orbs home onto their targets, yet because of their huge inertia, especially agile opponents may be able to outmanoeuvre them. The orbs need some time to stabilise, and a nascent orb will deal reduced damage.",
     "sprite": {
       "a": 8,
-      "c": 21,
+      "c": 22,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1389,10 +1389,10 @@
       "Earth",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Liquefies the ground around the caster, making it difficult to move through. Any movement through liquefied ground will be slowed, and creatures stuck in the liquefied ground will be unable to fly. Attempts to attack the caster in melee may fail. The effect starts out with a radius depending on power, which will then shrink, eventually co",
     "sprite": {
       "a": 8,
-      "c": 22,
+      "c": 23,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1406,10 +1406,10 @@
     "schools": [
       "Summoning"
     ],
-    "desc": "",
+    "desc": "Summons a many-headed hydra to fight alongside the caster for a short time. Spell power determines the number of heads.",
     "sprite": {
       "a": 8,
-      "c": 23,
+      "c": 24,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1424,10 +1424,10 @@
       "Hexes",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Fills an enemy with an intense fire. This fire is released any time the target is hit, and explosively released upon death. The size of the explosion caused is dependent on the size of the target.",
     "sprite": {
       "a": 8,
-      "c": 24,
+      "c": 25,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1442,10 +1442,10 @@
       "Conjuration",
       "Air"
     ],
-    "desc": "",
+    "desc": "Creates a penetrating arc of electricity.",
     "sprite": {
       "a": 8,
-      "c": 25,
+      "c": 26,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1460,10 +1460,10 @@
       "Conjuration",
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Conjures a small globe of destructive energy. Each time its creator casts a offensive spell, the battlesphere will also fire an unerring volley of energy at the most injured nearby foe it can reach. The battlesphere's creator can freely fire through its position without harming it.",
     "sprite": {
       "a": 8,
-      "c": 26,
+      "c": 27,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1478,10 +1478,10 @@
       "Hexes",
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Emits a wave of pernicious gloom which attempts to smother the light around nearby creatures. Any living, demonic or holy creature caught in the effect may briefly lose their eyesight and be left stumbling blindly. Willpower is useless against this spell, but stronger creatures may still shrug off its effects.",
     "sprite": {
       "a": 8,
-      "c": 27,
+      "c": 28,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1495,10 +1495,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Calls out to the lingering remnants of the long dead. While active, each non-summoned enemy the caster or their allies slays attracts more vengeful souls into the caster's weapon, temporarily enhancing their melee and ranged effectiveness. When this bonus reaches its maximum, every hit will unleash a glimmer of the dead's suffering, causi",
     "sprite": {
       "a": 8,
-      "c": 28,
+      "c": 29,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1512,10 +1512,10 @@
     "schools": [
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "Fires a continuous piercing ray of arcane energy from the caster's hands. So long as the caster maintains focus upon the spell and supplies it with magical power (by waiting in place and not taking any other actions), the ray will follow the caster's target if it should move.",
     "sprite": {
       "a": 8,
-      "c": 29,
+      "c": 30,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1529,10 +1529,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Drives nearby creatures into an wild frenzy, causing them to mercilessly attack anything and everything nearby with great strength and speed.",
     "sprite": {
       "a": 8,
-      "c": 30,
+      "c": 31,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -1547,11 +1547,11 @@
       "Summoning",
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Forcefully intersects a forested plane with this world. It requires open space to succeed. While the spell holds, a spirit of the forest will be called forth, and the trees of the forest will be awakened to deal damage to nearby enemies. Spell power increases the duration, size, and thickness of the intersected plane; as well as the stren",
     "sprite": {
       "a": 8,
-      "c": 31,
-      "r": 7,
+      "c": 0,
+      "r": 8,
       "tint": "FFFFFF"
     }
   },
@@ -1565,10 +1565,10 @@
       "Forgecraft",
       "Air"
     ],
-    "desc": "",
+    "desc": "Constructs an immobile lightning spire at a nearby location. This spire irregularly discharges bolts of electricity at the caster's foes, prioritizing whichever of them is most distant from it.",
     "sprite": {
       "a": 8,
-      "c": 0,
+      "c": 1,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1583,10 +1583,10 @@
       "Forgecraft",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Constructs a shell of slag iron around a volatile elemental spark. It is capable of raining down powerful blows on its creator's adversaries - so powerful that the golem itself is often damaged by their impact. Only tenuously independent of its creator's magic, the flames within it will rapidly go dormant if the two ever leave each other'",
     "sprite": {
       "a": 8,
-      "c": 1,
+      "c": 2,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1601,10 +1601,10 @@
       "Conjuration",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Conjures forth a mighty blast of ice. Creatures within its cone-shaped area of effect take damage, with higher damage being dealt to those close to the caster. Those hit by the blast are encased in ice, slowing their movement, and those killed by the blast may be frozen into solid blocks of ice. Half of its damage bypasses cold resistance",
     "sprite": {
       "a": 8,
-      "c": 2,
+      "c": 3,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1618,10 +1618,10 @@
     "schools": [
       "Summoning"
     ],
-    "desc": "",
+    "desc": "Issues a powerful call to a draconic realm, beckoning forth dragon after dragon to engage the summoner's enemies. The spell is taxing to maintain, and each new dragon which answers the call will further drain the summoner's magical reserves. After the call ends, it cannot be issued again for a short time. The duration of the call and the ",
     "sprite": {
       "a": 8,
-      "c": 3,
+      "c": 4,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1636,10 +1636,10 @@
       "Conjuration",
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Constructs a metallic servant with a spark of the caster's own arcane knowledge at its core. This spark allows the servitor to unleash some of the destructive spells known to its creator, though the strongest and most volatile of magics cannot be imbued in this fashion. The strength of the servitor increases with spell power. (While you k",
     "sprite": {
       "a": 8,
-      "c": 4,
+      "c": 5,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1654,10 +1654,10 @@
       "Summoning",
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Summons a violet-scaled serpent whose bite can swiftly drain the magical reserves of nearly any foe. At higher power, the antimagic properties of the viper's bite grow even stronger.",
     "sprite": {
       "a": 8,
-      "c": 5,
+      "c": 6,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1671,10 +1671,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Creates a phantom copy of a creature. The copy will be somewhat fragile, but otherwise almost indistinguishable from the original.",
     "sprite": {
       "a": 8,
-      "c": 6,
+      "c": 7,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1689,10 +1689,10 @@
       "Conjuration",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Fires a penetrating bolt of highly-corrosive acid.",
     "sprite": {
       "a": 8,
-      "c": 7,
+      "c": 8,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1708,10 +1708,10 @@
       "Fire",
       "Air"
     ],
-    "desc": "",
+    "desc": "Fires a pentrating ray of searing light, which may blind any living, demonic, or holy creature it strikes.",
     "sprite": {
       "a": 8,
-      "c": 8,
+      "c": 9,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1726,10 +1726,10 @@
       "Conjuration",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Transmutes an ultra-thin layer of the caster's skin (or equivalent) directly into pure magical energy, blasting adjacent creatures. It may heavily deform its victims, weakening them and reducing their armour. The caster is not left entirely unaffected; some of the magic lingers, enough to leave them dangerously contaminated after a few ca",
     "sprite": {
       "a": 8,
-      "c": 9,
+      "c": 10,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1746,7 +1746,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 10,
+      "c": 11,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1761,10 +1761,10 @@
       "Hexes",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "If cast upon a creature already blessed (or cursed) with magical enchantments, those enchantments will be torn apart, transforming into a spray of destructive mutagenic radiation. The victim and anyone adjacent will be blasted and heavily deformed, weakening them and reducing their armour. Summoned creatures are particularly vulnerable, a",
     "sprite": {
       "a": 8,
-      "c": 11,
+      "c": 12,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1779,10 +1779,10 @@
       "Conjuration",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Fires a large mass of ice, which explodes on impact. Half of its damage bypasses cold resistance.",
     "sprite": {
       "a": 8,
-      "c": 12,
+      "c": 13,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1796,10 +1796,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Calls forth a plague of scarabs, infesting affected creatures for a duration depending on power and causing death scarabs to grow and burst from them upon death.",
     "sprite": {
       "a": 8,
-      "c": 13,
+      "c": 14,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1813,10 +1813,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Beckons the target forward, attempting to place them adjacent to the caster.",
     "sprite": {
       "a": 8,
-      "c": 14,
+      "c": 15,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1831,10 +1831,10 @@
       "Alchemy",
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "Conjures an arrow of elemental mercury which deals direct poison damage to whatever it hits and may also weaken their melee attacks for a short while. The physical force of the arrow inflicts a small amount of damage even to those immune to poison, and the weakening effect can splash to adjacent targets and ignores poison resistance altog",
     "sprite": {
       "a": 8,
-      "c": 15,
+      "c": 16,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1849,10 +1849,10 @@
       "Alchemy",
       "Air"
     ],
-    "desc": "",
+    "desc": "Transmutes a small amount of the air around a target into toxic vapours, poisoning anyone unfortunate enough to breathe them in. The quantity of air affected is small and it will not persist beyond the turn in which it is cast. It cannot affect those with any resistance to poison.",
     "sprite": {
       "a": 8,
-      "c": 16,
+      "c": 17,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1866,10 +1866,10 @@
     "schools": [
       "Fire"
     ],
-    "desc": "",
+    "desc": "All foes in the caster's surroundings are engulfed in balls of fire. The caster and their allies are protected from the fire and will never be harmed by this spell.",
     "sprite": {
       "a": 8,
-      "c": 17,
+      "c": 18,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1884,10 +1884,10 @@
       "Necromancy",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Calls forth hands from corpses interred beneath the dungeon floor long ago. Enemies caught in the area will be held in place and constricted until they break free.",
     "sprite": {
       "a": 8,
-      "c": 18,
+      "c": 19,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1902,10 +1902,10 @@
       "Hexes",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Fires a magical seed, entangling victims in quick-growing tree roots. Those entangled will be painfully constricted until they escape or the roots wither away. The roots will only sprout from solid ground.",
     "sprite": {
       "a": 8,
-      "c": 19,
+      "c": 20,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1919,10 +1919,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Creates a brief but violent rift in space, damaging everything caught in its wake and sometimes blinking them a short distance away.",
     "sprite": {
       "a": 8,
-      "c": 20,
+      "c": 21,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1937,10 +1937,10 @@
       "Conjuration",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Releases penetrating bolts of fire from the caster in every direction.",
     "sprite": {
       "a": 8,
-      "c": 21,
+      "c": 22,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1955,10 +1955,10 @@
       "Conjuration",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Conjures two balls of burning swamp gas adjacent to the caster. The balls will rapidly seek the nearest monster and burn them. They will dissipate harmlessly if unable to reach a target or if the caster swaps places with them.",
     "sprite": {
       "a": 8,
-      "c": 22,
+      "c": 23,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1973,10 +1973,10 @@
       "Conjuration",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Conjures a cannonade of hail, battering nearby creatures that fail to dodge. The eye of the storm is wide enough that monsters adjacent to the caster are unaffected. Due to the strong impact and cutting edges, half of its damage bypasses cold resistance.",
     "sprite": {
       "a": 8,
-      "c": 23,
+      "c": 24,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -1990,10 +1990,10 @@
     "schools": [
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Causes the caster to release a torrent of sludge that transforms nearby areas into a toxic bog. The sludge damages and poisons all monsters, even those resistant to poison. The bog cannot form on areas adjacent to multiple solid features, nor on areas that lack solid floor, like deep water or lava. The transformation is temporary and cann",
     "sprite": {
       "a": 8,
-      "c": 24,
+      "c": 25,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -2007,10 +2007,10 @@
     "schools": [
       "Ice"
     ],
-    "desc": "",
+    "desc": "Encases surrounding walls with ice for a short time. Foes that wander near the icy walls will be damaged, and this may temporarily slow cold-blooded creatures. Each victim is only ever affected by one icy wall at a time. The ice will crack and fall away if the caster moves to a new position.",
     "sprite": {
       "a": 8,
-      "c": 25,
+      "c": 26,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -2024,10 +2024,10 @@
     "schools": [
       "Air"
     ],
-    "desc": "",
+    "desc": "Gradually builds up electric charge in the caster, so long as they maintain focus (by waiting in place and not taking any other actions). When a threshold is reached, the charge couples with the nearest visible foe, vaporising them instantly. Higher spell power will allow the caster to accumulate charge more rapidly. The spell requires a ",
     "sprite": {
       "a": 8,
-      "c": 26,
+      "c": 27,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -2044,7 +2044,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 28,
+      "c": 29,
       "r": 6,
       "tint": "FFFFFF"
     }
@@ -2059,10 +2059,10 @@
       "Forgecraft",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Draws upon the memory of your worn armour to manifest an echo of it that fights alongside you. This echo moves slowly, but the power of its blows increases dramatically with the weight of the armour used to form it. It possesses all the defensive properties of the armour itself. Spellpower increases its durability.",
     "sprite": {
       "a": 8,
-      "c": 27,
+      "c": 28,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -2076,10 +2076,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Warps space into paradoxical configurations to strike many visible foes with one melee attack. Power increases the number of foes attacked with one cast, though unarmed attacks strike only half as many targets at once, as additional care must be taken when warping one's own limbs. The time taken for the attack is exactly the same as a nor",
     "sprite": {
       "a": 8,
-      "c": 28,
+      "c": 29,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -2093,10 +2093,10 @@
     "schools": [
       "Summoning"
     ],
-    "desc": "",
+    "desc": "Summons a warrior from a particularly prickly tribe. Foes that strike these giants in melee are in for a painful surprise! When cast at a higher power, older, more robust warriors will answer the call.",
     "sprite": {
       "a": 8,
-      "c": 29,
+      "c": 30,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -2110,10 +2110,10 @@
     "schools": [
       "Fire"
     ],
-    "desc": "",
+    "desc": "Scorches a random visible foe. Those injured by this have their resistance to fire burned away for a short time.",
     "sprite": {
       "a": 8,
-      "c": 30,
+      "c": 31,
       "r": 8,
       "tint": "FFFFFF"
     }
@@ -2128,11 +2128,11 @@
       "Conjuration",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Blasts the caster's surroundings with a wave of fire. If the caster maintains focus and supplies the spell with magical power (by waiting in place and not taking any other actions), more and larger flame waves will radiate outward.",
     "sprite": {
       "a": 8,
-      "c": 31,
-      "r": 8,
+      "c": 0,
+      "r": 9,
       "tint": "FFFFFF"
     }
   },
@@ -2145,10 +2145,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Overwhelms an enemy with malignant energies, irresistibly weakening their melee attacks and reducing the power of their spells. It will additionally daze and blind any foe that fails to resist the full force of the curse - even those without visual senses!",
     "sprite": {
       "a": 8,
-      "c": 0,
+      "c": 1,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2163,10 +2163,10 @@
       "Hexes",
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Afflicts nearby foes with supernatural anguish, causing all damage they deal to rebound on them for the duration of the effect. Strong-willed foes can resist the necromantic visions of pain and suffering, and mindless creatures are unaffected.",
     "sprite": {
       "a": 8,
-      "c": 1,
+      "c": 2,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2181,10 +2181,10 @@
       "Conjuration",
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Conjures forth a fragment of the caster's essence and twists it into a fragment of death, painfully draining the victim. The caster, too, will find their health reduced, until they gain enough experience to recover.",
     "sprite": {
       "a": 8,
-      "c": 2,
+      "c": 3,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2198,10 +2198,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Calls the attention of trickster spirits. While it holds, the spirits will follow up on the caster's attacks. If the spell overcomes victims' willpower, they will suffer minor damage and be drained by the sprites' playful malice. Fae assistance is fickle, however; they cannot be beckoned unless a susceptible victim is visible, and will de",
     "sprite": {
       "a": 8,
-      "c": 3,
+      "c": 4,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2215,10 +2215,10 @@
     "schools": [
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Creates two sigils nearby. Anyone who passes over them will be bound, able to act and dodge normally but unable to move away. For bound creatures other than the caster, their movement speed will rebound when the effect wears off, giving them temporary swiftness. Swiftness from any source grants immunity to binding. Only one set of sigils ",
     "sprite": {
       "a": 8,
-      "c": 4,
+      "c": 5,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2233,10 +2233,10 @@
       "Translocation",
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Weaves a link between the caster's weaponry and a chosen target. Whenever the caster fires or throws something at a *different* enemy, a matching projectile will be teleported at the target. Spellpower increases their accuracy.",
     "sprite": {
       "a": 8,
-      "c": 5,
+      "c": 6,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2251,10 +2251,10 @@
       "Earth",
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "Unleashes a massive rolling boulder in a given compass direction. This boulder damages any creature it hits, rolling over those who perish beneath it and pushing any others helplessly backwards (along with anyone else unfortunate enough to be standing behind them). Its size and reckless locomotion make it difficult to use in confined area",
     "sprite": {
       "a": 8,
-      "c": 6,
+      "c": 7,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2271,7 +2271,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 9,
+      "c": 10,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -2287,10 +2287,10 @@
       "Air",
       " Alchemy"
     ],
-    "desc": "",
+    "desc": "<Noxious Breath ability>",
     "sprite": {
       "a": 8,
-      "c": 7,
+      "c": 8,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2307,7 +2307,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 8,
+      "c": 9,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2322,10 +2322,10 @@
       "Conjuration",
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Hurls a gout of umbral torchlight which deals irresistible damage to living, demonic, and holy beings. The torchlight will also briefly empower any friendly undead caught in its blast, increasing their melee damage and granting them one free action. It is harmless to those who worship Yredelemnul.",
     "sprite": {
       "a": 8,
-      "c": 9,
+      "c": 10,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2340,10 +2340,10 @@
       "Conjuration",
       "Fire"
     ],
-    "desc": "",
+    "desc": "<Combustion Breath ability>",
     "sprite": {
       "a": 8,
-      "c": 10,
+      "c": 11,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2357,10 +2357,10 @@
     "schools": [
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "<Nullifying Breath ability>",
     "sprite": {
       "a": 8,
-      "c": 18,
+      "c": 19,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -2374,10 +2374,10 @@
     "schools": [
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "<Steam breath ability>",
     "sprite": {
       "a": 8,
-      "c": 11,
+      "c": 12,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2392,10 +2392,10 @@
       "Conjuration",
       "Earth"
     ],
-    "desc": "",
+    "desc": "<Mud Breath ability>",
     "sprite": {
       "a": 8,
-      "c": 22,
+      "c": 23,
       "r": 7,
       "tint": "FFFFFF"
     }
@@ -2410,10 +2410,10 @@
       "Conjuration",
       "Air"
     ],
-    "desc": "",
+    "desc": "<Galvanic Breath ability>",
     "sprite": {
       "a": 8,
-      "c": 13,
+      "c": 14,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -2427,10 +2427,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Compresses an envelope of space around the caster and an adjacent enemy (or a contiguous line of enemies), then allows it to decompress abruptly, propelling everyone forward until the unfortunate being at the far end collides with something solid, inflicting damage on them proportional to the distance travelled.",
     "sprite": {
       "a": 8,
-      "c": 12,
+      "c": 13,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2444,10 +2444,10 @@
     "schools": [
       "Translocation"
     ],
-    "desc": "",
+    "desc": "Briefly reorients local gravity to be in a cardinal direction of the caster's choosing, causing all creatures in sight to tumble a short distance in that direction. The caster is not immune to the gravitational effects of this spell, but will be cushioned so they take no collision damage. Other creatures are not so fortunate, and the abru",
     "sprite": {
       "a": 8,
-      "c": 13,
+      "c": 14,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2462,10 +2462,10 @@
       "Air",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Envelops a target in a thin layer of magnetically charged metal fragments, then unleashes a powerful surge of electricity that arcs unerringly towards every visible target coated in these fragments - firing an additional beam at each target thus marked. Magnetised creatures are additionally unable to evade attacks and will be revealed if ",
     "sprite": {
       "a": 8,
-      "c": 14,
+      "c": 15,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2480,10 +2480,10 @@
       "Alchemy",
       "Conjuration"
     ],
-    "desc": "",
+    "desc": "A magnum opus of reckless chemistry, this spell conjures up a surfeit of volatile reagents to rain down upon your enemies. For the next several turns, up to 3 random enemies in sight will be struck by an exploding beaker that inflicts either fire, cold, electric, or poison damage. If any of these explosions overlap each other, the resulti",
     "sprite": {
       "a": 8,
-      "c": 15,
+      "c": 16,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2498,10 +2498,10 @@
       "Necromancy",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Afflicts a creature (and up to two others near it) with a magical plague that slowly freezes them from the inside out. Victims take AC-ignoring cold damage each turn, and as the disease progresses, shards of crystalline ice will start erupting violently from their body, damaging nearby enemies. When they finally succumb, the plague may sp",
     "sprite": {
       "a": 8,
-      "c": 16,
+      "c": 17,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2516,10 +2516,10 @@
       "Forgecraft",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Sculpts a pair of icy cannons that assail the caster's enemies from long range. The frigid shards they fire rapidly coat their targets with a layer of brittle frost which slows their movement. The cannons are short-lived and consume a part of themselves with every shard they fire, but if they survive to fire their final salvo without inte",
     "sprite": {
       "a": 8,
-      "c": 17,
+      "c": 18,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2535,10 +2535,10 @@
       "Fire",
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Splits apart the ground in front of the caster and sculpts a terrifying weapon out of molten rock. This mortar will move slowly along the lava-filled chasm, autonomously launching gouts of magma at the caster's enemies as it does so. When it reaches the end of its path, or is obstructed in its movement by another creature, it will sink ba",
     "sprite": {
       "a": 8,
-      "c": 18,
+      "c": 19,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2552,10 +2552,10 @@
     "schools": [
       "Necromancy"
     ],
-    "desc": "",
+    "desc": "Calls forth the spite of the recently dead to skewer a targeted enemy with shards of bone. This spell never misses, and will pin its target in place for several turns, but casting it rapidly consumes the remnants of death that linger upon the caster. You can stockpile enough malice to cast this spell at most three times, and this can only",
     "sprite": {
       "a": 8,
-      "c": 19,
+      "c": 20,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2569,10 +2569,10 @@
     "schools": [
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Constructs a mechanical bee and winds its clockwork mechanisms over several turns before unleashing it against a targeted foe. The bee is swift and powerful, but its clockwork quickly winds down as it attacks, eventually leaving it helpless and unable to move. The caster may repair and rewind a dormant bee by attempting to move into it, a",
     "sprite": {
       "a": 8,
-      "c": 20,
+      "c": 21,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2586,10 +2586,10 @@
     "schools": [
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Constructs a simple mechanical trap within an adjacent wall which repeatedly skewers random adjacent enemies. Protected by the wall itself, it is invulnerable to most forms of damage, but will fall apart if the caster leaves its vicinity.",
     "sprite": {
       "a": 8,
-      "c": 21,
+      "c": 22,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2603,10 +2603,10 @@
     "schools": [
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Weaves a thin kinetic filament around the caster's melee weapon and launches the other end of it at a nearby enemy. If this grapnel successfully hits and does damage, it will become lodged in them, allowing the next melee attack the caster performs against them to strike with perfect accuracy and a small slaying bonus.",
     "sprite": {
       "a": 8,
-      "c": 22,
+      "c": 23,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2620,10 +2620,10 @@
     "schools": [
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Forges up to four razor-sharp sawblades at fixed positions around the caster which shred any enemies adjacent to them over several turns.",
     "sprite": {
       "a": 8,
-      "c": 23,
+      "c": 24,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2637,10 +2637,10 @@
     "schools": [
       "Summoning"
     ],
-    "desc": "",
+    "desc": "Summons a toothy crocodile to assault an adjacent enemy. The crocodile will appear beneath the caster in a surge of murky water and perform an empowered attack against the chosen target, dragging both it and the caster backward before allowing the latter to dismount safely behind it. It cannot be recast while the crocodile is still active",
     "sprite": {
       "a": 8,
-      "c": 24,
+      "c": 25,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2654,10 +2654,10 @@
     "schools": [
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Constructs a gleaming metal champion whose prowess rivals that of the greatest living warriors. It is resistant to all forms of magic and wields a perfect replica of any artefact melee weapon the caster chooses. It creates a damaging shockwave around itself when first deployed and slowly gains charge as it attacks enemies. When it has gai",
     "sprite": {
       "a": 8,
-      "c": 25,
+      "c": 26,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2672,10 +2672,10 @@
       "Forgecraft",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Constructs a mobile and combat-capable alchemical manufactory. It uses the friction of melee combat to brew a variety of useful potions, venting clouds of their toxic byproducts at whatever it punches. When it has built up enough heat to complete its synthesis, it will automatically dispense the finished potions to nearby allies before fa",
     "sprite": {
       "a": 8,
-      "c": 26,
+      "c": 27,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2690,10 +2690,10 @@
       "Forgecraft",
       "Fire"
     ],
-    "desc": "",
+    "desc": "Constructs a flying incendiary factory, packed to the brim with cluster bomblets which it can deploy both in melee and launch at range. While the monarch's bomblets have no attack of their own, they will pursue the caster's enemies until given the signal to explode. Recasting this spell while anything it has created is still active will d",
     "sprite": {
       "a": 8,
-      "c": 27,
+      "c": 28,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2708,10 +2708,10 @@
       "Forgecraft",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Constructs a frangible shell of reinforced ice in a half-circle around the caster, pushing creatures out of the way to make space for it, if possible. This barricade is durable, and whenever a segment of it is destroyed, will fracture into a salvo of icy projectiles launched at whatever destroyed it. If the caster strays too far away from",
     "sprite": {
       "a": 8,
-      "c": 28,
+      "c": 29,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2725,10 +2725,10 @@
     "schools": [
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Manifests a magical hammer that repairs and temporarily augments the offensive capabilities of any construct that was created by the caster's own Forgecraft spells. This process results in a flurry of sparks, slag, and concussive shockwaves that do considerable damage to any enemies adjacent to the targeted construct, but it cannot be rec",
     "sprite": {
       "a": 8,
-      "c": 29,
+      "c": 30,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2742,10 +2742,10 @@
     "schools": [
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Draws upon the caster's own physical integrity to create a kinetic shockwave that damages foes in a large area. The caster is anchored in place for several turns as the shockwave starts to form, and can neither move nor be dislodged by external forces, though they may perform other actions freely. Spellpower causes the spell to complete m",
     "sprite": {
       "a": 8,
-      "c": 30,
+      "c": 31,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2760,11 +2760,11 @@
       "Summoning",
       "Earth"
     ],
-    "desc": "",
+    "desc": "Summons the egg of a brutish lizard, just on the verge of hatching. So long as there are visible foes nearby and the caster remains adjacent to the egg, it will hatch several turns after being summoned to wreak havoc upon its summoner's foes. Even as a juvenile, a seismosaurus is a force to be reckoned with. It is nearly as hardy as a mou",
     "sprite": {
       "a": 8,
-      "c": 31,
-      "r": 9,
+      "c": 0,
+      "r": 10,
       "tint": "FFFFFF"
     }
   },
@@ -2777,10 +2777,10 @@
     "schools": [
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Constructs a small mechanical guardian which bolsters its creator's armour class for as long as it remains adjacent to them. While also capable of biting foes, the phalanx beetle will never voluntarily leave its creator's side, and if forcibly separated, will prioritise returning to them over any other concern. Spellpower increases the ma",
     "sprite": {
       "a": 8,
-      "c": 0,
+      "c": 1,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2795,10 +2795,10 @@
       "Conjuration",
       "Forgecraft"
     ],
-    "desc": "",
+    "desc": "Condenses the caster's magical energy into the form of a violently crackling blade. Each time the caster successfully hits with a melee attack while the spell is active, this blade will rend a path back and forth through nearby foes, dealing irresistible damage. Casting this spell temporarily drains *all* of the caster's remaining magical",
     "sprite": {
       "a": 8,
-      "c": 1,
+      "c": 2,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2813,10 +2813,10 @@
       "Fire",
       "Alchemy"
     ],
-    "desc": "",
+    "desc": "Affixes a volatile catalyst to the caster's fists or melee weapon, causing each of their strikes to release a fiery explosion at its primary target. The caster and their allies are protected from the explosion's effects. The activity of the catalyst may be prolonged indefinitely as long as the caster continues to attack, but it rapidly lo",
     "sprite": {
       "a": 8,
-      "c": 2,
+      "c": 3,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2835,7 +2835,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 23,
+      "c": 24,
       "r": 5,
       "tint": "FFFFFF"
     }
@@ -2855,7 +2855,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 10,
+      "c": 11,
       "r": 9,
       "tint": "FFFFFF"
     }
@@ -2870,10 +2870,10 @@
       "Summoning",
       "Hexes"
     ],
-    "desc": "",
+    "desc": "Summons a pair of riddling sphinxes - one guardian and one marauder - to debilitate the caster's enemies with hexes and batter them with violent winds. Spell power increases the sphinxes' durability and the power of their spells.",
     "sprite": {
       "a": 8,
-      "c": 3,
+      "c": 4,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2890,10 +2890,10 @@
       "Air",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Allows the caster to tap into ley lines of elemental energy which pervade the dungeon and channel their destructive power against enemies. Casting it exposes up to four dragon veins on adjacent floor tiles - one corresponding to each of fire, ice, air, and earth magic. Stepping onto any of them will trigger an immediate destructive spellc",
     "sprite": {
       "a": 8,
-      "c": 4,
+      "c": 5,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2910,7 +2910,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 4,
+      "c": 5,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2927,7 +2927,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 4,
+      "c": 5,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2944,7 +2944,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 4,
+      "c": 5,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2961,7 +2961,7 @@
     "desc": "",
     "sprite": {
       "a": 8,
-      "c": 4,
+      "c": 5,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2976,10 +2976,10 @@
       "Earth",
       "Ice"
     ],
-    "desc": "",
+    "desc": "Causes a ring of sharp icy thorns to sprout from the ground around a targeted enemy. These thorns deal damage to any non-flying creature which steps on them and then crumble away. The caster can step onto their own thorns without harm (but they will still crumble when doing so).",
     "sprite": {
       "a": 8,
-      "c": 5,
+      "c": 6,
       "r": 10,
       "tint": "FFFFFF"
     }
@@ -2994,11 +2994,81 @@
       "Fire",
       "Air"
     ],
-    "desc": "",
+    "desc": "Unleashes a gust of searingly hot wind, burning up to 3 adjacent creatures and blowing them backwards. Alas, the capricious winds left swirling around those creatures will also speed their movements for several turns afterward. This spell cannot be recast for several turns and moving will delay its recharge.",
+    "sprite": {
+      "a": 8,
+      "c": 7,
+      "r": 10,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 172,
+    "enum": "SPELL_PLACE_MIRROR",
+    "name": "Place Arcane Mirror",
+    "level": 1,
+    "power_cap": 50,
+    "schools": [
+      "Translocation",
+      "Forgecraft"
+    ],
+    "desc": "Conjures a stationary, floating sheet of arcane crystal on a visible open floor tile. Up to three mirrors may exist at once; placing a fourth shatters the oldest. Arcane mirrors reflect Mirror Shard Beams and serve as anchors for Refracted Blink and Shatter Mirrors.",
+    "sprite": {
+      "a": 8,
+      "c": 8,
+      "r": 10,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 173,
+    "enum": "SPELL_MIRROR_SHARD",
+    "name": "Mirror Shard Beam",
+    "level": 2,
+    "power_cap": 75,
+    "schools": [
+      "Conjuration"
+    ],
+    "desc": "Fires a piercing lance of refracted crystal light that halves target armour. If the beam strikes a friendly arcane mirror or translucent crystal wall, it automatically ricochets toward the nearest visible foe with +35% bonus damage, up to two bounces per cast.",
+    "sprite": {
+      "a": 8,
+      "c": 30,
+      "r": 7,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 174,
+    "enum": "SPELL_REFRACTED_BLINK",
+    "name": "Refracted Blink",
+    "level": 3,
+    "power_cap": 100,
+    "schools": [
+      "Translocation"
+    ],
+    "desc": "Instantly swaps positions with a visible friendly arcane mirror, shattering it in a blinding flash of light that dazzles nearby enemies around your new tile.",
+    "sprite": {
+      "a": 8,
+      "c": 1,
+      "r": 6,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 175,
+    "enum": "SPELL_SHATTER_MIRRORS",
+    "name": "Shatter Mirrors",
+    "level": 4,
+    "power_cap": 150,
+    "schools": [
+      "Conjuration",
+      "Alchemy"
+    ],
+    "desc": "Simultaneously detonates all visible friendly arcane mirrors in 3x3 bursts of piercing crystalline shrapnel. Foes caught in overlapping blasts from two or more mirrors are left weakened by the shockwave.",
     "sprite": {
       "a": 8,
       "c": 6,
-      "r": 10,
+      "r": 7,
       "tint": "FFFFFF"
     }
   }
