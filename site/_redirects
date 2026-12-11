@@ -1,4 +1,6 @@
 # Clean alias & download redirects for crawlband.org
-# (Extensionless /catalog, /guide, /changes are handled natively by wrangler.jsonc html_handling.)
-/docs      /guide                                                301
-/download  https://github.com/MattyGPT/crawlband/releases/latest 302
+# (Extensionless /catalog, /guide, /changes, /frogcrawl/* are handled natively by wrangler.jsonc html_handling.)
+/docs              /guide                                                301
+/download          https://github.com/MattyGPT/crawlband/releases/latest 302
+/frogcrawl/play    https://frogcrawl.crawlband.org/                      302
+/frogcrawl/catalog /catalog?game=frogcrawl                               302

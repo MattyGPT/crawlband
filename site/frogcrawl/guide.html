@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Play FrogCrawl — Coming from CrawlBand &amp; DCSS 0.35 Guide</title>
+  <meta name="description" content="First 30 minutes field guide for FrogCrawl: side-by-side CrawlBand vs. FrogCrawl keymaps, DCSS 0.35 deltas, World Presets, Branch Atlas navigation, and Steam Deck/Touch controls.">
+  <meta property="og:title" content="How to Play FrogCrawl — Field Guide">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crawlband.org/frogcrawl/guide">
+  <meta name="theme-color" content="#0b0a0d">
+  <link rel="icon" type="image/svg+xml" href="/assets/crawlband.svg">
+  <link rel="stylesheet" href="/css/crawlband.css?v=1.3.8">
+</head>
+<body class="theme-frogcrawl">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-cluster">
+        <a class="brand" href="/frogcrawl/index.html">
+          <span class="brand-sigil" aria-hidden="true">f</span>
+          <span class="brand-title">FrogCrawl</span>
+          <span class="brand-ver">v0.1 · 0.35</span>
+        </a>
+        <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
+          <a class="game-switch-pill is-crawlband" href="/index.html"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
+          <a class="game-switch-pill is-frogcrawl is-active" href="/frogcrawl/index.html"><span class="game-switch-sigil" aria-hidden="true">f</span>FrogCrawl</a>
+        </div>
+      </div>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="topbar-nav">Menu</button>
+
+      <nav class="topbar-nav" id="topbar-nav" aria-label="FrogCrawl Primary">
+        <a href="/frogcrawl/index.html">Home</a>
+        <a href="/catalog.html?game=frogcrawl">Catalog</a>
+        <a href="/frogcrawl/guide.html" class="active">How to Play</a>
+        <a href="/frogcrawl/changes.html">What&rsquo;s New</a>
+        <a href="https://github.com/MattyGPT/frogcrawl" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-quiet" data-display-toggle title="Toggle 32x32 CC0 Tiles and Crisp ASCII (F10)">F10 &middot; 32&times;32 Tiles</button>
+        <a class="btn btn-emerald" href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer">Play WebTiles</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>How to Play FrogCrawl</h1>
+        <p>
+          Whether you are arriving from <a href="/index.html">CrawlBand</a>&rsquo;s 7-town sandbox or from
+          vanilla <strong>Dungeon Crawl Stone Soup 0.35.0</strong>, here is everything you need for a crisp,
+          tactical first descent.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 1: Coming from CrawlBand? -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Mirror Keymap &amp; Mental Model</p>
+          <h2 class="section-title">1. Coming from CrawlBand?</h2>
+          <p class="section-lede">
+            FrogCrawl preserves native DCSS muscle memory rather than forcing Angband keys. Use this side-by-side
+            cheatsheet to orient in 60 seconds:
+          </p>
+        </div>
+
+        <table class="keymap-compare-table">
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>CrawlBand (Angband-First)</th>
+              <th>FrogCrawl (DCSS 0.35-First)</th>
+              <th>Gamepad / Steam Deck (Unified!)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Smart Auto-Explore</td><td><kbd>^O</kbd></td><td><kbd>o</kbd></td><td><kbd>X</kbd></td></tr>
+            <tr><td>Smart Rest (HP / MP / Status)</td><td><kbd>R</kbd> then <kbd>&amp;</kbd></td><td><kbd>5</kbd></td><td><kbd>LB+X</kbd></td></tr>
+            <tr><td>Auto-Fight / Melee Tab</td><td>Bump / Attack</td><td><kbd>Tab</kbd></td><td><kbd>A</kbd></td></tr>
+            <tr><td>Interlevel / Branch Travel</td><td><kbd>|</kbd> (World Atlas)</td><td><kbd>G</kbd> (Grouped + <kbd>/</kbd> Fuzzy)</td><td><kbd>RB+X</kbd></td></tr>
+            <tr><td>Dungeon Overview / Branch Atlas</td><td><kbd>|</kbd></td><td><kbd>^O</kbd> (Indented Tree + XL Pills)</td><td><kbd>Select</kbd></td></tr>
+            <tr><td>Global Stash Search</td><td><kbd>^F</kbd></td><td><kbd>^F</kbd></td><td><kbd>RB+Y</kbd></td></tr>
+            <tr><td>Evoke Device / Wand / Bunker</td><td><kbd>h</kbd> / <kbd>x</kbd></td><td><kbd>V</kbd></td><td><kbd>Y</kbd></td></tr>
+            <tr><td>Cast Spell / God Ability</td><td><kbd>m</kbd></td><td><kbd>z</kbd> (Spell) / <kbd>a</kbd> (Ability)</td><td><kbd>Y</kbd> / Quick Wheel</td></tr>
+            <tr><td>Skills Allocation Menu</td><td>Automatic by Class</td><td><kbd>m</kbd> (XP Routing + Breakpoints)</td><td><kbd>Start</kbd></td></tr>
+            <tr><td>Character Resistances &amp; Overview</td><td><kbd>C</kbd> (18 Resists)</td><td><kbd>%</kbd> (<code>AC/EV/SH</code> + 8 Core Pips)</td><td><kbd>Start</kbd></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: Coming from Vanilla DCSS 0.35? -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">What Changed Beyond Vanilla 0.35.0</p>
+          <h2 class="section-title">2. Coming from Vanilla DCSS 0.35?</h2>
+          <p class="section-lede">
+            Every DCSS 0.35 core habit works immediately — here are the signature FrogCrawl additions to plan around:
+          </p>
+        </div>
+
+        <div class="card-grid-2">
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-frog">Condensed Spine + Frog Branches</span></div>
+            <h3>Tighter Core, Deeper Side-Branches</h3>
+            <p>
+              <code>Dungeon</code> runs <code>D:1&ndash;12</code>, <code>Lair</code> runs <code>1&ndash;4</code>, and
+              <code>Vaults</code> runs <code>1&ndash;4</code> so clearing Frog branches never trivializes Zot.
+              In v0.1, watch for <strong>Camelot</strong> (3F off <code>D:10&ndash;12</code>),
+              <strong>Witch Wood</strong> (4F S-branch with the <em>Bramble Rune</em>), and
+              <strong>Crystal Castle</strong> (3F off <code>Depths:1&ndash;2</code> with the <em>Crystal Rune</em>).
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-zot">3rd Birth Axis</span></div>
+            <h3>10 Frog Personalities &amp; 3 World Presets</h3>
+            <p>
+              Press <kbd>Enter</kbd> to stay <strong>Ordinary</strong> or pick a balanced trade-off
+              (<em>Mighty, Shrewd, Nimble, Lucky, Patient, Chivalrous, Show-Off, Lazy</em>). Choose
+              <strong>Curated Rotation</strong> (default randomized branch pool), <strong>Frog-Forward</strong>,
+              or <strong>Grand Atlas</strong> (all Frog branches spawned).
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-frog">Kimchi &amp; BCadren Combat</span></div>
+            <h3>Dual-Wielding, Altar Smashing &amp; Branded Staves</h3>
+            <p>
+              Any 2-handed species can dual-wield two 1H weapons via <code>0.35</code>&rsquo;s offhand slot
+              (protected by a once-per-turn retaliation cap). Godless characters can <strong>Smash Altars</strong>
+              for permanent scaling stats, evocables fans can worship zero-decay <strong>Pakellas</strong>,
+              and casters hunt 6 <strong>Branded Staves</strong> &amp; <strong>Reforge Anvils</strong>.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-zot">Anti-YASD &amp; Clarity</span></div>
+            <h3>Branch Atlas, Stair Plaques &amp; Gear Diffs</h3>
+            <p>
+              Open <kbd>^O</kbd> for the indented <strong>Branch Atlas</strong> showing live XL Threat Pills
+              and reward icons (<code>&#x2B26;</code> Rune, <code>&#x2692;</code> Reforge Anvil, <code>&#x2726;</code> Set Wing).
+              Inspect any item to see live simulated <code>AC/EV/SH</code>, min-delay, spell-fail %, and resist pip deltas.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Birth Toggles & Victory Tiers -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Play Your Way</p>
+          <h2 class="section-title">3. Birth Toggles &amp; Three Victory Tiers</h2>
+        </div>
+
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-emerald">Tier 1 Victory</span></div>
+            <h3>Standard Ascension (3+ Runes)</h3>
+            <p>
+              Claim any 3 Runes (mixing DCSS runes with Frog runes like <em>Bramble</em> or <em>Crystal</em>),
+              conquer <code>Zot:1&ndash;5</code>, and escape with the Orb of Zot (2&ndash;4 hr target run).
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-zot">Tier 2 Victory</span></div>
+            <h3>Grand Extended (15+ Runes)</h3>
+            <p>
+              Take maxed-out builds through Pandemonium, the 4 Hells, Tomb, and deep Frog Extended branches
+              (<em>Dragon&rsquo;s Lair, R&rsquo;lyeh, Pantheon Vestibule</em> as v0.2/v0.3 land).
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag"><span class="badge badge-frog">Tier 3 Optional Finale</span></div>
+            <h3>Chaos Sovereign (Post-Zot)</h3>
+            <p>
+              Once holding the Orb, ascend immediately for a clean win &mdash; or break the optional Post-Zot
+              seal into the <strong>Throne of Chaos</strong> (<em>Oberon &rarr; Serpent of Chaos</em>) for ultimate glory.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">
+        FrogCrawl Field Manual &middot; Sibling of <a href="/index.html">CrawlBand</a>.
+      </p>
+      <div class="footer-links">
+        <a href="/frogcrawl/index.html">FrogCrawl Home</a>
+        <a href="/catalog.html?game=frogcrawl">Catalog</a>
+        <a href="/frogcrawl/changes.html">What&rsquo;s New</a>
+        <a href="/index.html">CrawlBand</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/analytics.js?v=1.3.8" defer></script>
+  <script src="/js/app.js?v=1.3.8" defer></script>
+</body>
+</html>

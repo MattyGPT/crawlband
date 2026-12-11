@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.7';
+  const ASSET_VER = '1.3.8';
   const bootStartMs = performance.now();
   const PERSIST_ROOT = '/persist';
   const PERSIST_SUBDIRS = ['user', 'save', 'apex', 'bone', 'data', 'script'];

@@ -1,0 +1,73 @@
+{
+  "sets": [
+    {
+      "set_id": 0,
+      "name": "Golem Mech-Panoply",
+      "pieces": [
+        {"id": 1, "name": "Golem Helm 'Aegis Core'", "slot": "Helmet", "sprite": {"a": 2, "c": 17, "r": 6, "tint": "FFFFFF"}},
+        {"id": 2, "name": "Golem Plate 'Iron Bastion'", "slot": "Body Armour", "sprite": {"a": 2, "c": 30, "r": 2, "tint": "FFFFFF"}},
+        {"id": 3, "name": "Golem Gauntlets 'Piston Fist'", "slot": "Gloves", "sprite": {"a": 2, "c": 1, "r": 4, "tint": "FFFFFF"}}
+      ],
+      "bonuses": [
+        {"count": 2, "text": "+6 AC, rCorr, reduced armour encumbrance penalty"},
+        {"count": 3, "text": "+12 AC, +25 Max HP, Stun/Knockback immunity, Slaying +4"}
+      ]
+    },
+    {
+      "set_id": 1,
+      "name": "Archmage's Regalia",
+      "pieces": [
+        {"id": 4, "name": "Staff 'Astral Conduit'", "slot": "Staff", "sprite": {"a": 2, "c": 25, "r": 22, "tint": "FFFFFF"}},
+        {"id": 5, "name": "Robe 'Starweave Mantle'", "slot": "Body Armour", "sprite": {"a": 2, "c": 14, "r": 3, "tint": "FFFFFF"}},
+        {"id": 6, "name": "Circlet 'Mind's Eye'", "slot": "Helmet", "sprite": {"a": 2, "c": 16, "r": 2, "tint": "FFFFFF"}}
+      ],
+      "bonuses": [
+        {"count": 2, "text": "+3 Int, +1 Spellpower step, Wizardry"},
+        {"count": 3, "text": "+2 Spellpower steps, MP Regen+, Will+"}
+      ]
+    },
+    {
+      "set_id": 2,
+      "name": "Olympian Aegis",
+      "pieces": [
+        {"id": 7, "name": "Spear 'Skybreaker'", "slot": "Polearm", "sprite": {"a": 2, "c": 18, "r": 23, "tint": "FFFFFF"}},
+        {"id": 8, "name": "Shield 'Stormwall'", "slot": "Shield", "sprite": {"a": 2, "c": 27, "r": 3, "tint": "FFFFFF"}},
+        {"id": 9, "name": "Cloak 'Galewing'", "slot": "Cloak", "sprite": {"a": 2, "c": 14, "r": 2, "tint": "FFFFFF"}}
+      ],
+      "bonuses": [
+        {"count": 2, "text": "rElec, +4 Slaying, +3 SH"},
+        {"count": 3, "text": "Reflection, Flight, lightning retaliation arc on block"}
+      ]
+    },
+    {
+      "set_id": 3,
+      "name": "Shadowstalker's Kit",
+      "pieces": [
+        {"id": 10, "name": "Dagger 'Nightfang'", "slot": "Short Blade", "sprite": {"a": 2, "c": 13, "r": 24, "tint": "FFFFFF"}},
+        {"id": 11, "name": "Armour 'Umbral Shroud'", "slot": "Body Armour", "sprite": {"a": 2, "c": 30, "r": 3, "tint": "FFFFFF"}},
+        {"id": 12, "name": "Boots 'Silent Step'", "slot": "Boots", "sprite": {"a": 2, "c": 4, "r": 2, "tint": "FFFFFF"}}
+      ],
+      "bonuses": [
+        {"count": 2, "text": "Stealth++, See Invisible"},
+        {"count": 3, "text": "Shadow-step blink on kill, rN+, +30% stab multiplier"}
+      ]
+    }
+  ],
+  "items": [
+    {"id": 1, "name": "Golem Helm 'Aegis Core'", "slot": "Helmet", "depth": 14, "rarity": 1, "ac": 3, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 3, "weight": 0, "flags": ["SET:GOLEM", "RCORR", "SINV"], "desc": "Part of the Golem Mech-Panoply set seeded across Camelot and deep vaults.", "tier": "mid", "set_id": 0, "set_name": "Golem Mech-Panoply", "spoiler": false, "sprite": {"a": 2, "c": 17, "r": 6, "tint": "FFFFFF"}},
+    {"id": 2, "name": "Golem Plate 'Iron Bastion'", "slot": "Body Armour", "depth": 18, "rarity": 1, "ac": 12, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 6, "weight": 0, "flags": ["SET:GOLEM", "RF+", "RC+"], "desc": "Heavy interlocking colossus plate anchoring the Golem Mech-Panoply.", "tier": "deep", "set_id": 0, "set_name": "Golem Mech-Panoply", "spoiler": true, "sprite": {"a": 2, "c": 30, "r": 2, "tint": "FFFFFF"}},
+    {"id": 3, "name": "Golem Gauntlets 'Piston Fist'", "slot": "Gloves", "depth": 16, "rarity": 1, "ac": 2, "damage": "-", "to_h": 0, "to_d": 3, "to_a": 2, "weight": 0, "flags": ["SET:GOLEM", "SLAY+3", "KNOCKBACK"], "desc": "Articulated steel gauntlets that empower melee blows and unarmed strikes.", "tier": "mid", "set_id": 0, "set_name": "Golem Mech-Panoply", "spoiler": false, "sprite": {"a": 2, "c": 1, "r": 4, "tint": "FFFFFF"}},
+    {"id": 4, "name": "Staff 'Astral Conduit'", "slot": "Branded Staff", "depth": 16, "rarity": 1, "ac": 0, "damage": "1d8", "to_h": 0, "to_d": 0, "to_a": 0, "weight": 0, "flags": ["SET:ARCHMAGE", "WARPED_BRAND", "WIZARDRY"], "desc": "Branded wizardstaff bending line spells around cover.", "tier": "mid", "set_id": 1, "set_name": "Archmage's Regalia", "spoiler": false, "sprite": {"a": 2, "c": 25, "r": 22, "tint": "FFFFFF"}},
+    {"id": 5, "name": "Robe 'Starweave Mantle'", "slot": "Body Armour", "depth": 18, "rarity": 1, "ac": 4, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 4, "weight": 0, "flags": ["SET:ARCHMAGE", "ARCHMAGI", "WILL+"], "desc": "Midnight-blue silk woven with arcane starlight.", "tier": "deep", "set_id": 1, "set_name": "Archmage's Regalia", "spoiler": true, "sprite": {"a": 2, "c": 14, "r": 3, "tint": "FFFFFF"}},
+    {"id": 6, "name": "Circlet 'Mind's Eye'", "slot": "Helmet", "depth": 20, "rarity": 1, "ac": 2, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 2, "weight": 0, "flags": ["SET:ARCHMAGE", "INT+4", "SINV"], "desc": "Golden diadem focusing mental clarity and spell accuracy.", "tier": "deep", "set_id": 1, "set_name": "Archmage's Regalia", "spoiler": true, "sprite": {"a": 2, "c": 16, "r": 2, "tint": "FFFFFF"}},
+    {"id": 7, "name": "Spear 'Skybreaker'", "slot": "Polearm", "depth": 21, "rarity": 1, "ac": 0, "damage": "1d10", "to_h": 6, "to_d": 6, "to_a": 0, "weight": 0, "flags": ["SET:OLYMPIAN", "ELEC", "REACHING"], "desc": "Lightning-forged lance from the Olympian Aegis set.", "tier": "deep", "set_id": 2, "set_name": "Olympian Aegis", "spoiler": true, "sprite": {"a": 2, "c": 18, "r": 23, "tint": "FFFFFF"}},
+    {"id": 8, "name": "Shield 'Stormwall'", "slot": "Shield", "depth": 20, "rarity": 1, "ac": 0, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 12, "weight": 0, "flags": ["SET:OLYMPIAN", "REFLECT", "RELEC"], "desc": "Towering storm-rimmed shield reflecting bolts back at casters.", "tier": "deep", "set_id": 2, "set_name": "Olympian Aegis", "spoiler": true, "sprite": {"a": 2, "c": 27, "r": 3, "tint": "FFFFFF"}},
+    {"id": 9, "name": "Cloak 'Galewing'", "slot": "Cloak", "depth": 18, "rarity": 1, "ac": 2, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 2, "weight": 0, "flags": ["SET:OLYMPIAN", "FLY", "EV+4"], "desc": "Billowing azure wind mantle granting flight and evasion.", "tier": "mid", "set_id": 2, "set_name": "Olympian Aegis", "spoiler": false, "sprite": {"a": 2, "c": 14, "r": 2, "tint": "FFFFFF"}},
+    {"id": 10, "name": "Dagger 'Nightfang'", "slot": "Short Blade", "depth": 15, "rarity": 1, "ac": 0, "damage": "1d6", "to_h": 6, "to_d": 6, "to_a": 0, "weight": 0, "flags": ["SET:SHADOWSTALKER", "VENOM_SHRED", "STAB"], "desc": "Venomous assassin stiletto capable of shredding poison resistance.", "tier": "mid", "set_id": 3, "set_name": "Shadowstalker's Kit", "spoiler": false, "sprite": {"a": 2, "c": 13, "r": 24, "tint": "FFFFFF"}},
+    {"id": 11, "name": "Armour 'Umbral Shroud'", "slot": "Body Armour", "depth": 16, "rarity": 1, "ac": 5, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 4, "weight": 0, "flags": ["SET:SHADOWSTALKER", "STEALTH++", "RN+"], "desc": "Matte-black stealth leather prized by Shadowstalkers.", "tier": "mid", "set_id": 3, "set_name": "Shadowstalker's Kit", "spoiler": false, "sprite": {"a": 2, "c": 30, "r": 3, "tint": "FFFFFF"}},
+    {"id": 12, "name": "Boots 'Silent Step'", "slot": "Boots", "depth": 14, "rarity": 1, "ac": 2, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 2, "weight": 0, "flags": ["SET:SHADOWSTALKER", "STEALTH+", "NOISE_DAMP"], "desc": "Whisper-quiet boots dampening footsteps across vaults.", "tier": "early", "set_id": 3, "set_name": "Shadowstalker's Kit", "spoiler": false, "sprite": {"a": 2, "c": 4, "r": 2, "tint": "FFFFFF"}},
+    {"id": 13, "name": "Branded Caster Staves (6 Brands)", "slot": "Branded Staff", "depth": 10, "rarity": 2, "ac": 0, "damage": "1d7", "to_h": 0, "to_d": 0, "to_a": 0, "weight": 0, "flags": ["WARPED", "SCOPED", "FLAYED", "SHIELDED", "ENERGETIC", "CHAOS-WEAVING"], "desc": "BCadren-inspired wizardstaves rolling 1 of 6 tactical spell brands: Warped (smite-beam), Scoped (+1 range), Flayed (melee resist-shred), Shielded (+SH), Energetic (MP refund), and Chaos-Weaving (wild elemental riders).", "tier": "early", "set_id": null, "set_name": null, "spoiler": false, "sprite": {"a": 2, "c": 25, "r": 22, "tint": "79BF95"}},
+    {"id": 14, "name": "Bunker Shield (Deployable Cover)", "slot": "Shield", "depth": 12, "rarity": 3, "ac": 0, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 10, "weight": 0, "flags": ["BUNKER_WALL", "SH+10", "COVER"], "desc": "Evoke to plant a temporary 1-tile fortified barricade that blocks Wind-Up Beams and breaks enemy sightlines.", "tier": "early", "set_id": null, "set_name": null, "spoiler": false, "sprite": {"a": 2, "c": 17, "r": 7, "tint": "FFFFFF"}},
+    {"id": 15, "name": "Mirror Shield of Camelot", "slot": "Shield", "depth": 15, "rarity": 1, "ac": 0, "damage": "-", "to_h": 0, "to_d": 0, "to_a": 9, "weight": 0, "flags": ["REFLECT", "CAMELOT_REWARD", "WILL+"], "desc": "Signature Camelot:3 trophy guarded by Arthur Pendragon — reflects hostile bolts and synergizes with Mirror-Masters.", "tier": "mid", "set_id": null, "set_name": null, "spoiler": false, "sprite": {"a": 5, "c": 15, "r": 0, "tint": "FFFFFF"}}
+  ]
+}

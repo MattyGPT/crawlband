@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What's New &amp; Roadmap — FrogCrawl (DCSS 0.35)</title>
+  <meta name="description" content="FrogCrawl v0.1 release highlights, v0.2/v0.3 multi-floor Frog branch roadmap, and transparent GPLv2+/CC0 attribution to DCSS 0.35.0, KimchiCrawl, BcadrenCrawl, and FrogComposband.">
+  <meta property="og:title" content="FrogCrawl Changelog &amp; Multi-Branch Roadmap">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crawlband.org/frogcrawl/changes">
+  <meta name="theme-color" content="#0b0a0d">
+  <link rel="icon" type="image/svg+xml" href="/assets/crawlband.svg">
+  <link rel="stylesheet" href="/css/crawlband.css?v=1.3.8">
+</head>
+<body class="theme-frogcrawl">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-cluster">
+        <a class="brand" href="/frogcrawl/index.html">
+          <span class="brand-sigil" aria-hidden="true">f</span>
+          <span class="brand-title">FrogCrawl</span>
+          <span class="brand-ver">v0.1 · 0.35</span>
+        </a>
+        <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
+          <a class="game-switch-pill is-crawlband" href="/index.html"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
+          <a class="game-switch-pill is-frogcrawl is-active" href="/frogcrawl/index.html"><span class="game-switch-sigil" aria-hidden="true">f</span>FrogCrawl</a>
+        </div>
+      </div>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="topbar-nav">Menu</button>
+
+      <nav class="topbar-nav" id="topbar-nav" aria-label="FrogCrawl Primary">
+        <a href="/frogcrawl/index.html">Home</a>
+        <a href="/catalog.html?game=frogcrawl">Catalog</a>
+        <a href="/frogcrawl/guide.html">How to Play</a>
+        <a href="/frogcrawl/changes.html" class="active">What&rsquo;s New</a>
+        <a href="https://github.com/MattyGPT/frogcrawl" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-quiet" data-display-toggle title="Toggle 32x32 CC0 Tiles and Crisp ASCII (F10)">F10 &middot; 32&times;32 Tiles</button>
+        <a class="btn btn-emerald" href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer">Play WebTiles</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>FrogCrawl Changelog &amp; Multi-Branch Roadmap</h1>
+        <p>
+          How FrogCrawl evolves from our clean <strong>DCSS 0.35.0</strong> v0.1 foundation into a full
+          6-tier FrogComposband multi-branch dungeon world &mdash; with every upstream lineage credited cleanly.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card-grid-2">
+          <article class="changelog-group">
+            <div class="changelog-group-head">
+              <h2>v0.1.0 &mdash; Flagship Launch Scope</h2>
+              <span class="badge badge-frog">In Development</span>
+            </div>
+            <ul class="changelog-list">
+              <li><strong>DCSS 0.35.0 Base (<code>TAG_MAJOR_VERSION 34</code>):</strong> Condensed core spine (<code>D:1&ndash;12</code>, <code>Lair:1&ndash;4</code>, <code>Vaults:1&ndash;4</code>) + 3 Birth World Presets (<em>Curated Rotation, Frog-Forward, Grand Atlas</em>) + 4 Birth Toggles (AoO, Zot Clock, Frog Flavor, Coffee-Break).</li>
+              <li><strong>3 Flagship Multi-Floor Frog Branches:</strong> <em>Camelot</em> (3F, Arthur Pendragon), <em>Witch Wood</em> (4F Lair S-branch, Shelob &amp; Gertrude, <em>Bramble Rune</em>), and <em>Crystal Castle</em> (3F off Depths, Diamond Dragon, <em>Crystal Rune</em>).</li>
+              <li><strong>5 New Species, 2 Backgrounds &amp; 10 Personalities:</strong> <em>Hydra, Goblin, Fairy, Beholder, XL-Evolving Dragon</em>; <em>Noble</em> &amp; <em>Mirror-Master</em>; 10 balanced Frog Personalities on a clean 3rd birth axis.</li>
+              <li><strong>Kimchi + BCadren Core Systems:</strong> Generalized <code>MUT_WIELD_OFFHAND</code> dual-wielding + retaliation cap, Altar Smashing, zero-decay Pakellas, 6 Branded Staves (<em>Warped, Scoped, Flayed, Shielded, Energetic, Chaos-Weaving</em>), 4 Multi-Piece Artifact Sets, Bunker Shields, Immunity Shredding, Ranged Sweet-Spot, and Reforge Anvils.</li>
+              <li><strong>UX, Art &amp; WebTiles:</strong> Upgraded Branch Atlas (<code>^O</code>), Anti-YASD stair plaques, live <code>equip_sim_diff</code>, 4 v0.1 Sprints (<em>The Pits, Line Sprint, Camelot Siege, Serpent&rsquo;s Spire</em>), 11 bespoke CC0 Tier-2 sprites + CrawlBand shared CC0 art, and Vultr WebTiles with 1-click Guest Play &amp; live spectating.</li>
+            </ul>
+          </article>
+
+          <article class="changelog-group">
+            <div class="changelog-group-head">
+              <h2>v0.2 &amp; v0.3 &mdash; Full 6-Tier Branch Horizon</h2>
+              <span class="badge badge-zot">Roadmap</span>
+            </div>
+            <ul class="changelog-list">
+              <li><strong>v0.2 Mid &amp; Lair Expansion:</strong> <em>Icky Cave</em> (The Icky Queen), <em>Troll Cave</em> (Spulga), <em>Tidal Cave</em> (Grendel, <em>Tidal Rune</em>), <em>Snow Castle</em> (Utgard-Loke), <em>Lonely Mountain</em> (Smaug, <em>Hoard Rune</em>), <em>Anti-Magic Cave</em> (Golem Forgemaster), and <em>Dark Cave</em>.</li>
+              <li><strong>v0.3 Extended &amp; Post-Zot Finale:</strong> <em>Dragon&rsquo;s Lair</em> (Tiamat), <em>R&rsquo;lyeh</em> (Great Cthulhu), rotating <em>Pantheon Vestibule</em> (Olympus / Asgard / Pyramidal Mound / Mount Meru), and the optional Post-Zot <strong>Throne of Chaos</strong> (<em>Oberon &rarr; The Serpent of Chaos</em>).</li>
+              <li><strong>Unified Portal Community:</strong> Shared Cloudflare D1/R2 <code>/ladder</code> &amp; <code>/morgues</code> Hall of Fame bridging verified FrogCrawl WebTiles runs alongside CrawlBand Standard &amp; Sprint runs.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="card-grid-2">
+          <article class="changelog-group">
+            <div class="changelog-group-head">
+              <h2>Direct GPLv2+ Engine &amp; Fork Lineage</h2>
+              <span class="badge badge-frog">GPL-2.0-or-later</span>
+            </div>
+            <ul class="changelog-list">
+              <li><strong><a href="https://github.com/crawl/crawl" target="_blank" rel="noopener noreferrer">Dungeon Crawl Stone Soup (0.35.0)</a>:</strong> Immediate upstream engine, WebTiles server, and audited CC0 1.0 <code>rltiles/</code>.</li>
+              <li><strong><a href="https://github.com/Bcadren/crawl" target="_blank" rel="noopener noreferrer">BcadrenCrawl</a>:</strong> GPLv2+ inspiration &amp; systems for dual-wielding, Goblin/Fairy/Noble, branded staves, ranged sweet-spot, and Bunker shields.</li>
+              <li><strong><a href="https://github.com/kimjoy2002/crawl" target="_blank" rel="noopener noreferrer">KimchiCrawl</a>:</strong> GPLv2+ inspiration &amp; systems for Hydra, Altar Smashing, Pakellas, Multi-Piece Artifact Sets, Immunity Shredding, and Slot-Suppression.</li>
+            </ul>
+          </article>
+
+          <article class="changelog-group">
+            <div class="changelog-group-head">
+              <h2>Clean-Room Worlds &amp; Shared CC0 Art</h2>
+              <span class="badge badge-zot">CC0 1.0 &amp; Clean-Room</span>
+            </div>
+            <ul class="changelog-list">
+              <li><strong><a href="https://github.com/Gliktch/froxcomposband" target="_blank" rel="noopener noreferrer">FroxComposband</a> &amp; <a href="https://github.com/sulkasormi/frogcomposband" target="_blank" rel="noopener noreferrer">FrogComposband</a>:</strong> Clean-room design inspiration for multi-floor dungeons, Personalities, Mirror-Master, Beholder, XL-evolving Dragons, and iconic bosses (zero legacy non-commercial Angband C files copied).</li>
+              <li><strong><a href="/index.html">CrawlBand</a>:</strong> Sibling project sharing CC0 1.0 custom sprites (Beholder, Mirror Crystal, Morgoth, Sentient Ring, etc.), procedural Web Audio SFX, Touch/Gamepad ergonomics, and the <code>crawlband.org</code> Twin-Pillars portal.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">
+        FrogCrawl Changelog &amp; Lineage &middot; Part of the <a href="/index.html">crawlband.org</a> Twin-Pillars Portal.
+      </p>
+      <div class="footer-links">
+        <a href="/frogcrawl/index.html">FrogCrawl Home</a>
+        <a href="/catalog.html?game=frogcrawl">Catalog</a>
+        <a href="/frogcrawl/guide.html">How to Play</a>
+        <a href="/index.html">CrawlBand</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/analytics.js?v=1.3.8" defer></script>
+  <script src="/js/app.js?v=1.3.8" defer></script>
+</body>
+</html>

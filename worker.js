@@ -18,6 +18,11 @@ const ALLOWED_EVENTS = new Set([
   'toggle_audio',
   'toggle_juice',
   'combat_preview',
+  'webtiles_launch',
+  'spectate_click',
+  'morgue_view',
+  'ladder_tab',
+  'game_switch',
 ]);
 
 const ALLOWED_DEVICES = new Set(['desktop', 'mobile', 'tablet']);
@@ -63,6 +68,7 @@ function isAllowedOrigin(request) {
 
   if (originHost === reqHost) return true;
   if (originHost === 'crawlband.org' || originHost === 'www.crawlband.org') return true;
+  if (originHost === 'frogcrawl.crawlband.org') return true;
   if (originHost === 'crawlband.mgarland.workers.dev') return true;
   if (originHost.endsWith('.crawlband.mgarland.workers.dev')) return true;
   return false;
@@ -176,8 +182,71 @@ async function handleEvent(request, env) {
   return noContent();
 }
 
+const FROGCRAWL_LIVE_UPSTREAM = 'https://frogcrawl.crawlband.org/api/live-games.json';
+
+async function handleFrogCrawlLive(request, ctx) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method Not Allowed', { status: 405, headers: NO_STORE_HEADERS });
+  }
+
+  const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
+  const cacheKey = new Request('https://crawlband.org/api/frogcrawl/live', { method: 'GET' });
+  if (cache) {
+    try {
+      const hit = await cache.match(cacheKey);
+      if (hit) return hit;
+    } catch {
+      // fall through to upstream fetch
+    }
+  }
+
+  let body = {
+    status: 'offline',
+    server: 'frogcrawl.crawlband.org',
+    message: 'FrogCrawl WebTiles server is staging for v0.1 launch.',
+    games: [],
+  };
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const upstream = await fetch(FROGCRAWL_LIVE_UPSTREAM, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+
+    if (upstream && upstream.ok) {
+      const data = await upstream.json();
+      const rawGames = Array.isArray(data) ? data : (Array.isArray(data && data.games) ? data.games : []);
+      body = {
+        status: 'online',
+        server: 'frogcrawl.crawlband.org',
+        games: rawGames.slice(0, 32),
+      };
+    }
+  } catch {
+    // Graceful offline/staging fallback; never fail page rendering
+  }
+
+  const response = new Response(JSON.stringify(body), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=10, stale-while-revalidate=30',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+
+  if (cache && ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
+  }
+  return response;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/health') {
@@ -188,6 +257,10 @@ export default {
         env && env.ANALYTICS && typeof env.ANALYTICS.writeDataPoint === 'function'
       );
       return jsonResponse({ ok: true, analytics: hasAnalytics }, 200);
+    }
+
+    if (url.pathname === '/api/frogcrawl/live') {
+      return handleFrogCrawlLive(request, ctx);
     }
 
     if (url.pathname === '/api/event') {

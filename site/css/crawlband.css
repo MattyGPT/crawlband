@@ -3453,3 +3453,631 @@ body.play-page {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ==========================================================================
+   Twin-Pillars Portal & FrogCrawl Theme (DCSS 0.35 + FrogComposband Mirror)
+   ========================================================================== */
+
+:root {
+  --frog-emerald: #4d8b66;
+  --frog-bright: #79bf95;
+  --frog-deep: #2f5e42;
+  --frog-glow: rgba(121, 191, 149, 0.16);
+  --frog-hairline: rgba(121, 191, 149, 0.34);
+  --zot-violet: #9b7be8;
+  --zot-bright: #bda4f5;
+  --zot-glow: rgba(155, 123, 232, 0.16);
+  --zot-hairline: rgba(155, 123, 232, 0.34);
+  --shadow-glow-frog: 0 0 24px rgba(121, 191, 149, 0.22);
+}
+
+body.theme-frogcrawl {
+  background:
+    radial-gradient(ellipse 92% 540px at 50% -90px, rgba(77, 139, 102, 0.12), transparent 70%),
+    radial-gradient(ellipse 60% 420px at 14% 280px, rgba(155, 123, 232, 0.085), transparent 68%),
+    radial-gradient(ellipse 60% 420px at 86% 300px, rgba(126, 158, 194, 0.06), transparent 68%),
+    var(--bg-abyss);
+}
+
+body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):not(.topbar-nav-link) {
+  color: var(--frog-bright);
+}
+
+body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):hover {
+  color: #a4dfc0;
+}
+
+body.theme-frogcrawl a.btn-emerald,
+body.theme-frogcrawl a.btn-emerald:hover {
+  color: #08120c;
+}
+
+body.theme-frogcrawl a.btn-torch,
+body.theme-frogcrawl a.btn-torch:hover {
+  color: #161108;
+}
+
+body.theme-frogcrawl a.btn-zot,
+body.theme-frogcrawl a.btn-zot:hover {
+  color: var(--zot-bright);
+}
+
+body.theme-frogcrawl a.btn-quiet,
+body.theme-frogcrawl a.btn-quiet:hover {
+  color: var(--ink-parchment);
+}
+
+body.theme-frogcrawl .brand {
+  color: var(--ink-parchment);
+}
+
+body.theme-frogcrawl .brand-ver {
+  color: var(--frog-bright);
+  border-color: var(--frog-hairline);
+  background: var(--frog-glow);
+}
+
+body.theme-frogcrawl .topbar-nav a {
+  color: var(--ink-body);
+}
+
+body.theme-frogcrawl .topbar-nav a.active::after {
+  background: var(--frog-bright);
+}
+
+body.theme-frogcrawl .tab-btn.active {
+  color: var(--frog-bright);
+  border-color: var(--frog-bright);
+  background: var(--frog-glow);
+}
+
+body.theme-frogcrawl .commentary-box {
+  border-left-color: var(--frog-bright);
+}
+
+/* Keep topbar nav links crisp single-line alongside Twin-Pillars Switcher */
+.topbar-nav a {
+  white-space: nowrap;
+}
+
+.topbar-inner {
+  gap: 0.75rem;
+}
+
+body.theme-frogcrawl :focus-visible {
+  outline-color: var(--frog-bright);
+}
+
+body.theme-frogcrawl code {
+  color: var(--frog-bright);
+}
+
+body.theme-frogcrawl kbd,
+body.theme-frogcrawl .kbd {
+  color: var(--frog-bright);
+  background: var(--frog-glow);
+  border-color: var(--frog-hairline);
+}
+
+body.theme-frogcrawl .topbar {
+  border-bottom-color: var(--frog-hairline);
+}
+
+body.theme-frogcrawl .brand-sigil {
+  color: var(--frog-bright);
+  border-color: var(--frog-hairline);
+  background: var(--frog-glow);
+}
+
+body.theme-frogcrawl .eyebrow,
+body.theme-frogcrawl .plate-kicker {
+  color: var(--frog-bright);
+}
+
+body.theme-frogcrawl .corner-tick {
+  border-color: var(--frog-hairline);
+}
+
+body.theme-frogcrawl .topbar-nav a.active,
+body.theme-frogcrawl .topbar-nav a:hover {
+  color: var(--frog-bright);
+}
+
+/* Twin-Pillars Game Switcher ([ @ CrawlBand ] | [ f FrogCrawl ]) */
+.brand-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.game-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+  border: 1px solid var(--hairline-strong);
+  flex-shrink: 0;
+}
+
+.game-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: calc(var(--radius-md) - 2px);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-ash);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+
+.game-switch-pill:hover {
+  color: var(--ink-parchment);
+  background: rgba(242, 234, 220, 0.05);
+}
+
+.game-switch-pill.is-crawlband.is-active {
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--gold-hairline);
+}
+
+.game-switch-pill.is-frogcrawl.is-active {
+  background: var(--frog-glow);
+  color: var(--frog-bright);
+  box-shadow: inset 0 0 0 1px var(--frog-hairline);
+}
+
+.game-switch-sigil {
+  opacity: 0.85;
+  font-weight: 700;
+}
+
+/* Emerald & Zot Violet Action Buttons + Badges */
+.btn-emerald {
+  background: linear-gradient(180deg, #69b587 0%, #3d7353 100%);
+  color: #08120c;
+  border: 1px solid var(--frog-bright);
+  font-weight: 700;
+  box-shadow: var(--shadow-glow-frog);
+}
+
+.btn-emerald:hover {
+  color: #060f0a;
+  filter: brightness(1.07);
+}
+
+.btn-zot {
+  background: var(--zot-glow);
+  color: var(--zot-bright);
+  border: 1px solid var(--zot-hairline);
+  font-weight: 600;
+}
+
+.btn-zot:hover {
+  color: #e4d7ff;
+  background: rgba(155, 123, 232, 0.25);
+}
+
+.badge-frog {
+  background: var(--frog-glow);
+  color: var(--frog-bright);
+  border: 1px solid var(--frog-hairline);
+}
+
+.badge-zot {
+  background: var(--zot-glow);
+  color: var(--zot-bright);
+  border: 1px solid var(--zot-hairline);
+}
+
+/* Twin-Pillars Sibling Callout Card on CrawlBand Index */
+.twin-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.35fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: clamp(1.35rem, 2.8vw, 2rem);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 65% 140% at 100% 50%, rgba(77, 139, 102, 0.16), transparent 65%),
+    radial-gradient(ellipse 50% 120% at 80% 0%, rgba(155, 123, 232, 0.12), transparent 65%),
+    var(--bg-stone);
+  border: 1px solid var(--frog-hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.twin-banner-copy h2 {
+  margin: 0.35rem 0 0.55rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  color: var(--ink-parchment);
+  line-height: 1.2;
+}
+
+.twin-banner-copy p {
+  margin: 0 0 0.85rem;
+  color: var(--ink-body);
+  max-width: 66ch;
+}
+
+.twin-banner-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.twin-banner-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 210px;
+}
+
+.twin-banner-actions .btn {
+  justify-content: center;
+  text-align: center;
+}
+
+/* FrogCrawl Live "Now Descending" WebTiles Ticker */
+.live-ticker {
+  position: relative;
+  margin-top: 2rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-stone);
+  border: 1px solid var(--frog-hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.live-ticker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.live-ticker-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-parchment);
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-ash);
+  flex-shrink: 0;
+}
+
+.live-dot.is-online {
+  background: var(--frog-bright);
+  box-shadow: 0 0 10px rgba(121, 191, 149, 0.85);
+}
+
+.live-dot.is-staging {
+  background: var(--zot-bright);
+  box-shadow: 0 0 10px rgba(189, 164, 245, 0.65);
+}
+
+.live-games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.75rem;
+}
+
+.live-game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+  border: 1px solid var(--hairline-iron);
+}
+
+.live-game-card:hover {
+  border-color: var(--frog-hairline);
+}
+
+.live-game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.live-game-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-ash);
+}
+
+.live-empty-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+  border: 1px dashed var(--hairline-strong);
+  color: var(--ink-body);
+  font-size: 0.92rem;
+}
+
+/* Interactive 6-Tier Multi-Branch Tree Explorer (FrogCrawl Home) */
+.branch-tier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.branch-tier-tab {
+  padding: 0.48rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-stone);
+  border: 1px solid var(--hairline-iron);
+  color: var(--ink-body);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.branch-tier-tab:hover {
+  border-color: var(--frog-hairline);
+  color: var(--ink-parchment);
+}
+
+.branch-tier-tab.is-active {
+  background: var(--frog-glow);
+  border-color: var(--frog-bright);
+  color: var(--frog-bright);
+}
+
+.branch-dag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1rem;
+}
+
+.branch-node {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.05rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-stone);
+  border: 1px solid var(--hairline-iron);
+  transition: border-color 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.branch-node:hover {
+  border-color: var(--frog-hairline);
+  transform: translateY(-2px);
+}
+
+.branch-node.is-v01 {
+  border-color: var(--frog-hairline);
+  box-shadow: inset 0 0 0 1px rgba(121, 191, 149, 0.08);
+}
+
+.branch-node-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.branch-node-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.branch-node-titles h3 {
+  margin: 0;
+  font-size: 1.04rem;
+  color: var(--ink-parchment);
+  line-height: 1.25;
+}
+
+.branch-node-path {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-ash);
+}
+
+.branch-node-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.branch-node-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-body);
+  line-height: 1.5;
+}
+
+.branch-node-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--hairline-iron);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-ash);
+}
+
+.branch-reward-tag {
+  color: var(--zot-bright);
+  font-weight: 600;
+}
+
+/* Shared Compendium Game Switcher Bar (site/catalog.html) */
+.catalog-game-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-stone);
+  border: 1px solid var(--hairline-strong);
+}
+
+.catalog-game-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.catalog-game-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  border: 1px solid var(--hairline-iron);
+  color: var(--ink-body);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.catalog-game-btn:hover {
+  color: var(--ink-parchment);
+  border-color: var(--hairline-strong);
+}
+
+.catalog-game-btn.is-active[data-game="crawlband"] {
+  background: var(--gold-soft);
+  border-color: var(--gold-torch);
+  color: var(--gold-bright);
+}
+
+.catalog-game-btn.is-active[data-game="frogcrawl"] {
+  background: var(--frog-glow);
+  border-color: var(--frog-bright);
+  color: var(--frog-bright);
+}
+
+.catalog-game-note {
+  font-size: 0.84rem;
+  color: var(--ink-ash);
+}
+
+/* Comparison Table for FrogCrawl Guide */
+.keymap-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-stone);
+  border: 1px solid var(--hairline-iron);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+
+.keymap-compare-table th,
+.keymap-compare-table td {
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--hairline-iron);
+}
+
+.keymap-compare-table th {
+  background: var(--bg-inset);
+  color: var(--ink-parchment);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.keymap-compare-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Responsive adjustments for Twin-Pillars Switcher & Banners */
+@media (max-width: 1024px) {
+  .twin-banner {
+    grid-template-columns: 1fr;
+  }
+  .twin-banner-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 780px) {
+  .brand-cluster {
+    gap: 0.45rem;
+  }
+  .game-switch-pill {
+    padding: 0.24rem 0.45rem;
+    font-size: 0.72rem;
+  }
+  .branch-dag-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .topbar-actions {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar .container {
+    padding-inline: 0.75rem;
+  }
+  .topbar-inner {
+    gap: 0.4rem;
+  }
+  .brand-title {
+    font-size: 0.92rem;
+  }
+  .brand-ver {
+    display: none;
+  }
+  .game-switch-pill {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.68rem;
+  }
+  .game-switch-sigil {
+    display: none;
+  }
+  .nav-toggle {
+    padding: 0.34rem 0.55rem;
+    font-size: 0.78rem;
+  }
+}

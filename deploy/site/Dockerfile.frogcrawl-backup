@@ -1,0 +1,43 @@
+FROM alpine:3.21
+
+RUN apk add --no-cache sqlite zstd tar rclone \
+ && addgroup -g 10002 -S fcbackup \
+ && adduser -u 10002 -S -G fcbackup -H -D fcbackup \
+ && cat <<'EOF' > /usr/local/bin/frogcrawl-backup.sh
+#!/bin/sh
+set -eu
+
+INTERVAL_SEC="${BACKUP_INTERVAL_SEC:-86400}"
+
+run_once() {
+  STAMP="$(date -u +%Y-%m-%d_%H%M%S)"
+  STAGE="/tmp/fc_backup_${STAMP}"
+  ARCHIVE="/tmp/frogcrawl-${STAMP}.tar.zst"
+  rm -rf "$STAGE" "$ARCHIVE"
+  mkdir -p "$STAGE"
+
+  if [ -f /var/lib/frogcrawl/db/passwd.db3 ]; then
+    sqlite3 /var/lib/frogcrawl/db/passwd.db3 ".backup '${STAGE}/passwd.db3'"
+  fi
+
+  tar --zstd -cf "$ARCHIVE" \
+    -C "$STAGE" . \
+    -C /var/lib/frogcrawl saves rcs morgues 2>/dev/null || true
+
+  if [ -n "${R2_REMOTE_PATH:-}" ] && [ -s "$ARCHIVE" ]; then
+    rclone copyto "$ARCHIVE" "${R2_REMOTE_PATH}/frogcrawl-${STAMP}.tar.zst"
+    rclone delete --min-age 14d "${R2_REMOTE_PATH}"
+  fi
+
+  rm -rf "$STAGE" "$ARCHIVE"
+}
+
+while true; do
+  run_once || echo "[frogcrawl-backup] warning: backup cycle failed at $(date -u -Iseconds)" >&2
+  sleep "$INTERVAL_SEC"
+done
+EOF
+RUN chmod 0755 /usr/local/bin/frogcrawl-backup.sh
+
+USER 10002:10002
+ENTRYPOINT ["/usr/local/bin/frogcrawl-backup.sh"]
