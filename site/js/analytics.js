@@ -6,7 +6,8 @@
   const ALLOWED = new Set([
     'pageview', 'game_boot', 'sprint_select', 'download_click', 'install_copy',
     'catalog_tab', 'pwa_install', 'save_export', 'toggle_tiles', 'toggle_audio',
-    'toggle_juice', 'combat_preview'
+    'toggle_juice', 'combat_preview', 'webtiles_launch', 'spectate_click',
+    'morgue_view', 'ladder_tab', 'game_switch'
   ]);
 
   const clean = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9_/:.-]/g, '').slice(0, 64);

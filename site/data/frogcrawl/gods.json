@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Pakellas (Restored Evocables God)",
+    "category": "FrogCrawl God (Kimchi x 0.35)",
+    "depth": 1,
+    "notes": "Zero piety decay under DCSS 0.35! Supercharge wands, rods & Bunker Shields, recharge evocables from kills, and receive gifted prototype gadgets.",
+    "flags": ["ZERO_PIETY_DECAY", "EVOCABLES", "GADGET_GIFTS", "QUICK_CHARGE"],
+    "sprite": {"a": 2, "c": 9, "r": 11, "tint": "79BF95"}
+  },
+  {
+    "id": 2,
+    "name": "Altar Smashing (Kimchi Atheist Path)",
+    "category": "Anti-Religion Mechanic",
+    "depth": 1,
+    "notes": "Pray on any god altar while godless to shatter it into arcane shards — gaining permanent scaling stats (+1 every 3 XL, up to +7) at the price of furious god retaliation.",
+    "flags": ["ATHEIST_BUILD", "SHATTER_ALTAR", "UP_TO_+7_STATS", "WRATH_RISK"],
+    "sprite": {"a": 2, "c": 18, "r": 22, "tint": "BDA4F5"}
+  },
+  {
+    "id": 3,
+    "name": "Xom (DCSS 0.35 Rework + Frog Chaos)",
+    "category": "DCSS 0.35 God",
+    "depth": 1,
+    "notes": "Inherits DCSS 0.35's modernized Xom bazaar & playful chaos gifts — including the Scroll of Frog — without unfair instant-death penance traps.",
+    "flags": ["DCSS_0.35_NATIVE", "CHAOS_GIFTS", "SCROLL_OF_FROG"],
+    "sprite": {"a": 2, "c": 20, "r": 22, "tint": "FFFFFF"}
+  },
+  {
+    "id": 4,
+    "name": "Reforge Anvil (Dungeon Feature)",
+    "category": "Frog x Kimchi System",
+    "depth": 12,
+    "notes": "Found in Camelot:3, Crystal Castle, and deep vaults. Single-use anvil allowing you to transfer a brand, ego, or randart property onto a chosen base weapon or armour without town grinding.",
+    "flags": ["ONE_USE", "BRAND_TRANSFER", "ZERO_GRIND", "CAMELOT_GUARANTEED"],
+    "sprite": {"a": 2, "c": 30, "r": 2, "tint": "E6B355"}
+  },
+  {
+    "id": 5,
+    "name": "DCSS 0.35 Zero-Decay Piety & Adjacent Recall",
+    "category": "DCSS 0.35 Baseline",
+    "depth": 1,
+    "notes": "Every god in FrogCrawl inherits DCSS 0.35's zero piety decay, hard forbidden-conduct guardrails, adjacent Divine Recall for allies, and The Gulch Purified Mutation Catalysts.",
+    "flags": ["ZERO_DECAY", "ADJACENT_RECALL", "CONDUCT_GUARDRAIL"],
+    "sprite": {"a": 2, "c": 22, "r": 0, "tint": "FFFFFF"}
+  }
+]

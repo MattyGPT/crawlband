@@ -17,11 +17,17 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-sigil" aria-hidden="true">@</span>
-        <span class="brand-title">CrawlBand</span>
-        <span class="brand-ver">v1.3.3</span>
-      </a>
+      <div class="brand-cluster">
+        <a class="brand" href="index.html">
+          <span class="brand-sigil" id="brand-sigil" aria-hidden="true">@</span>
+          <span class="brand-title" id="brand-title">CrawlBand</span>
+          <span class="brand-ver" id="brand-ver">v1.3.3</span>
+        </a>
+        <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
+          <a class="game-switch-pill is-crawlband is-active" id="topbar-switch-crawlband" href="index.html"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
+          <a class="game-switch-pill is-frogcrawl" id="topbar-switch-frogcrawl" href="frogcrawl/index.html"><span class="game-switch-sigil" aria-hidden="true">f</span>FrogCrawl</a>
+        </div>
+      </div>
 
       <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="topbar-nav">Menu</button>
 
@@ -43,9 +49,9 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <h1>CrawlBand Compendium &amp; Catalog</h1>
-        <p>
-          Generated directly from CrawlBand's live game tables (<code data-version>v7.3.pipari.4</code>) with
+        <h1 id="catalog-hero-title">CrawlBand Compendium &amp; Catalog</h1>
+        <p id="catalog-hero-desc">
+          Generated directly from CrawlBand's live game tables (<code data-version>v7.3.pipari.5</code>) with
           100% mapped 32&times;32 CC0 sprites, curated veteran commentary, and a persistent
           <strong>Spoiler Shield</strong> so new players can browse safely while veterans unlock everything in one click.
         </p>
@@ -54,6 +60,24 @@
 
     <section class="catalog-shell">
       <div class="container">
+        <!-- Twin-Pillars Game Switcher (CrawlBand <-> FrogCrawl) -->
+        <div class="catalog-game-bar" id="catalog-game-bar" role="region" aria-label="Select game compendium">
+          <div class="catalog-game-tabs" role="tablist" aria-label="Game Compendium">
+            <button type="button" class="catalog-game-btn is-active" id="btn-game-crawlband" data-game="crawlband" role="tab" aria-selected="true">
+              <span aria-hidden="true">@</span>
+              <span>CrawlBand</span>
+              <span class="badge badge-gold">v1.3.3</span>
+            </button>
+            <button type="button" class="catalog-game-btn" id="btn-game-frogcrawl" data-game="frogcrawl" role="tab" aria-selected="false">
+              <span aria-hidden="true">f</span>
+              <span>FrogCrawl</span>
+              <span class="badge badge-frog">v0.1 Preview</span>
+            </button>
+          </div>
+          <span class="catalog-game-note" id="catalog-game-note">
+            Browsing CrawlBand (FrogComposband + DCSS Ergonomics). Switch anytime with zero reload.
+          </span>
+        </div>
         <!-- Spoiler Shield Control Bar -->
         <div class="spoiler-bar" id="spoiler-bar" role="region" aria-label="Spoiler Shield Controls">
           <div class="spoiler-bar-info">

@@ -14,18 +14,43 @@
   const SPOILER_KEY = 'crawlband_spoilers_revealed';
   const PAGE_SIZE = 48;
 
-  const TABS = [
-    { id: 'weapons', label: 'Weapons', file: 'data/weapons.json', countKey: 'weapons' },
-    { id: 'armor', label: 'Armor', file: 'data/armor.json', countKey: 'armor' },
-    { id: 'items', label: 'Items & Devices', file: 'data/items.json', countKey: 'items' },
-    { id: 'artifacts', label: 'Artifacts & Sets', file: 'data/artifacts.json', countKey: 'artifacts' },
-    { id: 'egos', label: 'Egos', file: 'data/egos.json', countKey: 'egos' },
-    { id: 'monsters', label: 'Bestiary', file: 'data/monsters.json', countKey: 'monsters' },
-    { id: 'dungeons', label: '43 Dungeons', file: 'data/dungeons.json', countKey: 'dungeons' },
-    { id: 'builds', label: 'Races & Classes', file: 'data/builds.json', countKey: 'races' }
-  ];
+  const GAME_TABS = {
+    crawlband: [
+      { id: 'weapons', label: 'Weapons', file: 'data/weapons.json', countKey: 'weapons' },
+      { id: 'armor', label: 'Armor', file: 'data/armor.json', countKey: 'armor' },
+      { id: 'items', label: 'Items & Devices', file: 'data/items.json', countKey: 'items' },
+      { id: 'artifacts', label: 'Artifacts & Sets', file: 'data/artifacts.json', countKey: 'artifacts' },
+      { id: 'egos', label: 'Egos', file: 'data/egos.json', countKey: 'egos' },
+      { id: 'monsters', label: 'Bestiary', file: 'data/monsters.json', countKey: 'monsters' },
+      { id: 'dungeons', label: '43 Dungeons', file: 'data/dungeons.json', countKey: 'dungeons' },
+      { id: 'builds', label: 'Races & Classes', file: 'data/builds.json', countKey: 'races' }
+    ],
+    frogcrawl: [
+      { id: 'dungeons', label: 'Branches (6-Tier)', file: 'data/frogcrawl/branches.json', countKey: 'branches', commKey: 'branches' },
+      { id: 'builds', label: 'Species & Personalities', file: 'data/frogcrawl/builds.json', countKey: 'builds', commKey: 'builds' },
+      { id: 'artifacts', label: 'Artifacts, Sets & Staves', file: 'data/frogcrawl/artifacts.json', countKey: 'artifacts', commKey: 'artifacts' },
+      { id: 'monsters', label: 'Bosses & Denizens', file: 'data/frogcrawl/monsters.json', countKey: 'monsters', commKey: 'monsters' },
+      { id: 'items', label: 'Gods & Systems', file: 'data/frogcrawl/gods.json', countKey: 'gods', commKey: 'gods' }
+    ]
+  };
+
+  function activeTabs() {
+    return GAME_TABS[state.game] || GAME_TABS.crawlband;
+  }
+
+  function cacheKey(id) {
+    return state.game + ':' + id;
+  }
+
+  function getTabCommentary(tabId) {
+    if (!state.commentary) return null;
+    const meta = activeTabs().find((t) => t.id === tabId);
+    const key = (meta && meta.commKey) || tabId;
+    return state.commentary[key] || state.commentary[tabId] || null;
+  }
 
   const state = {
+    game: 'crawlband',
     tab: 'weapons',
     spoilersRevealed: false,
     revealedKeys: new Set(),
@@ -138,7 +163,7 @@
   function isEntrySpoilerHidden(tab, itemKey, isSpoilerFlag) {
     if (!isSpoilerFlag) return false;
     if (state.spoilersRevealed) return false;
-    return !state.revealedKeys.has(tab + ':' + itemKey);
+    return !state.revealedKeys.has(state.game + ':' + tab + ':' + itemKey);
   }
 
   function badgeClassFor(badge) {
@@ -184,7 +209,7 @@
 
   function renderTabs() {
     els.tabs.innerHTML = '';
-    TABS.forEach((t) => {
+    activeTabs().forEach((t) => {
       const btn = el('button', 'tab-btn' + (state.tab === t.id ? ' active' : ''));
       btn.type = 'button';
       btn.setAttribute('role', 'tab');
@@ -193,7 +218,7 @@
 
       if (state.summary && state.summary.counts) {
         let countText = '';
-        if (t.id === 'builds') {
+        if (t.id === 'builds' && state.game === 'crawlband') {
           countText = state.summary.counts.races + '+' + state.summary.counts.classes;
         } else if (state.summary.counts[t.countKey] !== undefined) {
           countText = Number(state.summary.counts[t.countKey]).toLocaleString('en-US');
@@ -203,7 +228,7 @@
 
       btn.addEventListener('click', () => {
         switchTab(t.id, true);
-        if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('catalog_tab', t.id);
+        if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('catalog_tab', state.game + ':' + t.id);
       });
       els.tabs.appendChild(btn);
     });
@@ -218,10 +243,12 @@
     els.spoilerBadge.className = 'badge ' + (unlocked ? 'badge-amber' : 'badge-emerald');
     els.spoilerBadge.textContent = unlocked ? 'SPOILERS ON' : 'SAFE MODE';
 
-    const comm = state.commentary && state.commentary[state.tab];
+    const comm = getTabCommentary(state.tab);
     els.spoilerNote.textContent = (comm && comm.spoiler_note)
       ? comm.spoiler_note
-      : 'Fixed artifacts, uniques, DL 51+ monsters, and endgame dungeon guardians are safely masked until clicked or unlocked.';
+      : (state.game === 'frogcrawl'
+        ? 'Depths+, Extended, Post-Zot Throne of Chaos bosses, and late Artifact Sets are safely masked until clicked or unlocked.'
+        : 'Fixed artifacts, uniques, DL 51+ monsters, and endgame dungeon guardians are safely masked until clicked or unlocked.');
 
     els.spoilerToggle.textContent = unlocked ? 'Re-Enable Spoiler Shield' : 'Reveal All Spoilers';
   }
@@ -241,7 +268,7 @@
   }
 
   function renderCommentary() {
-    const comm = state.commentary && state.commentary[state.tab];
+    const comm = getTabCommentary(state.tab);
     if (!comm) {
       els.commentary.classList.add('hidden');
       return;
@@ -256,9 +283,10 @@
     head.appendChild(left);
     els.commentary.appendChild(head);
 
-    if (comm.intro) {
+    const introText = comm.intro || comm.summary;
+    if (introText) {
       const introWrap = el('div', 'commentary-intro');
-      const paras = Array.isArray(comm.intro) ? comm.intro : [comm.intro];
+      const paras = Array.isArray(introText) ? introText : [introText];
       paras.forEach((p) => introWrap.appendChild(el('p', '', p)));
       els.commentary.appendChild(introWrap);
     }
@@ -342,7 +370,7 @@
 
   function renderFilters() {
     els.filtersDynamic.innerHTML = '';
-    const data = state.cache.get(state.tab);
+    const data = state.cache.get(cacheKey(state.tab));
 
     if (state.tab === 'weapons') {
       els.filtersDynamic.appendChild(
@@ -518,9 +546,12 @@
     }
 
     if (state.tab === 'builds') {
+      const viewOpts = state.game === 'frogcrawl'
+        ? ['All', 'Species', 'Personalities', 'Backgrounds']
+        : ['All', 'Standard Races', 'Monster Races', 'Classes'];
       els.filtersDynamic.appendChild(
         makePillGroup(
-          ['All', 'Standard Races', 'Monster Races', 'Classes'],
+          viewOpts,
           state.buildView,
           (v) => { state.buildView = v; }
         )
@@ -564,7 +595,7 @@
         const btn = el('button', 'btn btn-secondary btn-sm', '[Spoiler -- Click to Reveal Set]');
         btn.type = 'button';
         btn.addEventListener('click', () => {
-          state.revealedKeys.add('artifacts:' + setKey);
+          state.revealedKeys.add(state.game + ':artifacts:' + setKey);
           renderSetsShowcase(sets, allArtifacts);
         });
         card.appendChild(btn);
@@ -582,7 +613,7 @@
           chip.addEventListener('click', () => {
             const full = (allArtifacts || []).find((a) => a.id === pc.id);
             if (full) {
-              state.revealedKeys.add('artifacts:' + full.id);
+              state.revealedKeys.add(state.game + ':artifacts:' + full.id);
               openDetailModal('artifacts', full);
             }
           });
@@ -654,8 +685,8 @@
     if (state.tab === 'items') {
       return data.filter((it) => {
         if (state.itemCat !== 'All' && it.category !== state.itemCat) return false;
-        if (state.itemNotesOnly && !it.crawlband_note) return false;
-        return matchesQuery(q, [it.name, it.category, it.flags, it.desc, it.crawlband_note]);
+        if (state.itemNotesOnly && !it.crawlband_note && !it.notes) return false;
+        return matchesQuery(q, [it.name, it.category, it.flags, it.desc, it.notes, it.crawlband_note]);
       });
     }
 
@@ -694,24 +725,39 @@
     }
 
     if (state.tab === 'dungeons') {
-      return data.filter((d) => matchesQuery(q, [d.name, d.hint, d.reward, d.guardian_name, d.artifact_name]))
+      return data.filter((d) => matchesQuery(q, [d.name, d.tier, d.origin, d.release, d.parent, d.rune, d.hint, d.reward, d.guardian_name, d.artifact_name]))
         .slice()
         .sort((a, b) => (a.min_depth || 0) - (b.min_depth || 0) || (a.max_depth || 0) - (b.max_depth || 0));
     }
 
     if (state.tab === 'builds') {
       const combined = [];
-      if (state.buildView === 'All' || state.buildView === 'Standard Races' || state.buildView === 'Monster Races') {
+      if (state.game === 'frogcrawl') {
         (data.races || []).forEach((r) => {
-          if (state.buildView === 'Standard Races' && r.group !== 'Standard') return;
-          if (state.buildView === 'Monster Races' && r.group !== 'Monster') return;
-          combined.push(Object.assign({ _kind: 'Race' }, r));
+          const isPers = String(r.group || '').indexOf('Personality') !== -1;
+          if (state.buildView === 'Species' && isPers) return;
+          if (state.buildView === 'Personalities' && !isPers) return;
+          if (state.buildView === 'Backgrounds') return;
+          combined.push(Object.assign({ _kind: isPers ? 'Personality' : 'Species' }, r));
         });
-      }
-      if (state.buildView === 'All' || state.buildView === 'Classes') {
-        (data.classes || []).forEach((c) => {
-          combined.push(Object.assign({ _kind: 'Class', group: 'Class' }, c));
-        });
+        if (state.buildView === 'All' || state.buildView === 'Backgrounds') {
+          (data.classes || []).forEach((c) => {
+            combined.push(Object.assign({ _kind: 'Background', group: 'Background' }, c));
+          });
+        }
+      } else {
+        if (state.buildView === 'All' || state.buildView === 'Standard Races' || state.buildView === 'Monster Races') {
+          (data.races || []).forEach((r) => {
+            if (state.buildView === 'Standard Races' && r.group !== 'Standard') return;
+            if (state.buildView === 'Monster Races' && r.group !== 'Monster') return;
+            combined.push(Object.assign({ _kind: 'Race' }, r));
+          });
+        }
+        if (state.buildView === 'All' || state.buildView === 'Classes') {
+          (data.classes || []).forEach((c) => {
+            combined.push(Object.assign({ _kind: 'Class', group: 'Class' }, c));
+          });
+        }
       }
       return combined.filter((b) => {
         if (state.buildBadge !== 'All' && b.badge !== state.buildBadge) return false;
@@ -743,7 +789,7 @@
     card.appendChild(el('div', 'spoiler-blur-hint', 'Protected by CrawlBand Spoiler Shield. Click once to uncover this entry.'));
 
     card.addEventListener('click', () => {
-      state.revealedKeys.add(tab + ':' + itemKey);
+      state.revealedKeys.add(state.game + ':' + tab + ':' + itemKey);
       renderActiveContent();
     });
     return card;
@@ -760,9 +806,20 @@
       head.appendChild(makeDualSpriteBox(item.floor_sprite, item.wall_sprite));
       const tw = el('div', 'entry-title-wrap');
       tw.appendChild(el('h3', 'entry-title', item.name));
-      tw.appendChild(el('div', 'entry-sub', 'DL ' + item.min_depth + ' - ' + item.max_depth));
+      const subStr = item.rec_xl
+        ? (item.parent + ' -> ' + item.floors + 'F | ' + item.rec_xl)
+        : ('DL ' + item.min_depth + ' - ' + item.max_depth);
+      tw.appendChild(el('div', 'entry-sub', subStr));
       head.appendChild(tw);
       card.appendChild(head);
+
+      if (item.origin || item.release || item.rune) {
+        const metaBadges = el('div', 'entry-stats');
+        if (item.origin) metaBadges.appendChild(el('span', 'badge ' + (item.origin === 'FROG' ? 'badge-frog' : 'badge-slate'), item.origin));
+        if (item.release) metaBadges.appendChild(el('span', 'badge ' + (item.release === 'v0.1' ? 'badge-emerald' : 'badge-zot'), item.release));
+        if (item.rune) metaBadges.appendChild(el('span', 'badge badge-zot', 'Rune: ' + item.rune));
+        card.appendChild(metaBadges);
+      }
 
       if (item.hint) {
         const p = el('p', 'entry-desc');
@@ -786,7 +843,7 @@
 
       card.addEventListener('click', () => {
         if (spoilerHidden) {
-          state.revealedKeys.add('dungeons:' + item.id);
+          state.revealedKeys.add(state.game + ':dungeons:' + item.id);
           renderActiveContent();
         } else {
           openDetailModal('dungeons', item);
@@ -858,7 +915,7 @@
     else if (tab === 'artifacts') subText = item.slot + ' | DL ' + item.depth + (item.set_name ? ' | ' + item.set_name : '');
     else if (tab === 'egos') subText = (item.slots || []).join(', ');
     else if (tab === 'monsters') subText = 'DL ' + item.level + ' | ' + item.family + ' | Glyph "' + (item.char || '?') + '"';
-    else if (tab === 'builds') subText = item._kind === 'Race' ? (item.group + ' Race') : 'Playable Class';
+    else if (tab === 'builds') subText = item._kind === 'Race' ? (item.group + ' Race') : (item._kind === 'Class' ? 'Playable Class' : (item.group || item._kind));
     tw.appendChild(el('div', 'entry-sub', subText));
     head.appendChild(tw);
     card.appendChild(head);
@@ -941,7 +998,7 @@
   }
 
   function renderActiveContent(scrollTop) {
-    const data = state.cache.get(state.tab);
+    const data = state.cache.get(cacheKey(state.tab));
     if (!data) return;
 
     if (state.tab === 'artifacts') {
@@ -1010,8 +1067,8 @@
     }
 
     const introRight = el('div');
-    if (item.desc) {
-      introRight.appendChild(el('p', '', item.desc));
+    if (item.desc || item.notes) {
+      introRight.appendChild(el('p', '', item.desc || item.notes));
     } else if (tab === 'dungeons' && item.hint) {
       introRight.appendChild(el('p', '', item.hint));
     }
@@ -1077,7 +1134,7 @@
 
     // Artifact Set Bonuses inside modal
     if (tab === 'artifacts' && item.set_id !== null && item.set_id !== undefined) {
-      const artData = state.cache.get('artifacts');
+      const artData = state.cache.get(cacheKey('artifacts'));
       const setObj = artData && (artData.sets || []).find((s) => s.set_id === item.set_id);
       if (setObj) {
         els.modalBody.appendChild(el('div', 'modal-section-title', 'Artifact Set: ' + setObj.name));
@@ -1138,13 +1195,15 @@
      ------------------------------------------------------------------------ */
 
   async function switchTab(tabId, updateHash) {
-    const tabMeta = TABS.find((t) => t.id === tabId) || TABS[0];
+    const tabs = activeTabs();
+    const tabMeta = tabs.find((t) => t.id === tabId) || tabs[0];
     state.tab = tabMeta.id;
     state.page = 1;
 
     if (updateHash) {
       try {
-        window.history.replaceState(null, '', '#' + tabMeta.id);
+        const qs = state.game === 'frogcrawl' ? '?game=frogcrawl' : '';
+        window.history.replaceState(null, '', window.location.pathname + qs + '#' + tabMeta.id);
       } catch (_) {
         // ignore
       }
@@ -1156,13 +1215,77 @@
     els.grid.innerHTML = '<div class="empty-state">Loading ' + tabMeta.label + '...</div>';
 
     try {
-      await fetchJsonCached(tabMeta.id, tabMeta.file);
+      await fetchJsonCached(cacheKey(tabMeta.id), tabMeta.file);
       renderFilters();
       renderActiveContent(false);
     } catch (err) {
       els.grid.innerHTML = '';
       els.grid.appendChild(el('div', 'empty-state', 'Failed to load ' + tabMeta.file + ': ' + err.message));
     }
+  }
+
+  function applyGameChrome() {
+    const isFrog = state.game === 'frogcrawl';
+    document.body.classList.toggle('theme-frogcrawl', isFrog);
+    if (els.btnGameCrawlBand) {
+      els.btnGameCrawlBand.classList.toggle('is-active', !isFrog);
+      els.btnGameCrawlBand.setAttribute('aria-selected', !isFrog ? 'true' : 'false');
+    }
+    if (els.btnGameFrogCrawl) {
+      els.btnGameFrogCrawl.classList.toggle('is-active', isFrog);
+      els.btnGameFrogCrawl.setAttribute('aria-selected', isFrog ? 'true' : 'false');
+    }
+    if (els.topbarSwitchCrawlBand) els.topbarSwitchCrawlBand.classList.toggle('is-active', !isFrog);
+    if (els.topbarSwitchFrogCrawl) els.topbarSwitchFrogCrawl.classList.toggle('is-active', isFrog);
+    if (els.heroTitle) {
+      els.heroTitle.textContent = isFrog
+        ? 'FrogCrawl v0.1 Preview Compendium'
+        : 'CrawlBand Compendium & Catalog';
+    }
+    if (els.heroDesc) {
+      els.heroDesc.textContent = isFrog
+        ? 'Curated v0.1 preview dataset for FrogCrawl (DCSS 0.35.0 + Multi-Floor Frog Branches + Kimchi/BCadren Systems) with shared Spoiler Shield and live F10 Tiles/ASCII preview.'
+        : 'Generated directly from CrawlBand\'s live game tables (v7.3.pipari.5) with 100% mapped 32x32 CC0 sprites, curated veteran commentary, and a persistent Spoiler Shield.';
+    }
+    if (els.gameNote) {
+      els.gameNote.textContent = isFrog
+        ? 'Browsing FrogCrawl v0.1 Preview (auto-generated Stage B tables will drop into site/data/frogcrawl/).'
+        : 'Browsing CrawlBand (FrogComposband + DCSS Ergonomics). Switch anytime with zero reload.';
+    }
+  }
+
+  async function switchGame(nextGame, updateUrl) {
+    const target = nextGame === 'frogcrawl' ? 'frogcrawl' : 'crawlband';
+    state.game = target;
+    state.query = '';
+    state.page = 1;
+    state.buildView = 'All';
+    state.buildBadge = 'All';
+    state.itemCat = 'All';
+    state.monFamily = 'All';
+    state.monBand = 'All';
+    state.monTrait = 'All';
+    if (els.search) els.search.value = '';
+
+    applyGameChrome();
+
+    const base = target === 'frogcrawl' ? 'data/frogcrawl/' : 'data/';
+    try {
+      const [summary, commentary] = await Promise.all([
+        fetchJsonCached(cacheKey('summary'), base + 'summary.json').catch(() => null),
+        fetchJsonCached(cacheKey('commentary'), base + 'commentary.json').catch(() => null)
+      ]);
+      state.summary = summary;
+      state.commentary = commentary;
+    } catch (_) {
+      state.summary = null;
+      state.commentary = null;
+    }
+
+    const tabs = activeTabs();
+    const hashTab = (window.location.hash || '').replace(/^#/, '');
+    const initialTab = tabs.some((t) => t.id === hashTab) ? hashTab : tabs[0].id;
+    await switchTab(initialTab, updateUrl);
   }
 
   async function init() {
@@ -1185,8 +1308,32 @@
     els.modalTitle = document.getElementById('detail-modal-title');
     els.modalBody = document.getElementById('detail-modal-body');
     els.modalClose = document.getElementById('detail-modal-close');
+    els.btnGameCrawlBand = document.getElementById('btn-game-crawlband');
+    els.btnGameFrogCrawl = document.getElementById('btn-game-frogcrawl');
+    els.topbarSwitchCrawlBand = document.getElementById('topbar-switch-crawlband');
+    els.topbarSwitchFrogCrawl = document.getElementById('topbar-switch-frogcrawl');
+    els.heroTitle = document.getElementById('catalog-hero-title');
+    els.heroDesc = document.getElementById('catalog-hero-desc');
+    els.gameNote = document.getElementById('catalog-game-note');
 
     if (!els.tabs || !els.grid) return;
+
+    if (els.btnGameCrawlBand) {
+      els.btnGameCrawlBand.addEventListener('click', () => {
+        if (state.game !== 'crawlband') {
+          if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('game_switch', 'crawlband');
+          switchGame('crawlband', true);
+        }
+      });
+    }
+    if (els.btnGameFrogCrawl) {
+      els.btnGameFrogCrawl.addEventListener('click', () => {
+        if (state.game !== 'frogcrawl') {
+          if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('game_switch', 'frogcrawl');
+          switchGame('frogcrawl', true);
+        }
+      });
+    }
 
     // Spoiler toggle button
     els.spoilerToggle.addEventListener('click', () => {
@@ -1219,21 +1366,17 @@
     // React to F10 Tiles <-> ASCII toggle across all visible cards & modal!
     window.addEventListener('crawlband:displaymode', () => rerenderVisibleSprites());
 
-    // Fetch summary & commentary in parallel
+    let initialGame = 'crawlband';
     try {
-      const [summary, commentary] = await Promise.all([
-        fetchJsonCached('summary', 'data/summary.json').catch(() => null),
-        fetchJsonCached('commentary', 'data/commentary.json').catch(() => null)
-      ]);
-      state.summary = summary;
-      state.commentary = commentary;
+      const params = new URLSearchParams(window.location.search || '');
+      if ((params.get('game') || '').toLowerCase() === 'frogcrawl') {
+        initialGame = 'frogcrawl';
+      }
     } catch (_) {
-      // proceed gracefully
+      // default crawlband
     }
 
-    const hashTab = (window.location.hash || '').replace(/^#/, '');
-    const initialTab = TABS.some((t) => t.id === hashTab) ? hashTab : 'weapons';
-    await switchTab(initialTab, false);
+    await switchGame(initialGame, false);
   }
 
   document.addEventListener('DOMContentLoaded', init);

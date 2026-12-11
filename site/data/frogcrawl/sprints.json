@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "pits",
+    "name": "The Pits (FrogCrawl Edition)",
+    "category": "Classic Sprint",
+    "duration": "20-30 min",
+    "difficulty": "Standard",
+    "tagline": "Central hub of shops, altars, and a Reforge Anvil ringed by escalating sealed DCSS & Frog encounter chambers.",
+    "win_summary": "Claim the Orb in the sealed Boss Vault",
+    "play_url": "https://frogcrawl.crawlband.org/",
+    "sprite": {"a": 1, "c": 13, "r": 6, "tint": "79BF95"}
+  },
+  {
+    "slug": "linesprint",
+    "name": "Line Sprint (FrogCrawl Edition)",
+    "category": "Classic Sprint",
+    "duration": "15-25 min",
+    "difficulty": "Hard",
+    "tagline": "Relentless 1-tile linear gauntlet upgraded with 3x3 sidestep alcoves for Wind-Up Beams, Bunker Shields & Ricochet Slings.",
+    "win_summary": "Fight through the corridor to the Orb",
+    "play_url": "https://frogcrawl.crawlband.org/",
+    "sprite": {"a": 2, "c": 9, "r": 26, "tint": "BDA4F5"}
+  },
+  {
+    "slug": "camelot_siege",
+    "name": "Camelot Siege",
+    "category": "Branch Showcase Sprint",
+    "duration": "15-20 min",
+    "difficulty": "Standard",
+    "tagline": "Start at XL 12 at the gates of Camelot with a Noble Bazaar purse — smash War Banners, claim an Artifact Set, and duel Arthur Pendragon.",
+    "win_summary": "Defeat Arthur Pendragon & claim the Mirror Shield",
+    "play_url": "https://frogcrawl.crawlband.org/",
+    "sprite": {"a": 2, "c": 22, "r": 24, "tint": "E6B355"}
+  },
+  {
+    "slug": "serpents_spire",
+    "name": "Serpent's Spire",
+    "category": "Frog Micro-Game Sprint",
+    "duration": "25-35 min",
+    "difficulty": "Hard",
+    "tagline": "Mirror of CrawlBand's Pocket Band: 10 brisk high-XP DCSS floors culminating in Oberon, The Serpent of Chaos, and a sprint Orb Run!",
+    "win_summary": "Slay The Serpent of Chaos & ascend",
+    "play_url": "https://frogcrawl.crawlband.org/",
+    "sprite": {"a": 1, "c": 11, "r": 8, "tint": "BDA4F5"}
+  }
+]

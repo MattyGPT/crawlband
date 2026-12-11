@@ -14,12 +14,12 @@
 
   const ASSET_VER = '1.3.7';
   const ATLAS_PATHS = [
-    'assets/tiles/atlas_dngn.png?v=' + ASSET_VER,
-    'assets/tiles/atlas_mon.png?v=' + ASSET_VER,
-    'assets/tiles/atlas_item.png?v=' + ASSET_VER,
-    'assets/tiles/atlas_player.png?v=' + ASSET_VER,
-    'assets/tiles/atlas_misc.png?v=' + ASSET_VER,
-    'assets/tiles/atlas_custom.png?v=' + ASSET_VER
+    '/assets/tiles/atlas_dngn.png?v=' + ASSET_VER,
+    '/assets/tiles/atlas_mon.png?v=' + ASSET_VER,
+    '/assets/tiles/atlas_item.png?v=' + ASSET_VER,
+    '/assets/tiles/atlas_player.png?v=' + ASSET_VER,
+    '/assets/tiles/atlas_misc.png?v=' + ASSET_VER,
+    '/assets/tiles/atlas_custom.png?v=' + ASSET_VER
   ];
 
   const reducedMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');

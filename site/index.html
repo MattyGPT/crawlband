@@ -18,11 +18,17 @@
   <!-- Minimal Obsidian & Brass Topbar -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-sigil" aria-hidden="true">@</span>
-        <span class="brand-title">CrawlBand</span>
-        <span class="brand-ver">v1.3.3</span>
-      </a>
+      <div class="brand-cluster">
+        <a class="brand" href="index.html">
+          <span class="brand-sigil" aria-hidden="true">@</span>
+          <span class="brand-title">CrawlBand</span>
+          <span class="brand-ver">v1.3.3</span>
+        </a>
+        <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
+          <a class="game-switch-pill is-crawlband is-active" href="index.html" aria-current="page"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
+          <a class="game-switch-pill is-frogcrawl" href="frogcrawl/index.html"><span class="game-switch-sigil" aria-hidden="true">f</span>FrogCrawl</a>
+        </div>
+      </div>
 
       <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="topbar-nav">Menu</button>
 
@@ -309,6 +315,41 @@
         </div>
 
         <div class="expeditions-grid" id="expeditions-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Section 4.5: Twin-Pillars Mirror Sibling Callout (FrogCrawl) -->
+    <section class="section" id="frogcrawl-sibling">
+      <div class="container">
+        <div class="twin-banner">
+          <span class="corner-tick tl" aria-hidden="true"></span>
+          <span class="corner-tick tr" aria-hidden="true"></span>
+          <span class="corner-tick bl" aria-hidden="true"></span>
+          <span class="corner-tick br" aria-hidden="true"></span>
+
+          <div class="twin-banner-copy">
+            <p class="eyebrow">Two Worlds &middot; One Lineage &middot; Mirror Sibling</p>
+            <h2>Prefer DCSS 0.35 First? Meet FrogCrawl.</h2>
+            <p>
+              <strong>CrawlBand</strong> starts from FrogComposband and brings in DCSS ergonomics.
+              <strong>FrogCrawl</strong> flips the mirror: a dedicated <strong>Dungeon Crawl Stone Soup 0.35.0</strong>
+              fork expanded with multi-floor FrogComposband branches (<em>Camelot, Witch Wood, Crystal Castle</em>),
+              10 Frog Personalities, 5 new species, and the best of KimchiCrawl &amp; BcadrenCrawl &mdash; built for
+              live WebTiles play and spectating.
+            </p>
+            <div class="twin-banner-pills">
+              <span class="badge badge-frog">DCSS 0.35.0 Base</span>
+              <span class="badge badge-zot">Multi-Floor Frog Branches</span>
+              <span class="badge badge-frog">Kimchi + BCadren Systems</span>
+              <span class="badge badge-zot">Live WebTiles &amp; Spectating</span>
+            </div>
+          </div>
+
+          <div class="twin-banner-actions">
+            <a class="btn btn-emerald" href="frogcrawl/index.html">Explore FrogCrawl &rarr;</a>
+            <a class="btn btn-zot" href="catalog.html?game=frogcrawl">Browse FrogCrawl Preview</a>
+          </div>
+        </div>
       </div>
     </section>
 
