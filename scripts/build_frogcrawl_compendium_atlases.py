@@ -29,6 +29,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FC_SRC = Path("/home/mgarland/Work/frogcrawl/crawl-ref/source")
+DEFAULT_UNKNOWN_MD = REPO_ROOT / "scripts/TILES_UNDER_UNKNOWN_LICENSE.md"
 
 ATLAS_DNGN_ID = 6
 ATLAS_MONS_ID = 7
@@ -36,6 +37,35 @@ ATLAS_MISC_ID = 8
 DNGN_COLS = 16
 MONS_COLS = 32
 MISC_COLS = 32
+
+UNKNOWN_LICENSE_FILES: set[str] = set()
+
+
+def load_unknown_license_set(md_path: Path) -> set[str]:
+    if not md_path.is_file():
+        raise FileNotFoundError(f"Missing CC0 audit exclusion list: {md_path}")
+    out: set[str] = set()
+    for raw in md_path.read_text(encoding="utf-8").splitlines():
+        s = raw.strip()
+        if s.startswith("- "):
+            out.add(s[2:].strip())
+    return out
+
+
+def is_cc0_safe(png_path: Path, rltiles: Path) -> bool:
+    if not png_path.exists():
+        return False
+    rel = png_path.relative_to(rltiles).as_posix()
+    if "UNUSED" in rel.split("/"):
+        return False
+    if png_path.name in UNKNOWN_LICENSE_FILES:
+        return False
+    return True
+
+
+def assert_cc0_safe(png_path: Path, rltiles: Path) -> None:
+    if not is_cc0_safe(png_path, rltiles):
+        raise RuntimeError(f"CC0 license gate rejected non-CC0 or UNUSED tile: {png_path}")
 
 # 41 unique, authentic DCSS 0.35.0 biome floor + wall PNG pairs (relative to rltiles/)
 BRANCH_BIOME_TILES: Dict[str, Tuple[str, str]] = {
@@ -48,10 +78,26 @@ BRANCH_BIOME_TILES: Dict[str, Tuple[str, str]] = {
     "BRANCH_DEPTHS":         ("dngn/floor/depthstone_floor0.png",     "dngn/wall/wall_stone_depths0.png"),
     "BRANCH_ZOT":            ("dngn/floor/zot_diamonds0.png",         "dngn/wall/zot_blue0.png"),
 
-    # Frog Branches (3 in v0.1.0)
-    "BRANCH_CAMELOT":        ("dngn/floor/white_marble0.png",         "dngn/wall/marble_wall1.png"),
-    "BRANCH_WITCH_WOOD":     ("dngn/floor/floor_vines0.png",          "dngn/wall/brick_brown-vines0.png"),
-    "BRANCH_CRYSTAL_CASTLE": ("dngn/floor/crystal_floor0.png",        "dngn/wall/crystal_wall_cyan.png"),
+    # Frog Branches (19 in v0.2.0 — all 6 Tiers + Throne of Chaos)
+    "BRANCH_CAMELOT":         ("dngn/floor/white_marble0.png",         "dngn/wall/marble_wall1.png"),
+    "BRANCH_WITCH_WOOD":      ("dngn/floor/floor_vines0.png",          "dngn/wall/brick_brown-vines0.png"),
+    "BRANCH_CRYSTAL_CASTLE":  ("dngn/floor/crystal_floor0.png",        "dngn/wall/crystal_wall_cyan.png"),
+    "BRANCH_ICKY_CAVE":       ("dngn/floor/bog_green0.png",            "dngn/wall/slime_stone0.png"),
+    "BRANCH_TIDAL_CAVE":      ("dngn/floor/grey_dirt0.png",            "dngn/wall/wall_stone_shoals0.png"),
+    "BRANCH_TROLL_CAVE":      ("dngn/floor/dirt0.png",                 "dngn/wall/stone2_brown0.png"),
+    "BRANCH_SNOW_CASTLE":     ("dngn/floor/ice0.png",                  "dngn/wall/rime_wall0.png"),
+    "BRANCH_LONELY_MOUNTAIN": ("dngn/floor/seismorock0.png",           "dngn/wall/stone_wall_scorched0.png"),
+    "BRANCH_ANTI_MAGIC_CAVE": ("dngn/floor/mesh0.png",                 "dngn/wall/lab-metal0.png"),
+    "BRANCH_DARK_CAVE":       ("dngn/floor/mystic_chasm0.png",         "dngn/wall/wall_hall_shadows0.png"),
+    "BRANCH_DRAGONS_LAIR":    ("dngn/floor/lava00.png",                "dngn/wall/wall_stone_pyre0.png"),
+    "BRANCH_FROG_PORTAL":     ("dngn/floor/sprouting_ruin00.png",      "dngn/wall/wall_vines0.png"),
+    "BRANCH_NUMENOR":         ("dngn/floor/moss0.png",                 "dngn/wall/emerald1.png"),
+    "BRANCH_RLYEH":           ("dngn/floor/necro_squares00.png",       "dngn/wall/wall_baleful0.png"),
+    "BRANCH_OLYMPUS":         ("dngn/floor/marble_floor2.png",         "dngn/wall/church0.png"),
+    "BRANCH_ASGARD":          ("dngn/floor/metal_silver0.png",         "dngn/wall/icy_stone0.png"),
+    "BRANCH_PYRAMIDAL_MOUND": ("dngn/floor/sandstone_floor1.png",      "dngn/wall/relief_brown0.png"),
+    "BRANCH_MOUNT_MERU":      ("dngn/floor/crystal0.png",              "dngn/wall/crystal_wall_lightblue.png"),
+    "BRANCH_THRONE_OF_CHAOS": ("dngn/floor/blade_floor0.png",          "dngn/wall/wall_clear_permarock_chaos0.png"),
 
     # Major DCSS Branches (16)
     "BRANCH_ELF":            ("dngn/floor/mosaic0.png",               "dngn/wall/elf-stone0.png"),
@@ -168,8 +214,171 @@ BRANCH_META: Dict[str, Dict[str, object]] = {
         "category_order": 1,
         "parent": "Depths:1-2",
         "rec_xl": "XL 18-25",
+        "tier": "Tier 4 · Vaults & Depths",
+        "tier_key": "depths",
         "hint": "3-floor prismatic citadel of reflective crystal halls guarded by The Diamond Dragon and the Crystal Rune.",
         "reward": "Crystal Rune of Zot",
+    },
+    "BRANCH_ICKY_CAVE": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Dungeon:5-8",
+        "rec_xl": "XL 6-10",
+        "tier": "Tier 1 · Early & Spine",
+        "tier_key": "spine",
+        "hint": "2-floor corrosive ooze and acid-mold cavern ruled by The Icky Queen, yielding an Alchemy & Evocables trove.",
+        "reward": "Alchemy & Evocables Trove",
+    },
+    "BRANCH_TIDAL_CAVE": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Dungeon:5-8",
+        "rec_xl": "XL 7-11",
+        "tier": "Tier 1 · Early & Spine",
+        "tier_key": "spine",
+        "hint": "3-floor flooded sea-cave of shifting causeways and shallow/deep water ruled by Grendel.",
+        "reward": "Jewelry & Potion Grotto",
+    },
+    "BRANCH_TROLL_CAVE": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Dungeon:9-12",
+        "rec_xl": "XL 11-15",
+        "tier": "Tier 2 · Mid Dungeon",
+        "tier_key": "mid",
+        "hint": "3-floor rubble-choked troll warren pairing with Camelot; defeat Spulga, the Troll Priestess for Armourer Shops & a Reforge Anvil.",
+        "reward": "Reforge Anvil + Armourer Shops",
+    },
+    "BRANCH_SNOW_CASTLE": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Lair:2-4",
+        "rec_xl": "XL 13-18",
+        "tier": "Tier 3 · Lair & S-Branches",
+        "tier_key": "lair",
+        "hint": "4-floor open glacial fortress ruled by the giant illusionist Utgard-Loke guarding the Frost Rune of Zot.",
+        "reward": "Frost Rune of Zot",
+    },
+    "BRANCH_LONELY_MOUNTAIN": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Lair:2-4",
+        "rec_xl": "XL 14-19",
+        "tier": "Tier 3 · Lair & S-Branches",
+        "tier_key": "lair",
+        "hint": "4-floor volcanic treasure cavern of drakes and gold hoards ruled by Smaug the Golden guarding the Hoard Rune and Arkenstone of Thrain.",
+        "reward": "Hoard Rune + Arkenstone of Thrain",
+    },
+    "BRANCH_ANTI_MAGIC_CAVE": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Vaults:2-3",
+        "rec_xl": "XL 18-23",
+        "tier": "Tier 4 · Vaults & Depths",
+        "tier_key": "depths",
+        "hint": "3-floor iron foundry pulsing with antimagic dampening that rewards martial, ranged, and Pakellas builds; defeat Golem Forgemaster.",
+        "reward": "Golem Set Wing + Reforge Anvil",
+    },
+    "BRANCH_DARK_CAVE": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Depths:2-3",
+        "rec_xl": "XL 20-25",
+        "tier": "Tier 4 · Vaults & Depths",
+        "tier_key": "depths",
+        "hint": "3-floor pitch-black ambush labyrinth shrinking LOS to 4 tiles; confront Null, the Living Void.",
+        "reward": "Shadowstalker Set Wing",
+    },
+    "BRANCH_DRAGONS_LAIR": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Depths:3-4",
+        "rec_xl": "XL 22-27",
+        "tier": "Tier 4 · Vaults & Depths",
+        "tier_key": "depths",
+        "hint": "4-floor lava-ringed wyrm caldera offering an alternate 3rd-rune gauntlet ruled by Ancalagon the Black.",
+        "reward": "Wyrm Rune + Multi-Hued Dragon Scales",
+    },
+    "BRANCH_FROG_PORTAL": {
+        "name": "Frog Portals (7 Vaults)",
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Timed Portals (D:3-Depths)",
+        "rec_xl": "XL 5-25",
+        "tier": "Portal · Frog Timed",
+        "tier_key": "portal",
+        "hint": "7 iconic FrogComposband 1-floor timed portals: Warrens (Mughash), Hideout (Meng Huo), Chameleon Cave, Eyrie (Thorondor), Old Castle, Battlefield (Khamul), and Parody-mode Disaster Area (Godzilla).",
+        "reward": "Acquirement, Reforge Anvil & Boss Loot",
+    },
+    "BRANCH_NUMENOR": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Zot:1",
+        "rec_xl": "XL 25-27",
+        "tier": "Tier 5 · Extended & Pantheons",
+        "tier_key": "extended",
+        "hint": "3-floor submerged Atlantean temple beneath Zot:1 ruled by the world-serpent Jormungand guarding the Sunken Rune.",
+        "reward": "Sunken Rune of Zot",
+    },
+    "BRANCH_RLYEH": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Zot:2-3",
+        "rec_xl": "XL 26-27",
+        "tier": "Tier 5 · Extended & Pantheons",
+        "tier_key": "extended",
+        "hint": "4-floor non-Euclidean abyss of Mutagenic Fog, Doom horrors, Purified Mutation Catalysts, and Great Cthulhu.",
+        "reward": "Eldritch Rune + Purified Mutation Catalyst",
+    },
+    "BRANCH_OLYMPUS": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Depths:4 (Pantheon)",
+        "rec_xl": "XL 25-27",
+        "tier": "Tier 5 · Extended & Pantheons",
+        "tier_key": "extended",
+        "hint": "3-floor storm-crowned marble Pantheon ruled by Zeus, King of Olympus, guarding the Olympian Rune & Olympian Set capstone.",
+        "reward": "Olympian Rune + Olympian Set",
+    },
+    "BRANCH_ASGARD": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Depths:4 (Pantheon)",
+        "rec_xl": "XL 25-27",
+        "tier": "Tier 5 · Extended & Pantheons",
+        "tier_key": "extended",
+        "hint": "3-floor Bifrost & frost-iron Pantheon ruled by Odin, the Allfather, guarding the Aesir Rune.",
+        "reward": "Aesir Rune of Zot",
+    },
+    "BRANCH_PYRAMIDAL_MOUND": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Depths:4 (Pantheon)",
+        "rec_xl": "XL 25-27",
+        "tier": "Tier 5 · Extended & Pantheons",
+        "tier_key": "extended",
+        "hint": "3-floor solar sandstone Pantheon ruled by Amun, the Sun Sovereign, guarding the Pharaonic Rune & Archmage Set capstone.",
+        "reward": "Pharaonic Rune + Archmage Set",
+    },
+    "BRANCH_MOUNT_MERU": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Depths:4 (Pantheon)",
+        "rec_xl": "XL 25-27",
+        "tier": "Tier 5 · Extended & Pantheons",
+        "tier_key": "extended",
+        "hint": "3-floor celestial sky-temple Pantheon ruled by Indra, Lord of Storms, guarding the Devic Rune.",
+        "reward": "Devic Rune of Zot",
+    },
+    "BRANCH_THRONE_OF_CHAOS": {
+        "category": "Frog Branch",
+        "category_order": 1,
+        "parent": "Zot:5 Chaos Gate (Orb or 5+ Runes)",
+        "rec_xl": "XL 27 (Post-Zot)",
+        "tier": "Tier 6 · Post-Zot Finale",
+        "tier_key": "chaos",
+        "hint": "2-floor ultimate Post-Zot endgame: defeat Oberon on Floor 1 and The Serpent of Chaos on Floor 2 to earn the Chaos Ascended (Serpent Slayer) crown.",
+        "reward": "Chaos Ascended (Serpent Slayer) Crown",
     },
 
     # --- Category 2: Major DCSS Branches ---
@@ -452,7 +661,7 @@ BRANCH_META: Dict[str, Dict[str, object]] = {
     },
 }
 
-# Explicit mappings for composite/draconian/tentacle/item-based monsters whose sprites live outside dc-mon.txt
+# Explicit CC0 mappings for composite/draconian/tentacle/item-based monsters and v0.2 bespoke bosses
 EXPLICIT_MONSTER_PNGS: Dict[str, str] = {
     "dancing weapon":             "item/weapon/long_sword1.png",
     "draconian":                  "mon/draco/draco-base-brown.png",
@@ -468,9 +677,9 @@ EXPLICIT_MONSTER_PNGS: Dict[str, str] = {
     "haunted armour":             "item/armour/crystal_plate.png",
     "kraken":                     "mon/aquatic/kraken_head.png",
     "mannequin":                  "mon/nonliving/mannequins/mannequin_elf.png",
-    "mutant beast":               "UNUSED/monsters/mutant_beast.png",
+    "mutant beast":               "mon/mutantbeast/base3.png",
     "simulacrum":                 "mon/undead/simulacra/simulacrum_small.png",
-    "zombie":                     "mon/undead/zombies/zombie_small.png",
+    "zombie":                     "mon/undead/zombies/zombie_human.png",
     "tentacle":                   "mon/tentacles/kraken_ends/kraken_tentacle1.png",
     "tentacle segment":           "mon/tentacles/kraken_segments/kraken_tentacle_segment_E_N.png",
     "eldritch tentacle":          "mon/tentacles/eldritch_ends/eldritch_tentacle1.png",
@@ -479,6 +688,17 @@ EXPLICIT_MONSTER_PNGS: Dict[str, str] = {
     "snaplasher vine segment":    "mon/tentacles/vine_segments/vine_segment_E_N.png",
     "starspawn tentacle":         "mon/tentacles/starspawn_ends/starspawn_tentacle_N.png",
     "starspawn tentacle segment": "mon/tentacles/starspawn_segments/starspawn_tentacle_segment_E_N.png",
+    # Bespoke FrogCrawl v0.1 & v0.2 CC0 bosses
+    "arthur pendragon":           "frogcrawl/arthur_pendragon.png",
+    "shelob":                     "frogcrawl/shelob.png",
+    "the diamond dragon":         "frogcrawl/diamond_dragon.png",
+    "smaug the golden":           "frogcrawl/smaug.png",
+    "great cthulhu":              "frogcrawl/cthulhu.png",
+    "oberon":                     "frogcrawl/oberon.png",
+    "the serpent of chaos":       "frogcrawl/serpent_of_chaos.png",
+    "zeus":                       "frogcrawl/zeus.png",
+    "godzilla":                   "frogcrawl/godzilla.png",
+    "jormungand":                 "mon/animals/sea_snake.png",
 }
 
 
@@ -505,7 +725,7 @@ def parse_tile_txt(rltiles: Path, filename: str, out: Dict[str, Path]) -> None:
                 alt = rltiles / f"{rel}.png"
                 if alt.exists():
                     cand = alt
-            if sym not in out and cand.exists():
+            if sym not in out and is_cc0_safe(cand, rltiles):
                 out[sym] = cand
 
 
@@ -549,8 +769,7 @@ def sync_branches(rltiles: Path) -> None:
 
     def register_tile(rel_path: str) -> Dict[str, object]:
         full = rltiles / rel_path
-        if not full.exists():
-            raise FileNotFoundError(f"Missing branch biome PNG: {full}")
+        assert_cc0_safe(full, rltiles)
         if full not in tile_index:
             idx = len(tile_order)
             tile_order.append(full)
@@ -594,7 +813,7 @@ def sync_branches(rltiles: Path) -> None:
 
     branches_path.write_text(json.dumps(branches, indent=2) + "\n", encoding="utf-8")
     size_kb = atlas_out.stat().st_size / 1024.0
-    print(f"[branches] Packed {len(tile_order)} biome tiles -> {atlas_out.name} ({w}x{h}, {size_kb:.1f} KB); {len(branches)} branches updated (41/41 unique pairs).")
+    print(f"[branches] Packed {len(tile_order)} biome tiles -> {atlas_out.name} ({w}x{h}, {size_kb:.1f} KB); {len(branches)} branches updated ({len(seen_pairs)}/{len(branches)} unique pairs, 0 non-CC0).")
 
 
 def sync_monsters(fc_src: Path, rltiles: Path) -> None:
@@ -640,7 +859,7 @@ def sync_monsters(fc_src: Path, rltiles: Path) -> None:
 
         if nm in EXPLICIT_MONSTER_PNGS:
             cand = rltiles / EXPLICIT_MONSTER_PNGS[nm]
-            if cand.exists():
+            if is_cc0_safe(cand, rltiles):
                 png = cand
 
         if png is None:
@@ -762,8 +981,10 @@ SPECIES_PNGS: Dict[str, str] = {
     "SP_REVENANT":       "player/base/revenant.png",
     "SP_SPRIGGAN":       "player/base/spriggan_m.png",
     "SP_TENGU":          "player/base/tengu_winged_m.png",
-    "SP_TROLL":          "player/base/troll_m.png",
-    "SP_VINE_STALKER":   "player/base/vine_stalker_green_m.png",
+    "SP_TROLL":           "player/base/troll_m.png",
+    "SP_VINE_STALKER":    "player/base/vine_stalker_green_m.png",
+    "SP_TWO_HEADED_OGRE": "mon/humanoids/two_headed_ogre.png",
+    "SP_SILENT_SPECTRE":  "player/base/shadow.png",
 }
 
 PERSONALITY_PNGS: Dict[str, str] = {
@@ -810,6 +1031,8 @@ BACKGROUND_PNGS: Dict[str, str] = {
     "JOB_SUMMONER":           "gui/spells/summoning/summon_small_mammal.png",
     "JOB_WANDERER":           "gui/abilities/hop.png",
     "JOB_WARPER":             "gui/spells/translocation/blink.png",
+    "JOB_FROG_PRIEST":        "dngn/altars/ecumenical.png",
+    "JOB_MAGIC_EATER":        "item/wand/gem_glass.png",
 }
 
 
@@ -819,8 +1042,7 @@ def sync_misc_atlas(fc_src: Path, rltiles: Path) -> None:
     tile_index: Dict[Path, Tuple[int, int]] = {}
 
     def register(png: Path) -> Dict[str, object]:
-        if not png.exists():
-            raise FileNotFoundError(f"Missing misc sprite PNG: {png}")
+        assert_cc0_safe(png, rltiles)
         if png not in tile_index:
             idx = len(tile_order)
             tile_order.append(png)
@@ -846,9 +1068,12 @@ def sync_misc_atlas(fc_src: Path, rltiles: Path) -> None:
         for root, _, files in os.walk(base):
             for fn in sorted(files):
                 if fn.endswith(".png"):
+                    full_p = Path(root) / fn
+                    if not is_cc0_safe(full_p, rltiles):
+                        continue
                     st = Path(fn).stem.lower()
                     if st not in stem_to_png:
-                        stem_to_png[st] = Path(root) / fn
+                        stem_to_png[st] = full_p
 
     art_txt = (fc_src / "art-data.txt").read_text(encoding="utf-8", errors="ignore")
     art_info: Dict[str, Dict[str, Optional[str]]] = {}
@@ -964,7 +1189,12 @@ def sync_misc_atlas(fc_src: Path, rltiles: Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build FrogCrawl Compendium 32x32 sprite atlases.")
     ap.add_argument("--frogcrawl-source", type=Path, default=DEFAULT_FC_SRC)
+    ap.add_argument("--unknown-license-md", type=Path, default=DEFAULT_UNKNOWN_MD)
     args = ap.parse_args()
+
+    UNKNOWN_LICENSE_FILES.clear()
+    UNKNOWN_LICENSE_FILES.update(load_unknown_license_set(args.unknown_license_md))
+    print(f"[cc0-audit] Loaded {len(UNKNOWN_LICENSE_FILES)} TILES_UNDER_UNKNOWN_LICENSE.md exclusions (0 non-CC0 / 0 UNUSED allowed).")
 
     fc_src = args.frogcrawl_source.resolve()
     rltiles = fc_src / "rltiles"
