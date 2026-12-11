@@ -36,3 +36,28 @@ This directory packages `crawlband.org` as a hardened, non-root, read-only Nginx
 ## Extending for Milestone 6 (Web-Playable WASM / Ladder)
 
 Because this stack runs behind `cloudflared` and `nginx.conf`, adding Emscripten WASM under `site/play/` (or proxying a future WebSocket ladder service) requires only adding a `location ^~ /play/` block with `COOP`/`COEP` headers if threaded WASM is enabled.
+
+## Activating the Unified Hall of Fame (Cloudflare D1 + R2)
+
+`worker.js` serves `/api/ladder`, `/api/morgues`, and `/api/morgues/submit` with automatic graceful fallback (proxying live `frogcrawl.crawlband.org` games/morgues cleanly even when D1/R2 are unbound). To enable persistent Hall of Fame storage and R2 morgue archiving:
+
+1. Create the D1 database and R2 bucket in Cloudflare:
+   ```bash
+   npx wrangler d1 create crawlband-ladder
+   npx wrangler d1 execute crawlband-ladder --file=deploy/site/ladder_schema.sql --remote
+   npx wrangler r2 bucket create crawlband-morgues
+   ```
+2. Add the bindings to `wrangler.jsonc`:
+   ```jsonc
+   "d1_databases": [
+     { "binding": "LADDER_DB", "database_name": "crawlband-ladder", "database_id": "<your-d1-id>" }
+   ],
+   "r2_buckets": [
+     { "binding": "MORGUES_BUCKET", "bucket_name": "crawlband-morgues" }
+   ]
+   ```
+3. Set the HMAC ingestion secret for verified FrogCrawl WebTiles submissions:
+   ```bash
+   npx wrangler secret put FROGCRAWL_INGEST_SECRET
+   ```
+   Signed pushes send `X-FrogCrawl-Signature: sha256=<hex-hmac-sha256(body)>` to `POST https://crawlband.org/api/morgues/submit` (`verified = 1`). Opt-in CrawlBand character dumps submitted from `/play` or `/ladder` are parsed server-side and stored with `verified = 0`.
