@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morgue Inspector &amp; Archive — CrawlBand &amp; FrogCrawl</title>
+  <meta name="description" content="Inspect FrogCrawl WebTiles morgues and CrawlBand character dumps with syntax-colored headers, Rune/Branch summaries, copyable permalinks, and offline drag-and-drop parsing.">
+  <meta property="og:title" content="Morgue Inspector &amp; Archive — CrawlBand &amp; FrogCrawl">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crawlband.org/morgues">
+  <meta name="theme-color" content="#0b0a0d">
+  <link rel="icon" type="image/svg+xml" href="/assets/crawlband.svg">
+  <link rel="stylesheet" href="/css/crawlband.css?v=1.3.12">
+</head>
+<body class="theme-frogcrawl" data-page="morgues">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-cluster">
+        <a class="brand" href="/index.html">
+          <span class="brand-sigil" aria-hidden="true">@</span>
+          <span class="brand-title">CrawlBand</span>
+          <span class="brand-ver">Morgues</span>
+        </a>
+        <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
+          <a class="game-switch-pill is-crawlband" href="/index.html"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
+          <a class="game-switch-pill is-frogcrawl is-active" href="/frogcrawl/index.html"><span class="game-switch-sigil" aria-hidden="true">f</span>FrogCrawl</a>
+        </div>
+      </div>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="topbar-nav">Menu</button>
+
+      <nav class="topbar-nav" id="topbar-nav" aria-label="Primary">
+        <a href="/index.html">Home</a>
+        <a href="/catalog.html">Catalog</a>
+        <a href="/ladder.html">Ladder</a>
+        <a href="/morgues.html" class="active">Morgues</a>
+        <a href="/guide.html">How to Play</a>
+        <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="btn btn-quiet" href="/ladder.html">Hall of Fame</a>
+        <a class="btn btn-emerald" href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer">Play WebTiles</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>Morgue Inspector &amp; Archive</h1>
+        <p>
+          Load any live <strong>FrogCrawl WebTiles</strong> morgue from <code>frogcrawl.crawlband.org/morgues/</code>
+          or drop/paste any local <strong>CrawlBand</strong> or <strong>FrogCrawl</strong> character dump below for
+          instant offline parsing, Rune &amp; Branch summaries, and syntax-colored inspection.
+        </p>
+      </div>
+    </section>
+
+    <section class="morgue-shell">
+      <div class="container">
+        <!-- Remote Morgue Loader -->
+        <div class="morgue-drop-card">
+          <div class="morgue-summary-head">
+            <div>
+              <span class="badge badge-frog">Same-Origin Live Loader &amp; Offline Parser</span>
+              <h2 class="morgue-summary-title">Load a Remote WebTiles Morgue or Drop a Local Dump</h2>
+            </div>
+            <div class="morgue-actions-row">
+              <button type="button" class="btn btn-quiet btn-sm" id="btn-sample-frog">Sample: FrogCrawl Serpent Slayer</button>
+              <button type="button" class="btn btn-quiet btn-sm" id="btn-sample-cb">Sample: CrawlBand Dump</button>
+            </div>
+          </div>
+
+          <form class="morgue-remote-row" id="morgue-remote-form">
+            <label for="morgue-id-input" class="sr-only">Morgue path on frogcrawl.crawlband.org</label>
+            <input
+              type="text"
+              id="morgue-id-input"
+              class="search-input morgue-remote-input"
+              placeholder="e.g. player/morgue-player-20261211-150000.txt"
+              autocomplete="off"
+            >
+            <button type="submit" class="btn btn-emerald">Load Remote Morgue</button>
+            <button type="button" class="btn btn-quiet" id="btn-copy-permalink">Copy Permalink</button>
+          </form>
+
+          <div class="morgue-drop-zone" id="morgue-drop-zone">
+            <strong>Drag &amp; drop any <code>.txt</code> morgue or character dump here (works 100% offline)</strong>
+            <label for="morgue-file-input" class="btn btn-zot btn-sm">Open Local .txt File</label>
+            <input type="file" id="morgue-file-input" accept=".txt,text/plain" class="sr-only">
+          </div>
+
+          <label for="morgue-paste-input" class="sr-only">Paste raw morgue text</label>
+          <textarea id="morgue-paste-input" class="morgue-textarea" placeholder="Or paste raw FrogCrawl / CrawlBand character dump text and click Inspect..."></textarea>
+          <div class="morgue-actions-row">
+            <button type="button" class="btn btn-emerald" id="btn-inspect-paste">Inspect Pasted Dump</button>
+            <button type="button" class="btn btn-quiet" id="btn-download-dump">Download .txt</button>
+            <span class="entry-sub" id="morgue-status-text">Ready — drop a dump, enter a WebTiles morgue path, or click a sample above.</span>
+          </div>
+        </div>
+
+        <!-- Parsed Summary Card -->
+        <section class="morgue-summary-card hidden" id="morgue-summary-card" aria-label="Parsed Run Summary">
+          <div class="morgue-summary-head">
+            <div>
+              <div class="morgue-actions-row" id="morgue-badges"></div>
+              <h2 class="morgue-summary-title" id="morgue-char-heading">Character Summary</h2>
+            </div>
+            <span class="stat-chip" id="morgue-source-chip">Local Dump</span>
+          </div>
+          <div class="morgue-summary-grid" id="morgue-summary-grid"></div>
+        </section>
+
+        <!-- Syntax-Highlighted Monospace Viewer -->
+        <div class="morgue-viewer hidden" id="morgue-viewer" role="region" aria-label="Formatted Morgue Dump"></div>
+
+        <!-- Recent Archive List -->
+        <section class="ladder-submit-card" id="morgue-recent-section" aria-label="Recent Public Morgues">
+          <div class="morgue-summary-head">
+            <div>
+              <span class="badge badge-zot">Recent Runs &amp; Live Links</span>
+              <h2 class="morgue-summary-title">Recent Archived Morgues</h2>
+            </div>
+            <a class="btn btn-quiet btn-sm" href="https://frogcrawl.crawlband.org/morgues/" target="_blank" rel="noopener noreferrer">Browse Raw WebTiles /morgues/ &rarr;</a>
+          </div>
+          <div id="morgue-recent-list" class="entry-sub">Checking recent archive&hellip;</div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">
+        Morgue Inspector &middot; Safe client-side &amp; same-origin dump inspection for FrogCrawl &amp; CrawlBand.
+      </p>
+      <div class="footer-links">
+        <a href="/ladder.html">Hall of Fame</a>
+        <a href="/frogcrawl/index.html">FrogCrawl</a>
+        <a href="/index.html">CrawlBand</a>
+        <a href="/catalog.html">Catalog</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/analytics.js?v=1.3.12" defer></script>
+  <script src="/js/app.js?v=1.3.12" defer></script>
+  <script src="/js/ladder.js?v=1.3.12" defer></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hall of Fame &amp; Unified Ladder — CrawlBand &amp; FrogCrawl</title>
+  <meta name="description" content="Unified community Hall of Fame for FrogCrawl (3-Rune, Extended 15+, Chaos Ascended Serpent Slayer, 14 Sprints) and CrawlBand (Standard & 8 Sprints) with live WebTiles runners and Morgue links.">
+  <meta property="og:title" content="Hall of Fame &amp; Unified Ladder — CrawlBand &amp; FrogCrawl">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crawlband.org/ladder">
+  <meta name="theme-color" content="#0b0a0d">
+  <link rel="icon" type="image/svg+xml" href="/assets/crawlband.svg">
+  <link rel="stylesheet" href="/css/crawlband.css?v=1.3.12">
+</head>
+<body class="theme-frogcrawl" data-page="ladder">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-cluster">
+        <a class="brand" href="/index.html">
+          <span class="brand-sigil" id="brand-sigil" aria-hidden="true">@</span>
+          <span class="brand-title" id="brand-title">CrawlBand</span>
+          <span class="brand-ver" id="brand-ver">Hall of Fame</span>
+        </a>
+        <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
+          <a class="game-switch-pill is-crawlband" id="topbar-switch-crawlband" href="/index.html"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
+          <a class="game-switch-pill is-frogcrawl is-active" id="topbar-switch-frogcrawl" href="/frogcrawl/index.html"><span class="game-switch-sigil" aria-hidden="true">f</span>FrogCrawl</a>
+        </div>
+      </div>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="topbar-nav">Menu</button>
+
+      <nav class="topbar-nav" id="topbar-nav" aria-label="Primary">
+        <a href="/index.html">Home</a>
+        <a href="/catalog.html">Catalog</a>
+        <a href="/ladder.html" class="active">Ladder</a>
+        <a href="/morgues.html">Morgues</a>
+        <a href="/guide.html">How to Play</a>
+        <a href="https://github.com/MattyGPT/crawlband" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="btn btn-quiet" href="/morgues.html">Morgue Inspector</a>
+        <a class="btn btn-emerald" href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer">Play WebTiles</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1 id="ladder-hero-title">Unified Hall of Fame &amp; Ladder</h1>
+        <p id="ladder-hero-desc">
+          Track verified <strong>FrogCrawl v0.2.0</strong> WebTiles ascensions (3-Rune, Extended 15+,
+          <em>Chaos Ascended &middot; Serpent Slayer</em>, and 14 Sprints) alongside opt-in
+          <strong>CrawlBand</strong> Standard &amp; Sprint runs &mdash; all with one-click Morgue inspection.
+        </p>
+      </div>
+    </section>
+
+    <section class="ladder-shell">
+      <div class="container">
+        <!-- Twin-Tab Hall of Fame Switcher -->
+        <div class="catalog-game-bar" role="region" aria-label="Select game ladder">
+          <div class="catalog-game-tabs" role="tablist" aria-label="Hall of Fame Game">
+            <button type="button" class="catalog-game-btn is-active" id="btn-ladder-frogcrawl" data-ladder-game="frogcrawl" role="tab" aria-selected="true">
+              <span aria-hidden="true">f</span>
+              <span>FrogCrawl Ladder</span>
+              <span class="badge badge-frog">WebTiles Verified</span>
+            </button>
+            <button type="button" class="catalog-game-btn" id="btn-ladder-crawlband" data-ladder-game="crawlband" role="tab" aria-selected="false">
+              <span aria-hidden="true">@</span>
+              <span>CrawlBand Ladder</span>
+              <span class="badge badge-gold">Standard &amp; Sprints</span>
+            </button>
+          </div>
+          <span class="catalog-game-note" id="ladder-game-note">
+            Showing FrogCrawl live WebTiles runs &amp; verified ascensions.
+          </span>
+        </div>
+
+        <!-- Live "Now Descending" Active Runners Strip (FrogCrawl) -->
+        <div class="live-ticker" id="ladder-live-ticker" aria-live="polite">
+          <div class="live-ticker-head">
+            <div class="live-ticker-status">
+              <span class="live-dot" id="ladder-live-dot" aria-hidden="true"></span>
+              <span id="ladder-live-text">Checking active runs on frogcrawl.crawlband.org&hellip;</span>
+            </div>
+            <a class="btn btn-emerald btn-sm" href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer">Descend Live &rarr;</a>
+          </div>
+          <div id="ladder-live-games"></div>
+        </div>
+
+        <!-- Mode & World Preset Filters -->
+        <div class="ladder-controls">
+          <div class="filter-pills" id="ladder-mode-pills" role="tablist" aria-label="Ladder categories"></div>
+          <div class="filter-pills" id="ladder-preset-slot"></div>
+        </div>
+
+        <!-- Storage / Telemetry Banner -->
+        <div class="ladder-status-banner" id="ladder-status-banner">
+          <span id="ladder-status-text">Loading Hall of Fame standings&hellip;</span>
+          <div class="morgue-actions-row">
+            <a class="btn btn-quiet btn-sm" href="/morgues.html">Inspect Any Morgue &rarr;</a>
+            <button type="button" class="btn btn-zot btn-sm" id="btn-toggle-submit">Submit Character Dump</button>
+          </div>
+        </div>
+
+        <!-- Standings Table -->
+        <div class="ladder-table-wrap">
+          <table class="ladder-table" aria-label="Hall of Fame Standings">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Build</th>
+                <th>God</th>
+                <th>XL</th>
+                <th id="th-runes-col">Runes</th>
+                <th>Turns</th>
+                <th>Score</th>
+                <th>Outcome</th>
+                <th>Morgue</th>
+              </tr>
+            </thead>
+            <tbody id="ladder-tbody">
+              <tr>
+                <td colspan="10">Loading Hall of Fame&hellip;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Opt-In CrawlBand / Local Character Dump Submission Card -->
+        <section class="ladder-submit-card hidden" id="ladder-submit-card" aria-label="Submit Character Dump">
+          <div class="morgue-summary-head">
+            <div>
+              <span class="badge badge-gold">Opt-In Submission &amp; Instant Parser</span>
+              <h2 class="morgue-summary-title">Submit a CrawlBand or FrogCrawl Character Dump</h2>
+            </div>
+            <button type="button" class="btn btn-quiet btn-sm" id="btn-close-submit">Close</button>
+          </div>
+          <p class="entry-sub">
+            Drop a <code>.txt</code> dump exported from CrawlBand (<kbd>C</kbd> then <kbd>f</kbd>, or from the browser
+            <code>/play</code> Saves modal) or a local FrogCrawl morgue file. Self-submitted runs are clearly tagged
+            alongside HMAC-verified WebTiles runs.
+          </p>
+          <div class="morgue-drop-zone" id="ladder-drop-zone">
+            <strong>Drop a character dump (.txt) here</strong>
+            <label for="ladder-file-input" class="btn btn-quiet btn-sm">Choose Dump File</label>
+            <input type="file" id="ladder-file-input" accept=".txt,text/plain" class="sr-only">
+          </div>
+          <label for="ladder-dump-text" class="sr-only">Or paste character dump text</label>
+          <textarea id="ladder-dump-text" class="morgue-textarea" placeholder="Or paste your CrawlBand / FrogCrawl character dump text here..."></textarea>
+          <div class="morgue-actions-row">
+            <button type="button" class="btn btn-emerald" id="btn-submit-dump">Parse &amp; Submit to Ladder</button>
+            <button type="button" class="btn btn-quiet" id="btn-preview-dump">Open in Morgue Inspector &rarr;</button>
+            <span class="entry-sub" id="ladder-submit-status"></span>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">
+        Unified Hall of Fame &middot; CrawlBand (Offline PWA) &amp; FrogCrawl (WebTiles) &middot; Privacy-first, zero tracking cookies.
+      </p>
+      <div class="footer-links">
+        <a href="/index.html">CrawlBand</a>
+        <a href="/frogcrawl/index.html">FrogCrawl</a>
+        <a href="/morgues.html">Morgues</a>
+        <a href="/catalog.html">Catalog</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/analytics.js?v=1.3.12" defer></script>
+  <script src="/js/app.js?v=1.3.12" defer></script>
+  <script src="/js/ladder.js?v=1.3.12" defer></script>
+</body>
+</html>

@@ -16,7 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/crawlband.svg">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
-  <link rel="stylesheet" href="css/crawlband.css?v=1.3.11">
+  <link rel="stylesheet" href="css/crawlband.css?v=1.3.12">
 </head>
 <body class="play-page">
   <!-- Compact 44px Top Workstation HUD -->
@@ -340,6 +340,17 @@
         <div class="entry-sub">Waiting for filesystem&hellip;</div>
       </div>
 
+      <div class="modal-section-title">Character Dumps &amp; Hall of Fame (<code>/persist/user/*.txt</code>)</div>
+      <div class="save-import-box">
+        <div class="morgue-actions-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-latest-dump">View / Export Latest Character Dump</button>
+          <a class="btn btn-quiet btn-sm" href="ladder.html?game=crawlband" target="_blank" rel="noopener noreferrer">Open Hall of Fame &rarr;</a>
+        </div>
+        <div class="saves-dumps-list" id="dumps-list">
+          <div class="entry-sub">Press <kbd>C</kbd> then <kbd>f</kbd> in-game to write a character dump into <code>/persist/user/</code>.</div>
+        </div>
+      </div>
+
       <div class="modal-section-title">Import Savefile Into Browser</div>
       <div class="save-import-box">
         <label for="save-import-input">Select a CrawlBand savefile to place into <code>/persist/save/</code>:</label>
@@ -349,9 +360,9 @@
     </div>
   </div>
 
-  <script src="js/analytics.js?v=1.3.11" defer></script>
-  <script src="js/audio.js?v=1.3.11" defer></script>
-  <script src="/wasm/crawlband.js?v=1.3.11" defer></script>
-  <script src="js/play.js?v=1.3.11" defer></script>
+  <script src="js/analytics.js?v=1.3.12" defer></script>
+  <script src="js/audio.js?v=1.3.12" defer></script>
+  <script src="/wasm/crawlband.js?v=1.3.12" defer></script>
+  <script src="js/play.js?v=1.3.12" defer></script>
 </body>
 </html>

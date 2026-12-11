@@ -4081,6 +4081,246 @@ body.theme-frogcrawl .topbar-nav a:hover {
   justify-content: center;
 }
 
+/* ==========================================================================
+   Unified Hall of Fame (/ladder) & Morgue Inspector (/morgues)
+   ========================================================================== */
+.ladder-shell,
+.morgue-shell {
+  padding: 2rem 0 4rem;
+}
+
+.ladder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.ladder-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--bg-stone);
+  border: 1px solid var(--hairline-iron);
+  border-radius: var(--radius-md);
+}
+
+.ladder-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.ladder-table th,
+.ladder-table td {
+  padding: 0.72rem 0.85rem;
+  text-align: left;
+  border-bottom: 1px solid var(--hairline-iron);
+  white-space: nowrap;
+}
+
+.ladder-table th {
+  background: var(--bg-inset);
+  color: var(--ink-parchment);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ladder-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.ladder-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ladder-rank {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--torch-gold);
+}
+
+.ladder-status-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.25rem;
+  background: var(--bg-stone);
+  border: 1px solid var(--hairline-iron);
+  border-radius: var(--radius-md);
+}
+
+.ladder-submit-card,
+.morgue-drop-card {
+  padding: 1.35rem;
+  margin-top: 1.5rem;
+  background: var(--bg-stone);
+  border: 1px solid var(--hairline-iron);
+  border-radius: var(--radius-md);
+}
+
+.morgue-drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.5rem 1.25rem;
+  margin-bottom: 1rem;
+  background: var(--bg-inset);
+  border: 1px dashed var(--hairline-iron);
+  border-radius: var(--radius-md);
+  text-align: center;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.morgue-drop-zone.is-dragover {
+  border-color: var(--frog-emerald);
+  background: rgba(121, 191, 149, 0.07);
+}
+
+.morgue-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 0.85rem;
+  background: var(--bg-inset);
+  color: var(--ink-parchment);
+  border: 1px solid var(--hairline-iron);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.morgue-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.morgue-summary-card {
+  padding: 1.3rem;
+  margin-bottom: 1.25rem;
+  background: var(--bg-stone);
+  border: 1px solid var(--hairline-iron);
+  border-radius: var(--radius-md);
+}
+
+.morgue-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.morgue-summary-title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--ink-parchment);
+}
+
+.morgue-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.65rem;
+}
+
+.morgue-stat-tile {
+  padding: 0.65rem 0.8rem;
+  background: var(--bg-inset);
+  border: 1px solid var(--hairline-iron);
+  border-radius: var(--radius-sm);
+}
+
+.morgue-stat-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-ash);
+  margin-bottom: 0.2rem;
+}
+
+.morgue-stat-val {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-parchment);
+}
+
+.morgue-viewer {
+  max-height: 680px;
+  overflow: auto;
+  padding: 1.15rem 1.25rem;
+  background: #09080c;
+  border: 1px solid var(--hairline-iron);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: #d7d2cc;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.morgue-line {
+  display: block;
+  min-height: 1.15em;
+}
+
+.morgue-line-head {
+  color: #f3c669;
+  font-weight: 700;
+}
+
+.morgue-line-win {
+  color: #79bf95;
+  font-weight: 700;
+}
+
+.morgue-line-death {
+  color: #ef6b6b;
+  font-weight: 700;
+}
+
+.morgue-line-rune {
+  color: #b794f4;
+  font-weight: 600;
+}
+
+.morgue-line-art {
+  color: #63c5da;
+}
+
+.morgue-remote-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.morgue-remote-input {
+  flex: 1 1 280px;
+}
+
+.saves-dumps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
 /* Responsive adjustments for Twin-Pillars Switcher & Banners */
 @media (max-width: 1024px) {
   .twin-banner {

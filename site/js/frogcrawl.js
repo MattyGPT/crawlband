@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.11';
+  const ASSET_VER = '1.3.12';
 
   function el(tag, className, text) {
     const node = document.createElement(tag);

@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.11';
+  const ASSET_VER = '1.3.12';
   const bootStartMs = performance.now();
   const PERSIST_ROOT = '/persist';
   const PERSIST_SUBDIRS = ['user', 'save', 'apex', 'bone', 'data', 'script'];
@@ -879,6 +879,7 @@
       empty.className = 'entry-sub';
       empty.textContent = 'No saved characters found yet. Start a character and press Ctrl+S (or Ctrl+X) to save!';
       els.savesList.appendChild(empty);
+      refreshDumpsList();
       return;
     }
 
@@ -920,6 +921,116 @@
       row.appendChild(meta);
       row.appendChild(btn);
       els.savesList.appendChild(row);
+    });
+    refreshDumpsList();
+  }
+
+  function listUserDumps() {
+    if (!wasmModule || !wasmModule.FS) return [];
+    const userDir = PERSIST_ROOT + '/user';
+    const dumps = [];
+    try {
+      const names = wasmModule.FS.readdir(userDir).filter((n) => n.endsWith('.txt'));
+      names.forEach((name) => {
+        try {
+          const st = wasmModule.FS.stat(userDir + '/' + name);
+          if (wasmModule.FS.isFile(st.mode)) {
+            dumps.push({
+              name,
+              path: userDir + '/' + name,
+              size: st.size || 0,
+              mtime: st.mtime ? Number(st.mtime) : 0,
+            });
+          }
+        } catch (_) {
+          // skip unreadable entry
+        }
+      });
+    } catch (_) {
+      return [];
+    }
+    dumps.sort((a, b) => (b.mtime - a.mtime) || a.name.localeCompare(b.name));
+    return dumps;
+  }
+
+  function readDumpText(dumpPath) {
+    if (!wasmModule || !wasmModule.FS) return '';
+    try {
+      return wasmModule.FS.readFile(dumpPath, { encoding: 'utf8' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function openDumpInMorgueViewer(dumpEntry) {
+    const text = readDumpText(dumpEntry.path);
+    if (!text) return;
+    try {
+      window.sessionStorage.setItem('crawlband_pending_morgue_v1', text.slice(0, 131072));
+    } catch (_) {
+      // ignore storage failure
+    }
+    if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('morgue_view', 'crawlband_play');
+    window.open('morgues.html#local', '_blank', 'noopener');
+  }
+
+  function downloadDumpFile(dumpEntry) {
+    const text = readDumpText(dumpEntry.path);
+    if (!text) return;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = dumpEntry.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('save_export', 'dump');
+  }
+
+  function refreshDumpsList() {
+    if (!els.dumpsList) return;
+    els.dumpsList.innerHTML = '';
+    const dumps = listUserDumps();
+    if (!dumps.length) {
+      const note = document.createElement('div');
+      note.className = 'entry-sub';
+      note.textContent = 'No .txt character dumps in /persist/user/ yet. Press C then f in-game to save one.';
+      els.dumpsList.appendChild(note);
+      return;
+    }
+    dumps.slice(0, 8).forEach((d) => {
+      const row = document.createElement('div');
+      row.className = 'save-row';
+      const meta = document.createElement('div');
+      meta.className = 'save-row-meta';
+      const strong = document.createElement('strong');
+      strong.textContent = d.name;
+      const sz = document.createElement('span');
+      sz.className = 'save-row-size';
+      sz.textContent = formatBytes(d.size);
+      meta.appendChild(strong);
+      meta.appendChild(sz);
+
+      const actions = document.createElement('div');
+      actions.className = 'morgue-actions-row';
+      const btnView = document.createElement('button');
+      btnView.type = 'button';
+      btnView.className = 'btn btn-secondary btn-sm';
+      btnView.textContent = 'Inspect';
+      btnView.addEventListener('click', () => openDumpInMorgueViewer(d));
+      const btnDl = document.createElement('button');
+      btnDl.type = 'button';
+      btnDl.className = 'btn btn-quiet btn-sm';
+      btnDl.textContent = '.txt';
+      btnDl.addEventListener('click', () => downloadDumpFile(d));
+      actions.appendChild(btnView);
+      actions.appendChild(btnDl);
+
+      row.appendChild(meta);
+      row.appendChild(actions);
+      els.dumpsList.appendChild(row);
     });
   }
 
@@ -1410,6 +1521,18 @@
     els.savesModal = document.getElementById('saves-modal');
     els.savesClose = document.getElementById('saves-modal-close');
     els.savesList = document.getElementById('saves-list');
+    els.dumpsList = document.getElementById('dumps-list');
+    els.btnExportLatestDump = document.getElementById('btn-export-latest-dump');
+    if (els.btnExportLatestDump) {
+      els.btnExportLatestDump.addEventListener('click', () => {
+        const dumps = listUserDumps();
+        if (!dumps.length) {
+          refreshDumpsList();
+          return;
+        }
+        openDumpInMorgueViewer(dumps[0]);
+      });
+    }
     els.saveImportInput = document.getElementById('save-import-input');
     els.saveImportStatus = document.getElementById('save-import-status');
     els.touchHud = document.getElementById('touch-hud');
