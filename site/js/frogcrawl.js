@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.8';
+  const ASSET_VER = '1.3.9';
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -152,15 +152,20 @@
      2. Interactive 6-Tier Multi-Branch Tree Explorer
      ------------------------------------------------------------------------ */
   const TIER_FILTERS = [
-    { id: 'v01', label: 'v0.1 Flagship & Spine' },
-    { id: 'all', label: 'All 6 Tiers (17 Branches)' },
+    { id: 'v01', label: 'Flagship Frog & Core Spine' },
+    { id: 'frog', label: 'Frog Branches Only (3)' },
+    { id: 'all', label: 'All Engine Branches (41)' },
     { id: 'spine', label: 'Tier 1 · Early & Spine' },
     { id: 'mid', label: 'Tier 2 · Mid Dungeon' },
     { id: 'lair', label: 'Tier 3 · Lair & S-Branches' },
     { id: 'depths', label: 'Tier 4 · Vaults & Depths' },
-    { id: 'extended', label: 'Tier 5 · Extended' },
-    { id: 'postzot', label: 'Tier 6 · Post-Zot Chaos' }
+    { id: 'extended', label: 'Tier 5 · Extended' }
   ];
+
+  const CORE_SPINE_ENUMS = new Set([
+    'BRANCH_DUNGEON', 'BRANCH_TEMPLE', 'BRANCH_ORC', 'BRANCH_LAIR',
+    'BRANCH_VAULTS', 'BRANCH_DEPTHS', 'BRANCH_ZOT'
+  ]);
 
   async function initBranchExplorer() {
     const tabsEl = document.getElementById('branch-tier-tabs');
@@ -193,8 +198,13 @@
 
       const list = branches.filter((b) => {
         if (activeFilter === 'all') return true;
-        if (activeFilter === 'v01') return b.release === 'v0.1';
+        if (activeFilter === 'frog') return b.origin === 'FROG';
+        if (activeFilter === 'v01') return b.origin === 'FROG' || CORE_SPINE_ENUMS.has(b.enum);
         return b.tier_key === activeFilter;
+      }).slice().sort((a, b) => {
+        if (a.origin === 'FROG' && b.origin !== 'FROG') return -1;
+        if (b.origin === 'FROG' && a.origin !== 'FROG') return 1;
+        return (a.min_depth || 0) - (b.min_depth || 0);
       });
 
       gridEl.innerHTML = '';
@@ -255,7 +265,12 @@
     }
 
     grid.innerHTML = '';
-    sprints.forEach((sp) => {
+    const ordered = sprints.slice().sort((a, b) => {
+      const aFrog = a.category === 'FrogCrawl Sprint' ? 0 : (a.slug === 'pitsprint' || a.slug === 'linesprint' ? 1 : 2);
+      const bFrog = b.category === 'FrogCrawl Sprint' ? 0 : (b.slug === 'pitsprint' || b.slug === 'linesprint' ? 1 : 2);
+      return aFrog - bFrog || a.name.localeCompare(b.name);
+    });
+    ordered.forEach((sp) => {
       const card = el('article', 'expedition-card');
       const head = el('div', 'expedition-head');
       const box = el('div', 'sprite-box');
