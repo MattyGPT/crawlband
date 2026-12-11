@@ -274,6 +274,88 @@
     "category_order": 0
   },
   {
+    "id": 42,
+    "slug": "icky_cave",
+    "enum": "BRANCH_ICKY_CAVE",
+    "name": "Icky Cave",
+    "long_name": "the Icky Cave",
+    "abbrev": "IckyCave",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 1 \u00b7 Early & Spine",
+    "tier_key": "spine",
+    "parent": "Dungeon:5-8",
+    "floors": 2,
+    "min_depth": 7,
+    "max_depth": 8,
+    "rec_xl": "XL 6-10",
+    "rune": null,
+    "rewards": [
+      "Alchemy Trove",
+      "rCorr Gear"
+    ],
+    "guardian_name": "The Icky Queen",
+    "artifact_name": null,
+    "hint": "2-floor corrosive ooze and acid-mold cavern ruled by The Icky Queen, yielding an Alchemy & Evocables trove.",
+    "reward": "Alchemy & Evocables Trove",
+    "spoiler": false,
+    "floor_sprite": {
+      "a": 6,
+      "c": 14,
+      "r": 0,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 15,
+      "r": 0,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 43,
+    "slug": "tidal_cave",
+    "enum": "BRANCH_TIDAL_CAVE",
+    "name": "Tidal Cave",
+    "long_name": "the Tidal Cave",
+    "abbrev": "TidalCave",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 1 \u00b7 Early & Spine",
+    "tier_key": "spine",
+    "parent": "Dungeon:5-8",
+    "floors": 3,
+    "min_depth": 8,
+    "max_depth": 10,
+    "rec_xl": "XL 7-11",
+    "rune": null,
+    "rewards": [
+      "Curing & XP Potions",
+      "Jewellery Cache"
+    ],
+    "guardian_name": "Grendel",
+    "artifact_name": null,
+    "hint": "3-floor flooded sea-cave of shifting causeways and shallow/deep water ruled by Grendel.",
+    "reward": "Jewelry & Potion Grotto",
+    "spoiler": false,
+    "floor_sprite": {
+      "a": 6,
+      "c": 0,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 1,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
     "id": 39,
     "slug": "camelot",
     "enum": "BRANCH_CAMELOT",
@@ -302,14 +384,178 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 14,
-      "r": 0,
+      "c": 2,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 15,
-      "r": 0,
+      "c": 3,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 44,
+    "slug": "troll_cave",
+    "enum": "BRANCH_TROLL_CAVE",
+    "name": "Troll Cave",
+    "long_name": "the Troll Cave",
+    "abbrev": "TrollCave",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 2 \u00b7 Mid Dungeon",
+    "tier_key": "mid",
+    "parent": "Dungeon:9-12",
+    "floors": 3,
+    "min_depth": 12,
+    "max_depth": 14,
+    "rec_xl": "XL 11-15",
+    "rune": null,
+    "rewards": [
+      "Reforge Anvil",
+      "Armourer Shops"
+    ],
+    "guardian_name": "Spulga",
+    "artifact_name": null,
+    "hint": "3-floor rubble-choked troll warren pairing with Camelot; defeat Spulga, the Troll Priestess for Armourer Shops & a Reforge Anvil.",
+    "reward": "Reforge Anvil + Armourer Shops",
+    "spoiler": false,
+    "floor_sprite": {
+      "a": 6,
+      "c": 4,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 5,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 50,
+    "slug": "frog_portal",
+    "enum": "BRANCH_FROG_PORTAL",
+    "name": "Frog Portals (7 Vaults)",
+    "long_name": "a strange pocket realm",
+    "abbrev": "FrogPortal",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Portal \u00b7 Frog Timed",
+    "tier_key": "portal",
+    "parent": "Timed Portals (D:3-Depths)",
+    "floors": 1,
+    "min_depth": 15,
+    "max_depth": 15,
+    "rec_xl": "XL 5-25",
+    "rune": null,
+    "rewards": [
+      "Warrens / Hideout / Chameleon / Eyrie / Old Castle / Battlefield / Disaster Area"
+    ],
+    "guardian_name": "7 Timed Portal Bosses",
+    "artifact_name": null,
+    "hint": "7 iconic FrogComposband 1-floor timed portals: Warrens (Mughash), Hideout (Meng Huo), Chameleon Cave, Eyrie (Thorondor), Old Castle, Battlefield (Khamul), and Parody-mode Disaster Area (Godzilla).",
+    "reward": "Acquirement, Reforge Anvil & Boss Loot",
+    "spoiler": false,
+    "floor_sprite": {
+      "a": 6,
+      "c": 6,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 7,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 46,
+    "slug": "lonely_mountain",
+    "enum": "BRANCH_LONELY_MOUNTAIN",
+    "name": "Lonely Mountain",
+    "long_name": "the Lonely Mountain",
+    "abbrev": "LonelyMountain",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 3 \u00b7 Lair & S-Branches",
+    "tier_key": "lair",
+    "parent": "Lair:2-4",
+    "floors": 4,
+    "min_depth": 15,
+    "max_depth": 18,
+    "rec_xl": "XL 14-19",
+    "rune": "Hoard Rune",
+    "rewards": [
+      "Hoard Rune",
+      "Arkenstone of Thrain",
+      "Gold Hoard"
+    ],
+    "guardian_name": "Smaug the Golden",
+    "artifact_name": "Hoard Rune",
+    "hint": "4-floor volcanic treasure cavern of drakes and gold hoards ruled by Smaug the Golden guarding the Hoard Rune and Arkenstone of Thrain.",
+    "reward": "Hoard Rune + Arkenstone of Thrain",
+    "spoiler": false,
+    "floor_sprite": {
+      "a": 6,
+      "c": 8,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 9,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 45,
+    "slug": "snow_castle",
+    "enum": "BRANCH_SNOW_CASTLE",
+    "name": "Snow Castle",
+    "long_name": "the Snow Castle",
+    "abbrev": "SnowCastle",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 3 \u00b7 Lair & S-Branches",
+    "tier_key": "lair",
+    "parent": "Lair:2-4",
+    "floors": 4,
+    "min_depth": 15,
+    "max_depth": 18,
+    "rec_xl": "XL 13-18",
+    "rune": "Frost Rune",
+    "rewards": [
+      "Frost Rune",
+      "Cold Unrandarts"
+    ],
+    "guardian_name": "Utgard-Loke",
+    "artifact_name": "Frost Rune",
+    "hint": "4-floor open glacial fortress ruled by the giant illusionist Utgard-Loke guarding the Frost Rune of Zot.",
+    "reward": "Frost Rune of Zot",
+    "spoiler": false,
+    "floor_sprite": {
+      "a": 6,
+      "c": 10,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 11,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -344,13 +590,54 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 0,
+      "c": 12,
       "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 1,
+      "c": 13,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 47,
+    "slug": "anti_magic_cave",
+    "enum": "BRANCH_ANTI_MAGIC_CAVE",
+    "name": "Anti-Magic Cave",
+    "long_name": "the Anti-Magic Cave",
+    "abbrev": "AntiMagicCave",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 4 \u00b7 Vaults & Depths",
+    "tier_key": "depths",
+    "parent": "Vaults:2-3",
+    "floors": 3,
+    "min_depth": 20,
+    "max_depth": 22,
+    "rec_xl": "XL 18-23",
+    "rune": null,
+    "rewards": [
+      "Reforge Anvil",
+      "Antimagic Forge"
+    ],
+    "guardian_name": "Golem Forgemaster",
+    "artifact_name": null,
+    "hint": "3-floor iron foundry pulsing with antimagic dampening that rewards martial, ranged, and Pakellas builds; defeat Golem Forgemaster.",
+    "reward": "Golem Set Wing + Reforge Anvil",
+    "spoiler": false,
+    "floor_sprite": {
+      "a": 6,
+      "c": 14,
+      "r": 1,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 15,
       "r": 1,
       "tint": "FFFFFF"
     },
@@ -386,14 +673,382 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
+      "c": 0,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 1,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 48,
+    "slug": "dark_cave",
+    "enum": "BRANCH_DARK_CAVE",
+    "name": "Dark Cave",
+    "long_name": "the Dark Cave",
+    "abbrev": "DarkCave",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 4 \u00b7 Vaults & Depths",
+    "tier_key": "depths",
+    "parent": "Depths:2-3",
+    "floors": 3,
+    "min_depth": 23,
+    "max_depth": 25,
+    "rec_xl": "XL 20-25",
+    "rune": null,
+    "rewards": [
+      "Shadowstalker Trove",
+      "Shrunk 4-Tile LOS"
+    ],
+    "guardian_name": "Null the Living Void",
+    "artifact_name": null,
+    "hint": "3-floor pitch-black ambush labyrinth shrinking LOS to 4 tiles; confront Null, the Living Void.",
+    "reward": "Shadowstalker Set Wing",
+    "spoiler": true,
+    "floor_sprite": {
+      "a": 6,
       "c": 2,
-      "r": 1,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 3,
-      "r": 1,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 49,
+    "slug": "dragons_lair",
+    "enum": "BRANCH_DRAGONS_LAIR",
+    "name": "Dragon's Lair",
+    "long_name": "the Dragon's Lair",
+    "abbrev": "DragonsLair",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 4 \u00b7 Vaults & Depths",
+    "tier_key": "depths",
+    "parent": "Depths:3-4",
+    "floors": 4,
+    "min_depth": 25,
+    "max_depth": 28,
+    "rec_xl": "XL 22-27",
+    "rune": "Wyrm Rune",
+    "rewards": [
+      "Wyrm Rune",
+      "Multi-Hued Dragon Scales"
+    ],
+    "guardian_name": "Ancalagon the Black",
+    "artifact_name": "Wyrm Rune",
+    "hint": "4-floor lava-ringed wyrm caldera offering an alternate 3rd-rune gauntlet ruled by Ancalagon the Black.",
+    "reward": "Wyrm Rune + Multi-Hued Dragon Scales",
+    "spoiler": true,
+    "floor_sprite": {
+      "a": 6,
+      "c": 4,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 5,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 54,
+    "slug": "asgard",
+    "enum": "BRANCH_ASGARD",
+    "name": "Asgard",
+    "long_name": "Asgard",
+    "abbrev": "Asgard",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 5 \u00b7 Extended & Pantheons",
+    "tier_key": "extended",
+    "parent": "Depths:4 (Pantheon)",
+    "floors": 3,
+    "min_depth": 28,
+    "max_depth": 30,
+    "rec_xl": "XL 25-27",
+    "rune": "Aesir Rune",
+    "rewards": [
+      "Aesir Rune",
+      "Asgardian Armaments"
+    ],
+    "guardian_name": "Odin",
+    "artifact_name": "Aesir Rune",
+    "hint": "3-floor Bifrost & frost-iron Pantheon ruled by Odin, the Allfather, guarding the Aesir Rune.",
+    "reward": "Aesir Rune of Zot",
+    "spoiler": true,
+    "floor_sprite": {
+      "a": 6,
+      "c": 6,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 7,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 53,
+    "slug": "olympus",
+    "enum": "BRANCH_OLYMPUS",
+    "name": "Mount Olympus",
+    "long_name": "Mount Olympus",
+    "abbrev": "Olympus",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 5 \u00b7 Extended & Pantheons",
+    "tier_key": "extended",
+    "parent": "Depths:4 (Pantheon)",
+    "floors": 3,
+    "min_depth": 28,
+    "max_depth": 30,
+    "rec_xl": "XL 25-27",
+    "rune": "Olympian Rune",
+    "rewards": [
+      "Olympian Rune",
+      "Olympian Set Capstone"
+    ],
+    "guardian_name": "Zeus",
+    "artifact_name": "Olympian Rune",
+    "hint": "3-floor storm-crowned marble Pantheon ruled by Zeus, King of Olympus, guarding the Olympian Rune & Olympian Set capstone.",
+    "reward": "Olympian Rune + Olympian Set",
+    "spoiler": true,
+    "floor_sprite": {
+      "a": 6,
+      "c": 8,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 9,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 51,
+    "slug": "numenor",
+    "enum": "BRANCH_NUMENOR",
+    "name": "Numenor",
+    "long_name": "sunken Numenor",
+    "abbrev": "Numenor",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 5 \u00b7 Extended & Pantheons",
+    "tier_key": "extended",
+    "parent": "Zot:1",
+    "floors": 3,
+    "min_depth": 28,
+    "max_depth": 30,
+    "rec_xl": "XL 25-27",
+    "rune": "Sunken Rune",
+    "rewards": [
+      "Sunken Rune",
+      "Drowned Relics"
+    ],
+    "guardian_name": "Jormungand",
+    "artifact_name": "Sunken Rune",
+    "hint": "3-floor submerged Atlantean temple beneath Zot:1 ruled by the world-serpent Jormungand guarding the Sunken Rune.",
+    "reward": "Sunken Rune of Zot",
+    "spoiler": true,
+    "floor_sprite": {
+      "a": 6,
+      "c": 10,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 11,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 56,
+    "slug": "mount_meru",
+    "enum": "BRANCH_MOUNT_MERU",
+    "name": "Mount Meru",
+    "long_name": "Mount Meru",
+    "abbrev": "MountMeru",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 5 \u00b7 Extended & Pantheons",
+    "tier_key": "extended",
+    "parent": "Depths:4 (Pantheon)",
+    "floors": 3,
+    "min_depth": 29,
+    "max_depth": 31,
+    "rec_xl": "XL 25-27",
+    "rune": "Devic Rune",
+    "rewards": [
+      "Devic Rune",
+      "Celestial Relics"
+    ],
+    "guardian_name": "Indra",
+    "artifact_name": "Devic Rune",
+    "hint": "3-floor celestial sky-temple Pantheon ruled by Indra, Lord of Storms, guarding the Devic Rune.",
+    "reward": "Devic Rune of Zot",
+    "spoiler": true,
+    "floor_sprite": {
+      "a": 6,
+      "c": 12,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 13,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 55,
+    "slug": "pyramidal_mound",
+    "enum": "BRANCH_PYRAMIDAL_MOUND",
+    "name": "Pyramidal Mound",
+    "long_name": "the Pyramidal Mound",
+    "abbrev": "PyramidalMound",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 5 \u00b7 Extended & Pantheons",
+    "tier_key": "extended",
+    "parent": "Depths:4 (Pantheon)",
+    "floors": 3,
+    "min_depth": 29,
+    "max_depth": 31,
+    "rec_xl": "XL 25-27",
+    "rune": "Pharaonic Rune",
+    "rewards": [
+      "Pharaonic Rune",
+      "Archmage Set Capstone"
+    ],
+    "guardian_name": "Amun",
+    "artifact_name": "Pharaonic Rune",
+    "hint": "3-floor solar sandstone Pantheon ruled by Amun, the Sun Sovereign, guarding the Pharaonic Rune & Archmage Set capstone.",
+    "reward": "Pharaonic Rune + Archmage Set",
+    "spoiler": true,
+    "floor_sprite": {
+      "a": 6,
+      "c": 14,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 15,
+      "r": 2,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 52,
+    "slug": "rlyeh",
+    "enum": "BRANCH_RLYEH",
+    "name": "R'lyeh",
+    "long_name": "R'lyeh",
+    "abbrev": "Rlyeh",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 5 \u00b7 Extended & Pantheons",
+    "tier_key": "extended",
+    "parent": "Zot:2-3",
+    "floors": 4,
+    "min_depth": 30,
+    "max_depth": 33,
+    "rec_xl": "XL 26-27",
+    "rune": "Eldritch Rune",
+    "rewards": [
+      "Eldritch Rune",
+      "Purified Mutation Catalyst"
+    ],
+    "guardian_name": "Great Cthulhu",
+    "artifact_name": "Eldritch Rune",
+    "hint": "4-floor non-Euclidean abyss of Mutagenic Fog, Doom horrors, Purified Mutation Catalysts, and Great Cthulhu.",
+    "reward": "Eldritch Rune + Purified Mutation Catalyst",
+    "spoiler": true,
+    "floor_sprite": {
+      "a": 6,
+      "c": 0,
+      "r": 3,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 1,
+      "r": 3,
+      "tint": "FFFFFF"
+    },
+    "category": "Frog Branch",
+    "category_order": 1
+  },
+  {
+    "id": 57,
+    "slug": "throne_of_chaos",
+    "enum": "BRANCH_THRONE_OF_CHAOS",
+    "name": "Throne of Chaos",
+    "long_name": "the Throne of Chaos",
+    "abbrev": "ThroneOfChaos",
+    "origin": "FROG",
+    "release": "v0.1",
+    "tier": "Tier 6 \u00b7 Post-Zot Finale",
+    "tier_key": "chaos",
+    "parent": "Zot:5 Chaos Gate (Orb or 5+ Runes)",
+    "floors": 2,
+    "min_depth": 32,
+    "max_depth": 33,
+    "rec_xl": "XL 27 (Post-Zot)",
+    "rune": null,
+    "rewards": [
+      "Serpent Slayer Crown (Chaos Ascended)"
+    ],
+    "guardian_name": "Oberon & The Serpent of Chaos",
+    "artifact_name": null,
+    "hint": "2-floor ultimate Post-Zot endgame: defeat Oberon on Floor 1 and The Serpent of Chaos on Floor 2 to earn the Chaos Ascended (Serpent Slayer) crown.",
+    "reward": "Chaos Ascended (Serpent Slayer) Crown",
+    "spoiler": true,
+    "floor_sprite": {
+      "a": 6,
+      "c": 2,
+      "r": 3,
+      "tint": "FFFFFF"
+    },
+    "wall_sprite": {
+      "a": 6,
+      "c": 3,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -425,13 +1080,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 4,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 5,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -465,13 +1120,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 6,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 7,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -505,13 +1160,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 8,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 9,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -545,13 +1200,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 10,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 11,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -585,13 +1240,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 12,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 13,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -625,13 +1280,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 14,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 15,
-      "r": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -663,13 +1318,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 0,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 1,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -703,13 +1358,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 2,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 3,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -743,13 +1398,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 4,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 5,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -783,13 +1438,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 6,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 7,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -821,13 +1476,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 8,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 9,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -859,13 +1514,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 10,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 11,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -899,13 +1554,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 12,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 13,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -939,13 +1594,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 14,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 15,
-      "r": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -979,13 +1634,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 0,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 1,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1019,13 +1674,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 2,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 3,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1057,13 +1712,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 4,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 5,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1095,13 +1750,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 6,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 7,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1133,13 +1788,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 8,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 9,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1171,13 +1826,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 10,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 11,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1209,13 +1864,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 12,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 13,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1247,13 +1902,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 14,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 15,
-      "r": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1285,13 +1940,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 0,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 1,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1323,13 +1978,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 2,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 3,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1361,13 +2016,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 4,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 5,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1399,13 +2054,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 6,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 7,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1437,13 +2092,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 8,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 9,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1475,13 +2130,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 10,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 11,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "God Pocket",
@@ -1513,13 +2168,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 12,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 13,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "God Pocket",
@@ -1551,13 +2206,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 14,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 15,
-      "r": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "God Pocket",
@@ -1589,13 +2244,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 0,
-      "r": 5,
+      "r": 7,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 1,
-      "r": 5,
+      "r": 7,
       "tint": "FFFFFF"
     },
     "category": "God Pocket",

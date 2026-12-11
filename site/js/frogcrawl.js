@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.10';
+  const ASSET_VER = '1.3.11';
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -133,16 +133,16 @@
 
     // Graceful Staging / Offline State
     if (dot) dot.className = 'live-dot is-staging';
-    if (text) text.textContent = 'WebTiles Staging — frogcrawl.crawlband.org (v0.1 Launch Prep)';
+    if (text) text.textContent = 'WebTiles Staging — frogcrawl.crawlband.org (v0.2.0 Launch)';
     const note = el('div', 'live-empty-note');
     note.appendChild(
       el(
         'span',
         '',
-        'The Vultr WebTiles server is being staged for FrogCrawl v0.1 (1-click Guest Play, Live Spectating, and verified Morgues). Meanwhile, explore the full 6-Tier Branch Tree and v0.1 Preview Compendium below — or play CrawlBand offline right now!'
+        'Live WebTiles server runs on frogcrawl.crawlband.org (1-click Guest Play, Live Spectating, and verified Morgues). Explore all 6 tiers of FrogCrawl branches, Desktop Downloads, and the full v0.2.0 Compendium below!'
       )
     );
-    const link = el('a', 'btn btn-zot btn-sm', 'Browse v0.1 Compendium →');
+    const link = el('a', 'btn btn-zot btn-sm', 'Browse v0.2 Compendium →');
     link.href = '/catalog.html?game=frogcrawl';
     note.appendChild(link);
     container.appendChild(note);
@@ -152,15 +152,16 @@
      2. Interactive 6-Tier Multi-Branch Tree Explorer
      ------------------------------------------------------------------------ */
   const TIER_FILTERS = [
-    { id: 'v01', label: 'Flagship Frog & Core Spine' },
-    { id: 'frog', label: 'Frog Branches (3)' },
-    { id: 'all', label: 'All Engine Branches (41)' },
+    { id: 'frog', label: 'All 19 Frog Branches' },
+    { id: 'v01', label: 'Core Spine & Frog Worlds' },
+    { id: 'all', label: 'All Engine Branches (57)' },
     { id: 'spine', label: 'Tier 1 · Early & Spine' },
     { id: 'mid', label: 'Tier 2 · Mid Dungeon' },
     { id: 'lair', label: 'Tier 3 · Lair & S-Branches' },
     { id: 'depths', label: 'Tier 4 · Vaults & Depths' },
-    { id: 'extended', label: 'Tier 5 · Extended' },
-    { id: 'portal', label: 'Timed Portals (11)' },
+    { id: 'extended', label: 'Tier 5 · Extended & Pantheons' },
+    { id: 'chaos', label: 'Tier 6 · Throne of Chaos' },
+    { id: 'portal', label: 'Timed Portals (12)' },
     { id: 'god', label: 'God Pockets (4)' }
   ];
 
@@ -182,7 +183,7 @@
       branches = [];
     }
 
-    let activeFilter = 'v01';
+    let activeFilter = 'frog';
 
     function renderBranches() {
       tabsEl.innerHTML = '';
