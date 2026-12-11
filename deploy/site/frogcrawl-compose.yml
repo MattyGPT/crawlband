@@ -80,13 +80,17 @@ services:
 
   # Daily automated Cloudflare R2 backup sidecar (hot-safe sqlite3 .backup + tar.zst).
   # Supply R2 credentials in deploy/site/.env.frogcrawl-backup (chmod 600, never commit!)
-  # and enable with: docker compose -f frogcrawl-compose.yml --profile backup up -d
+  # and enable with: docker compose -f frogcrawl-compose.yml --profile backup up -d --build
   frogcrawl-backup:
-    image: alpine:3.21
+    build:
+      context: .
+      dockerfile: Dockerfile.frogcrawl-backup
+    image: frogcrawl-backup:latest
     container_name: frogcrawl-backup
     profiles:
       - backup
     restart: unless-stopped
+    user: "10002:10002"
     read_only: true
     tmpfs:
       - /tmp:size=256m,nosuid,nodev
@@ -98,32 +102,6 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    command:
-      - /bin/sh
-      - -c
-      - |
-        apk add --no-cache sqlite zstd tar rclone >/dev/null 2>&1 || true
-        cat <<'EOF' > /tmp/run_backup.sh
-        #!/bin/sh
-        set -eu
-        STAMP="$(date -u +%Y-%m-%d)"
-        STAGE="/tmp/fc_backup_${STAMP}"
-        rm -rf "$STAGE" && mkdir -p "$STAGE"
-        if [ -f /var/lib/frogcrawl/db/passwd.db3 ]; then
-          sqlite3 /var/lib/frogcrawl/db/passwd.db3 ".backup '${STAGE}/passwd.db3'"
-        fi
-        tar --zstd -cf "/tmp/frogcrawl-${STAMP}.tar.zst" \
-          -C "$STAGE" . \
-          -C /var/lib/frogcrawl saves rcs morgues 2>/dev/null || true
-        if [ -n "${R2_REMOTE_PATH:-}" ]; then
-          rclone copyto "/tmp/frogcrawl-${STAMP}.tar.zst" "${R2_REMOTE_PATH}/frogcrawl-${STAMP}.tar.zst"
-          rclone delete --min-age 14d "${R2_REMOTE_PATH}"
-        fi
-        rm -rf "$STAGE" "/tmp/frogcrawl-${STAMP}.tar.zst"
-        EOF
-        chmod +x /tmp/run_backup.sh
-        echo "15 4 * * * /tmp/run_backup.sh" | crontab -
-        exec crond -f -l 6
     networks:
       - frogcrawl_internal
 
