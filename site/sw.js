@@ -6,7 +6,7 @@
 
 'use strict';
 
-const ASSET_VER = '1.3.13';
+const ASSET_VER = '1.3.14';
 const CACHE_NAME = 'crawlband-pwa-v' + ASSET_VER;
 
 const PRECACHE_URLS = [

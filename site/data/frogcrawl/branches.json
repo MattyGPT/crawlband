@@ -102,13 +102,13 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 4,
+      "c": 8,
       "r": 0,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 5,
+      "c": 9,
       "r": 0,
       "tint": "FFFFFF"
     },
@@ -142,13 +142,13 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 6,
+      "c": 4,
       "r": 0,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 7,
+      "c": 5,
       "r": 0,
       "tint": "FFFFFF"
     },
@@ -182,14 +182,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 8,
-      "r": 0,
+      "c": 4,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 9,
-      "r": 0,
+      "c": 5,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "category": "Core Spine",
@@ -221,13 +221,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 10,
-      "r": 0,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 11,
-      "r": 0,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "category": "Core Spine",
@@ -260,14 +260,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 12,
-      "r": 0,
+      "c": 6,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 13,
-      "r": 0,
+      "c": 7,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "category": "Core Spine",
@@ -301,14 +301,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 14,
-      "r": 0,
+      "c": 2,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 15,
-      "r": 0,
+      "c": 3,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -342,14 +342,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 0,
-      "r": 1,
+      "c": 4,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 1,
-      "r": 1,
+      "c": 5,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -384,14 +384,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 2,
-      "r": 1,
+      "c": 12,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 3,
-      "r": 1,
+      "c": 13,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -425,14 +425,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 4,
-      "r": 1,
+      "c": 6,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 5,
-      "r": 1,
+      "c": 7,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -465,14 +465,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 6,
-      "r": 1,
+      "c": 2,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 7,
-      "r": 1,
+      "c": 3,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -507,14 +507,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 8,
-      "r": 1,
+      "c": 10,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 9,
-      "r": 1,
+      "c": 11,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -548,14 +548,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 10,
-      "r": 1,
+      "c": 8,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 11,
-      "r": 1,
+      "c": 9,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -590,14 +590,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 12,
-      "r": 1,
+      "c": 14,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 13,
-      "r": 1,
+      "c": 15,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -631,14 +631,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 14,
-      "r": 1,
+      "c": 12,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 15,
-      "r": 1,
+      "c": 13,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -674,13 +674,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 0,
-      "r": 2,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 1,
-      "r": 2,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -714,14 +714,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 2,
-      "r": 2,
+      "c": 14,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 3,
-      "r": 2,
+      "c": 15,
+      "r": 5,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -755,14 +755,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 4,
-      "r": 2,
+      "c": 0,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 5,
-      "r": 2,
+      "c": 1,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -796,14 +796,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 6,
-      "r": 2,
+      "c": 10,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 7,
-      "r": 2,
+      "c": 11,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -838,13 +838,13 @@
     "floor_sprite": {
       "a": 6,
       "c": 8,
-      "r": 2,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
       "c": 9,
-      "r": 2,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -878,14 +878,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 10,
-      "r": 2,
+      "c": 4,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 11,
-      "r": 2,
+      "c": 5,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -919,14 +919,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 12,
-      "r": 2,
+      "c": 14,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 13,
-      "r": 2,
+      "c": 15,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -960,14 +960,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 14,
-      "r": 2,
+      "c": 12,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 15,
-      "r": 2,
+      "c": 13,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -1001,14 +1001,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 0,
-      "r": 3,
+      "c": 6,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 1,
-      "r": 3,
+      "c": 7,
+      "r": 6,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -1041,14 +1041,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 2,
-      "r": 3,
+      "c": 0,
+      "r": 7,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 3,
-      "r": 3,
+      "c": 1,
+      "r": 7,
       "tint": "FFFFFF"
     },
     "category": "Frog Branch",
@@ -1079,14 +1079,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 4,
-      "r": 3,
+      "c": 6,
+      "r": 0,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 5,
-      "r": 3,
+      "c": 7,
+      "r": 0,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1119,14 +1119,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 6,
-      "r": 3,
+      "c": 12,
+      "r": 0,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 7,
-      "r": 3,
+      "c": 13,
+      "r": 0,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1159,14 +1159,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 8,
-      "r": 3,
+      "c": 14,
+      "r": 0,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 9,
-      "r": 3,
+      "c": 15,
+      "r": 0,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1199,14 +1199,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 10,
-      "r": 3,
+      "c": 0,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 11,
-      "r": 3,
+      "c": 1,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1239,14 +1239,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 12,
-      "r": 3,
+      "c": 10,
+      "r": 0,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 13,
-      "r": 3,
+      "c": 11,
+      "r": 0,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1279,14 +1279,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 14,
-      "r": 3,
+      "c": 2,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 15,
-      "r": 3,
+      "c": 3,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1317,14 +1317,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 0,
-      "r": 4,
+      "c": 6,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 1,
-      "r": 4,
+      "c": 7,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1357,14 +1357,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 2,
-      "r": 4,
+      "c": 8,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 3,
-      "r": 4,
+      "c": 9,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1397,14 +1397,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 4,
-      "r": 4,
+      "c": 8,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 5,
-      "r": 4,
+      "c": 9,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1437,14 +1437,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 6,
-      "r": 4,
+      "c": 10,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 7,
-      "r": 4,
+      "c": 11,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1475,14 +1475,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 8,
-      "r": 4,
+      "c": 12,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 9,
-      "r": 4,
+      "c": 13,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1513,14 +1513,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 10,
-      "r": 4,
+      "c": 12,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 11,
-      "r": 4,
+      "c": 13,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1553,14 +1553,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 12,
-      "r": 4,
+      "c": 2,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 13,
-      "r": 4,
+      "c": 3,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1593,14 +1593,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 14,
-      "r": 4,
+      "c": 0,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 15,
-      "r": 4,
+      "c": 1,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1633,14 +1633,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 0,
-      "r": 5,
+      "c": 14,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 1,
-      "r": 5,
+      "c": 15,
+      "r": 1,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1673,14 +1673,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 2,
-      "r": 5,
+      "c": 4,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 3,
-      "r": 5,
+      "c": 5,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "category": "DCSS Branch",
@@ -1711,14 +1711,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 4,
-      "r": 5,
+      "c": 2,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 5,
-      "r": 5,
+      "c": 3,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1749,14 +1749,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 6,
-      "r": 5,
+      "c": 4,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 7,
-      "r": 5,
+      "c": 5,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1787,14 +1787,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 8,
-      "r": 5,
+      "c": 6,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 9,
-      "r": 5,
+      "c": 7,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1825,14 +1825,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 10,
-      "r": 5,
+      "c": 12,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 11,
-      "r": 5,
+      "c": 13,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1863,14 +1863,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 12,
-      "r": 5,
+      "c": 8,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 13,
-      "r": 5,
+      "c": 9,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1901,14 +1901,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 14,
-      "r": 5,
+      "c": 10,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 15,
-      "r": 5,
+      "c": 11,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1939,14 +1939,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 0,
-      "r": 6,
+      "c": 14,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 1,
-      "r": 6,
+      "c": 15,
+      "r": 2,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -1977,14 +1977,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 2,
-      "r": 6,
+      "c": 0,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 3,
-      "r": 6,
+      "c": 1,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -2015,14 +2015,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 4,
-      "r": 6,
+      "c": 0,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 5,
-      "r": 6,
+      "c": 1,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -2053,14 +2053,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 6,
-      "r": 6,
+      "c": 8,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 7,
-      "r": 6,
+      "c": 9,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -2091,14 +2091,14 @@
     "spoiler": true,
     "floor_sprite": {
       "a": 6,
-      "c": 8,
-      "r": 6,
+      "c": 14,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 9,
-      "r": 6,
+      "c": 15,
+      "r": 3,
       "tint": "FFFFFF"
     },
     "category": "Timed Portal",
@@ -2129,14 +2129,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 10,
-      "r": 6,
+      "c": 4,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 11,
-      "r": 6,
+      "c": 5,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "God Pocket",
@@ -2167,14 +2167,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 12,
-      "r": 6,
+      "c": 6,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 13,
-      "r": 6,
+      "c": 7,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "God Pocket",
@@ -2205,14 +2205,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 14,
-      "r": 6,
+      "c": 2,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 15,
-      "r": 6,
+      "c": 3,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "God Pocket",
@@ -2243,14 +2243,14 @@
     "spoiler": false,
     "floor_sprite": {
       "a": 6,
-      "c": 0,
-      "r": 7,
+      "c": 10,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "wall_sprite": {
       "a": 6,
-      "c": 1,
-      "r": 7,
+      "c": 11,
+      "r": 4,
       "tint": "FFFFFF"
     },
     "category": "God Pocket",

@@ -41,7 +41,8 @@
     "depth": 1,
     "notes": "Kikubaaqudgha is a terrible Demon-God, served by those who wish to indulge in the powers of death. An evil god, Kikubaaqudgha requires worshippers to cause the death and destruction of as many creatures as possible. In exchange, Kikubaaqudgha offers great assistance to the aspiring necromancer: a supply of useful bodies, knowledge of dark magic, and protecti",
     "flags": [
-      "ZERO_PIETY_DECAY"
+      "ZERO_PIETY_DECAY",
+      "RITUAL_KIKU_V03"
     ],
     "sprite": {
       "a": 8,
@@ -58,7 +59,8 @@
     "depth": 1,
     "notes": "Cast down by the good gods eons ago, Yredelemnul seeks to despoil their creations and chain all living souls within their inexorable grip. Followers who would conquer in Yredelemnul's name are granted the power to reap an army of the dead and bind powerful souls into eternal service - provided they can sweep across the land in a tide as inexorable as their g",
     "flags": [
-      "ZERO_PIETY_DECAY"
+      "ZERO_PIETY_DECAY",
+      "TWISTED_YRED_V03"
     ],
     "sprite": {
       "a": 8,
@@ -381,7 +383,8 @@
     "depth": 1,
     "notes": "Pakellas the Inventive believes in the supremacy of devices, magical or otherwise, over spells and other forms of magic. Followers, although cut off from ambient magical power, are provided with magical energy to empower their devices so long as they use them to assert Pakellas' supremacy. Pakellas will grant devout worshippers access to increasingly powerfu",
     "flags": [
-      "ZERO_PIETY_DECAY"
+      "ZERO_PIETY_DECAY",
+      "FROGCRAWL_PAKELLAS"
     ],
     "sprite": {
       "a": 8,
@@ -454,6 +457,24 @@
     "sprite": {
       "a": 8,
       "c": 26,
+      "r": 0,
+      "tint": "FFFFFF"
+    }
+  },
+  {
+    "id": 28,
+    "enum": "GOD_BAHAMUT_TIAMAT",
+    "name": "Bahamut & Tiamat",
+    "category": "BCadren / FrogCrawl v0.3 God",
+    "depth": 1,
+    "notes": "Bahamut the Platinum Dragon and Tiamat the Chromatic Queen share a fierce twin dominion over dragonkind. They welcome Draconians and Dragons at full draconic aspect, while permitting worthy mortals to serve under a Mortal Aspect. Their piety never decays; they reward slaying strong foes and rival wyrms in honorable combat, and forbid turning Necromancy again",
+    "flags": [
+      "ZERO_PIETY_DECAY",
+      "BCADREN_V03"
+    ],
+    "sprite": {
+      "a": 8,
+      "c": 27,
       "r": 0,
       "tint": "FFFFFF"
     }

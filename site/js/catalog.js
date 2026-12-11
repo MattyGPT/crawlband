@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.13';
+  const ASSET_VER = '1.3.14';
   const SPOILER_KEY = 'crawlband_spoilers_revealed';
   const PAGE_SIZE = 48;
 
@@ -1384,17 +1384,17 @@
     if (els.topbarSwitchFrogCrawl) els.topbarSwitchFrogCrawl.classList.toggle('is-active', isFrog);
     if (els.heroTitle) {
       els.heroTitle.textContent = isFrog
-        ? 'FrogCrawl v0.2.0 Compendium'
+        ? 'FrogCrawl v0.3.0 Compendium'
         : 'CrawlBand Compendium & Catalog';
     }
     if (els.heroDesc) {
       els.heroDesc.textContent = isFrog
-        ? 'Auto-generated directly from FrogCrawl v0.2.0 (DCSS 0.35.0 engine data: 57 branches / 19 Frog, 34 species, 10 personalities, 32 backgrounds, 149 artifacts & 4 sets, 171 spells, 702 monsters, 27 gods) with Spoiler Shield and live F10 Tiles/ASCII.'
+        ? 'Auto-generated directly from FrogCrawl v0.3.0 (DCSS 0.35.0 engine data: 57 branches / 19 Frog, 35 species incl. Possessor, 10 personalities, 32 backgrounds, 149 artifacts & 4 sets, 175 spells incl. 4 Mirror-Master spells, 705 monsters incl. Lucifer & Metatron, 28 gods incl. Bahamut & Tiamat) with Spoiler Shield and live F10 Tiles/ASCII.'
         : 'Generated directly from CrawlBand\'s live game tables (v7.3.pipari.5) with 100% mapped 32x32 CC0 sprites, curated veteran commentary, and a persistent Spoiler Shield.';
     }
     if (els.gameNote) {
       els.gameNote.textContent = isFrog
-        ? 'Browsing FrogCrawl v0.2.0 Engine Data (all 6 tiers + Throne of Chaos, synced directly from MattyGPT/frogcrawl).'
+        ? 'Browsing FrogCrawl v0.3.0 Engine Data (Possessor, Bahamut & Tiamat, 4 Mirror Spells, Frog Hell/Heaven, all 6 tiers + Throne of Chaos).'
         : 'Browsing CrawlBand (FrogComposband + DCSS Ergonomics). Switch anytime with zero reload.';
     }
   }

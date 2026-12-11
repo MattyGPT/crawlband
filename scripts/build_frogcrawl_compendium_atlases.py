@@ -699,6 +699,10 @@ EXPLICIT_MONSTER_PNGS: Dict[str, str] = {
     "zeus":                       "frogcrawl/zeus.png",
     "godzilla":                   "frogcrawl/godzilla.png",
     "jormungand":                 "mon/animals/sea_snake.png",
+    # Bespoke FrogCrawl v0.3 CC0 prestige bosses & Mirror-Master construct
+    "arcane mirror":              "frogcrawl/mirror_crystal.png",
+    "lucifer the father of lies": "mon/unique/asmodeus.png",
+    "metatron the voice of heaven": "mon/holy/seraph.png",
 }
 
 
@@ -940,14 +944,16 @@ GOD_ALTAR_PNGS: Dict[str, str] = {
     "Pakellas":       "dngn/altars/pakellas0.png",
     "Uskayaw":        "dngn/altars/uskayaw.png",
     "Hepliaklqana":   "dngn/altars/hep0.png",
-    "Wu Jian":        "dngn/altars/wu_jian.png",
-    "Ignis":          "dngn/altars/ignis.png",
+    "Wu Jian":          "dngn/altars/wu_jian.png",
+    "Ignis":            "dngn/altars/ignis.png",
+    "Bahamut & Tiamat": "dngn/altars/ecumenical.png",
 }
 
 EXPLICIT_SPELL_PNGS: Dict[str, str] = {
     "SPELL_SONIC_WAVE":          "gui/spells/air/airstrike.png",
     "SPELL_UNLEASH_DESTRUCTION": "gui/invocations/makhleb_minor_destruction.png",
     "SPELL_HURL_TORCHLIGHT":     "gui/invocations/yred_hurl_torchlight.png",
+    "SPELL_PLACE_MIRROR":        "frogcrawl/mirror_crystal.png",
 }
 
 SPECIES_PNGS: Dict[str, str] = {
@@ -985,6 +991,7 @@ SPECIES_PNGS: Dict[str, str] = {
     "SP_VINE_STALKER":    "player/base/vine_stalker_green_m.png",
     "SP_TWO_HEADED_OGRE": "mon/humanoids/two_headed_ogre.png",
     "SP_SILENT_SPECTRE":  "player/base/shadow.png",
+    "SP_POSSESSOR":       "mon/undead/phantom.png",
 }
 
 PERSONALITY_PNGS: Dict[str, str] = {

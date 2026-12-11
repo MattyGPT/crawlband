@@ -40,7 +40,7 @@
       "desc": "Str 9 / Int 8 / Dex 7 \u00b7 HP +0 \u00b7 MP +0 \u00b7 XP +0. Barachim are slow-moving, amphibious humanoids who can hop long distances. Their extended range of vision also allows them to be seen from further away.",
       "sprite": {
         "a": 8,
-        "c": 7,
+        "c": 9,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -91,7 +91,7 @@
       "desc": "Str 6 / Int 13 / Dex 8 \u00b7 HP -1 \u00b7 MP +3 \u00b7 XP -1. Floating ocular horrors incapable of wielding weapons or wearing armour. Beholders wear up to six rings on their eyestalks alongside a central amulet and channel innate arcane aptitudes.",
       "sprite": {
         "a": 8,
-        "c": 8,
+        "c": 10,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -138,7 +138,7 @@
       "desc": "Str 8 / Int 7 / Dex 9 \u00b7 HP +0 \u00b7 MP +0 \u00b7 XP +0. Coglins ride enchanted exoskeletons able to wield weapons in both hands, wrapping slow-revving metal around their puny goblinoid frames.",
       "sprite": {
         "a": 8,
-        "c": 9,
+        "c": 11,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -186,7 +186,7 @@
       "desc": "Str 5 / Int 12 / Dex 10 \u00b7 HP -2 \u00b7 MP +2 \u00b7 XP -1. Deep Elves have a strong affinity for all kinds of magic, but are very fragile. They regenerate magical power rapidly.",
       "sprite": {
         "a": 8,
-        "c": 10,
+        "c": 12,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -236,7 +236,7 @@
       "desc": "Str 9 / Int 10 / Dex 9 \u00b7 HP +1 \u00b7 MP +2 \u00b7 XP -2. Demigods refuse to worship any god, but make up for this with divine attributes and high reserves of health and magic.",
       "sprite": {
         "a": 8,
-        "c": 11,
+        "c": 13,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -280,7 +280,7 @@
       "desc": "Str 8 / Int 8 / Dex 8 \u00b7 HP +0 \u00b7 MP +0 \u00b7 XP -1. Demonspawn are half human, half demon. They acquire strong demonic mutations as they grow.",
       "sprite": {
         "a": 8,
-        "c": 12,
+        "c": 14,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -325,7 +325,7 @@
       "desc": "Str 7 / Int 9 / Dex 8 \u00b7 HP -1 \u00b7 MP +0 \u00b7 XP +1. Djinn are ever-burning spirits. They learn spells automatically as they grow, and cast by drawing down their own fires.",
       "sprite": {
         "a": 8,
-        "c": 13,
+        "c": 15,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -356,7 +356,7 @@
       "desc": "Str 10 / Int 8 / Dex 6 \u00b7 HP +1 \u00b7 MP +0 \u00b7 XP -1. Draconians are versatile hybrids. They mature when reaching level 7 and develop a colour.",
       "sprite": {
         "a": 8,
-        "c": 14,
+        "c": 16,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -407,7 +407,7 @@
       "desc": "Str 10 / Int 8 / Dex 6 \u00b7 HP +1 \u00b7 MP +1 \u00b7 XP -2. Young wyrms that mature from Small hatchlings into Giant Elder Wyrms as they level, thickening their natural scales (+1 AC every 2 XL) and awakening into a Fire, Frost, Storm, or Shadow Wyrm aspect at XL 5.",
       "sprite": {
         "a": 8,
-        "c": 15,
+        "c": 17,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -458,7 +458,7 @@
       "desc": "Str 3 / Int 12 / Dex 12 \u00b7 HP -3 \u00b7 MP +2 \u00b7 XP +0. Tiny, gossamer-winged fae with compact health protected by Gossamer Ward, which caps every incoming hit to 1-3 damage. Fairies cast level 1-4 spells for 1 less MP and excel at dodging, stealth, and arcane magic.",
       "sprite": {
         "a": 8,
-        "c": 16,
+        "c": 18,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -504,7 +504,7 @@
       "desc": "Str 4 / Int 11 / Dex 11 \u00b7 HP -3 \u00b7 MP +1 \u00b7 XP -1. Felids are many-lived sentient cats. They cannot use armour or weapons.",
       "sprite": {
         "a": 8,
-        "c": 17,
+        "c": 19,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -540,7 +540,7 @@
       "desc": "Str 12 / Int 7 / Dex 9 \u00b7 HP +0 \u00b7 MP +0 \u00b7 XP +1. Formicids are humanoid ants adept at digging. Their limbs are exceptionally strong and they live in a state of permanent stasis.",
       "sprite": {
         "a": 8,
-        "c": 18,
+        "c": 20,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -588,7 +588,7 @@
       "desc": "Str 9 / Int 7 / Dex 7 \u00b7 HP +1 \u00b7 MP +0 \u00b7 XP -1. Powerful equine hybrids who trace their ancestry to the four winds themselves, Gale Centaurs are at their strongest while galloping swiftly towards foes.",
       "sprite": {
         "a": 8,
-        "c": 19,
+        "c": 21,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -633,7 +633,7 @@
       "desc": "Str 11 / Int 8 / Dex 5 \u00b7 HP -2 \u00b7 MP +0 \u00b7 XP +0. Made of living stone, Gargoyles have a preternatural affinity for earth magic. They have low health, but their stone bodies are incredibly tough.",
       "sprite": {
         "a": 8,
-        "c": 20,
+        "c": 22,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -684,7 +684,7 @@
       "desc": "Str 7 / Int 7 / Dex 7 \u00b7 HP +0 \u00b7 MP +0 \u00b7 XP +0. Gnolls are canine-like humanoids. They are unable to specialise in any single skill, but instead gradually become proficient in all skills at once.",
       "sprite": {
         "a": 8,
-        "c": 21,
+        "c": 23,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -735,7 +735,7 @@
       "desc": "Str 7 / Int 7 / Dex 7 \u00b7 HP -2 \u00b7 MP +0 \u00b7 XP +2. Small, nimble opportunists whose base attributes never rise on level-up. Goblins compensate with blazing aptitudes, +20% piety gain, and Scavenger's Eye at XL 7 (auto-identifying potions and scrolls and finding 15% more gold).",
       "sprite": {
         "a": 8,
-        "c": 22,
+        "c": 24,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -761,7 +761,7 @@
       "desc": "Str 8 / Int 8 / Dex 8 \u00b7 HP +0 \u00b7 MP +0 \u00b7 XP +0. Humans are natural explorers. Discovering new places refreshes and invigorates them. They are otherwise completely average.",
       "sprite": {
         "a": 8,
-        "c": 23,
+        "c": 25,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -812,7 +812,7 @@
       "desc": "Str 11 / Int 5 / Dex 7 \u00b7 HP +2 \u00b7 MP -1 \u00b7 XP -1. Multi-headed aquatic predators that rely on savage unarmed bites instead of weapons or armour. Hydras grow additional heads as they gain experience and unlock extra amulet slots at XL 9 and XL 18.",
       "sprite": {
         "a": 8,
-        "c": 24,
+        "c": 26,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -850,7 +850,7 @@
       "desc": "Str 5 / Int 9 / Dex 10 \u00b7 HP -2 \u00b7 MP +0 \u00b7 XP +1. Kobolds are attuned to the shadows and can only see or be seen at a close range. They are small and a little fragile, and are talented in most skills.",
       "sprite": {
         "a": 8,
-        "c": 25,
+        "c": 27,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -895,7 +895,7 @@
       "desc": "Str 8 / Int 7 / Dex 9 \u00b7 HP +0 \u00b7 MP +0 \u00b7 XP +0. Half fish, half human, Merfolk are citizens of both water and land. They are strong combatants, and adept at using magic to assist in battle.",
       "sprite": {
         "a": 8,
-        "c": 26,
+        "c": 28,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -945,7 +945,7 @@
       "desc": "Str 12 / Int 5 / Dex 5 \u00b7 HP +1 \u00b7 MP -1 \u00b7 XP -1. Minotaurs are large muscular humans with bovine heads. They excel at all forms of close and ranged combat.",
       "sprite": {
         "a": 8,
-        "c": 27,
+        "c": 29,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -994,7 +994,7 @@
       "desc": "Str 10 / Int 8 / Dex 5 \u00b7 HP +1 \u00b7 MP +0 \u00b7 XP -1. Mountain Dwarves are strong melee fighters and capable heavy-armoured casters. They can use scrolls to enchant even some artefacts.",
       "sprite": {
         "a": 8,
-        "c": 28,
+        "c": 30,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -1043,7 +1043,7 @@
       "desc": "Str 11 / Int 7 / Dex 7 \u00b7 HP +0 \u00b7 MP +0 \u00b7 XP -1. Compelled to walk by an ancient curse, Mummies have innate faith and are adept at Necromancy, but learn other skills very slowly. They cannot drink potions.",
       "sprite": {
         "a": 8,
-        "c": 29,
+        "c": 31,
         "r": 10,
         "tint": "FFFFFF"
       }
@@ -1075,8 +1075,8 @@
       "desc": "Str 10 / Int 8 / Dex 6 \u00b7 HP +2 \u00b7 MP +0 \u00b7 XP +0. Nagas are hybrids: human from the waist up, with a snake-like tail instead of legs. They move very slowly but are naturally resilient.",
       "sprite": {
         "a": 8,
-        "c": 30,
-        "r": 10,
+        "c": 0,
+        "r": 11,
         "tint": "FFFFFF"
       }
     },
@@ -1104,8 +1104,8 @@
       "desc": "Str 7 / Int 10 / Dex 7 \u00b7 HP -1 \u00b7 MP +0 \u00b7 XP +0. Octopodes are a species of amphibious cephalopods. They can wear eight rings, but almost no armour fits them.",
       "sprite": {
         "a": 8,
-        "c": 31,
-        "r": 10,
+        "c": 1,
+        "r": 11,
         "tint": "FFFFFF"
       }
     },
@@ -1151,7 +1151,7 @@
       "desc": "Str 11 / Int 9 / Dex 4 \u00b7 HP +3 \u00b7 MP +0 \u00b7 XP +0. Large, robust, and extremely fond of drinking, Oni make capable brawlers and spellcasters and gain extra benefits from potions.",
       "sprite": {
         "a": 8,
-        "c": 0,
+        "c": 2,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1199,13 +1199,64 @@
       "desc": "Str 4 / Int 10 / Dex 9 \u00b7 HP -1 \u00b7 MP +0 \u00b7 XP +0. Formless ghosts who delight in hexing their enemies. They can equip many different hats, gloves, boots, or cloaks at once, but cannot wear body armour.",
       "sprite": {
         "a": 8,
-        "c": 1,
+        "c": 3,
         "r": 11,
         "tint": "FFFFFF"
       }
     },
     {
       "id": 28,
+      "enum": "SP_POSSESSOR",
+      "short_name": "Ps",
+      "name": "Possessor",
+      "group": "Advanced Species",
+      "badge": "Challenge",
+      "size": "medium",
+      "aptitudes": {
+        "xp": -1,
+        "hp": -2,
+        "mp_mod": 2,
+        "wl": 6,
+        "fighting": 0,
+        "short_blades": 0,
+        "long_blades": 0,
+        "axes": 0,
+        "maces_and_flails": 0,
+        "polearms": 0,
+        "staves": 0,
+        "ranged weapons": -1,
+        "throwing": -1,
+        "armour": -2,
+        "dodging": 2,
+        "stealth": 4,
+        "shields": -1,
+        "unarmed_combat": 2,
+        "spellcasting": 1,
+        "conjurations": 0,
+        "hexes": 2,
+        "summoning": -1,
+        "forgecraft": -1,
+        "necromancy": 3,
+        "translocations": 2,
+        "shapeshifting": 4,
+        "fire_magic": 0,
+        "ice_magic": 1,
+        "air_magic": 0,
+        "earth_magic": 0,
+        "alchemy": 0,
+        "invocations": 0,
+        "evocations": 1
+      },
+      "desc": "Str 6 / Int 10 / Dex 9 \u00b7 HP -2 \u00b7 MP +2 \u00b7 XP -1. Fragile disembodied souls who inhabit the freshly slain corpses of their foes via Possess Corpse, adopting a bounded host vessel scaled to XL and Shapeshifting without mutating their core soul. Taking lethal damage inside a host shatters the vessel and violently ejects their spirit to safety.",
+      "sprite": {
+        "a": 8,
+        "c": 4,
+        "r": 11,
+        "tint": "FFFFFF"
+      }
+    },
+    {
+      "id": 29,
       "enum": "SP_REVENANT",
       "short_name": "Re",
       "name": "Revenant",
@@ -1249,13 +1300,13 @@
       "desc": "Str 11 / Int 7 / Dex 4 \u00b7 HP +1 \u00b7 MP +1 \u00b7 XP -1. Revenants are skeletal undead who are strong at melee combat and can empower damage-dealing spells by consuming memories they harvest from their victims.",
       "sprite": {
         "a": 8,
-        "c": 2,
+        "c": 5,
         "r": 11,
         "tint": "FFFFFF"
       }
     },
     {
-      "id": 29,
+      "id": 30,
       "enum": "SP_SILENT_SPECTRE",
       "short_name": "SS",
       "name": "Silent Spectre",
@@ -1300,13 +1351,13 @@
       "desc": "Str 5 / Int 11 / Dex 10 \u00b7 HP -2 \u00b7 MP +2 \u00b7 XP -1. Floating undead phantasms who radiate a permanent aura of silence (radius 3) and cast spells silently through it, though they can never read scrolls.",
       "sprite": {
         "a": 8,
-        "c": 3,
+        "c": 6,
         "r": 11,
         "tint": "FFFFFF"
       }
     },
     {
-      "id": 30,
+      "id": 31,
       "enum": "SP_SPRIGGAN",
       "short_name": "",
       "name": "Spriggan",
@@ -1348,13 +1399,13 @@
       "desc": "Str 4 / Int 9 / Dex 10 \u00b7 HP -3 \u00b7 MP +1 \u00b7 XP -1. Very small, very frail and very fast, Spriggans are highly competent stabbers and spellcasters.",
       "sprite": {
         "a": 8,
-        "c": 4,
+        "c": 7,
         "r": 11,
         "tint": "FFFFFF"
       }
     },
     {
-      "id": 31,
+      "id": 32,
       "enum": "SP_TENGU",
       "short_name": "",
       "name": "Tengu",
@@ -1395,13 +1446,13 @@
       "desc": "Str 8 / Int 8 / Dex 9 \u00b7 HP -2 \u00b7 MP +1 \u00b7 XP +0. Tengu are bird-people who love to fight, both with weapons and spells. They are fragile but agile, and eventually learn to fly.",
       "sprite": {
         "a": 8,
-        "c": 5,
+        "c": 8,
         "r": 11,
         "tint": "FFFFFF"
       }
     },
     {
-      "id": 32,
+      "id": 33,
       "enum": "SP_TROLL",
       "short_name": "",
       "name": "Troll",
@@ -1445,13 +1496,13 @@
       "desc": "Str 15 / Int 4 / Dex 5 \u00b7 HP +3 \u00b7 MP -1 \u00b7 XP -1. Trolls are monstrous creatures with powerful claws. They regenerate health rapidly.",
       "sprite": {
         "a": 8,
-        "c": 6,
+        "c": 9,
         "r": 11,
         "tint": "FFFFFF"
       }
     },
     {
-      "id": 33,
+      "id": 34,
       "enum": "SP_TWO_HEADED_OGRE",
       "short_name": "2O",
       "name": "Two-Headed Ogre",
@@ -1496,13 +1547,13 @@
       "desc": "Str 13 / Int 6 / Dex 5 \u00b7 HP +3 \u00b7 MP +0 \u00b7 XP -1. Massive twin-headed brutes who dual-wield two weapons effortlessly and wear two amulets simultaneously, though they cannot wield shields.",
       "sprite": {
         "a": 8,
-        "c": 7,
+        "c": 10,
         "r": 11,
         "tint": "FFFFFF"
       }
     },
     {
-      "id": 34,
+      "id": 35,
       "enum": "SP_VINE_STALKER",
       "short_name": "VS",
       "name": "Vine Stalker",
@@ -1533,7 +1584,7 @@
       "desc": "Str 10 / Int 8 / Dex 9 \u00b7 HP -3 \u00b7 MP +1 \u00b7 XP +0. Frail symbionts, Vine Stalkers cannot regain health from potions. Their magical reserves absorb damage, and they pack a magic-restoring bite.",
       "sprite": {
         "a": 8,
-        "c": 8,
+        "c": 11,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1546,7 +1597,7 @@
       "desc": "Pure baseline DCSS 0.35 balance with zero modifiers.",
       "sprite": {
         "a": 8,
-        "c": 9,
+        "c": 12,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1559,7 +1610,7 @@
       "desc": "+3 Str, -2 Int, -1 Dex, +10% HP, -10% MP, +1 Fighting/Armour/M&F/Axes, -2 Spellcasting/Hexes, -1 ER.",
       "sprite": {
         "a": 8,
-        "c": 10,
+        "c": 13,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1572,7 +1623,7 @@
       "desc": "-2 Str, +3 Int, -10% HP, +15% MP, +2 Evocations/Spellcasting, -1 Fighting/Armour, faster evokers.",
       "sprite": {
         "a": 8,
-        "c": 11,
+        "c": 14,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1585,7 +1636,7 @@
       "desc": "-1 Str/Int, +2 Dex, -10% HP, +1 Dodging/Short Blades/Ranged, -1 Armour, 0.9x move, +20% Zot clock, -1 Will early.",
       "sprite": {
         "a": 8,
-        "c": 12,
+        "c": 15,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1598,7 +1649,7 @@
       "desc": "+1 Str/Int, -2 Dex, +15% HP, +10% MP, +1 Shields/Invoc/Stealth, -1 Dodging, 1.1x move, +2 AC, +1 Will, +20% regen.",
       "sprite": {
         "a": 8,
-        "c": 13,
+        "c": 16,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1611,7 +1662,7 @@
       "desc": "-1 Str, +2 Dex, -10% HP, +3 Stealth, +1 Short Blades/Hexes, -2 Armour/Shields, -20% noise, +15% stab damage.",
       "sprite": {
         "a": 8,
-        "c": 14,
+        "c": 17,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1624,8 +1675,8 @@
       "desc": "-1 Str/Dex, +10% MP, +3 Invocations, -1 Weapons/Conjurations, +25% piety gain, cannot Altar Smash.",
       "sprite": {
         "a": 8,
-        "c": 15,
-        "r": 11,
+        "c": 27,
+        "r": 0,
         "tint": "FFFFFF"
       }
     },
@@ -1637,7 +1688,7 @@
       "desc": "+1 Str/Int/Dex, +1 Spellcasting/Evocations, -1 Shields, Wild Magic 1, chaotic twist affinity.",
       "sprite": {
         "a": 8,
-        "c": 16,
+        "c": 18,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1663,8 +1714,8 @@
       "desc": "+2 Int/Dex, -25% HP, +15% MP, +2 All Magic/Dodging/Stealth, +10% XP gain, [Fragile] challenge badge.",
       "sprite": {
         "a": 8,
-        "c": 17,
-        "r": 11,
+        "c": 8,
+        "r": 10,
         "tint": "FFFFFF"
       }
     }
@@ -1687,7 +1738,7 @@
       "desc": "Mage background (Str +0 / Int +7 / Dex +5). Starts with: Shock, Discharge, Swiftness, Airstrike. Air Elementalists have learned the Shock spell. Their electrical magic can harm groups of foes, while their air spells assist in fighting or fleeing enemies.",
       "sprite": {
         "a": 8,
-        "c": 23,
+        "c": 24,
         "r": 6,
         "tint": "FFFFFF"
       }
@@ -1709,7 +1760,7 @@
       "desc": "Mage background (Str +0 / Int +7 / Dex +5). Starts with: Poisonous Vapours, Mercury Arrow, Mephitic Cloud, Olgrebs Toxic Radiance. Alchemists start with the Poisonous Vapours spell, and their magic is very effective against foes susceptible to poison.",
       "sprite": {
         "a": 8,
-        "c": 23,
+        "c": 24,
         "r": 5,
         "tint": "FFFFFF"
       }
@@ -1731,7 +1782,7 @@
       "desc": "Adventurer background (Str +4 / Int +3 / Dex +5). Artificers start with a few magic wands and a club. They'll need to find better weapons and armour before their wands run out.",
       "sprite": {
         "a": 8,
-        "c": 18,
+        "c": 19,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1773,7 +1824,7 @@
       "desc": "Warrior background (Str +3 / Int +3 / Dex +6). Brigands carry poisoned darts and a small number of nasty curare darts.",
       "sprite": {
         "a": 8,
-        "c": 19,
+        "c": 20,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1836,7 +1887,7 @@
       "desc": "Mage background (Str -1 / Int +10 / Dex +3). Starts with: Magic Dart, Searing Ray, Fulminant Prism, Iskenderuns Mystic Blast. Conjurers begin with the Magic Dart spell, and can learn other non-elemental spells to reliably blast their foes.",
       "sprite": {
         "a": 8,
-        "c": 8,
+        "c": 9,
         "r": 5,
         "tint": "FFFFFF"
       }
@@ -1857,7 +1908,7 @@
       "desc": "Adventurer background (Str +4 / Int +2 / Dex +6). Delvers start their quest five levels below the surface. A set of powerful magic items helps them survive the dangerous journey upward.",
       "sprite": {
         "a": 8,
-        "c": 20,
+        "c": 21,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1879,7 +1930,7 @@
       "desc": "Mage background (Str +0 / Int +7 / Dex +5). Starts with: Sandblast, Passwall, Stone Arrow, Petrify. Earth Elementalists know the Sandblast spell, and can later learn more earthen spells suitable for subtle stabbing or brute-force blasting.",
       "sprite": {
         "a": 8,
-        "c": 10,
+        "c": 11,
         "r": 7,
         "tint": "FFFFFF"
       }
@@ -1901,7 +1952,7 @@
       "desc": "Warrior-mage background (Str +0 / Int +7 / Dex +5). Starts with: Hibernation, Confusing Touch, Tukimas Dance, Gloom. Enchanters know a variety of Hexes that can incapacitate their foes, and are equipped with an enchanted dagger and potions of invisibility.",
       "sprite": {
         "a": 8,
-        "c": 21,
+        "c": 22,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1922,7 +1973,7 @@
       "desc": "Warrior background (Str +8 / Int +0 / Dex +4). Fighters are equipped with armour and shield, as well as a weapon of their choice and potions of might.",
       "sprite": {
         "a": 8,
-        "c": 22,
+        "c": 23,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -1944,7 +1995,7 @@
       "desc": "Mage background (Str +0 / Int +7 / Dex +5). Starts with: Foxfire, Scorch, Blastmote, Inner Flame. Fire Elementalists have learned the Foxfire spell. Their other starting spells are likewise focused on fiery and explosive destruction.",
       "sprite": {
         "a": 8,
-        "c": 22,
+        "c": 23,
         "r": 8,
         "tint": "FFFFFF"
       }
@@ -1965,7 +2016,7 @@
       "desc": "Mage background (Str +2 / Int +7 / Dex +3). Starts with: Kinetic Grapnel, Spike Launcher, Clockwork Bee, Forge Blazeheart Golem. Forgewrights are mages who specialise in the creation of turrets and mechanical companions to fight alongside.",
       "sprite": {
         "a": 8,
-        "c": 22,
+        "c": 23,
         "r": 9,
         "tint": "FFFFFF"
       }
@@ -1986,7 +2037,7 @@
       "desc": "Warrior background (Str +6 / Int +0 / Dex +6). Gladiators are ready for the arena with light armour, a weapon of their choice, and a few throwing weapons and nets.",
       "sprite": {
         "a": 8,
-        "c": 23,
+        "c": 24,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -2010,7 +2061,7 @@
       "desc": "Mage background (Str +2 / Int +6 / Dex +4). Starts with: Magic Dart, Blink, Call Imp, Grave Claw. Hedge Wizards are magic generalists, good at using a wide variety of tools to frustrate their foes and gain an edge in the battlefield.",
       "sprite": {
         "a": 8,
-        "c": 24,
+        "c": 25,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -2033,7 +2084,7 @@
       "desc": "Warrior-mage background (Str +0 / Int +5 / Dex +7). Starts with: Jinxbite, Sigil Of Binding, Inner Flame, Cause Fear. Hexslingers carry a sling, and use hex magic to make their foes more vulnerable to attacks from afar.",
       "sprite": {
         "a": 8,
-        "c": 25,
+        "c": 26,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -2054,7 +2105,7 @@
       "desc": "Warrior background (Str +3 / Int +1 / Dex +8). Hunters carry a shortbow, light armour, two scrolls of poison and a scroll of butterflies.",
       "sprite": {
         "a": 8,
-        "c": 26,
+        "c": 27,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -2075,7 +2126,7 @@
       "desc": "Mage background (Str +0 / Int +7 / Dex +5). Starts with: Freeze, Frozen Ramparts, Ozocubus Armour, Summon Ice Beast. Ice Elementalists begin with the Freeze spell. Their later spells provide strong offence and defence, but may restrict their movement.",
       "sprite": {
         "a": 8,
-        "c": 11,
+        "c": 12,
         "r": 6,
         "tint": "FFFFFF"
       }
@@ -2096,7 +2147,7 @@
       "desc": "Adventurer background (Str +2 / Int +6 / Dex +4). Arcane scavengers trained in Evocations who begin with an arsenal of tactical wands and recharge XP-driven evocables 25% faster.",
       "sprite": {
         "a": 8,
-        "c": 27,
+        "c": 28,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -2114,11 +2165,11 @@
         "spellcasting": 2,
         "dodging": 1
       },
-      "desc": "Mage background (Str +0 / Int +8 / Dex +4). Starts with: Searing Ray, Blink, Fulminant Prism, Teleport Other. Mirror-Masters weave light, beams, and spatial translocation to outmanoeuvre their foes, starting with Searing Ray, Blink, Fulminant Prism, and Teleport Other.",
+      "desc": "Mage background (Str +0 / Int +8 / Dex +4). Starts with: Place Mirror, Mirror Shard, Refracted Blink, Shatter Mirrors. Mirror-Masters weave light, beams, and spatial translocation to outmanoeuvre their foes, starting with Searing Ray, Blink, Fulminant Prism, and Teleport Other.",
       "sprite": {
         "a": 8,
-        "c": 17,
-        "r": 11,
+        "c": 8,
+        "r": 10,
         "tint": "FFFFFF"
       }
     },
@@ -2137,7 +2188,7 @@
       "desc": "Warrior background (Str +3 / Int +2 / Dex +7). Monks start with a simple weapon of their choice, an orb of light, a potion of divine ambrosia, a potion of enlightenment, and gain additional piety with the first god they worship.",
       "sprite": {
         "a": 8,
-        "c": 28,
+        "c": 29,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -2161,7 +2212,7 @@
       "desc": "Metamorph background (Str +0 / Int +7 / Dex +5). Starts with: Ice Thorns, Sirocco, Dragon Veins. Mystics transform their bodies with talismans to be more attuned with magic. Their spells require mobility in combat, but can tap into all four elements.",
       "sprite": {
         "a": 8,
-        "c": 29,
+        "c": 30,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -2182,7 +2233,7 @@
       "desc": "Mage background (Str +0 / Int +7 / Dex +5). Starts with: Soul Splinter, Grave Claw, Vampiric Draining, Animate Dead. Necromancers start out with the Soul Splinter spell. Eventually, they can turn the dead into allies and use the life force of the living to restore themselves.",
       "sprite": {
         "a": 8,
-        "c": 5,
+        "c": 6,
         "r": 6,
         "tint": "FFFFFF"
       }
@@ -2202,7 +2253,7 @@
       "desc": "Adventurer background (Str +3 / Int +3 / Dex +3). Nobles descend into the Dungeon with balanced martial and arcane foundations and a generous purse of 320 gold pieces to outfit themselves at early shops.",
       "sprite": {
         "a": 8,
-        "c": 30,
+        "c": 31,
         "r": 11,
         "tint": "FFFFFF"
       }
@@ -2223,8 +2274,8 @@
       "desc": "Zealot background (Str +3 / Int +3 / Dex +3). Devout servants who begin with strong Invocations training and receive a blessed surge of divine favour upon pledging themselves to their first god.",
       "sprite": {
         "a": 8,
-        "c": 15,
-        "r": 11,
+        "c": 27,
+        "r": 0,
         "tint": "FFFFFF"
       }
     },
@@ -2245,8 +2296,8 @@
       "desc": "Warrior-mage background (Str +4 / Int +5 / Dex +3). Starts with: Kiss Of Death, Momentum Strike, Hailstorm, Rending Blade. Reavers start with a weapon of their choice and deadly magic to supplement it when in need. They start with the Kiss of Death spell.",
       "sprite": {
         "a": 8,
-        "c": 31,
-        "r": 11,
+        "c": 0,
+        "r": 12,
         "tint": "FFFFFF"
       }
     },
@@ -2266,7 +2317,7 @@
       "desc": "Metamorph background (Str +6 / Int +2 / Dex +4). Shapeshifters use talismans to shift their form, making them powerful melee fighters (especially when unarmed) at the cost of armour.",
       "sprite": {
         "a": 8,
-        "c": 0,
+        "c": 1,
         "r": 12,
         "tint": "FFFFFF"
       }
@@ -2288,7 +2339,7 @@
       "desc": "Metamorph background (Str +3 / Int +0 / Dex +9). Stalkers transform their bodies with talismans to better deceive and debilitate their enemies. Eventually they can even transform potions into sprays of harmful clouds.",
       "sprite": {
         "a": 8,
-        "c": 1,
+        "c": 2,
         "r": 12,
         "tint": "FFFFFF"
       }
@@ -2309,7 +2360,7 @@
       "desc": "Mage background (Str +0 / Int +7 / Dex +5). Starts with: Summon Small Mammal, Call Imp, Call Canine Familiar, Surprising Crocodile. Summoners are able to cast Summon Small Mammal from the start, and begin with spells to summon stronger and more exotic allies in their library.",
       "sprite": {
         "a": 8,
-        "c": 28,
+        "c": 29,
         "r": 5,
         "tint": "FFFFFF"
       }
@@ -2325,7 +2376,7 @@
       "desc": "Adventurer background (Str +0 / Int +0 / Dex +0). Wanderers start with random equipment and skills.",
       "sprite": {
         "a": 8,
-        "c": 2,
+        "c": 3,
         "r": 12,
         "tint": "FFFFFF"
       }
@@ -2349,7 +2400,7 @@
       "desc": "Warrior-mage background (Str +3 / Int +5 / Dex +4). Starts with: Blink, Beckoning, Teleport Other, Piledriver. Warpers start with a weapon of their choice, a scroll of blinking, darts of disjunction, and some Translocation spells in their library.",
       "sprite": {
         "a": 8,
-        "c": 0,
+        "c": 1,
         "r": 6,
         "tint": "FFFFFF"
       }
