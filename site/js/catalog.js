@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const ASSET_VER = '1.3.9';
+  const ASSET_VER = '1.3.10';
   const SPOILER_KEY = 'crawlband_spoilers_revealed';
   const PAGE_SIZE = 48;
 
@@ -78,6 +78,7 @@
     monSort: 'level',
     buildView: 'All',
     buildBadge: 'All',
+    branchCat: 'All',
     spellSchool: 'All',
     spellSort: 'level',
     // Modal state
@@ -491,27 +492,39 @@
     }
 
     if (state.tab === 'monsters') {
-      const families = [
-        'All', 'CrawlBand Tactical', 'Dragons', 'Demons', 'Undead', 'Giants & Trolls',
-        'Humanoids', 'Animals & Beasts', 'Constructs & Golems', 'Elementals & Vortices',
-        'Spiders & Insects', 'Jellies & Molds', 'Pantheon Deities', 'Other'
-      ];
+      const isFrog = state.game === 'frogcrawl';
+      const families = isFrog
+        ? ['All', 'Natural', 'Undead', 'Demonic', 'Nonliving', 'Holy', 'Plant']
+        : [
+            'All', 'CrawlBand Tactical', 'Dragons', 'Demons', 'Undead', 'Giants & Trolls',
+            'Humanoids', 'Animals & Beasts', 'Constructs & Golems', 'Elementals & Vortices',
+            'Spiders & Insects', 'Jellies & Molds', 'Pantheon Deities', 'Other'
+          ];
       els.filtersDynamic.appendChild(
         makePillGroup(
-          [
-            { value: 'All', label: 'All Depths' },
-            { value: 'early', label: 'Early (DL 1-20)' },
-            { value: 'mid', label: 'Mid (DL 21-50)' },
-            { value: 'deep', label: 'Deep (DL 51-80)' },
-            { value: 'endgame', label: 'Endgame (DL 81+)' }
-          ],
+          isFrog
+            ? [
+                { value: 'All', label: 'All HD Tiers' },
+                { value: 'Early (HD 1-8)', label: 'Early (HD 1-8)' },
+                { value: 'Mid (HD 9-16)', label: 'Mid (HD 9-16)' },
+                { value: 'Deep (HD 17+)', label: 'Deep (HD 17+)' }
+              ]
+            : [
+                { value: 'All', label: 'All Depths' },
+                { value: 'early', label: 'Early (DL 1-20)' },
+                { value: 'mid', label: 'Mid (DL 21-50)' },
+                { value: 'deep', label: 'Deep (DL 51-80)' },
+                { value: 'endgame', label: 'Endgame (DL 81+)' }
+              ],
           state.monBand,
           (v) => { state.monBand = v; }
         )
       );
       els.filtersDynamic.appendChild(
         makePillGroup(
-          ['All', 'Wind-Up Beam', 'Slot-Suppress', 'Summoner', 'Breather', 'Spellcaster', 'Aura', 'Unique'],
+          isFrog
+            ? ['All', 'flies', 'fighter', 'archer', 'speaks', 'see_invis', 'invis']
+            : ['All', 'Wind-Up Beam', 'Slot-Suppress', 'Summoner', 'Breather', 'Spellcaster', 'Aura', 'Unique'],
           state.monTrait,
           (v) => { state.monTrait = v; }
         )
@@ -519,7 +532,7 @@
       els.sortSlot.innerHTML = '';
       els.sortSlot.appendChild(
         makeSelect(
-          families.map((f) => ({ value: f, label: f === 'All' ? 'All Families (13)' : f })),
+          families.map((f) => ({ value: f, label: f === 'All' ? ('All Families (' + (families.length - 1) + ')') : f })),
           state.monFamily,
           'Filter monster family',
           (v) => { state.monFamily = v; }
@@ -528,7 +541,7 @@
       els.sortSlot.appendChild(
         makeSelect(
           [
-            { value: 'level', label: 'Sort: Depth' },
+            { value: 'level', label: isFrog ? 'Sort: Hit Dice' : 'Sort: Depth' },
             { value: 'xp', label: 'Sort: XP' },
             { value: 'name', label: 'Sort: Name' }
           ],
@@ -540,13 +553,24 @@
       els.sortSlot.appendChild(
         makeCheckbox('Uniques Only', state.monUniquesOnly, (v) => { state.monUniquesOnly = v; })
       );
-      els.sortSlot.appendChild(
-        makeCheckbox('New in CrawlBand', state.monNewOnly, (v) => { state.monNewOnly = v; })
-      );
+      if (!isFrog) {
+        els.sortSlot.appendChild(
+          makeCheckbox('New in CrawlBand', state.monNewOnly, (v) => { state.monNewOnly = v; })
+        );
+      }
       return;
     }
 
     if (state.tab === 'dungeons') {
+      if (state.game === 'frogcrawl') {
+        els.filtersDynamic.appendChild(
+          makePillGroup(
+            ['All', 'Core Spine', 'Frog Branch', 'DCSS Branch', 'Timed Portal', 'God Pocket'],
+            state.branchCat,
+            (v) => { state.branchCat = v; }
+          )
+        );
+      }
       els.sortSlot.innerHTML = '';
       return;
     }
@@ -777,9 +801,20 @@
     }
 
     if (state.tab === 'dungeons') {
-      return data.filter((d) => matchesQuery(q, [d.name, d.tier, d.origin, d.release, d.parent, d.rune, d.hint, d.reward, d.guardian_name, d.artifact_name]))
-        .slice()
-        .sort((a, b) => (a.min_depth || 0) - (b.min_depth || 0) || (a.max_depth || 0) - (b.max_depth || 0));
+      const filtered = data.filter((d) => {
+        if (state.game === 'frogcrawl' && state.branchCat !== 'All' && d.category !== state.branchCat) return false;
+        return matchesQuery(q, [d.name, d.category, d.tier, d.origin, d.release, d.parent, d.rune, d.hint, d.reward, d.guardian_name, d.artifact_name]);
+      }).slice();
+      if (state.game === 'frogcrawl') {
+        filtered.sort((a, b) =>
+          (a.category_order ?? 9) - (b.category_order ?? 9) ||
+          (a.min_depth || 0) - (b.min_depth || 0) ||
+          a.name.localeCompare(b.name)
+        );
+      } else {
+        filtered.sort((a, b) => (a.min_depth || 0) - (b.min_depth || 0) || (a.max_depth || 0) - (b.max_depth || 0));
+      }
+      return filtered;
     }
 
     if (state.tab === 'spells') {
@@ -871,16 +906,24 @@
       const tw = el('div', 'entry-title-wrap');
       tw.appendChild(el('h3', 'entry-title', item.name));
       const subStr = item.rec_xl
-        ? (item.parent + ' -> ' + item.floors + 'F | ' + item.rec_xl)
+        ? (item.parent + ' · ' + item.floors + 'F · ' + item.rec_xl)
         : ('DL ' + item.min_depth + ' - ' + item.max_depth);
       tw.appendChild(el('div', 'entry-sub', subStr));
       head.appendChild(tw);
       card.appendChild(head);
 
-      if (item.origin || item.release || item.rune) {
+      if (item.category || item.origin || item.release || item.rune) {
         const metaBadges = el('div', 'entry-stats');
-        if (item.origin) metaBadges.appendChild(el('span', 'badge ' + (item.origin === 'FROG' ? 'badge-frog' : 'badge-slate'), item.origin));
-        if (item.release) metaBadges.appendChild(el('span', 'badge ' + (item.release === 'v0.1' ? 'badge-emerald' : 'badge-zot'), item.release));
+        if (item.category) {
+          const catCls = item.category === 'Frog Branch' ? 'badge-frog'
+            : item.category === 'Core Spine' ? 'badge-emerald'
+            : item.category === 'Timed Portal' ? 'badge-amber'
+            : item.category === 'God Pocket' ? 'badge-zot'
+            : 'badge-slate';
+          metaBadges.appendChild(el('span', 'badge ' + catCls, item.category));
+        } else if (item.origin) {
+          metaBadges.appendChild(el('span', 'badge ' + (item.origin === 'FROG' ? 'badge-frog' : 'badge-slate'), item.origin));
+        }
         if (item.rune) metaBadges.appendChild(el('span', 'badge badge-zot', 'Rune: ' + item.rune));
         card.appendChild(metaBadges);
       }
@@ -931,9 +974,10 @@
         );
       }
       if (tab === 'monsters') {
+        const lvlLbl = state.game === 'frogcrawl' ? 'HD ' : 'DL ';
         const badges = [
           { cls: 'badge-slate', text: item.family },
-          { cls: 'badge-amber', text: 'DL ' + item.level }
+          { cls: 'badge-amber', text: lvlLbl + item.level }
         ];
         if (item.unique) badges.push({ cls: 'badge-gold', text: 'Unique' });
         if (item.crawlband_new) badges.push({ cls: 'badge-crimson', text: 'CrawlBand Tactical' });
@@ -941,7 +985,7 @@
           tab,
           item.id,
           (item.unique ? 'Unique ' : '') + item.family + ' Foe',
-          'Depth Band: ' + item.depth_band + ' | DL ' + item.level,
+          (state.game === 'frogcrawl' ? 'Tier: ' : 'Depth Band: ') + item.depth_band + ' | ' + lvlLbl + item.level,
           badges
         );
       }
@@ -1185,7 +1229,7 @@
       addKv(kv, 'CrawlBand New', item.crawlband_new ? 'Yes' : 'Classic');
       addKv(kv, 'Slots', (item.slots || []).join(', '));
     } else if (tab === 'monsters') {
-      addKv(kv, 'Depth', 'DL ' + item.level + ' (' + item.depth_band + ')');
+      addKv(kv, state.game === 'frogcrawl' ? 'Hit Dice' : 'Depth', (state.game === 'frogcrawl' ? 'HD ' : 'DL ') + item.level + ' (' + item.depth_band + ')');
       addKv(kv, 'Family', item.family);
       addKv(kv, 'HP', item.hp);
       addKv(kv, 'AC', item.ac);
@@ -1194,9 +1238,18 @@
       addKv(kv, 'Glyph', item.char);
       addKv(kv, 'Unique', item.unique ? 'Yes' : 'No');
     } else if (tab === 'dungeons') {
-      addKv(kv, 'Depth Range', 'DL ' + item.min_depth + ' - ' + item.max_depth);
-      addKv(kv, 'Final Guardian', item.guardian_name || 'None');
-      addKv(kv, 'Final Artifact', item.artifact_name || 'Random / None');
+      if (state.game === 'frogcrawl') {
+        addKv(kv, 'Category', item.category || item.origin);
+        addKv(kv, 'Entrance', item.parent);
+        addKv(kv, 'Floors', item.floors + (item.floors === 1 ? ' Floor' : ' Floors'));
+        addKv(kv, 'Recommended XL', item.rec_xl);
+        if (item.rune) addKv(kv, 'Rune', item.rune);
+        if (item.guardian_name) addKv(kv, 'Guardian', item.guardian_name);
+      } else {
+        addKv(kv, 'Depth Range', 'DL ' + item.min_depth + ' - ' + item.max_depth);
+        addKv(kv, 'Final Guardian', item.guardian_name || 'None');
+        addKv(kv, 'Final Artifact', item.artifact_name || 'Random / None');
+      }
     } else if (tab === 'spells') {
       addKv(kv, 'Spell Level', item.level);
       addKv(kv, 'Schools', (item.schools || []).map((sc) => String(sc || '').trim()).filter(Boolean).join(' / ') || 'None');
@@ -1338,6 +1391,7 @@
     state.page = 1;
     state.buildView = 'All';
     state.buildBadge = 'All';
+    state.branchCat = 'All';
     state.spellSchool = 'All';
     state.itemCat = 'All';
     state.monFamily = 'All';
