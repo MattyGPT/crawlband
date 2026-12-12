@@ -3480,11 +3480,11 @@ body.theme-frogcrawl {
     var(--bg-abyss);
 }
 
-body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):not(.topbar-nav-link):not(.chip-btn) {
+body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):not(.topbar-nav-link):not(.chip-btn):not(.os-link) {
   color: var(--frog-bright);
 }
 
-body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):not(.chip-btn):hover {
+body.theme-frogcrawl a:not(.btn):not(.game-switch-pill):not(.brand):not(.chip-btn):not(.os-link):hover {
   color: #a4dfc0;
 }
 
@@ -3726,6 +3726,74 @@ body.theme-frogcrawl .topbar-nav a:hover {
 .twin-banner-actions .btn {
   justify-content: center;
   text-align: center;
+}
+
+.os-secondary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+}
+
+body.theme-frogcrawl .install-label {
+  color: var(--frog-bright);
+}
+
+body.theme-frogcrawl .os-secondary-row a.stat-chip {
+  color: var(--ink-body);
+  text-decoration: none;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+body.theme-frogcrawl .os-secondary-row a.stat-chip:hover {
+  color: var(--frog-bright);
+  border-color: var(--frog-hairline);
+  background: var(--frog-glow);
+}
+
+body.theme-frogcrawl .finale-card {
+  border-color: var(--frog-hairline);
+}
+
+body.theme-frogcrawl .os-link {
+  color: var(--ink-parchment);
+}
+
+body.theme-frogcrawl .os-link:hover {
+  border-color: var(--frog-hairline);
+  color: var(--ink-parchment);
+}
+
+body.theme-frogcrawl .os-link:hover .os-icon {
+  color: var(--frog-bright);
+}
+
+body.theme-frogcrawl .os-link-featured {
+  border-color: var(--frog-hairline);
+  background: linear-gradient(180deg, rgba(121, 191, 149, 0.12), rgba(20, 19, 25, 0.92));
+}
+
+body.theme-frogcrawl .os-link-featured .os-icon {
+  color: var(--frog-bright);
+  border-color: var(--frog-hairline);
+  background: var(--frog-glow);
+}
+
+body.theme-frogcrawl .lineage-plaque {
+  border-color: var(--frog-hairline);
+}
+
+body.theme-frogcrawl .twin-banner-crawlband {
+  border-color: var(--gold-hairline);
+  background:
+    radial-gradient(ellipse 60% 80% at 12% 30%, rgba(230, 179, 85, 0.12), transparent 72%),
+    radial-gradient(ellipse 50% 80% at 88% 70%, rgba(126, 158, 194, 0.09), transparent 72%),
+    var(--bg-stone);
+}
+
+body.theme-frogcrawl .twin-banner-crawlband .eyebrow {
+  color: var(--gold-torch);
 }
 
 /* FrogCrawl Framed Hero Gameplay Screenshot (mirrors CrawlBand .diorama-frame) */

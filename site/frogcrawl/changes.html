@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What's New &amp; Roadmap — FrogCrawl (DCSS 0.35)</title>
-  <meta name="description" content="FrogCrawl v0.3.0 Crown Jewels &amp; WebTiles Juice release highlights, v0.2.0 6-tier multi-branch expansion, v0.1.0 foundation, and transparent GPLv2+/CC0 attribution to DCSS 0.35.0, KimchiCrawl, BcadrenCrawl, and FrogComposband.">
-  <meta property="og:title" content="FrogCrawl Changelog &amp; Multi-Branch Roadmap">
+  <title>What's New &amp; Attribution — FrogCrawl v1.4.0 (DCSS 0.35.0 Base)</title>
+  <meta name="description" content="FrogCrawl v1.4.0 release highlights (Pre-Game &amp; Live Settings/Modifiers, full in-game FrogCrawl rebrand, What's New guide, v1.4 version alignment), v0.3.0 Crown Jewels, v0.2.0 6-tier expansion, v0.1.0 launch, and transparent GPLv2+/CC0 attribution.">
+  <meta property="og:title" content="FrogCrawl Changelog &amp; Lineage — v1.4.0">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://crawlband.org/frogcrawl/changes">
   <meta name="theme-color" content="#0b0a0d">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/assets/crawlband.svg">
-  <link rel="stylesheet" href="/css/crawlband.css?v=1.3.14">
+  <link rel="stylesheet" href="/css/crawlband.css?v=1.4.0">
 </head>
 <body class="theme-frogcrawl">
   <header class="topbar">
@@ -19,7 +20,7 @@
         <a class="brand" href="/frogcrawl/index.html">
           <span class="brand-sigil" aria-hidden="true">f</span>
           <span class="brand-title">FrogCrawl</span>
-          <span class="brand-ver">v0.3 · 0.35</span>
+          <span class="brand-ver">v1.4 &middot; 0.35</span>
         </a>
         <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
           <a class="game-switch-pill is-crawlband" href="/index.html"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
@@ -48,63 +49,17 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <h1>FrogCrawl Changelog &amp; Multi-Branch Roadmap</h1>
+        <h1>What&rsquo;s New in FrogCrawl &amp; Attribution</h1>
         <p>
-          How FrogCrawl evolves from our clean <strong>DCSS 0.35.0</strong> v0.1 foundation into a full
-          6-tier FrogComposband multi-branch dungeon world &mdash; with every upstream lineage credited cleanly.
+          How FrogCrawl evolved from our clean <strong>DCSS 0.35.0</strong> foundation to <strong>v1.4.0</strong>
+          (co-aligned with CrawlBand&rsquo;s release track) &mdash; with every upstream lineage credited cleanly.
         </p>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <div class="card-grid-2">
-          <article class="changelog-group">
-            <div class="changelog-group-head">
-              <h2>v0.3.0 &mdash; Crown Jewels, Prestige Portals &amp; WebTiles Juice</h2>
-              <span class="badge badge-emerald">v0.3.0 Live Engine</span>
-            </div>
-            <ul class="changelog-list">
-              <li><strong>Possessor Species (35th Species):</strong> Invariant-safe FrogComposband body-hopping soul (<code>SP_POSSESSOR</code>) that possesses slain dungeon vessels via <code>you.props</code> overlay with lethal vessel ejection back into spectral form.</li>
-              <li><strong>Bahamut &amp; Tiamat (28th God) + Ritual Kiku &amp; Twisted Yredelemnul:</strong> Dual-aspect dragon deity accessed via tagged ecumenical shrines, Kikubaaqudgha <em>Blood Sublimation</em> &amp; <em>Corpse Ritual</em>, and Yredelemnul&rsquo;s <em>Twisted Abomination</em> grafts (Reaching, Vampiric, Acidic &amp; Bone-Plated).</li>
-              <li><strong>4 Mirror-Master Spells (175 Spells Total):</strong> <em>Place Arcane Mirror</em> (summoning crystalline <code>arcane mirror</code> relays), <em>Mirror Shard Beam</em>, <em>Refracted Blink</em>, and <em>Shatter Mirrors</em> &mdash; giving Mirror-Master a signature tactical spell school.</li>
-              <li><strong>Frog Hell &amp; Heaven Prestige Portals + 2 New Sprints (16 Total):</strong> High-tier prestige encounters against <strong>Lucifer the Father of Lies</strong> and <strong>Metatron the Voice of Heaven</strong> (zero <code>DNGN_*</code> bloat), plus Sprint XV <em>Forge of Sets</em> and Sprint XVI <em>Ziggurat Blitz</em>.</li>
-              <li><strong>WebTiles Combat Juice/SFX, <code>equip_sim_diff</code> &amp; Visual RC Editor:</strong> Live WebTiles FX stream (<code>Alt+J</code> Juice, <code>Alt+A</code> Procedural SFX off by default), zero-side-effect item comparison diff in descriptions, and an in-browser Visual RC Editor modal.</li>
-            </ul>
-          </article>
-
-          <article class="changelog-group">
-            <div class="changelog-group-head">
-              <h2>v0.2.0 &mdash; Full 6-Tier Multi-Branch Expansion &amp; Desktop Releases</h2>
-              <span class="badge badge-frog">v0.2.0 Shipped</span>
-            </div>
-            <ul class="changelog-list">
-              <li><strong>Wave 1 — Early, Mid &amp; Lair Frog Branches (5 Branches, 2 Runes):</strong> <em>Icky Cave</em> (The Icky Queen), <em>Tidal Cave</em> (Grendel), <em>Troll Cave</em> (Spulga + Reforge Anvil), <em>Snow Castle</em> (Utgard-Loke, <em>Frost Rune</em>), and <em>Lonely Mountain</em> (Smaug the Golden, <em>Hoard Rune</em> + <em>Arkenstone of Thrain</em>).</li>
-              <li><strong>Wave 2 — Vaults/Depths, 7 Frog Portals, 2 Species &amp; 2 Backgrounds:</strong> <em>Anti-Magic Cave</em> (Golem Forgemaster), <em>Dark Cave</em> (4-tile LOS, Null the Living Void), <em>Dragon&rsquo;s Lair</em> (Ancalagon the Black, <em>Wyrm Rune</em>), 7 iconic 1-floor Frog Timed Portals (<em>Warrens, Hideout, Chameleon Cave, Eyrie, Old Castle, Battlefield, Parody Disaster Area/Godzilla</em>), plus <strong>Two-Headed Ogre</strong>, <strong>Silent Spectre</strong>, <strong>Priest</strong>, and <strong>Magic-Eater</strong>.</li>
-              <li><strong>Wave 3 — Extended, 4 Mythic Pantheons &amp; Post-Zot Throne of Chaos:</strong> <em>Numenor</em> (Jormungand, <em>Sunken Rune</em>), <em>R&rsquo;lyeh</em> (Great Cthulhu, <em>Eldritch Rune</em> + Purified Mutation Catalyst), rotating Pantheons (<em>Mount Olympus/Zeus, Asgard/Odin, Pyramidal Mound/Amun, Mount Meru/Indra</em>), and the Tier-6 Post-Zot <strong>Throne of Chaos</strong> (<em>Oberon &rarr; The Serpent of Chaos</em>) awarding the persisted <strong>Chaos Ascended (Serpent Slayer)</strong> crown across HUD, morgues, and high scores.</li>
-              <li><strong>3 New v0.2 Sprints (14 Total) &amp; 28 Bespoke CC0 Sprites:</strong> <em>Crucible Draft</em> (XII), <em>Apex Evolution</em> (XIII), and <em>R&rsquo;lyeh Rising</em> (XIV); all 14 new v0.2 runes &amp; bosses drawn to DCSS 0.35.0 CC0-1.0 standards; WebTiles HUD topbar fix + automated Linux, Arch, macOS Universal, Windows &amp; GHCR Docker releases.</li>
-            </ul>
-          </article>
-
-          <article class="changelog-group">
-            <div class="changelog-group-head">
-              <h2>v0.1.0 &mdash; Core Foundation &amp; Flagship Launch</h2>
-              <span class="badge badge-frog">v0.1.0 Shipped</span>
-            </div>
-            <ul class="changelog-list">
-              <li><strong>DCSS 0.35.0 Base (<code>TAG_MAJOR_VERSION 34</code>):</strong> Condensed core spine (<code>D:1&ndash;12</code>, <code>Lair:1&ndash;4</code>, <code>Vaults:1&ndash;4</code>) + 3 Birth World Presets (<em>Curated Rotation, Frog-Forward, Grand Atlas</em>) + 4 Birth Toggles (AoO, Zot Clock, Frog Flavor, Coffee-Break).</li>
-              <li><strong>3 Flagship Multi-Floor Frog Branches:</strong> <em>Camelot</em> (3F, Arthur Pendragon), <em>Witch Wood</em> (4F Lair S-branch, Shelob &amp; Gertrude, <em>Bramble Rune</em>), and <em>Crystal Castle</em> (3F off Depths, Diamond Dragon, <em>Crystal Rune</em>).</li>
-              <li><strong>5 New Species, 2 Backgrounds &amp; 10 Personalities:</strong> <em>Hydra, Goblin, Fairy, Beholder, XL-Evolving Dragon</em>; <em>Noble</em> &amp; <em>Mirror-Master</em>; 10 balanced Frog Personalities on a clean 3rd birth axis.</li>
-              <li><strong>Kimchi + BCadren Core Systems:</strong> Generalized <code>MUT_WIELD_OFFHAND</code> dual-wielding + retaliation cap, Altar Smashing, zero-decay Pakellas, 6 Branded Staves, 4 Multi-Piece Artifact Sets, Bunker Shields, Immunity Shredding, Ranged Sweet-Spot, and Reforge Anvils.</li>
-              <li><strong>UX &amp; WebTiles:</strong> Upgraded Branch Atlas (<code>^O</code>), Anti-YASD stair plaques, live <code>equip_sim_diff</code>, <em>Camelot Siege</em> &amp; <em>Serpent&rsquo;s Spire</em> Sprints, and Vultr WebTiles with 1-click Guest Play &amp; live spectating.</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-alt">
-      <div class="container">
+        <!-- Symmetrical Two-Lineage Attribution Directory (matches CrawlBand changes.html) -->
         <div class="card-grid-2">
           <article class="changelog-group">
             <div class="changelog-group-head">
@@ -124,11 +79,68 @@
               <span class="badge badge-zot">CC0 1.0 &amp; Clean-Room</span>
             </div>
             <ul class="changelog-list">
-              <li><strong><a href="https://github.com/Gliktch/froxcomposband" target="_blank" rel="noopener noreferrer">FroxComposband</a> &amp; <a href="https://github.com/sulkasormi/frogcomposband" target="_blank" rel="noopener noreferrer">FrogComposband</a>:</strong> Clean-room design inspiration for multi-floor dungeons, Personalities, Mirror-Master, Beholder, XL-evolving Dragons, and iconic bosses (zero legacy non-commercial Angband C files copied).</li>
-              <li><strong><a href="/index.html">CrawlBand</a>:</strong> Sibling project sharing CC0 1.0 custom sprites (Beholder, Mirror Crystal, Morgoth, Sentient Ring, etc.), procedural Web Audio SFX, Touch/Gamepad ergonomics, and the <code>crawlband.org</code> Twin-Pillars portal.</li>
+              <li><strong><a href="https://github.com/Gliktch/froxcomposband" target="_blank" rel="noopener noreferrer">FroxComposband</a> &amp; <a href="https://github.com/sulkasormi/frogcomposband" target="_blank" rel="noopener noreferrer">FrogComposband</a>:</strong> Clean-room design inspiration for multi-floor dungeons, Personalities, Possessor, Mirror-Master, Beholder, XL-evolving Dragons, and iconic bosses (zero legacy non-commercial Angband C files copied).</li>
+              <li><strong><a href="/index.html">CrawlBand</a>:</strong> Sibling project sharing CC0 1.0 custom sprites, procedural Web Audio SFX, Touch/Gamepad ergonomics, and the unified <code>crawlband.org</code> Twin-Pillars portal.</li>
             </ul>
           </article>
         </div>
+
+        <!-- Release v1.4.0 -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v1.4.0 &mdash; Settings &amp; Modifiers, In-Game Rebrand &amp; Portal Standardization</h2>
+            <span class="badge badge-emerald">Latest &middot; v1.4.0 (DCSS 0.35.0 Base)</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Interactive Pre-Game &amp; Live Mid-Game <code>FrogCrawl Settings &amp; Modifiers</code>:</strong> 24 modifiers across 5 categories (<em>World &amp; Pacing</em>, <em>Difficulty &amp; Rules</em>, <em>Equipment &amp; Power</em>, <em>Sandbox &amp; Debug</em>, <em>QoL &amp; Juice</em>) accessible from both the Title Screen and <kbd>Esc</kbd> System Menu &mdash; including Extra Ring/Amulet Slots (with non-destructive shrink guardrails), XP/HP/Damage/Regen multipliers, Universal Dual-Wielding, Zot Rune Gate, Explore Mode everywhere, and Offline Desktop Wizard Mode (hard-locked off on public WebTiles).</li>
+            <li><strong>Sticky Ladder Integrity &amp; Custom/Sandbox Isolation:</strong> One-way <code>frog_mod_tier</code> latch in <code>you.props</code> automatically separates Overpowered/Modified/Sandbox runs from Standard &amp; Challenge Hall of Fame standings across engine hiscores, morgues, and <code>crawlband.org/ladder</code>.</li>
+            <li><strong>Full In-Game FrogCrawl Rebrand &amp; &ldquo;What&rsquo;s New in FrogCrawl&rdquo; Guide:</strong> Native <code>FrogCrawl v1.4.0 (DCSS 0.35.0 Base)</code> branding across Title Screen, <kbd>Esc</kbd> Menu, SDL2/WebTiles titles, and <code>V</code> screen, plus a built-in scroller guide accessible from Title Screen, <kbd>Esc</kbd> (<kbd>W</kbd>), and <kbd>?</kbd> Help (<kbd>F</kbd>).</li>
+            <li><strong>Co-Aligned <code>v1.4.0</code> Version Scheme &amp; Release Tag Fix:</strong> Aligned FrogCrawl&rsquo;s <code>Major.Minor</code> track with CrawlBand (while keeping DCSS <code>0.35.0</code> clearly credited), fixed release-workflow binary version embedding across Linux/Arch/macOS/Windows, and standardized <code>crawlband.org</code>&rsquo;s twin homepages.</li>
+          </ul>
+        </article>
+
+        <!-- Release v0.3.0 -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v0.3.0 &mdash; Crown Jewels, Prestige Portals &amp; WebTiles Juice</h2>
+            <span class="badge badge-frog">Shipped</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Possessor Species (35th Species):</strong> Invariant-safe FrogComposband body-hopping soul (<code>SP_POSSESSOR</code>) that possesses slain dungeon vessels via <code>you.props</code> overlay with lethal vessel ejection back into spectral form.</li>
+            <li><strong>Bahamut &amp; Tiamat (28th God) + Ritual Kiku &amp; Twisted Yredelemnul:</strong> Dual-aspect dragon deity accessed via tagged ecumenical shrines, Kikubaaqudgha <em>Blood Sublimation</em> &amp; <em>Corpse Ritual</em>, and Yredelemnul&rsquo;s <em>Twisted Abomination</em> grafts (Reaching, Vampiric, Acidic &amp; Bone-Plated).</li>
+            <li><strong>4 Mirror-Master Spells (175 Spells Total):</strong> <em>Place Arcane Mirror</em> (summoning crystalline <code>arcane mirror</code> relays), <em>Mirror Shard Beam</em>, <em>Refracted Blink</em>, and <em>Shatter Mirrors</em> &mdash; giving Mirror-Master a signature tactical spell school.</li>
+            <li><strong>Frog Hell &amp; Heaven Prestige Portals + 2 New Sprints (16 Total):</strong> High-tier prestige encounters against <strong>Lucifer the Father of Lies</strong> and <strong>Metatron the Voice of Heaven</strong> (zero <code>DNGN_*</code> bloat), plus Sprint XV <em>Forge of Sets</em> and Sprint XVI <em>Ziggurat Blitz</em>.</li>
+            <li><strong>WebTiles Combat Juice/SFX, <code>equip_sim_diff</code> &amp; Visual RC Editor:</strong> Live WebTiles FX stream (<code>Alt+J</code> Juice, <code>Alt+A</code> Procedural SFX off by default), zero-side-effect item comparison diff in descriptions, and an in-browser Visual RC Editor modal.</li>
+          </ul>
+        </article>
+
+        <!-- Release v0.2.0 -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v0.2.0 &mdash; Full 6-Tier Multi-Branch Expansion &amp; Desktop Releases</h2>
+            <span class="badge badge-frog">Shipped</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Wave 1 — Early, Mid &amp; Lair Frog Branches (5 Branches, 2 Runes):</strong> <em>Icky Cave</em> (The Icky Queen), <em>Tidal Cave</em> (Grendel), <em>Troll Cave</em> (Spulga + Reforge Anvil), <em>Snow Castle</em> (Utgard-Loke, <em>Frost Rune</em>), and <em>Lonely Mountain</em> (Smaug the Golden, <em>Hoard Rune</em> + <em>Arkenstone of Thrain</em>).</li>
+            <li><strong>Wave 2 — Vaults/Depths, 7 Frog Portals, 2 Species &amp; 2 Backgrounds:</strong> <em>Anti-Magic Cave</em> (Golem Forgemaster), <em>Dark Cave</em> (4-tile LOS, Null the Living Void), <em>Dragon&rsquo;s Lair</em> (Ancalagon the Black, <em>Wyrm Rune</em>), 7 iconic 1-floor Frog Timed Portals, plus <strong>Two-Headed Ogre</strong>, <strong>Silent Spectre</strong>, <strong>Priest</strong>, and <strong>Magic-Eater</strong>.</li>
+            <li><strong>Wave 3 — Extended, 4 Mythic Pantheons &amp; Post-Zot Throne of Chaos:</strong> <em>Numenor</em> (Jormungand, <em>Sunken Rune</em>), <em>R&rsquo;lyeh</em> (Great Cthulhu, <em>Eldritch Rune</em> + Purified Mutation Catalyst), rotating Pantheons (<em>Mount Olympus, Asgard, Pyramidal Mound, Mount Meru</em>), and the Tier-6 Post-Zot <strong>Throne of Chaos</strong> (<em>Oberon &rarr; The Serpent of Chaos</em>) awarding the persisted <strong>Chaos Ascended (Serpent Slayer)</strong> crown.</li>
+            <li><strong>3 New Sprints (14 Total) &amp; Cross-Platform Releases:</strong> <em>Crucible Draft</em> (XII), <em>Apex Evolution</em> (XIII), and <em>R&rsquo;lyeh Rising</em> (XIV); 28 bespoke CC0 sprites; automated Linux, Arch, macOS Universal, Windows &amp; GHCR Docker releases.</li>
+          </ul>
+        </article>
+
+        <!-- Release v0.1.0 -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v0.1.0 &mdash; Core Foundation &amp; Flagship Launch</h2>
+            <span class="badge badge-frog">Shipped</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>DCSS 0.35.0 Base (<code>TAG_MAJOR_VERSION 34</code>):</strong> Condensed core spine (<code>D:1&ndash;12</code>, <code>Lair:1&ndash;4</code>, <code>Vaults:1&ndash;4</code>) + 3 Birth World Presets (<em>Curated Rotation, Frog-Forward, Grand Atlas</em>) + 4 Birth Toggles (AoO, Zot Clock, Frog Flavor, Coffee-Break).</li>
+            <li><strong>3 Flagship Multi-Floor Frog Branches:</strong> <em>Camelot</em> (3F, Arthur Pendragon), <em>Witch Wood</em> (4F Lair S-branch, Shelob &amp; Gertrude, <em>Bramble Rune</em>), and <em>Crystal Castle</em> (3F off Depths, Diamond Dragon, <em>Crystal Rune</em>).</li>
+            <li><strong>5 New Species, 2 Backgrounds &amp; 10 Personalities:</strong> <em>Hydra, Goblin, Fairy, Beholder, XL-Evolving Dragon</em>; <em>Noble</em> &amp; <em>Mirror-Master</em>; 10 balanced Frog Personalities on a clean 3rd birth axis.</li>
+            <li><strong>Kimchi + BCadren Core Systems:</strong> Generalized <code>MUT_WIELD_OFFHAND</code> dual-wielding + retaliation cap, Altar Smashing, zero-decay Pakellas, 6 Branded Staves, 4 Multi-Piece Artifact Sets, Bunker Shields, Immunity Shredding, Ranged Sweet-Spot, and Reforge Anvils.</li>
+          </ul>
+        </article>
       </div>
     </section>
   </main>
@@ -136,18 +148,20 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="footer-note">
-        FrogCrawl Changelog &amp; Lineage &middot; Part of the <a href="/index.html">crawlband.org</a> Twin-Pillars Portal.
+        FrogCrawl Changelog &amp; Lineage (v1.4.0 &middot; DCSS 0.35.0 Base) &middot; Part of the <a href="/index.html">crawlband.org</a> Twin-Pillars Portal.
       </p>
       <div class="footer-links">
-        <a href="/frogcrawl/index.html">FrogCrawl Home</a>
+        <a href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer">Play</a>
         <a href="/catalog.html?game=frogcrawl">Catalog</a>
+        <a href="/ladder.html?game=frogcrawl">Ladder</a>
         <a href="/frogcrawl/guide.html">How to Play</a>
-        <a href="/index.html">CrawlBand</a>
+        <a href="/frogcrawl/changes.html">What&rsquo;s New</a>
+        <a href="https://github.com/MattyGPT/frogcrawl" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <script src="/js/analytics.js?v=1.3.14" defer></script>
-  <script src="/js/app.js?v=1.3.14" defer></script>
+  <script src="/js/analytics.js?v=1.4.0" defer></script>
+  <script src="/js/app.js?v=1.4.0" defer></script>
 </body>
 </html>

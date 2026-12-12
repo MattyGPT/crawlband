@@ -284,7 +284,7 @@ async function handleFrogCrawlLive(request, ctx) {
 /* --------------------------------------------------------------------------
    Dump Parser (supports FrogCrawl/DCSS morgues AND CrawlBand character dumps)
    -------------------------------------------------------------------------- */
-function parseCharacterDump(text, hintGame) {
+export function parseCharacterDump(text, hintGame) {
   const sample = String(text || '').slice(0, MAX_MORGUE_BYTES);
   const isFrog = hintGame === 'frogcrawl'
     || /FrogCrawl|Dungeon Crawl Stone Soup|Runes:\s*\d+\/|Turns:\s*\d+,\s*Time:/i.test(sample);
@@ -310,7 +310,16 @@ function parseCharacterDump(text, hintGame) {
     victory_tier: '',
     killer: '',
     branch: '',
+    tainted: false,
+    challenge: false,
   };
+
+  // Detect Wizard / Explore / Overpowered-Modified / Sandbox taint across both games
+  const isSandboxTainted = /\*WIZ\*|\*EXPLORE\*|Entered\s+(?:wizard|explore)\s+mode|\[\s*SANDBOX\b|Wizard\s+Mode\s*[:=]\s*ON|You\s+cheated\s+death/i.test(sample);
+  const isModifiedTainted = /\*MOD\*|\[\s*MODIFIED\b|frog_mod_tier\s*[:=]\s*(?:modified_op|overpowered|sandbox|[23])\b/i.test(sample);
+  const isChallengeTagged = /\[\s*CHALLENGE\b|frog_mod_tier\s*[:=]\s*(?:challenge|1)\b/i.test(sample);
+  out.tainted = isSandboxTainted || isModifiedTainted;
+  out.challenge = !out.tainted && isChallengeTagged;
 
   if (game === 'frogcrawl') {
     const verM = sample.match(/(?:FrogCrawl|Dungeon Crawl Stone Soup)[^\n]*version\s+([^\s(]+)/i);
@@ -338,13 +347,13 @@ function parseCharacterDump(text, hintGame) {
       || sample.match(/Worshipped\s+([^.\n]+)/i);
     if (godM) out.god = cleanLabel(godM[1], '', 48);
 
-    const persM = sample.match(/Personality:\s*([A-Za-z-]+)/i);
+    const persM = sample.match(/Personality\s*[:=]\s*([A-Za-z-]+)/i);
     if (persM) out.personality = cleanLabel(persM[1], '', 32);
 
-    const presetM = sample.match(/World Preset:\s*([A-Za-z_ -]+)/i);
-    if (presetM) out.world_preset = cleanToken(presetM[1].replace(/\s+/g, '_'), 'curated', 24);
+    const presetM = sample.match(/World(?:\s+Preset)?\s*[:=]\s*([A-Za-z_ -]+?)(?=\s{2,}|[,;\n]|$)/i);
+    if (presetM) out.world_preset = cleanToken(presetM[1].trim().replace(/\s+/g, '_'), 'curated', 24);
 
-    const turnsM = sample.match(/Turns:\s*(\d+)/i);
+    const turnsM = sample.match(/Turns:\s*(\d+)/i) || sample.match(/\((\d+)\s+turns\)/i);
     if (turnsM) out.turns = cleanInt(turnsM[1]);
 
     const runesM = sample.match(/(\d+)\s+runes?\s+of\s+Zot/i) || sample.match(/Runes:\s*(\d+)\//i);
@@ -387,7 +396,7 @@ function parseCharacterDump(text, hintGame) {
     const clsM = sample.match(/^\s*Class\s*:\s*([^\n]+)$/im);
     if (clsM) out.background = cleanLabel(clsM[1].split(/\s{2,}/)[0], '', 48);
 
-    const persM = sample.match(/^\s*Personality\s*:\s*([^\n]+)$/im);
+    const persM = sample.match(/^\s*Personality\s*[:=]\s*([^\n]+)$/im);
     if (persM) out.personality = cleanLabel(persM[1].split(/\s{2,}/)[0], '', 32);
 
     const lvlM = sample.match(/\bLevel\s+(\d+)\b/i);
@@ -411,6 +420,14 @@ function parseCharacterDump(text, hintGame) {
     } else {
       const killM = sample.match(/Killed by\s+([^\n.]+)/i) || sample.match(/Slain by\s+([^\n.]+)/i);
       if (killM) out.killer = cleanLabel(killM[1], '', 96);
+    }
+  }
+
+  // Enforce strict sandbox/modified isolation: tainted runs NEVER enter standard rankings
+  if (out.tainted) {
+    out.mode = 'sandbox';
+    if (out.outcome === 'win') {
+      out.victory_tier = isSandboxTainted ? 'sandbox_win' : 'modified_win';
     }
   }
 
@@ -468,7 +485,12 @@ async function handleLadder(request, env) {
     try {
       const clauses = ['game = ?'];
       const binds = [safeGame];
-      if (mode && mode !== 'all') {
+      if (!mode || mode === 'all') {
+        // Exclude modified/OP/sandbox/wizard runs from default standard Hall of Fame
+        clauses.push("mode NOT IN ('sandbox', 'custom')");
+      } else if (mode === 'sandbox' || mode === 'custom') {
+        clauses.push("mode IN ('sandbox', 'custom')");
+      } else {
         clauses.push('mode = ?');
         binds.push(mode);
       }
@@ -692,6 +714,14 @@ async function handleMorgueSubmit(request, env) {
     if (m.turns !== undefined) parsed.turns = cleanInt(m.turns, parsed.turns);
     if (m.outcome) parsed.outcome = cleanToken(m.outcome, parsed.outcome, 16);
     if (m.victory_tier) parsed.victory_tier = cleanToken(m.victory_tier, parsed.victory_tier, 32);
+    const metaTier = String(m.frog_mod_tier || '').toLowerCase();
+    if (metaTier === 'modified_op' || metaTier === 'overpowered' || metaTier === 'sandbox' || metaTier === '2' || metaTier === '3') {
+      parsed.tainted = true;
+    }
+  }
+
+  if (parsed.tainted) {
+    parsed.mode = 'sandbox';
   }
 
   const verified = isHmacValid ? 1 : 0;

@@ -11,7 +11,7 @@
   const LOCAL_DUMP_STORAGE_KEY = 'crawlband_pending_morgue_v1';
 
   const SAMPLE_FROGCRAWL_MORGUE = [
-    ' FrogCrawl version 0.2.0 (0.35.0-frogcrawl) character file.',
+    ' FrogCrawl version 1.4.0 (0.35.0-frogcrawl) character file.',
     '',
     '14829400 Pendragon the Chaos Sovereign (level 27, 294/294 HPs)',
     '             Began as a Draconian Mirror-Master on Dec 11, 2026.',
@@ -91,7 +91,16 @@
       killer: '',
       branch: '',
       rune_list: [],
+      mode: 'standard',
+      tainted: false,
+      challenge: false,
     };
+
+    const isSandboxTainted = /\*WIZ\*|\*EXPLORE\*|Entered\s+(?:wizard|explore)\s+mode|\[\s*SANDBOX\b|Wizard\s+Mode\s*[:=]\s*ON|You\s+cheated\s+death/i.test(sample);
+    const isModifiedTainted = /\*MOD\*|\[\s*MODIFIED\b|frog_mod_tier\s*[:=]\s*(?:modified_op|overpowered|sandbox|[23])\b/i.test(sample);
+    const isChallengeTagged = /\[\s*CHALLENGE\b|frog_mod_tier\s*[:=]\s*(?:challenge|1)\b/i.test(sample);
+    out.tainted = isSandboxTainted || isModifiedTainted;
+    out.challenge = !out.tainted && isChallengeTagged;
 
     if (isFrog) {
       const verM = sample.match(/(?:FrogCrawl|Dungeon Crawl Stone Soup)[^\n]*version\s+([^\s(]+)/i);
@@ -112,9 +121,9 @@
           out.species = begM[1].trim();
         }
       }
-      const persM = sample.match(/Personality:\s*([A-Za-z-]+)/i);
+      const persM = sample.match(/Personality\s*[:=]\s*([A-Za-z-]+)/i);
       if (persM) out.personality = persM[1].trim();
-      const presetM = sample.match(/World Preset:\s*([A-Za-z_ -]+)/i);
+      const presetM = sample.match(/World(?:\s+Preset)?\s*[:=]\s*([A-Za-z_ -]+?)(?=\s{2,}|[,;\n]|$)/i);
       if (presetM) out.world_preset = presetM[1].trim();
       const godM = sample.match(/Was (?:the Champion|a High Priest|a Believer|a Follower|an Initiate|a Worshipper|a Servant)\s+of\s+([^.\n]+)/i)
         || sample.match(/Worshipped\s+([^.\n]+)/i);
@@ -148,7 +157,7 @@
       if (raceM) out.species = raceM[1].split(/\s{2,}/)[0].trim();
       const clsM = sample.match(/^\s*Class\s*:\s*([^\n]+)$/im);
       if (clsM) out.background = clsM[1].split(/\s{2,}/)[0].trim();
-      const persM = sample.match(/^\s*Personality\s*:\s*([^\n]+)$/im);
+      const persM = sample.match(/^\s*Personality\s*[:=]\s*([^\n]+)$/im);
       if (persM) out.personality = persM[1].split(/\s{2,}/)[0].trim();
       const lvlM = sample.match(/\bLevel\s+(\d+)\b/i);
       if (lvlM) out.xl = Number(lvlM[1]) || 1;
@@ -163,6 +172,9 @@
         const killM = sample.match(/(?:Killed|Slain)\s+by\s+([^\n.]+)/i);
         if (killM) out.killer = killM[1].trim();
       }
+    }
+    if (out.tainted) {
+      out.mode = 'sandbox';
     }
     return out;
   }
@@ -217,16 +229,18 @@
 
     const MODES = {
       frogcrawl: [
-        { id: 'all', label: 'All Runs' },
+        { id: 'all', label: 'All Standard Runs' },
         { id: 'standard', label: '3-Rune Standard' },
         { id: 'extended', label: 'Extended 15+' },
         { id: 'chaos', label: 'Chaos Ascended (Serpent Slayer)' },
-        { id: 'sprint', label: '14 Sprints' },
+        { id: 'sprint', label: '16 Sprints' },
+        { id: 'sandbox', label: 'Custom / Sandbox' },
       ],
       crawlband: [
-        { id: 'all', label: 'All Runs' },
+        { id: 'all', label: 'All Standard Runs' },
         { id: 'standard', label: 'Standard Campaign' },
         { id: 'sprint', label: '8 Sprints' },
+        { id: 'sandbox', label: 'Custom / Sandbox' },
       ],
     };
 
@@ -247,7 +261,7 @@
       if (els.thRunes) els.thRunes.textContent = isFrog ? 'Runes' : 'Mode';
       if (els.gameNote) {
         els.gameNote.textContent = isFrog
-          ? 'Showing FrogCrawl v0.2.0 WebTiles live runners & verified ascensions.'
+          ? 'Showing FrogCrawl v1.4.0 WebTiles live runners & verified ascensions (Custom/Sandbox runs isolated cleanly).'
           : 'Showing CrawlBand Standard & Sprint runs (opt-in dump submissions).';
       }
 
@@ -602,6 +616,11 @@
         els.badges.innerHTML = '';
         els.badges.appendChild(el('span', 'badge ' + (parsed.game === 'frogcrawl' ? 'badge-frog' : 'badge-gold'), parsed.game === 'frogcrawl' ? 'FrogCrawl' : 'CrawlBand'));
         if (parsed.version) els.badges.appendChild(el('span', 'stat-chip', parsed.version));
+        if (parsed.tainted) {
+          els.badges.appendChild(el('span', 'badge badge-crimson', 'Modified / Sandbox — Unscored'));
+        } else if (parsed.challenge) {
+          els.badges.appendChild(el('span', 'badge badge-gold', 'Challenge Run (Ladder-Legal)'));
+        }
         if (parsed.outcome === 'win') {
           els.badges.appendChild(el('span', 'badge badge-emerald', parsed.victory_tier || 'Victory'));
         } else if (parsed.killer) {
@@ -738,7 +757,7 @@
     if (els.btnSampleFrog) {
       els.btnSampleFrog.addEventListener('click', () => {
         if (els.pasteInput) els.pasteInput.value = SAMPLE_FROGCRAWL_MORGUE;
-        renderDump(SAMPLE_FROGCRAWL_MORGUE, 'Sample FrogCrawl v0.2.0 Serpent Slayer Morgue', '');
+        renderDump(SAMPLE_FROGCRAWL_MORGUE, 'Sample FrogCrawl v1.4.0 Serpent Slayer Morgue', '');
       });
     }
     if (els.btnSampleCB) {
@@ -798,7 +817,7 @@
         loadRemoteMorgue(qId);
       } else if (qSample === 'frogcrawl') {
         if (els.pasteInput) els.pasteInput.value = SAMPLE_FROGCRAWL_MORGUE;
-        renderDump(SAMPLE_FROGCRAWL_MORGUE, 'Sample FrogCrawl v0.2.0 Serpent Slayer Morgue', '');
+        renderDump(SAMPLE_FROGCRAWL_MORGUE, 'Sample FrogCrawl v1.4.0 Serpent Slayer Morgue', '');
       } else if (qSample === 'crawlband') {
         if (els.pasteInput) els.pasteInput.value = SAMPLE_CRAWLBAND_DUMP;
         renderDump(SAMPLE_CRAWLBAND_DUMP, 'Sample CrawlBand Character Dump', '');

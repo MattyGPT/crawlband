@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FrogCrawl — DCSS 0.35 + FrogComposband Worlds, Species &amp; Kimchi/BCadren Systems</title>
-  <meta name="description" content="FrogCrawl v0.3.0 is the DCSS 0.35.0-first mirror sibling of CrawlBand: all 6 tiers of multi-floor FrogComposband branches (19 Frog branches, Frog Hell &amp; Heaven Prestige Portals, Post-Zot Throne of Chaos), 35 species incl. Possessor, 28 gods incl. Bahamut &amp; Tiamat, 175 spells, 16 Sprints, WebTiles Combat Juice/SFX, Visual RC Editor, and cross-platform desktop downloads.">
-  <meta property="og:title" content="FrogCrawl v0.3.0 — DCSS 0.35 Expanded with FrogComposband's Worlds">
-  <meta property="og:description" content="57 branches (19 Frog), 35 species incl. Possessor, 28 gods incl. Bahamut &amp; Tiamat, 175 spells, 705 monsters, 16 Sprints, WebTiles Combat Juice &amp; Visual RC Editor, and Linux/Arch/macOS/Windows builds.">
+  <meta name="description" content="FrogCrawl v1.4.0 (DCSS 0.35.0 Base) is the DCSS-first mirror sibling of CrawlBand: all 6 tiers of multi-floor FrogComposband branches (19 Frog branches, Frog Hell &amp; Heaven Prestige Portals, Post-Zot Throne of Chaos), 35 species incl. Possessor, 28 gods incl. Bahamut &amp; Tiamat, 175 spells, 16 Sprints, Pre-Game &amp; Live Settings/Modifiers, WebTiles Combat Juice/SFX, and native desktop downloads.">
+  <meta property="og:title" content="FrogCrawl v1.4.0 — DCSS 0.35 Expanded with FrogComposband's Worlds">
+  <meta property="og:description" content="57 branches (19 Frog), 35 species incl. Possessor, 28 gods incl. Bahamut &amp; Tiamat, 175 spells, 705 monsters, 16 Sprints, Pre-Game &amp; Live Settings/Modifiers, live WebTiles, and Linux/Arch/macOS/Windows builds.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://crawlband.org/frogcrawl">
   <meta name="theme-color" content="#0b0a0d">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/assets/crawlband.svg">
-  <link rel="stylesheet" href="/css/crawlband.css?v=1.3.14">
+  <link rel="stylesheet" href="/css/crawlband.css?v=1.4.0">
 </head>
 <body class="theme-frogcrawl">
   <header class="topbar">
@@ -20,7 +21,7 @@
         <a class="brand" href="/frogcrawl/index.html">
           <span class="brand-sigil" aria-hidden="true">f</span>
           <span class="brand-title">FrogCrawl</span>
-          <span class="brand-ver">v0.3 · 0.35</span>
+          <span class="brand-ver">v1.4 &middot; 0.35</span>
         </a>
         <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
           <a class="game-switch-pill is-crawlband" href="/index.html"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
@@ -47,26 +48,26 @@
   </header>
 
   <main id="top">
-    <!-- Hero -->
+    <!-- Section 1: Hero + Framed Live WebTiles Gameplay Diorama + Live Ticker -->
     <section class="hero">
       <div class="container">
         <div class="hero-intro">
           <p class="eyebrow">DCSS 0.35.0 Base &middot; FrogComposband Worlds &middot; Kimchi &amp; BCadrenCrawl</p>
           <h1 class="hero-title">Stone Soup Tactics.<br>FrogComposband&rsquo;s Wild Worlds.</h1>
           <p class="hero-lede">
-            <strong>FrogCrawl v0.3.0</strong> is the DCSS-first mirror sibling of <a href="/index.html">CrawlBand</a>:
+            <strong>FrogCrawl v1.4.0</strong> is the DCSS-first mirror sibling of <a href="/index.html">CrawlBand</a>:
             built natively on <strong>Dungeon Crawl Stone Soup 0.35.0</strong> (&ldquo;Winds of Chaos&rdquo;),
             expanded with <strong>all 6 tiers of multi-floor FrogComposband branches</strong> (19 Frog branches,
             4 Mythic Pantheons, <em>Frog Hell</em> &amp; <em>Heaven</em> Prestige Portals, and the Post-Zot
             <em>Throne of Chaos</em>), 35 species incl. <strong>Possessor</strong>, 28 gods incl.
-            <strong>Bahamut &amp; Tiamat</strong>, 4 Mirror-Master spells, 16 Sprints, WebTiles Combat Juice/SFX,
-            live <code>equip_sim_diff</code>, and Visual RC Editor &mdash; playable live on WebTiles or native desktop.
+            <strong>Bahamut &amp; Tiamat</strong>, 4 Mirror-Master spells, 16 Sprints, and Pre-Game &amp; Live
+            <strong>Settings &amp; Modifiers</strong> &mdash; playable live on WebTiles or native desktop.
           </p>
 
           <div class="hero-cta-row">
             <a class="btn btn-emerald" href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer" data-webtiles-cta>Play Live on WebTiles</a>
-            <a class="btn btn-zot" href="#downloads">Desktop Downloads</a>
-            <a class="btn btn-quiet" href="/catalog.html?game=frogcrawl">v0.3 Compendium</a>
+            <a class="btn btn-zot" href="#sprints">16 Sprints</a>
+            <a class="btn btn-quiet" href="#download">Download v1.4.0</a>
           </div>
 
           <div class="hero-telemetry" aria-label="FrogCrawl scope">
@@ -116,7 +117,7 @@
 
           <div class="diorama-canvas-wrap frog-hero-media">
             <a class="frog-hero-shot-link" href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer" data-webtiles-cta aria-label="Launch FrogCrawl WebTiles in a new tab">
-              <img class="frog-hero-shot" src="/assets/screenshots/frogcrawl-hero.png?v=1.3.14" width="1320" height="780" loading="eager" decoding="async" alt="Live FrogCrawl WebTiles gameplay showing Pendragon the Firebug Dragon exploring mossy Dungeon:1 corridors with auto-explore breadcrumbs, floor loot, minimap, message log, and unclipped Health, Magic, AC, EV, SH, and XL HUD">
+              <img class="frog-hero-shot" src="/assets/screenshots/frogcrawl-hero.png?v=1.4.0" width="1320" height="780" loading="eager" decoding="async" alt="Live FrogCrawl WebTiles gameplay showing Pendragon the Firebug Dragon exploring mossy Dungeon:1 corridors with auto-explore breadcrumbs, floor loot, minimap, message log, and unclipped Health, Magic, AC, EV, SH, and XL HUD">
             </a>
           </div>
 
@@ -153,97 +154,7 @@
       </div>
     </section>
 
-    <!-- Desktop Downloads -->
-    <section class="section section-alt" id="downloads">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Play Local Offline or Self-Host &middot; GPLv2+ &amp; CC0 1.0</p>
-          <h2 class="section-title">Desktop Downloads</h2>
-          <p class="section-lede">
-            Prefer zero-latency local Tiles or Terminal play? Grab a portable build for your platform from
-            GitHub Releases &mdash; every desktop build isolates its saves cleanly from vanilla DCSS.
-          </p>
-        </div>
-
-        <div class="downloads-grid">
-          <article class="download-card">
-            <div class="download-card-head">
-              <h3>Linux x86_64 Portable</h3>
-              <span class="badge badge-frog">.tar.xz</span>
-            </div>
-            <p class="download-card-desc">
-              Self-contained SDL2 32&times;32 Tiles &amp; ncurses Console binaries with bundled data and launcher script.
-            </p>
-            <div class="download-card-meta">
-              <span class="stat-chip">SDL2 Tiles + TTY</span>
-              <span class="stat-chip">Zero Install</span>
-            </div>
-            <a class="btn btn-emerald btn-sm download-card-cta" href="https://github.com/MattyGPT/frogcrawl/releases/latest" target="_blank" rel="noopener noreferrer">Download Linux (.tar.xz)</a>
-          </article>
-
-          <article class="download-card">
-            <div class="download-card-head">
-              <h3>Arch / Omarchy Linux</h3>
-              <span class="badge badge-emerald">.pkg.tar.zst</span>
-            </div>
-            <p class="download-card-desc">
-              Native <code>pacman -U</code> package &amp; <code>PKGBUILD</code> with desktop menu entry, icon, and Tiles + Console binaries.
-            </p>
-            <div class="download-card-meta">
-              <span class="stat-chip">pacman -U</span>
-              <span class="stat-chip">.desktop Included</span>
-            </div>
-            <a class="btn btn-emerald btn-sm download-card-cta" href="https://github.com/MattyGPT/frogcrawl/releases/latest" target="_blank" rel="noopener noreferrer">Download Arch (.pkg.tar.zst)</a>
-          </article>
-
-          <article class="download-card">
-            <div class="download-card-head">
-              <h3>macOS Universal</h3>
-              <span class="badge badge-zot">.app + TTY</span>
-            </div>
-            <p class="download-card-desc">
-              Universal Apple Silicon (arm64) &amp; Intel bundle with isolated <code>Application Support/FrogCrawl</code> saves.
-            </p>
-            <div class="download-card-meta">
-              <span class="stat-chip">arm64 + x86_64</span>
-              <span class="stat-chip">Isolated Saves</span>
-            </div>
-            <a class="btn btn-zot btn-sm download-card-cta" href="https://github.com/MattyGPT/frogcrawl/releases/latest" target="_blank" rel="noopener noreferrer">Download macOS Universal</a>
-          </article>
-
-          <article class="download-card">
-            <div class="download-card-head">
-              <h3>Windows x86_64 Portable</h3>
-              <span class="badge badge-slate">.zip</span>
-            </div>
-            <p class="download-card-desc">
-              Extract-and-play Windows bundle with SDL2 Tiles, Console mode, and portable local save directory.
-            </p>
-            <div class="download-card-meta">
-              <span class="stat-chip">Windows 10/11</span>
-              <span class="stat-chip">Portable Zip</span>
-            </div>
-            <a class="btn btn-quiet btn-sm download-card-cta" href="https://github.com/MattyGPT/frogcrawl/releases/latest" target="_blank" rel="noopener noreferrer">Download Windows (.zip)</a>
-          </article>
-
-          <article class="download-card">
-            <div class="download-card-head">
-              <h3>Self-Host Docker</h3>
-              <span class="badge badge-frog">GHCR</span>
-            </div>
-            <p class="download-card-desc">
-              Hardened <code>read_only</code> WebTiles container with 1-Click Guest Play, live spectating, and <code>/api/live</code>.
-            </p>
-            <div class="download-card-meta">
-              <span class="stat-chip">ghcr.io/mattygpt/frogcrawl-webtiles</span>
-            </div>
-            <a class="btn btn-quiet btn-sm download-card-cta" href="https://github.com/MattyGPT/frogcrawl/releases/latest" target="_blank" rel="noopener noreferrer">View Container &amp; Releases</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive 6-Tier Multi-Branch Tree Explorer -->
+    <!-- Section 2: Interactive 6-Tier Multi-Branch Tree Explorer -->
     <section class="section section-depths" id="branches">
       <div class="container">
         <div class="section-head">
@@ -265,27 +176,28 @@
       </div>
     </section>
 
-    <!-- 4-Plate Pillar Showcase -->
+    <!-- Section 3: 4-Plate Pillar Showcase -->
     <section class="section section-guide" id="pillars">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Curated Greatest Hits &middot; Zero Kitchen-Sink Bloat</p>
-          <h2 class="section-title">Four Pillars of FrogCrawl v0.3.0</h2>
+          <h2 class="section-title">Four Pillars of FrogCrawl v1.4.0</h2>
           <p class="section-lede">
             Every added tool carries a genuine DCSS tactical trade-off, keeping 3-rune runs crisp (2&ndash;4 hours)
-            while opening rich 15-rune and Post-Zot Chaos paths.
+            while opening rich 15-rune, Prestige Portal, and Post-Zot Chaos paths.
           </p>
         </div>
 
         <div class="plates-grid">
           <article class="plate-card">
             <div class="plate-head">
-              <span class="plate-kicker">01 &middot; Modern DCSS 0.35.0 Spine</span>
-              <h3>Zero Piety Decay &amp; Anti-Tedium Baseline</h3>
+              <span class="plate-kicker">01 &middot; Modern DCSS 0.35.0 Spine &amp; Built-In Guide</span>
+              <h3>Zero Piety Decay, Clarity &amp; In-Game &ldquo;What&rsquo;s New&rdquo;</h3>
               <p>
                 Built directly on <code>stone_soup-0.35</code>: zero generic hunger, zero piety decay,
                 adjacent Divine Recall, reworked Xom (<em>Scroll of Frog</em>), The Gulch Purified Mutation Catalysts,
-                Forgecraft &amp; Alchemy schools, and <code>0.35</code>&rsquo;s flexible offhand slot engine.
+                Forgecraft &amp; Alchemy schools, and a dedicated in-game <strong>&ldquo;What&rsquo;s New in FrogCrawl&rdquo;</strong>
+                manual accessible from the Title Screen, <kbd>Esc</kbd> Menu, and <kbd>?</kbd> Help.
               </p>
             </div>
             <ul class="plate-list">
@@ -332,25 +244,26 @@
 
           <article class="plate-card">
             <div class="plate-head">
-              <span class="plate-kicker">04 &middot; Modern WebTiles, Mobile &amp; Steam Deck</span>
-              <h3>1-Click Guest Play, Combat Juice/SFX &amp; Visual RC Editor</h3>
+              <span class="plate-kicker">04 &middot; Settings, Modifiers &amp; Modern WebTiles</span>
+              <h3>Pre-Game &amp; Live Settings, Combat Juice/SFX &amp; Visual RC Editor</h3>
               <p>
-                Play immediately on <code>frogcrawl.crawlband.org</code> without a registration wall, toggle optional
-                <strong>WebTiles Combat Juice</strong> (<kbd>Alt+J</kbd>) &amp; <strong>Procedural SFX</strong>
-                (<kbd>Alt+A</kbd>, off by default), and tune <code>init.txt</code> with the built-in Visual RC Editor.
+                Tune 24 <strong>Pre-Game &amp; Live Mid-Game Modifiers</strong> (World Presets, AoO, Zot Clock, XP/HP/Damage
+                scalers, extra jewelry slots, Explore &amp; Offline Wizard Mode) with automatic Standard vs. Challenge vs.
+                Unscored ladder isolation &mdash; plus optional <strong>Combat Juice</strong> (<kbd>Alt+J</kbd>) &amp;
+                <strong>Procedural SFX</strong> (<kbd>Alt+A</kbd>).
               </p>
             </div>
             <ul class="plate-list">
-              <li><strong>Versioned Slots:</strong> <code>Stable</code> (frozen saves), <code>Sprints</code> &amp; <code>Dev</code></li>
+              <li><strong>1-Click Guest Play &amp; Spectating:</strong> Zero-signup entry on <code>frogcrawl.crawlband.org</code></li>
               <li><strong>Touch HUD &amp; Steam Deck:</strong> Shared 8-way compass, Visual RC Editor &amp; Gamepad chord map</li>
-              <li><strong>Birth Toggles:</strong> AoO (0.35 / Classic Off), Zot Clock, Frog Flavor/Parody &amp; Coffee-Break</li>
+              <li><strong>Ladder Integrity:</strong> Modified/Sandbox runs stay cleanly separated from Standard Hall of Fame rankings</li>
             </ul>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- FrogCrawl Sprints (16 Total) -->
+    <!-- Section 4: FrogCrawl Sprints (16 Total) -->
     <section class="section section-expeditions" id="sprints">
       <div class="container">
         <div class="section-head">
@@ -367,8 +280,97 @@
       </div>
     </section>
 
-    <!-- Twin-Pillars Back-Link Finale -->
-    <section class="section section-finale">
+    <!-- Section 5: Twin-Pillars Mirror Sibling Callout (CrawlBand) -->
+    <section class="section" id="crawlband-sibling">
+      <div class="container">
+        <div class="twin-banner twin-banner-crawlband">
+          <span class="corner-tick tl" aria-hidden="true"></span>
+          <span class="corner-tick tr" aria-hidden="true"></span>
+          <span class="corner-tick bl" aria-hidden="true"></span>
+          <span class="corner-tick br" aria-hidden="true"></span>
+
+          <div class="twin-banner-copy">
+            <p class="eyebrow">Two Worlds &middot; One Lineage &middot; Mirror Sibling</p>
+            <h2>Craving a 7-Town Angband Sandbox? Meet CrawlBand.</h2>
+            <p>
+              <strong>FrogCrawl</strong> starts from DCSS 0.35 and brings in FrogComposband&rsquo;s worlds.
+              <strong>CrawlBand</strong> flips the mirror: FrogComposband&rsquo;s colossal 74-race (27 monster races),
+              52-class, 7-town, 43-dungeon sandbox reforged with zero-tedium DCSS ergonomics, HD-2D combat clarity,
+              2,228 CC0 32&times;32 tiles, and offline browser PWA play.
+            </p>
+            <div class="twin-banner-pills">
+              <span class="badge badge-gold">74 Races &times; 52 Classes</span>
+              <span class="badge badge-cyan">7 Towns &amp; 43 Dungeons</span>
+              <span class="badge badge-gold">8 Handcrafted Sprints</span>
+              <span class="badge badge-cyan">Offline Browser PWA</span>
+            </div>
+          </div>
+
+          <div class="twin-banner-actions">
+            <a class="btn btn-torch" href="/index.html">Explore CrawlBand &rarr;</a>
+            <a class="btn btn-quiet" href="/play.html">Play CrawlBand Offline</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Engraved Two-Lane Lineage -->
+    <section class="section section-lineage" id="lineage">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Standing on the Shoulders of Giants</p>
+          <h2 class="section-title">Two Great Roguelike Lineages, Transparently Credited</h2>
+          <p class="section-lede">
+            FrogCrawl is licensed under <strong>GPL-2.0-or-later</strong> with <strong>CC0 1.0</strong> art,
+            built directly on Dungeon Crawl Stone Soup 0.35.0 while honoring FrogComposband&rsquo;s clean-room worlds.
+          </p>
+        </div>
+
+        <div class="lineage-grid">
+          <article class="lineage-plaque">
+            <span class="corner-tick tl" aria-hidden="true"></span>
+            <span class="corner-tick br" aria-hidden="true"></span>
+            <span class="plate-kicker">Direct GPLv2+ Engine Lineage</span>
+            <h3>The Crawl Codebase Line</h3>
+            <ul class="lineage-list">
+              <li>
+                <strong><a href="https://github.com/crawl/crawl" target="_blank" rel="noopener noreferrer">Dungeon Crawl Stone Soup</a> (0.35.0)</strong> &mdash; Immediate upstream C++ engine, WebTiles server &amp; audited CC0 1.0 <code>rltiles/</code>.
+              </li>
+              <li>
+                <strong><a href="https://github.com/Bcadren/crawl" target="_blank" rel="noopener noreferrer">BcadrenCrawl</a></strong> &mdash; GPLv2+ inspiration for dual-wielding, Goblin/Fairy/Noble, branded staves, ranged sweet-spot &amp; Bunker shields.
+              </li>
+              <li>
+                <strong><a href="https://github.com/kimjoy2002/crawl" target="_blank" rel="noopener noreferrer">KimchiCrawl</a></strong> &mdash; GPLv2+ inspiration for Hydra, Altar Smashing, Pakellas, Multi-Piece Artifact Sets &amp; Immunity Shredding.
+              </li>
+              <li>
+                <strong><a href="https://github.com/MattyGPT/frogcrawl" target="_blank" rel="noopener noreferrer">FrogCrawl</a></strong> &mdash; 19 Frog branches, 35 species, 28 gods, 16 Sprints, Pre-Game/Live Settings &amp; modern WebTiles/Desktop builds.
+              </li>
+            </ul>
+          </article>
+
+          <article class="lineage-plaque">
+            <span class="corner-tick tl" aria-hidden="true"></span>
+            <span class="corner-tick br" aria-hidden="true"></span>
+            <span class="plate-kicker">Clean-Room Worlds &amp; Shared CC0 Art</span>
+            <h3>The FrogComposband &amp; CrawlBand Line</h3>
+            <ul class="lineage-list">
+              <li>
+                <strong><a href="https://github.com/sulkasormi/frogcomposband" target="_blank" rel="noopener noreferrer">FrogComposband</a> (sulkasormi)</strong> &mdash; Clean-room design inspiration for multi-floor dungeons, Personalities, Possessor, Mirror-Master &amp; iconic bosses.
+              </li>
+              <li>
+                <strong><a href="https://github.com/Gliktch/froxcomposband" target="_blank" rel="noopener noreferrer">FroxComposband</a> (Gliktch)</strong> &mdash; Clean-room balance and QoL inspiration across extended dungeons &amp; endgame threats.
+              </li>
+              <li>
+                <strong><a href="/index.html">CrawlBand</a></strong> &mdash; Sibling project sharing CC0 1.0 bespoke 32&times;32 sprites, procedural Web Audio SFX, Touch/Gamepad ergonomics &amp; the unified <code>crawlband.org</code> portal.
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Unified Download & Play Finale (matches CrawlBand #download) -->
+    <section class="section section-finale" id="download">
       <div class="container">
         <div class="finale-card">
           <span class="corner-tick tl" aria-hidden="true"></span>
@@ -377,18 +379,83 @@
           <span class="corner-tick br" aria-hidden="true"></span>
 
           <div class="finale-head">
-            <p class="eyebrow">Two Great Lineages &middot; Transparently Credited</p>
-            <h2 class="section-title">Ready to Descend?</h2>
+            <p class="eyebrow">Begin Your Descent &middot; Release v1.4.0 (DCSS 0.35.0 Base)</p>
+            <h2 class="section-title">Step Into the Dungeon</h2>
             <p class="section-lede">
-              FrogCrawl is licensed under <strong>GPL-2.0-or-later</strong> with <strong>CC0 1.0</strong> art,
-              standing proudly on Dungeon Crawl Stone Soup 0.35.0, KimchiCrawl, BcadrenCrawl, and Frog/FroxComposband.
+              Play live in your browser with 1-click Guest Play and zero-signup spectating, or grab a native desktop
+              package with isolated saves (never touches vanilla DCSS), 32&times;32 SDL2 Tiles, and ncurses Console.
             </p>
           </div>
 
+          <div class="install-strip">
+            <span class="install-label">Self-Host Docker (GHCR)</span>
+            <div class="install-row">
+              <pre class="install-cmd" id="install-cmd">docker pull ghcr.io/mattygpt/frogcrawl-webtiles:latest</pre>
+              <button type="button" class="chip-btn" id="btn-copy-install">Copy</button>
+            </div>
+          </div>
+
+          <div class="os-grid">
+            <a class="os-link os-link-featured" href="https://github.com/MattyGPT/frogcrawl/releases/latest/download/frogcrawl-bin-1.4.0-1-x86_64.pkg.tar.zst">
+              <span class="os-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                  <path d="M12 2.2c-.9 2.2-1.9 4.2-3.1 6.3.8.5 1.7 1.1 2.7 1.7-1.1-.4-2.1-.8-3-1.2-1.6 2.9-3.5 6.4-6.1 12.1 2.7-1.5 5-2.4 7.1-2.7-.1-.5-.2-1.1-.2-1.7 0-1.9 1-3.4 2.6-3.4s2.6 1.5 2.6 3.4c0 .6-.1 1.2-.2 1.7 2.1.3 4.4 1.2 7.1 2.7-2.6-5.7-4.5-9.2-6.1-12.1-.9.4-1.9.8-3 1.2 1-.6 1.9-1.2 2.7-1.7-1.2-2.1-2.2-4.1-3.1-6.3z"/>
+                </svg>
+              </span>
+              <span class="os-copy">
+                <span class="os-name">Arch / Omarchy</span>
+                <span class="os-sub">Native .pkg.tar.zst</span>
+              </span>
+            </a>
+
+            <a class="os-link" href="https://github.com/MattyGPT/frogcrawl/releases/latest/download/frogcrawl-v1.4.0-linux-x86_64.tar.xz">
+              <span class="os-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+                  <polyline points="7.5 10 10.5 12.5 7.5 15"/>
+                  <line x1="13" y1="15" x2="16.5" y2="15"/>
+                </svg>
+              </span>
+              <span class="os-copy">
+                <span class="os-name">Linux x86_64</span>
+                <span class="os-sub">Portable .tar.xz</span>
+              </span>
+            </a>
+
+            <a class="os-link" href="https://github.com/MattyGPT/frogcrawl/releases/latest/download/frogcrawl-v1.4.0-macos-universal-tiles.zip">
+              <span class="os-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                  <path d="M16.6 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.8-2.7-.7-1.4 0-2.7.8-3.4 2.1-1.5 2.6-.4 6.4 1 8.5.7 1 1.5 2.2 2.6 2.1 1-.1 1.5-.7 2.7-.7 1.3 0 1.6.7 2.7.7 1.1 0 1.9-1 2.6-2 .8-1.2 1.1-2.3 1.1-2.4-.1 0-2.3-.9-2.3-3.6zM14.5 6.4c.6-.7 1-1.7.9-2.7-.9.1-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z"/>
+                </svg>
+              </span>
+              <span class="os-copy">
+                <span class="os-name">macOS Universal</span>
+                <span class="os-sub">arm64 + x64 .app .zip</span>
+              </span>
+            </a>
+
+            <a class="os-link" href="https://github.com/MattyGPT/frogcrawl/releases/latest/download/frogcrawl-v1.4.0-windows-x86_64.zip">
+              <span class="os-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                  <path d="M3 4.6l8.2-1.1v7.9H3V4.6zm9.2-1.2L21 2.2v9.2h-8.8V3.4zM3 12.5h8.2v7.9L3 19.3v-6.8zm9.2 0H21v9.2l-8.8-1.2v-8z"/>
+                </svg>
+              </span>
+              <span class="os-copy">
+                <span class="os-name">Windows x64</span>
+                <span class="os-sub">SDL2 Portable .zip</span>
+              </span>
+            </a>
+          </div>
+
+          <div class="os-secondary-row" aria-label="Additional release downloads">
+            <a class="stat-chip" href="https://github.com/MattyGPT/frogcrawl/releases/latest/download/frogcrawl-v1.4.0-macos-universal-console.tar.gz">macOS Console (.tar.gz)</a>
+            <a class="stat-chip" href="https://github.com/MattyGPT/frogcrawl/releases/latest" target="_blank" rel="noopener noreferrer">All Releases &amp; GHCR Container</a>
+            <a class="stat-chip" href="https://github.com/MattyGPT/frogcrawl/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>
+          </div>
+
           <div class="finale-ctas">
-            <a class="btn btn-emerald" href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer" data-webtiles-cta>Play FrogCrawl WebTiles</a>
-            <a class="btn btn-zot" href="/frogcrawl/guide.html">Read the Field Guide</a>
-            <a class="btn btn-quiet" href="/index.html">Switch to CrawlBand &rarr;</a>
+            <a class="btn btn-emerald" href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer" data-webtiles-cta>Play Live on WebTiles</a>
+            <a class="btn btn-quiet" href="https://github.com/MattyGPT/frogcrawl" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
           </div>
         </div>
       </div>
@@ -398,11 +465,12 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="footer-note">
-        FrogCrawl (v0.3.0 Engine Data &middot; DCSS 0.35.0 Base) &middot; GPL-2.0-or-later &middot; CC0 1.0 32&times;32 Tiles.
+        FrogCrawl (v1.4.0 &middot; DCSS 0.35.0 Base) &middot; GPL-2.0-or-later &middot; CC0 1.0 32&times;32 Tiles.
       </p>
       <div class="footer-links">
-        <a href="/index.html">CrawlBand</a>
+        <a href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer">Play</a>
         <a href="/catalog.html?game=frogcrawl">Catalog</a>
+        <a href="/ladder.html?game=frogcrawl">Ladder</a>
         <a href="/frogcrawl/guide.html">How to Play</a>
         <a href="/frogcrawl/changes.html">What&rsquo;s New</a>
         <a href="https://github.com/MattyGPT/frogcrawl" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -410,8 +478,8 @@
     </div>
   </footer>
 
-  <script src="/js/analytics.js?v=1.3.14" defer></script>
-  <script src="/js/app.js?v=1.3.14" defer></script>
-  <script src="/js/frogcrawl.js?v=1.3.14" defer></script>
+  <script src="/js/analytics.js?v=1.4.0" defer></script>
+  <script src="/js/app.js?v=1.4.0" defer></script>
+  <script src="/js/frogcrawl.js?v=1.4.0" defer></script>
 </body>
 </html>
