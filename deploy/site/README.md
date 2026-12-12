@@ -61,3 +61,31 @@ Because this stack runs behind `cloudflared` and `nginx.conf`, adding Emscripten
    npx wrangler secret put FROGCRAWL_INGEST_SECRET
    ```
    Signed pushes send `X-FrogCrawl-Signature: sha256=<hex-hmac-sha256(body)>` to `POST https://crawlband.org/api/morgues/submit` (`verified = 1`). Opt-in CrawlBand character dumps submitted from `/play` or `/ladder` are parsed server-side and stored with `verified = 0`.
+
+## Automated Zero-Interruption FrogCrawl Updates (Vultr)
+
+To keep `frogcrawl-webtiles` automatically updated whenever a new `ghcr.io/mattygpt/frogcrawl-webtiles:latest` image (or clean `deploy/site/` config change) lands — **without ever disconnecting a player mid-run** — install the bundled 15-minute systemd timer:
+
+```bash
+cd /opt/crawlband/deploy/site
+sudo ./install-frogcrawl-autoupdate.sh
+```
+
+What `frogcrawl-autoupdate.sh` does on every 15-minute tick (protected by `/var/lock/frogcrawl-autoupdate.lock`):
+1. Fetches `/opt/crawlband` (`git -c safe.directory=... fetch`) when the working tree is clean, checking `HEAD..@{u}` for changes to `frogcrawl-compose.yml` or `frogcrawl-nginx.conf` without mutating the repo until update gates pass.
+2. Quietly pulls `ghcr.io/mattygpt/frogcrawl-webtiles:latest` and compares its image ID to the running `frogcrawl-webtiles` container — exiting immediately with zero restart when already up to date.
+3. Queries `http://127.0.0.1:8090/api/live` before restarting: if any active game is in progress (or the check fails), it logs `"Deferring FrogCrawl update: N active game(s) in progress"` and retries cleanly on the next tick (preserving pending config updates until applied).
+4. When `0` active games are running (or `--force` is passed), fast-forwards the repo (`git merge --ff-only`), runs `docker compose -f frogcrawl-compose.yml up -d` (preserving active `--profile tunnel` / `--profile backup` sidecars), waits up to 30s for **both** `http://127.0.0.1:8090/healthz` (HTTP 200) and `http://127.0.0.1:8090/api/live` (valid WebTiles JSON), and runs `docker image prune -f`.
+
+Monitoring & manual controls:
+```bash
+# Inspect auto-updater logs
+journalctl -u frogcrawl-autoupdate -n 50 --no-pager
+
+# Check timer schedule
+systemctl list-timers frogcrawl-autoupdate.timer --no-pager
+
+# Dry-run check or immediate forced rollout
+sudo /opt/crawlband/deploy/site/frogcrawl-autoupdate.sh --dry-run
+sudo /opt/crawlband/deploy/site/frogcrawl-autoupdate.sh --force
+```

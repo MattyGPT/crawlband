@@ -1,0 +1,19 @@
+[Unit]
+Description=FrogCrawl WebTiles Zero-Interruption Auto-Updater
+Documentation=https://github.com/MattyGPT/crawlband/blob/main/deploy/site/README.md
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/crawlband/deploy/site
+ExecStart=/opt/crawlband/deploy/site/frogcrawl-autoupdate.sh
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=frogcrawl-autoupdate
+TimeoutStartSec=300
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
