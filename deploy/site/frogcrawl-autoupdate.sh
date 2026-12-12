@@ -152,7 +152,7 @@ main() {
     local nginx_changed=0
     if [ -d "${REPO_DIR}/.git" ] && command -v git >/dev/null 2>&1; then
         local status_out=""
-        if status_out="$(git_safe status --porcelain 2>/dev/null)"; then
+        if status_out="$(git_safe status --porcelain --untracked-files=no 2>/dev/null)"; then
             if [ -z "${status_out}" ]; then
                 if git_safe fetch --quiet 2>/dev/null; then
                     local local_head upstream_head
