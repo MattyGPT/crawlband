@@ -72,10 +72,10 @@ sudo ./install-frogcrawl-autoupdate.sh
 ```
 
 What `frogcrawl-autoupdate.sh` does on every 15-minute tick (protected by `/var/lock/frogcrawl-autoupdate.lock`):
-1. Fast-forwards `/opt/crawlband` (`git pull --ff-only`) **only** when the working tree is clean, checking whether `frogcrawl-compose.yml` or `frogcrawl-nginx.conf` changed.
+1. Fetches `/opt/crawlband` (`git -c safe.directory=... fetch`) when the working tree is clean, checking `HEAD..@{u}` for changes to `frogcrawl-compose.yml` or `frogcrawl-nginx.conf` without mutating the repo until update gates pass.
 2. Quietly pulls `ghcr.io/mattygpt/frogcrawl-webtiles:latest` and compares its image ID to the running `frogcrawl-webtiles` container — exiting immediately with zero restart when already up to date.
-3. Queries `http://127.0.0.1:8090/api/live` before restarting: if any active game is in progress (or the check fails), it logs `"Deferring FrogCrawl update: N active game(s) in progress"` and retries cleanly on the next tick.
-4. When `0` active games are running (or `--force` is passed), runs `docker compose -f frogcrawl-compose.yml up -d` (preserving active `--profile tunnel` / `--profile backup` sidecars), waits up to 30s for `http://127.0.0.1:8090/healthz` to return HTTP 200, and runs `docker image prune -f`.
+3. Queries `http://127.0.0.1:8090/api/live` before restarting: if any active game is in progress (or the check fails), it logs `"Deferring FrogCrawl update: N active game(s) in progress"` and retries cleanly on the next tick (preserving pending config updates until applied).
+4. When `0` active games are running (or `--force` is passed), fast-forwards the repo (`git merge --ff-only`), runs `docker compose -f frogcrawl-compose.yml up -d` (preserving active `--profile tunnel` / `--profile backup` sidecars), waits up to 30s for **both** `http://127.0.0.1:8090/healthz` (HTTP 200) and `http://127.0.0.1:8090/api/live` (valid WebTiles JSON), and runs `docker image prune -f`.
 
 Monitoring & manual controls:
 ```bash

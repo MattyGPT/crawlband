@@ -60,12 +60,8 @@ print(len(games))
 '
 }
 
-file_hash() {
-    if [ -f "$1" ]; then
-        sha256sum "$1" | awk '{print $1}'
-    else
-        echo "missing"
-    fi
+git_safe() {
+    git -c "safe.directory=${REPO_DIR}" -C "${REPO_DIR}" "$@"
 }
 
 query_active_games() {
@@ -103,7 +99,10 @@ detect_compose_profiles() {
 wait_for_healthz() {
     local deadline=$((SECONDS + HEALTH_TIMEOUT_SEC))
     while [ "${SECONDS}" -lt "${deadline}" ]; do
-        if curl -fsS --max-time 3 "${HEALTHZ_URL}" >/dev/null 2>&1; then
+        # Require BOTH nginx /healthz AND proxied WebTiles /api/live valid JSON
+        # (nginx /healthz is static 200 even if frogcrawl-webtiles is crash-looping).
+        if curl -fsS --max-time 3 "${HEALTHZ_URL}" >/dev/null 2>&1 \
+            && query_active_games >/dev/null 2>&1; then
             return 0
         fi
         sleep 2
@@ -146,30 +145,45 @@ main() {
         exit 1
     fi
 
-    # 1. Optional fast-forward of /opt/crawlband (only when working tree is clean).
+    # 1. Read-only check for upstream repo updates (never mutates working tree
+    # before active-game deferral and --dry-run checks pass).
+    local repo_ff_pending=0
     local compose_changed=0
     local nginx_changed=0
     if [ -d "${REPO_DIR}/.git" ] && command -v git >/dev/null 2>&1; then
-        if [ -z "$(git -C "${REPO_DIR}" status --porcelain 2>/dev/null || true)" ]; then
-            local compose_before nginx_before compose_after nginx_after
-            compose_before="$(file_hash "${COMPOSE_FILE}")"
-            nginx_before="$(file_hash "${NGINX_CONF}")"
-            if git -C "${REPO_DIR}" pull --ff-only --quiet 2>/dev/null; then
-                compose_after="$(file_hash "${COMPOSE_FILE}")"
-                nginx_after="$(file_hash "${NGINX_CONF}")"
-                if [ "${compose_before}" != "${compose_after}" ]; then
-                    compose_changed=1
-                    log "Detected updated frogcrawl-compose.yml after git pull --ff-only."
-                fi
-                if [ "${nginx_before}" != "${nginx_after}" ]; then
-                    nginx_changed=1
-                    log "Detected updated frogcrawl-nginx.conf after git pull --ff-only."
+        local status_out=""
+        if status_out="$(git_safe status --porcelain 2>/dev/null)"; then
+            if [ -z "${status_out}" ]; then
+                if git_safe fetch --quiet 2>/dev/null; then
+                    local local_head upstream_head
+                    local_head="$(git_safe rev-parse HEAD 2>/dev/null || true)"
+                    upstream_head="$(git_safe rev-parse '@{u}' 2>/dev/null || true)"
+                    if [ -n "${local_head}" ] && [ -n "${upstream_head}" ] \
+                        && [ "${local_head}" != "${upstream_head}" ]; then
+                        if git_safe merge-base --is-ancestor "${local_head}" "${upstream_head}" 2>/dev/null; then
+                            local changed_files
+                            changed_files="$(git_safe diff --name-only "${local_head}..${upstream_head}" 2>/dev/null || true)"
+                            if printf '%s\n' "${changed_files}" | grep -qx 'deploy/site/frogcrawl-compose.yml'; then
+                                compose_changed=1
+                                log "Upstream update detected for deploy/site/frogcrawl-compose.yml."
+                            fi
+                            if printf '%s\n' "${changed_files}" | grep -qx 'deploy/site/frogcrawl-nginx.conf'; then
+                                nginx_changed=1
+                                log "Upstream update detected for deploy/site/frogcrawl-nginx.conf."
+                            fi
+                            repo_ff_pending=1
+                        else
+                            log "Warning: ${REPO_DIR} cannot fast-forward to upstream; skipping git update."
+                        fi
+                    fi
+                else
+                    log "Warning: git fetch failed in ${REPO_DIR}; continuing with image check."
                 fi
             else
-                log "Warning: git pull --ff-only skipped or failed in ${REPO_DIR}; continuing with image check."
+                log "Repo ${REPO_DIR} has local modifications; skipping git update."
             fi
         else
-            log "Repo ${REPO_DIR} has local modifications; skipping git pull --ff-only."
+            log "Warning: git status failed in ${REPO_DIR}; skipping git update."
         fi
     fi
 
@@ -185,6 +199,10 @@ main() {
     fi
 
     if [ "${image_changed}" -eq 0 ] && [ "${compose_changed}" -eq 0 ] && [ "${nginx_changed}" -eq 0 ]; then
+        if [ "${repo_ff_pending}" -eq 1 ] && [ "${DRY_RUN}" -eq 0 ]; then
+            # Non-deploy repo commits can fast-forward cleanly without restarting containers.
+            git_safe merge --ff-only --quiet '@{u}' 2>/dev/null || true
+        fi
         log "FrogCrawl is up to date (${pulled_image:0:19}); no restart needed."
         exit 0
     fi
@@ -211,11 +229,16 @@ main() {
     fi
 
     if [ "${DRY_RUN}" -eq 1 ]; then
-        log "[dry-run] Would apply docker compose update and verify ${HEALTHZ_URL}."
+        log "[dry-run] Would fast-forward repo (pending=${repo_ff_pending}), apply docker compose update, and verify ${HEALTHZ_URL} + ${LIVE_API_URL}."
         exit 0
     fi
 
-    # 4. Apply docker compose update cleanly.
+    # 4. Fast-forward repo (now that active-game and dry-run gates passed) and apply compose update.
+    if [ "${repo_ff_pending}" -eq 1 ]; then
+        git_safe merge --ff-only --quiet '@{u}'
+        log "Fast-forwarded ${REPO_DIR} to $(git_safe rev-parse --short HEAD)."
+    fi
+
     local profile_args=()
     while IFS= read -r line; do
         [ -n "${line}" ] && profile_args+=("${line}")
@@ -230,12 +253,12 @@ main() {
         fi
     )
 
-    # 5. Verify /healthz returns HTTP 200 within timeout.
+    # 5. Verify both nginx /healthz AND proxied WebTiles /api/live return valid responses.
     if ! wait_for_healthz; then
-        log "ERROR: ${HEALTHZ_URL} did not return HTTP 200 within ${HEALTH_TIMEOUT_SEC}s!"
+        log "ERROR: Backend readiness check (${HEALTHZ_URL} + ${LIVE_API_URL}) failed within ${HEALTH_TIMEOUT_SEC}s!"
         exit 1
     fi
-    log "Health check passed (${HEALTHZ_URL} -> HTTP 200)."
+    log "Health check passed (${HEALTHZ_URL} -> HTTP 200 and ${LIVE_API_URL} -> valid JSON)."
 
     # 6. Safely prune old dangling images so VPS disk never fills up.
     docker image prune -f >/dev/null
