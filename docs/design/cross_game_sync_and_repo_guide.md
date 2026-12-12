@@ -182,12 +182,18 @@ Every bug report, balance change, or feature idea gets tagged into one of four b
 4. **`[Dual-Game Parity]`** — Shared tactical systems (Artifact Sets, Branded Staves, Bunker Shields, Wind-Up Beams, Frog Uniques, new CC0 sprites, Sprints).
    - *Action:* Update the **Section 4 Parity Matrix**, open linked issues in both repos (`MattyGPT/crawlband#N` ↔ `MattyGPT/frogcrawl#M`), and verify license rules before sharing any art asset.
 
-### 6.2 Versioning & Save-Compatibility Discipline
+### 6.2 Co-Aligned Versioning (`v1.4.0+`) & Save-Compatibility Discipline
+
+Beginning with **`v1.4.0`**, **CrawlBand**, **FrogCrawl**, and the shared **`crawlband.org`** portal follow a **Co-Aligned `Major.Minor` + Independent `Patch`** release scheme:
+- **`Major.Minor` (`1.4`, `1.5`, …)** stay synchronized across shared portal and sibling milestones so players immediately see both games on the same generation (`CrawlBand v1.4.x` ↔ `FrogCrawl v1.4.x`).
+- **`Patch` (`1.4.1`, `1.4.2`, …)** advances independently per repository for fast hotfixes without forcing empty sibling releases.
+- **Upstream Base Attribution** is always displayed clearly as metadata rather than encoded into the product version (`CrawlBand v1.4.0 · Engine 7.3.pipari.5` and `FrogCrawl v1.4.0 · DCSS 0.35.0 Base`).
 
 | Game | Version Scheme | Save-Compatibility Rule |
 |---|---|---|
-| **CrawlBand** | Release `v1.x.y` / Engine `7.3.pipari.N` | Maintain strict backward-compatible reading of `v7.3.x` binary saves (`src/save.c`, `src/load.c`, atomic `.tmp` + `fsync` + `.bak` + `rename`). |
-| **FrogCrawl** | Release `v0.x.y` / Game ID `frogcrawl-0.35-0.x` | **Never break active WebTiles saves on `0.1.x` patch releases!** Keep `TAG_MAJOR_VERSION` (`34`) frozen within a minor series (`0.1.0` → `0.1.9`); use `TAG_MINOR_VERSION` guards for additive fields. When a major milestone (`0.1` → `0.2`) requires a save-breaking `TAG_MAJOR_VERSION` bump, run **parallel WebTiles slots** in `webserver/games.d/frogcrawl.yaml` (`FrogCrawl v0.1 Stable` + `FrogCrawl v0.2`) for 30–60 days so players finish active runs cleanly. |
+| **CrawlBand** | Release `v1.4.x` (Co-aligned `Major.Minor`) · Engine `7.3.pipari.N` | Maintain strict backward-compatible reading of `v7.3.x` binary saves (`src/save.c`, `src/load.c`, atomic `.tmp` + `fsync` + `.bak` + `rename`). |
+| **FrogCrawl** | Release `v1.4.x` (Co-aligned `Major.Minor`) · `CRAWL_UPSTREAM_BASE "0.35.0"` | **Never break active WebTiles saves across minor/patch releases!** Keep `TAG_MAJOR_VERSION` (`34`) frozen and store additive FrogCrawl fields cleanly in `you.props`. Preserve `id: frogcrawl-0.1` / `dir_path: ./saves/frogcrawl-0.1` in `webserver/games.d/frogcrawl.yaml` while updating display `version: "1.4"` so live WebTiles saves survive version alignment untouched. |
+| **`crawlband.org` Portal** | `ASSET_VER = '1.4.x'` (`site/sw.js` & query strings) | Bump `ASSET_VER` on every portal release while keeping `PRECACHE_URLS` lean (`site/sw.js`). |
 
 ### 6.3 Release Day Sync Checklist
 
