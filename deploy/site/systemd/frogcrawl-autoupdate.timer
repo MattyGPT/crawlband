@@ -1,0 +1,13 @@
+[Unit]
+Description=Run FrogCrawl WebTiles Auto-Updater every 15 minutes
+Documentation=https://github.com/MattyGPT/crawlband/blob/main/deploy/site/README.md
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+RandomizedDelaySec=60s
+Persistent=true
+Unit=frogcrawl-autoupdate.service
+
+[Install]
+WantedBy=timers.target
