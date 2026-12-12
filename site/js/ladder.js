@@ -123,7 +123,7 @@
       }
       const persM = sample.match(/Personality\s*[:=]\s*([A-Za-z-]+)/i);
       if (persM) out.personality = persM[1].trim();
-      const presetM = sample.match(/World(?:\s+Preset)?\s*[:=]\s*([A-Za-z_ -]+?)(?=\s{2,}|[,;\n]|$)/i);
+      const presetM = sample.match(/World(?:\s+Preset)?\s*[:=]\s*([A-Za-z_ -]+?)(?=\s*\||\s{2,}|[,;\n]|$)/i);
       if (presetM) out.world_preset = presetM[1].trim();
       const godM = sample.match(/Was (?:the Champion|a High Priest|a Believer|a Follower|an Initiate|a Worshipper|a Servant)\s+of\s+([^.\n]+)/i)
         || sample.match(/Worshipped\s+([^.\n]+)/i);

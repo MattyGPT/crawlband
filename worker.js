@@ -350,7 +350,7 @@ export function parseCharacterDump(text, hintGame) {
     const persM = sample.match(/Personality\s*[:=]\s*([A-Za-z-]+)/i);
     if (persM) out.personality = cleanLabel(persM[1], '', 32);
 
-    const presetM = sample.match(/World(?:\s+Preset)?\s*[:=]\s*([A-Za-z_ -]+?)(?=\s{2,}|[,;\n]|$)/i);
+    const presetM = sample.match(/World(?:\s+Preset)?\s*[:=]\s*([A-Za-z_ -]+?)(?=\s*\||\s{2,}|[,;\n]|$)/i);
     if (presetM) out.world_preset = cleanToken(presetM[1].trim().replace(/\s+/g, '_'), 'curated', 24);
 
     const turnsM = sample.match(/Turns:\s*(\d+)/i) || sample.match(/\((\d+)\s+turns\)/i);
