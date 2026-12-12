@@ -285,3 +285,7 @@ autom4te.cache/
 config.log
 config.status
 mk/buildsys.mk
+
+# Deployment host secrets (never commit)
+deploy/site/.env
+deploy/site/.env.frogcrawl-backup
