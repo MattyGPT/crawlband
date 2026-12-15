@@ -1,0 +1,215 @@
+name: CrawlBand macOS arm64 Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to build & attach macOS arm64 bundle to (e.g. v1.4.0)
+        required: true
+        default: v1.4.0
+      publish_release:
+        description: Upload macOS arm64 archive directly to GitHub Release
+        type: boolean
+        default: true
+      macos_runner:
+        description: macOS hosted runner pool (macos-14 is default; switch if congested)
+        type: choice
+        default: macos-14
+        options:
+          - macos-14
+          - macos-15
+          - macos-latest
+
+concurrency:
+  group: crawlband-macos-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+
+jobs:
+  package-macos:
+    name: Package macOS arm64 Portable Bundle
+    runs-on: ${{ inputs.macos_runner || 'macos-14' }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Homebrew dependencies
+        run: brew install ninja sdl2 sdl2_ttf libpng
+      - name: Build & bundle macOS arm64 CrawlBand.app
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_SDL2=ON \
+            -DENABLE_GCU=ON \
+            -DENABLE_NO_INSTALL=ON
+          cmake --build build --parallel
+          pkg="crawlband-${RELEASE_TAG}-macos-arm64"
+          app="dist/${pkg}/CrawlBand.app"
+          ver="${RELEASE_TAG#v}"
+          rm -rf dist
+          mkdir -p "${app}/Contents/MacOS" "${app}/Contents/Frameworks" "${app}/Contents/Resources"
+          cp build/crawlband "${app}/Contents/MacOS/CrawlBand"
+          chmod +x "${app}/Contents/MacOS/CrawlBand"
+          cp -a lib "${app}/Contents/Resources/lib"
+          # Pre-generate help_upd.txt and spoiler/help tables inside Resources/lib
+          # before signing so first-run launch never mutates the signed .app bundle.
+          set +e
+          (
+            cd "${app}/Contents/Resources"
+            SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software SDL_AUDIODRIVER=dummy \
+              "${GITHUB_WORKSPACE}/build/crawlband" -msdl2 -t=/tmp/cb-pregen.log >/dev/null 2>&1
+          )
+          set -e
+          rm -f /tmp/cb-pregen.log "${app}/Contents/Resources/lib/data"/*.raw
+          test -f "${app}/Contents/Resources/lib/edit/help_upd.txt"
+          # Build native macOS CrawlBand.icns from 1024x1024 HIG squircle master
+          iconset="/tmp/CrawlBand.iconset"
+          rm -rf "${iconset}"
+          mkdir -p "${iconset}"
+          sips -z 16 16     share/crawlband-1024.png --out "${iconset}/icon_16x16.png" >/dev/null
+          sips -z 32 32     share/crawlband-1024.png --out "${iconset}/icon_16x16@2x.png" >/dev/null
+          sips -z 32 32     share/crawlband-1024.png --out "${iconset}/icon_32x32.png" >/dev/null
+          sips -z 64 64     share/crawlband-1024.png --out "${iconset}/icon_32x32@2x.png" >/dev/null
+          sips -z 128 128   share/crawlband-1024.png --out "${iconset}/icon_128x128.png" >/dev/null
+          sips -z 256 256   share/crawlband-1024.png --out "${iconset}/icon_128x128@2x.png" >/dev/null
+          sips -z 256 256   share/crawlband-1024.png --out "${iconset}/icon_256x256.png" >/dev/null
+          sips -z 512 512   share/crawlband-1024.png --out "${iconset}/icon_256x256@2x.png" >/dev/null
+          sips -z 512 512   share/crawlband-1024.png --out "${iconset}/icon_512x512.png" >/dev/null
+          cp share/crawlband-1024.png "${iconset}/icon_512x512@2x.png"
+          iconutil -c icns "${iconset}" -o "${app}/Contents/Resources/CrawlBand.icns"
+          rm -rf "${iconset}"
+          test -s "${app}/Contents/Resources/CrawlBand.icns"
+          ls -lh "${app}/Contents/Resources/CrawlBand.icns"
+          cp README.md COPYING "dist/${pkg}/"
+          cat > "${app}/Contents/Info.plist" << EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>CrawlBand</string>
+            <key>CFBundleDisplayName</key><string>CrawlBand</string>
+            <key>CFBundleIdentifier</key><string>org.crawlband.desktop</string>
+            <key>CFBundleVersion</key><string>${ver}</string>
+            <key>CFBundleShortVersionString</key><string>${ver}</string>
+            <key>CFBundleExecutable</key><string>CrawlBand</string>
+            <key>CFBundleIconFile</key><string>CrawlBand</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          EOF
+          python3 scripts/release/bundle-macos-dylibs.py \
+            --binary "${app}/Contents/MacOS/CrawlBand" \
+            --frameworks-dir "${app}/Contents/Frameworks" \
+            --app "${app}"
+          COPYFILE_DISABLE=1 tar -C dist -czf "dist/${pkg}.tar.gz" "${pkg}"
+      - name: Verify packaged macOS CrawlBand.app end-to-end
+        run: |
+          pkg="crawlband-${RELEASE_TAG}-macos-arm64"
+          rm -rf /tmp/cb-macos-smoke
+          mkdir -p /tmp/cb-macos-smoke
+          tar -C /tmp/cb-macos-smoke -xzf "dist/${pkg}.tar.gz"
+          smoke_app="/tmp/cb-macos-smoke/${pkg}/CrawlBand.app"
+          codesign --verify --strict --verbose=2 "${smoke_app}"
+
+          echo "=== Step 1: Headless dyld & path check (-T) ==="
+          set +e
+          (
+            cd /tmp
+            DYLD_PRINT_LIBRARIES=1 "${smoke_app}/Contents/MacOS/CrawlBand" \
+              -T=/tmp/cb-macos-smoke/headless.log > /tmp/cb-macos-smoke/headless-out.log 2>&1 &
+            pid=$!
+            for _ in $(seq 1 20); do
+              if ! kill -0 "${pid}" 2>/dev/null; then
+                break
+              fi
+              sleep 1
+            done
+            if kill -0 "${pid}" 2>/dev/null; then
+              echo "ERROR: CrawlBand headless (-T) timed out after 20s; capturing diagnostics..."
+              ps -p "${pid}" -o pid,ppid,stat,time,command || true
+              sample "${pid}" 1 -file /tmp/cb-macos-smoke/headless-sample.txt || true
+              kill -9 "${pid}" 2>/dev/null || true
+              wait "${pid}" 2>/dev/null || true
+              echo "--- headless-out.log ---"
+              cat /tmp/cb-macos-smoke/headless-out.log || true
+              echo "--- headless.log ---"
+              cat /tmp/cb-macos-smoke/headless.log || true
+              echo "--- sample ---"
+              head -n 80 /tmp/cb-macos-smoke/headless-sample.txt || true
+              exit 124
+            fi
+            wait "${pid}"
+          )
+          headless_rc=$?
+          set -e
+          cat /tmp/cb-macos-smoke/headless-out.log | grep -E "CrawlBand|Frameworks|homebrew|usr/local|error|Error" || true
+          if [ "${headless_rc}" -eq 124 ]; then
+            exit 1
+          fi
+          grep -q "Contents/Frameworks/libSDL2-2.0.0.dylib" /tmp/cb-macos-smoke/headless-out.log
+          grep -q "Contents/Frameworks/libSDL2_ttf-2.0.0.dylib" /tmp/cb-macos-smoke/headless-out.log
+          grep -q "Contents/Frameworks/libpng16.16.dylib" /tmp/cb-macos-smoke/headless-out.log
+          if grep -Eq "/opt/homebrew/|/usr/local/" /tmp/cb-macos-smoke/headless-out.log; then
+            echo "ERROR: External Homebrew/local library was loaded at runtime!"
+            grep -E "/opt/homebrew/|/usr/local/" /tmp/cb-macos-smoke/headless-out.log
+            exit 1
+          fi
+          test -f /tmp/cb-macos-smoke/headless.log
+          cat /tmp/cb-macos-smoke/headless.log
+          grep -q "Library/Application Support/CrawlBand" /tmp/cb-macos-smoke/headless.log
+
+          echo "=== Step 2: Headless SDL2 render smoke test (-msdl2 -t) ==="
+          set +e
+          (
+            cd /tmp
+            SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software SDL_AUDIODRIVER=dummy \
+              "${smoke_app}/Contents/MacOS/CrawlBand" \
+              -msdl2 -t=/tmp/cb-macos-smoke/smoke.log > /tmp/cb-macos-smoke/out.log 2>&1 &
+            pid=$!
+            for _ in $(seq 1 30); do
+              if ! kill -0 "${pid}" 2>/dev/null; then
+                break
+              fi
+              sleep 1
+            done
+            if kill -0 "${pid}" 2>/dev/null; then
+              echo "ERROR: CrawlBand SDL2 smoke test timed out after 30s; capturing stack sample..."
+              sample "${pid}" 1 -file /tmp/cb-macos-smoke/sample.txt || true
+              kill -9 "${pid}" 2>/dev/null || true
+              wait "${pid}" 2>/dev/null || true
+              cat /tmp/cb-macos-smoke/out.log || true
+              cat /tmp/cb-macos-smoke/smoke.log || true
+              head -n 80 /tmp/cb-macos-smoke/sample.txt || true
+              exit 124
+            fi
+            wait "${pid}"
+          )
+          smoke_rc=$?
+          set -e
+          cat /tmp/cb-macos-smoke/out.log
+          if [ "${smoke_rc}" -eq 124 ]; then
+            exit 1
+          fi
+          test -f /tmp/cb-macos-smoke/smoke.log
+          cat /tmp/cb-macos-smoke/smoke.log
+          grep -q "Frontend: sdl2" /tmp/cb-macos-smoke/smoke.log
+          grep -q "Frontend final render: completed" /tmp/cb-macos-smoke/smoke.log
+          grep -q "Library/Application Support/CrawlBand" /tmp/cb-macos-smoke/smoke.log
+          codesign --verify --strict --verbose=2 "${smoke_app}"
+          rm -rf /tmp/cb-macos-smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crawlband-macos-arm64-${{ env.RELEASE_TAG }}
+          path: dist/*.tar.gz
+      - name: Attach macOS arm64 archive to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: dist/*.tar.gz
