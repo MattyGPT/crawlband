@@ -11,6 +11,7 @@
 /* Purpose: Initialization (part 2) -BEN- */
 
 #include "angband.h"
+#include "cb_options.h"
 
 #include "init.h"
 #include "randname.h"
@@ -2009,6 +2010,9 @@ void init_angband_data(void)
     /* Initialize some other arrays */
     note("[Initializing arrays... (other)]");
     if (init_other()) quit("Cannot initialize other stuff");
+
+    /* Load auto-saved user QoL/UI preferences (crawlband-opts.prf) */
+    cb_load_user_options();
 
 
     /* Initialize some other arrays */

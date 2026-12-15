@@ -40,7 +40,7 @@
   ].join('\n');
 
   const SAMPLE_CRAWLBAND_DUMP = [
-    '  [CrawlBand v1.3.3 (v7.3.pipari.5) Character Dump]',
+    '  [CrawlBand v1.4.0 (v7.3.pipari.5) Character Dump]',
     '',
     ' Name        : Apina               Age             114       STR!:  40',
     ' Race        : Beholder            Height           62       INT!:  40',

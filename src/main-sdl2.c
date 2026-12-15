@@ -43,6 +43,7 @@
 #endif
 
 #include "angband.h"
+#include "cb_options.h"
 
 #ifdef USE_SDL2
 
@@ -793,6 +794,18 @@ static void sdl2_draw_pane(sdl2_pane *p)
         dst.h = MIN(p->body_rect.h, p->rows * sdl2.ch);
         SDL_RenderCopy(sdl2.renderer, p->screen, NULL, &dst);
     }
+}
+
+static bool sdl2_pixel_to_term0(int mx_px, int my_px, int *out_col, int *out_row)
+{
+    sdl2_pane *p0 = &sdl2.panes[0];
+
+    if (sdl2.cw <= 0 || sdl2.ch <= 0) return FALSE;
+    if (mx_px < p0->body_rect.x || mx_px >= p0->body_rect.x + p0->body_rect.w) return FALSE;
+    if (my_px < p0->body_rect.y || my_px >= p0->body_rect.y + p0->body_rect.h) return FALSE;
+    *out_col = (mx_px - p0->body_rect.x) / sdl2.cw;
+    *out_row = (my_px - p0->body_rect.y) / sdl2.ch;
+    return TRUE;
 }
 
 static bool sdl2_pixel_to_cave(int mx_px, int my_px, int *out_cy, int *out_cx)
@@ -2396,6 +2409,19 @@ static void sdl2_handle_event(const SDL_Event *ev)
         int mx = (int)(ev->motion.x * sdl2.scale + 0.5f);
         int my = (int)(ev->motion.y * sdl2.scale + 0.5f);
 
+        if (cb_options_ui_active)
+        {
+            static int last_opt_row = -1;
+            int col = 0, row = 0;
+            if (sdl2_pixel_to_term0(mx, my, &col, &row) && row != last_opt_row)
+            {
+                last_opt_row = row;
+                cb_options_push_mouse(col, row, 0, TRUE);
+                Term_keypress(CB_OPT_MOUSE_KEY);
+            }
+            break;
+        }
+
         if (sdl2.drag_split != SPLIT_NONE)
         {
             sdl2_apply_splitter_drag(mx, my);
@@ -2453,6 +2479,22 @@ static void sdl2_handle_event(const SDL_Event *ev)
     {
         int mx = (int)(ev->button.x * sdl2.scale + 0.5f);
         int my = (int)(ev->button.y * sdl2.scale + 0.5f);
+
+        if (cb_options_ui_active)
+        {
+            int col = 0, row = 0;
+            if (sdl2_pixel_to_term0(mx, my, &col, &row))
+            {
+                int btn = (ev->button.button == SDL_BUTTON_LEFT) ? 1 :
+                          (ev->button.button == SDL_BUTTON_RIGHT) ? 3 : 0;
+                if (btn != 0)
+                {
+                    cb_options_push_mouse(col, row, btn, FALSE);
+                    Term_keypress(CB_OPT_MOUSE_KEY);
+                }
+            }
+            break;
+        }
 
         if (ev->button.button == SDL_BUTTON_LEFT)
         {
@@ -2550,7 +2592,7 @@ static void sdl2_handle_event(const SDL_Event *ev)
         {
             sdl2_change_font_size(sdl2.logical_pt + ((dy > 0) ? 1 : -1));
         }
-        else if (character_icky > 0)
+        else if (character_icky > 0 || cb_options_ui_active)
         {
             /* Scroll overlays/menus/docs (z-doc, help, stash search, world atlas)
              * cleanly without ever moving the player on the dungeon map. */

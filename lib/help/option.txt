@@ -13,14 +13,35 @@ Various concepts are mentioned in the descriptions below, including <color:keywo
 The birth options can only be accessed while creating a new character (press <color:keypress>=</color> during character creation). There is no way to turn them off (or on) after the game has started!
   <indent>
 
-<topic:easy_id><color:U>Easy Identify</color> <color:D>(easy_id)</color>
-With this option enabled, all objects are automatically fully identified on walkover, so Identify and *Identify* scrolls, staves and identify item activations no longer generate.
+<topic:easy_id><color:U>Item identification mode</color> <color:D>(easy_id)</color>
+Controls how items are identified during your run (no score penalty in CrawlBand):
+  * <color:G>Standard</color> (default): Weapons, armor, jewelry, ammo and devices auto-identify on pickup or wield; potions and scrolls are identified by using them or reading Identify.
+  * <color:y>Auto-ID All</color>: Every item (including potions, scrolls and hidden flags) automatically *identifies* on walkover or pickup, and Identify scrolls no longer spawn.
+  * <color:B>Classic</color>: Traditional manual identification -- rely on pseudo-ID, trying consumables, and Identify / *Identify* scrolls, staves and spells.
+
+<topic:auto_id_gear><color:U>Auto-identify equipment &amp; devices on pickup/wield</color> <color:D>(auto_id_gear)</color>
+Internal partner flag for CrawlBand's Item Identification Mode. When both <color:keyword>easy_id</color> and <color:keyword>auto_id_gear</color> are on, equipment, jewelry, ammo and devices auto-identify on pickup/wield while potions and scrolls remain unidentified until tried or identified (Standard mode). When <color:keyword>easy_id</color> is on and <color:keyword>auto_id_gear</color> is off, all items auto-identify immediately (Auto-ID All mode).
+
+<topic:coffee_break><color:U>Coffee-break mode (accelerated game)</color> <color:D>(coffee_break)</color>
+Accelerates dungeon progression, experience gain and loot generation for shorter runs. Instant-Coffee mode carries a +10% challenge score bonus.
+
+<topic:classic_hunger><color:U>Classic food/hunger clock (starvation &amp; rations)</color> <color:D>(classic_hunger)</color>
+Restores the traditional Angband food clock where you gradually grow hungry, faint, and can starve without carrying food rations. Off by default in CrawlBand (anti-tedium mode).
+
+<topic:classic_item_destruction><color:U>Classic random elemental pack destruction</color> <color:D>(classic_item_destruction)</color>
+Restores classic elemental damage destroying potions, scrolls, staves and spellbooks inside your backpack when hit by fire, cold, acid or electricity. Off by default in CrawlBand.
+
+<topic:classic_parody_content><color:U>Enable classic parody quests &amp; humor content</color> <color:D>(classic_parody_content)</color>
+Controls whether classic FrogComposband parody quests, jokes and pop-culture references appear in your game world.
+
+<topic:classic_sticky_curses><color:U>Classic sticky light curses (cannot unequip until uncursed)</color> <color:D>(classic_sticky_curses)</color>
+Restores classic sticky light curses that lock cursed gear into equipment slots until Remove Curse is cast. When off (CrawlBand default), light curses still penalize you while worn, while only heavy/permanent curses lock the slot.
 
 <topic:easy_lore><color:U>Easy Lore</color> <color:D>(easy_lore)</color>
 With this option enabled, the player will be born with complete knowledge of monster lore, including the various attacks and nasty surprises that many monsters usually offer to the uninitiated. This is a bit of a spoiler option, but is available for those who don't enjoy learning each of the many monsters present in the game. <color:U>Easy Lore</color> makes the <color:keyword>Research Monster</color> town service redundant, since every race is already fully known, but <color:keyword>Probe</color> remains useful: it reveals details about individual monsters, such as a pet's current experience and its progress toward the next evolution.
 
 <topic:easy_damage><color:U>Easy monster health and damage information</color> <color:D>(easy_damage)</color>
-Also known as "Fnord-mode", this option allows the player to see the exact damage delivered by each attack, along with various other pieces of exact combat information that would otherwise be hidden. If percentage status bars are enabled, <color:U>Easy monster health and damage information</color> also upgrades them to show exact monster and player percentages together with fuller monster status indicators. This is a powerful easy-mode, and using it gives a score penalty.
+Also known as "Fnord-mode", this option allows the player to see the exact damage delivered by each attack, along with various other pieces of exact combat information that would otherwise be hidden. If percentage status bars are enabled, <color:U>Easy monster health and damage information</color> also upgrades them to show exact monster and player percentages together with fuller monster status indicators.
 
 <topic:display_percentages><color:U>Display percentages rather than star bars</color> <color:D>(display_percentages)</color>
 Replaces the usual star-based player and monster status bars with percentage-style displays. Without <color:U>Easy monster health and damage information</color>, the displayed health percentages are deliberately coarse and the monster status indicators remain more limited than in the full easy-damage view.
@@ -204,6 +225,9 @@ This option instructs the <color:keyword>auto-get</color> command (<color:keypre
 <topic:auto_get_objects><color:U>Ctrl-G automatically gets nearby wanted objects</color> <color:D>(auto_get_objects)</color>
 This option instructs the Auto-Get Objects command (<color:keypress>^G</color>) to automatically travel to nearby visible objects which you have registered to either pickup or destroy. This option subsumes (and extends) the <color:keyword>auto_get_ammo</color> option since ammo inscribed with <color:keypress>=g</color> is certainly registered for auto-pickup.
 
+<topic:explore_auto_rest><color:U>Auto-explore rests first when injured or low on SP</color> <color:D>(explore_auto_rest)</color>
+When enabled (default), pressing <color:keypress>^O</color> to Auto-Explore first performs a Smart Rest if you are below full HP/SP or suffering recoverable debuffs before resuming exploration.
+
 <topic:limit_shop_prompts><color:U>Limit shop quantity prompts by money available</color> <color:D>(limit_shop_prompts)</color>
 If this option is on, quantity prompt caps for buying and reserving objects account for both the number of objects available in the shop and the number of objects you can actually afford, rather than just the number of objects available.
 
@@ -271,6 +295,9 @@ If this option is enabled, targeting mode will continuously show the projection 
 
 <topic:square_delays><color:U>Use square-based delay factors</color> <color:D>(square_delays)</color>
 If this option is on, animation delays will be calculated by squaring rather than cubing the base delay factor. This permits greater fine-tuning of very short delays, at the cost of not allowing a longer delay.
+
+<topic:no_screen_flash><color:U>Suppress intense screen flashes and visual shakes</color> <color:D>(no_screen_flash)</color>
+Disables high-contrast screen flash effects and camera shake pulses for players who prefer calmer visuals or have photosensitivity concerns.
 
 </indent>
 <topic:TextDisplay><style:heading>Text Display Options</style>
@@ -361,6 +388,12 @@ If this option is on, monster recall will display known non-melee damage informa
 <topic:show_damage_hp><color:U>Use live HP for single-monster damage estimates</color> <color:D>(show_damage_hp)</color>
 If this option is on, monster examination screens for a single real visible monster will base known non-melee damage estimates on that monster's current HP instead of the race's representative full-HP value. Grouped recall and disguised monsters still use representative race-level values.
 
+<topic:suppress_main_msgs><color:U>Suppress most ordinary messages in main view</color> <color:D>(suppress_main_msgs)</color>
+Hides routine combat/action messages from the top row of the main terminal so they appear only in your dedicated Messages subwindow. Important prompts and alerts still appear.
+
+<topic:display_upkeep_bar><color:U>Display remaining pet control status</color> <color:D>(display_upkeep_bar)</color>
+Shows an indicator on the sidebar summarizing your current pet upkeep burden and remaining pet control capacity.
+
 </indent>
 <topic:GamePlay><style:heading>Game Play Options</style>
   <indent>
@@ -380,6 +413,12 @@ If this option is set, boundaries of dungeon floors will explicitly look like pe
 
 <topic:last_words><color:U>Leave last words when your character dies</color> <color:D>(last_words)</color>
 Allows you to speak a few last words when your character dies. If this option is not on, a simple "You die" message is displayed instead.
+
+<topic:temp_file_policy><color:U>Temporary file handling for stale floors</color> <color:D>(temp_file_policy)</color>
+Controls how leftover temporary saved-floor files from a prior interrupted session are handled: <color:keypress>auto</color> cleans them up safely, <color:keypress>ask</color> prompts before removing them, and <color:keypress>wipe</color> clears stale floor files immediately without prompting.
+
+<topic:pet_no_friendly_fire><color:U>Player spells do not harm friendly pets</color> <color:D>(pet_no_friendly_fire)</color>
+Prevents your area-of-effect spells, balls and breaths from damaging your own friendly pets. On by default in CrawlBand.
 
 <topic:allow_debug_opts><color:U>Allow use of debug/cheat options</color> <color:D>(allow_debug_opts)</color>
 Enables use of the debug command (<color:keypress>^A</color>), wizard mode (<color:keypress>^W</color>) and cheat options (<color:keypress>C</color> in the main options menu). Using any of these irrevocably marks the character as a cheater; having the option off ensures they cannot be triggered accidentally.
@@ -470,6 +509,12 @@ This option forces a <color:B>-more-</color> prompt when a unique with a price o
 
 <topic:alert_poison><color:U>Alert: Dangerously high poison counter</color> <color:D>(alert_poison)</color>
 This option alerts you with a message before your move if your poison counter exceeds your current HP, 80% of your maximum HP, or 499 points, whichever is lowest. (Subsequent warnings for the same instance of poisoning will be displayed only if you are at immediate risk of dying from poison.)
+
+<topic:autorun_max_steps><color:U>Max autorun steps before pausing to confirm</color> <color:D>(autorun_max_steps)</color>
+Caps how many consecutive steps running will travel before pausing for input (<color:keypress>off</color> disables the step cap). Useful for avoiding long blind runs down open corridors.
+
+<topic:warn_lethal_monster><color:U>Warn and pause on spotting a lethal-burst monster</color> <color:D>(warn_lethal_monster)</color>
+Automatically disturbs movement and displays a clear warning when a newly visible monster has a known burst attack capable of killing you in a single turn. On by default in CrawlBand.
 
 </indent>
 <topic:AutoDestroyer><style:heading>Easy Auto-Destroyer Options</style>
@@ -600,6 +645,9 @@ This setting adjusts the maximum width of the object list as displayed in the ma
 
 <topic:monster_list_width><color:U>Maximum width of the monster list</color> <color:D>(monster_list_width)</color>
 This setting adjusts the maximum width of the monster list as displayed in the main terminal.
+
+<topic:messages_wrap><color:U>Word-wrap width for the Messages subwindow</color> <color:D>(messages_wrap)</color>
+Sets the column width at which lines wrap inside the Messages subwindow (<color:keypress>off</color> uses the full pane width without extra wrapping).
 </indent>
 
 <topic:BaseDelay><style:heading>Base Delay Factor</style>

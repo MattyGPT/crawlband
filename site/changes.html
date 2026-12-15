@@ -21,7 +21,7 @@
         <a class="brand" href="index.html">
           <span class="brand-sigil" aria-hidden="true">@</span>
           <span class="brand-title">CrawlBand</span>
-          <span class="brand-ver">v1.3.3</span>
+          <span class="brand-ver">v1.4.0</span>
         </a>
         <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
           <a class="game-switch-pill is-crawlband is-active" href="index.html"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
@@ -87,11 +87,25 @@
           </article>
         </div>
 
+        <!-- Release v1.4.0: Unified Tabbed Options, Live Explainers, Scoring Banner & Birth Presets -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v1.4.0 &mdash; Unified Options UX, Live Explainers &amp; Birth Presets</h2>
+            <span class="badge badge-cyan">Latest &bull; FrogCrawl-Parity Options + Auto-Saved Prefs</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Unified Tabbed Options &amp; Live Explainers (<code>=</code>):</strong> Rebuilt the in-game options screen with a 9-tab top bar (<code>Featured</code>, <code>Birth</code>, <code>Input</code>, <code>Map</code>, <code>Text</code>, <code>Play</code>, <code>Alerts</code>, <code>Destroy</code>, <code>Lists</code>), live <code>/</code> cross-tab search, a fixed-height 3-line value-aware explainer panel at the bottom, and 100% <code>option.txt</code> help coverage (all 195 options).</li>
+            <li><strong>Plain-English Run Scoring &amp; Birth Presets:</strong> Replaced cryptic <code>(*)</code> tags with a live <strong>Run Scoring</strong> banner (<code>STANDARD 1.00x</code> / <code>CHALLENGE 1.xx</code> / <code>MODIFIED</code>) and per-option score badges, plus 1-click Birth Presets (<code>Modern</code>, <code>Classic</code>, <code>Challenge</code>, <code>Relaxed</code>) and clear separation between birth-locked and live mid-game QoL toggles.</li>
+            <li><strong>Unified 3-Mode Item Identification:</strong> Consolidated <code>easy_id</code> + <code>auto_id_gear</code> into a single <strong>Item identification mode</strong> selector (<code>Standard</code> / <code>Auto-ID All</code> / <code>Classic</code>) while preserving 100% <code>v7.3.pipari.5</code> savefile compatibility, and fixed legacy <code>pref-opt.prf</code> overrides that silently disabled modern defaults.</li>
+            <li><strong>Mouse/Touch Polish, Beginner Mode &amp; Auto-Persistence:</strong> Added SDL2/WebAssembly mouse hover &amp; click support inside Options, in-place <code>Enter</code>/<code>Space</code> toggling, Beginner Mode access to safe QoL options, automatic preference persistence to <code>crawlband-opts.prf</code> (synced to browser IndexedDB), and a direct <strong>Open Options (<code>=</code>)</strong> shortcut in the Web PWA Settings modal.</li>
+          </ul>
+        </article>
+
         <!-- Release v1.3.3: Native macOS & Windows App Icons + Polish -->
         <article class="changelog-group">
           <div class="changelog-group-head">
             <h2>v1.3.3 &mdash; Native macOS &amp; Windows App Icons + Polish</h2>
-            <span class="badge badge-cyan">Latest &bull; Native .icns &amp; .ico + Docs Polish</span>
+            <span class="badge badge-emerald">Native .icns &amp; .ico + Docs Polish</span>
           </div>
           <ul class="changelog-list">
             <li><strong>Native macOS &amp; Windows App Icons:</strong> Added Apple HIG inset squircle <code>CrawlBand.icns</code> inside <code>CrawlBand.app</code> (with <code>CFBundleIconFile</code>) and a 7-resolution RGBA <code>crawlband.ico</code> embedded directly into <code>crawlband.exe</code>.</li>

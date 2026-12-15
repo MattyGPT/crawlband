@@ -1,8 +1,21 @@
 # CrawlBand Change List & Source Attribution
 
-**Release:** **`v1.3.3`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
+**Release:** **`v1.4.0`** · **Engine Version:** `7.3.pipari.5` (branched from **FroxComposband `v7.3.2`**, `d6de564d`)
 
 This document organizes every major change in CrawlBand by **category and source attribution** rather than raw commit spam, so both FrogComposband veterans and newcomers can see exactly what changed and why.
+
+---
+
+## What's New in `v1.4.0` — Unified Tabbed Options, Live Explainers, Scoring Banner & Birth Presets
+
+- **FrogCrawl-Parity Options Architecture (`src/cb_options.{h,c}`, `src/cmd4.c`, `src/py_birth.c`, `src/main-sdl2.c`)**:
+  - Replaced legacy `"FroxComposband Options"` / `"New Options Introduced in Frox"` branding and typos with a unified 9-tab options screen (`Featured`, `Birth`, `Input`, `Map`, `Text`, `Play`, `Alerts`, `Destroy`, `Lists`) supporting `Tab`/`[`/`]` tab cycling, live `/` search across all options, in-place `Enter`/`Space` toggling, and SDL2/WebAssembly mouse hover, click, and wheel scrolling.
+  - Added a fixed-height 3-line **Live Explainer Panel** below the option list with dynamic, value-aware descriptions for every option and filled in all 15 previously missing `lib/help/option.txt` entries (195/195 full coverage).
+  - Replaced cryptic `(*)` score markers with a live **Run Scoring** header banner (`STANDARD (1.00x Scored)` / `CHALLENGE (1.xx Scored)` / `MODIFIED (0.xx Scored)` / `UNSCORED`) and clear per-option score/status badges.
+  - Added 1-click **Birth Presets** (`Modern`, `Classic`, `Challenge`, `Relaxed`), unified `easy_id` + `auto_id_gear` into a single 3-mode **Item Identification** selector (`Standard` / `Auto-ID All` / `Classic`) while maintaining 100% `v7.3.pipari.5` savefile compatibility, fixed legacy `lib/pref/pref-opt.prf` overrides that were disabling CrawlBand's modern defaults, and separated birth-locked worldgen rules from live mid-game-safe QoL toggles.
+  - Unlocked `=` options browsing & safe QoL editing during Beginner Mode character creation, and added automatic cross-run QoL preference persistence (`crawlband-opts.prf`, synced to IndexedDB on Web PWA).
+- **Web PWA Settings Bridge (`site/play.html`, `site/js/play.js`, `site/sw.js`)**:
+  - Added a direct **Open Options (`=`)** button and clear device-vs-gameplay explanation inside the Web Settings modal, added `=` to the Controls Cheatsheet, updated the modal badge to `v1.4.0`, and refreshed the PWA service worker cache for the rebuilt `v1.4.0` WebAssembly bundle.
 
 ---
 

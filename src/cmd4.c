@@ -11,6 +11,7 @@
 /* Purpose: Interface commands */
 
 #include "angband.h"
+#include "cb_options.h"
 #include "crawlband_ux.h"
 #include "c-string.h"
 #include "equip.h"
@@ -1606,13 +1607,6 @@ static void _temp_file_policy_cycle(int delta)
         temp_file_policy--;
 }
 
-/* Append an option value left-justified in a 4-character minimum field,
- * followed by a separator space, so all option rows align. */
-static void _option_value_append(char *buf, size_t bufsize, cptr value)
-{
-    strnfmt(buf + strlen(buf), bufsize - strlen(buf), "%-4s ", value);
-}
-
 static byte _inc_messages_wrap_width(byte width)
 {
     width = messages_wrap_width_normalize(width);
@@ -1714,7 +1708,11 @@ static bool _special_option_handle_direction(bool *o_var, int delta)
 {
     if (delta > 0)
     {
-        if (o_var == &random_artifacts)
+        if (o_var == &easy_id)
+        {
+            cb_cycle_id_mode(1);
+        }
+        else if (o_var == &random_artifacts)
         {
             if (!random_artifacts)
             {
@@ -1812,7 +1810,11 @@ static bool _special_option_handle_direction(bool *o_var, int delta)
     }
     else
     {
-        if (o_var == &random_artifacts)
+        if (o_var == &easy_id)
+        {
+            cb_cycle_id_mode(-1);
+        }
+        else if (o_var == &random_artifacts)
         {
             if (!random_artifacts)
             {
@@ -1929,7 +1931,7 @@ static void do_cmd_options_autosave(cptr info)
         int dir;
 
         /* Prompt XXX XXX XXX */
-        sprintf(buf, "%s (RET to advance, y/n or arrows to set, ESC to accept) ", info);
+        sprintf(buf, "%s (Up/Dn:move, Enter/Lt/Rt:change, Esc:save) ", info);
 
         prt(buf, 0, 0);
 
@@ -1943,12 +1945,14 @@ static void do_cmd_options_autosave(cptr info)
 
             /* Display the option text */
             if (i == 1)
-                sprintf(buf, "%-48s: %-4s (%s)",
+                sprintf(buf, "%c %-46s: %-6s (%s)",
+                    (i == k) ? '>' : ' ',
                     autosave_info[i].o_desc,
                     autosave_freq ? format("%d", autosave_freq) : "off",
                     autosave_info[i].o_text);
             else
-                sprintf(buf, "%-48s: %-4s (%s)",
+                sprintf(buf, "%c %-46s: %-6s (%s)",
+                    (i == k) ? '>' : ' ',
                     autosave_info[i].o_desc,
                     (*autosave_info[i].o_var ? "yes" : "no"),
                     autosave_info[i].o_text);
@@ -1977,6 +1981,7 @@ static void do_cmd_options_autosave(cptr info)
         {
             case ESCAPE:
             {
+                cb_save_user_options();
                 return;
             }
 
@@ -1988,13 +1993,23 @@ static void do_cmd_options_autosave(cptr info)
                 break;
             }
 
-            case ' ':
-            case '\n':
-            case '\r':
             case '2':
             case SKEY_DOWN:
             {
                 k = (k + 1) % n;
+                break;
+            }
+
+            case ' ':
+            case '\n':
+            case '\r':
+            case 't':
+            case 'T':
+            {
+                if (k == 1)
+                    _autosave_freq_step(1);
+                else
+                    (*autosave_info[k].o_var) = !(*autosave_info[k].o_var);
                 break;
             }
 
@@ -2007,7 +2022,6 @@ static void do_cmd_options_autosave(cptr info)
                     _autosave_freq_step(1);
                 else
                     (*autosave_info[k].o_var) = TRUE;
-                k = (k + 1) % n;
                 break;
             }
 
@@ -2020,7 +2034,6 @@ static void do_cmd_options_autosave(cptr info)
                     _autosave_freq_step(-1);
                 else
                     (*autosave_info[k].o_var) = FALSE;
-                k = (k + 1) % n;
                 break;
             }
 
@@ -2073,250 +2086,680 @@ static void _reset_birth_option_defaults(void)
     always_small_levels = FALSE;
 }
 
+typedef struct {
+    int  page;
+    cptr short_name;
+    cptr full_name;
+} cb_opt_tab_t;
+
+static const cb_opt_tab_t _opt_tabs[] = {
+    { OPT_PAGE_FEATURED,    "Feat",  "Featured & Quick Options" },
+    { OPT_PAGE_BIRTH,       "Birth", "Birth & World Rules" },
+    { OPT_PAGE_INPUT,       "Input", "Input Options" },
+    { OPT_PAGE_MAPSCREEN,   "Map",   "Map Screen Options" },
+    { OPT_PAGE_TEXT,        "Text",  "Text Display Options" },
+    { OPT_PAGE_GAMEPLAY,    "Play",  "Game-Play Options" },
+    { OPT_PAGE_DISTURBANCE, "Alert", "Disturbance & Alert Options" },
+    { OPT_PAGE_AUTODESTROY, "Destr", "Auto-Destroyer Options" },
+    { OPT_PAGE_LIST,        "Lists", "List Display Options" }
+};
+#define CB_OPT_TAB_COUNT ((int)(sizeof(_opt_tabs) / sizeof(_opt_tabs[0])))
+
+static int _opt_page_to_tab(int page)
+{
+    int i;
+    if (page == OPT_PAGE_FROX) page = OPT_PAGE_FEATURED;
+    for (i = 0; i < CB_OPT_TAB_COUNT; i++)
+    {
+        if (_opt_tabs[i].page == page) return i;
+    }
+    return 0;
+}
+
+static bool _strcasestr_local(cptr haystack, cptr needle)
+{
+    size_t nlen;
+    if (!needle || !needle[0]) return TRUE;
+    if (!haystack) return FALSE;
+    nlen = strlen(needle);
+    while (*haystack)
+    {
+        size_t j = 0;
+        while (j < nlen && haystack[j] &&
+               tolower((unsigned char)haystack[j]) == tolower((unsigned char)needle[j]))
+            j++;
+        if (j == nlen) return TRUE;
+        haystack++;
+    }
+    return FALSE;
+}
+
+static void _draw_wrapped_explainer(cptr text, int start_row, int max_lines, int col, int max_wid, byte attr)
+{
+    int line;
+    cptr p = text ? text : "";
+
+    if (max_wid < 10) max_wid = 10;
+    for (line = 0; line < max_lines; line++)
+    {
+        char row_buf[256];
+        int take = 0;
+
+        while (*p == ' ') p++;
+        if (!*p)
+        {
+            Term_erase(0, start_row + line, 255);
+            continue;
+        }
+
+        if ((int)strlen(p) <= max_wid)
+        {
+            take = (int)strlen(p);
+        }
+        else
+        {
+            int split = max_wid;
+            while (split > 0 && p[split] != ' ') split--;
+            if (split <= 0) split = max_wid;
+            take = split;
+        }
+        if (take >= (int)sizeof(row_buf)) take = (int)sizeof(row_buf) - 1;
+        memcpy(row_buf, p, (size_t)take);
+        row_buf[take] = '\0';
+        p += take;
+
+        Term_erase(0, start_row + line, 255);
+        c_prt(attr, row_buf, start_row + line, col);
+    }
+}
+
+static void _format_option_value(const option_type *o, char *val_buf, size_t max, byte *val_attr)
+{
+    const bool *v = o->o_var;
+    *val_attr = TERM_L_BLUE;
+
+    if (v == &easy_id)
+    {
+        int idm = cb_get_id_mode();
+        strnfmt(val_buf, max, "%s", cb_id_mode_label());
+        if (idm == CB_ID_STANDARD) *val_attr = TERM_L_GREEN;
+        else if (idm == CB_ID_AUTO_ALL) *val_attr = TERM_YELLOW;
+        else *val_attr = TERM_L_BLUE;
+    }
+    else if (v == &random_artifacts)
+    {
+        strnfmt(val_buf, max, random_artifacts ? "%d%%" : "no", random_artifact_pct);
+        *val_attr = random_artifacts ? TERM_L_GREEN : TERM_SLATE;
+    }
+    else if (v == &ironman_empty_levels)
+    {
+        strnfmt(val_buf, max, "%s", empty_lv_description[generate_empty]);
+        *val_attr = (generate_empty == EMPTY_ALWAYS) ? TERM_YELLOW : TERM_L_BLUE;
+    }
+    else if (v == &reduce_uniques)
+    {
+        strnfmt(val_buf, max, reduce_uniques ? "%d%%" : "no", reduce_uniques_pct);
+        *val_attr = reduce_uniques ? TERM_L_GREEN : TERM_SLATE;
+    }
+    else if (v == &obj_list_width)
+        strnfmt(val_buf, max, "%d", object_list_width);
+    else if (v == &mon_list_width)
+        strnfmt(val_buf, max, "%d", monster_list_width);
+    else if (v == &msg_pane_wrap_width)
+        strnfmt(val_buf, max, (messages_wrap_width > 150) ? "off" : "%d", messages_wrap_width);
+    else if (v == &autorun_max_steps_dummy)
+        strnfmt(val_buf, max, !autorun_max_steps ? "off" : "%d", autorun_max_steps);
+    else if (v == &map_edge_center_dummy)
+        strnfmt(val_buf, max, "%d", map_edge_center_distance_normalize(map_edge_center_distance));
+    else if (v == &inscriptions_first_dummy)
+    {
+        static const char *names[] = { "None", "User", "All" };
+        strnfmt(val_buf, max, "%s", names[MIN(inscriptions_first, INSCRIPTIONS_FIRST_ON)]);
+    }
+    else if (v == &monlist_zzz_dummy)
+    {
+        static const char *names[] = { "None", "Uniq", "All" };
+        strnfmt(val_buf, max, "%s", names[MIN(monlist_zzz, MONSTER_ZZZ_ALL)]);
+    }
+    else if (v == &always_repeat)
+        strnfmt(val_buf, max, !always_repeat_count ? "off" : "%d", always_repeat_count);
+    else if (v == &failed_item_retry_count_dummy)
+        strnfmt(val_buf, max, !failed_item_retry_count ? "off" : "%d", failed_item_retry_count);
+    else if (v == &single_pantheon)
+        strnfmt(val_buf, max, "%d of %d", pantheon_count, PANTHEON_MAX - 1);
+    else if (v == &guaranteed_pantheon)
+    {
+        if (pantheon_count == PANTHEON_MAX - 1) strnfmt(val_buf, max, "All");
+        else if (game_pantheon && game_pantheon < PANTHEON_MAX) strnfmt(val_buf, max, "%s", pant_list[game_pantheon].name);
+        else strnfmt(val_buf, max, "None");
+    }
+    else if (v == &always_small_levels)
+        strnfmt(val_buf, max, "%s", lv_size_options[small_level_type]);
+    else if (v == &temp_file_policy_dummy)
+        strnfmt(val_buf, max, "%s", _temp_file_policy_desc());
+    else
+    {
+        bool on = *v;
+        strnfmt(val_buf, max, "%s", on ? "yes" : "no");
+        *val_attr = on ? TERM_L_GREEN : TERM_SLATE;
+    }
+}
+
+static int _collect_tab_options(int page, cptr search_query, int *opt_out, int max_out)
+{
+    int i, n = 0;
+    bool searching = (search_query && search_query[0] != '\0');
+
+    for (i = 0; option_info[i].o_desc && n < max_out; i++)
+    {
+        if (!option_info[i].o_var) continue;
+        /* auto_id_gear is unified into the 3-mode Item Identification selector (easy_id) */
+        if (option_info[i].o_var == &auto_id_gear) continue;
+
+        if (searching)
+        {
+            char desc_buf[256];
+            cb_option_explainer(&option_info[i], desc_buf, sizeof(desc_buf));
+            if (_strcasestr_local(option_info[i].o_desc, search_query) ||
+                _strcasestr_local(option_info[i].o_text, search_query) ||
+                _strcasestr_local(desc_buf, search_query))
+            {
+                opt_out[n++] = i;
+            }
+        }
+        else if (page == OPT_PAGE_FEATURED || page == OPT_PAGE_FROX)
+        {
+            if (cb_option_is_featured(option_info[i].o_text))
+                opt_out[n++] = i;
+        }
+        else if (option_info[i].o_page == page)
+        {
+            opt_out[n++] = i;
+        }
+    }
+    return n;
+}
+
+static void _sync_option_flag_bit(const option_type *o)
+{
+    if (!o || !o->o_var) return;
+    if (*o->o_var) option_flag[o->o_set] |= (1L << o->o_bit);
+    else           option_flag[o->o_set] &= ~(1L << o->o_bit);
+}
+
+static bool _apply_option_change(const option_type *o, int mode)
+{
+    /* mode: 0 = toggle/step+1, +1 = set yes / step+1, -1 = set no / step-1 */
+    if (!cb_option_is_editable(o))
+    {
+        bell();
+        return FALSE;
+    }
+
+    if (_special_option_handle_direction(o->o_var, (mode < 0) ? -1 : 1))
+    {
+        _sync_option_flag_bit(o);
+        return TRUE;
+    }
+
+    if (mode > 0 && o->o_var == &suppress_main_messages && !(*o->o_var) && !_has_message_window())
+    {
+        char confirm = msg_prompt(
+            "No Messages subwindow detected. Suppress main-view messages anyway? <color:y>[y/N]</color>",
+            "ny", PROMPT_DEFAULT);
+        if (confirm == 'n') return FALSE;
+    }
+    else if (mode == 0 && o->o_var == &suppress_main_messages && !(*o->o_var) && !_has_message_window())
+    {
+        char confirm = msg_prompt(
+            "No Messages subwindow detected. Suppress main-view messages anyway? <color:y>[y/N]</color>",
+            "ny", PROMPT_DEFAULT);
+        if (confirm == 'n') return FALSE;
+    }
+
+    if (mode > 0)      (*o->o_var) = TRUE;
+    else if (mode < 0) (*o->o_var) = FALSE;
+    else               (*o->o_var) = !(*o->o_var);
+
+    _sync_option_flag_bit(o);
+    if (o->o_var == &disable_mogaminator)
+        object_list_reset_mog_filter();
+    return TRUE;
+}
+
 void do_cmd_options_aux(int page, cptr info)
 {
     int     ch;
-    int     i, k = 0, n = 0, l;
-    int     opt[40];
-    char    buf[256];
-    bool    browse_only = (page == OPT_PAGE_BIRTH) && character_generated &&
-                          (!p_ptr->wizard || !allow_debug_opts);
-    bool    scroll_mode;
-    byte    option_offset = 0;
-    byte    bottom_opt = Term->hgt - ((page == OPT_PAGE_AUTODESTROY) ? 6 : 3);
+    int     tab_idx = _opt_page_to_tab(page);
+    int     cur_page = _opt_tabs[tab_idx].page;
+    int     k = 0, n = 0;
+    int     opt[256];
+    int     option_offset = 0;
+    char    search_buf[36];
+    bool    search_input = FALSE;
+    bool    dirty_user_opts = FALSE;
+    int     tab_x0[CB_OPT_TAB_COUNT];
+    int     tab_x1[CB_OPT_TAB_COUNT];
+    int     preset_x0[CB_PRESET_COUNT];
+    int     preset_x1[CB_PRESET_COUNT];
+    int     reset_x0 = -1, reset_x1 = -1;
+    char    status_msg[128];
 
-/*    browse_only = FALSE; */
+    (void)info;
+    search_buf[0] = '\0';
+    status_msg[0] = '\0';
 
-    /* Lookup the options */
-    for (i = 0; i < 40; i++) opt[i] = 0;
+    n = _collect_tab_options(cur_page, search_buf, opt, 256);
 
-    /* Scan the options */
-    for (i = 0; option_info[i].o_desc; i++)
-    {
-        /* The Frox page mirrors options that are new in FroxComposband,
-         * wherever they normally live, so players moving over from Frog can
-         * find and change them all in one place. */
-        if (page == OPT_PAGE_FROX)
-        {
-            static const char *frox_only[] = {
-                "alert_item_major", "alert_item_minor", "autorun_max_steps",
-                "center_stair_tele", "confirm_hit_unseen", "confirm_hit_visible",
-                "display_percentages", "display_upkeep_bar", "disturb_wakeup", "find_ignore_side",
-                "inscriptions_first", "map_edge_center", "messages_wrap",
-                "monlist_awake", "monlist_distance", "monlist_los",
-                "monlist_range", "monlist_range_all", "monlist_ungroup",
-                "monlist_zzz", "retry_item_count", "retry_obvious_count",
-                "show_damage_hp",
-                "show_item_markers", "show_special_bags", "suppress_main_msgs",
-                "temp_file_policy"
-            };
-            int j;
-
-            for (j = 0; j < (int)(sizeof(frox_only) / sizeof(frox_only[0])); j++)
-            {
-                if (option_info[i].o_text && streq(option_info[i].o_text, frox_only[j]))
-                {
-                    opt[n++] = i;
-                    break;
-                }
-            }
-        }
-        else if (option_info[i].o_page == page) opt[n++] = i;
-    }
-
-    scroll_mode = (n > bottom_opt);
-
-    /* Clear screen */
     Term_clear();
+    cb_options_ui_active = TRUE;
 
-    /* Interact with the player */
     while (TRUE)
     {
-        int dir;
+        int  dir;
+        int  wid = MAX(78, Term->wid);
+        int  hgt = MAX(24, Term->hgt);
+        int  list_top = 3;
+        int  div_row = hgt - 5;
+        int  list_rows = MAX(4, div_row - list_top);
+        bool birth_editable = (!character_generated && game_mode != GAME_MODE_BEGINNER) ||
+                              (p_ptr->wizard && allow_debug_opts);
+        char score_buf[64];
+        byte score_attr = TERM_L_GREEN;
+        int  x, j;
 
-        /* Prompt XXX XXX XXX */
-        strnfmt(buf, sizeof(buf), "%s (RET:next, %s%s, ?:help) ", info,
-            browse_only ? "ESC:exit" : "y/n:change",
-            (page == OPT_PAGE_BIRTH && !browse_only) ? ", r:reset all, ESC:accept" : ", ESC:accept");
-
-        prt(buf, 0, 0);
-
-
-        /* HACK -- description for easy-auto-destroy options */
-        if (page == OPT_PAGE_AUTODESTROY) c_prt(TERM_YELLOW, "Following options will protect items from easy auto-destroyer.", 12, 4);
-
-        /* Display the options */
-        for (i = option_offset; i < n; i++)
+        if (n <= 0)
         {
-            int rivi;
-            byte a = TERM_WHITE;
-
-            /* Color current option */
-            if (i == k) a = TERM_L_BLUE;
-
-            /* Display the option text */
-            if (option_info[opt[i]].o_var == &random_artifacts)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf),
-                    random_artifacts ? format("%d%%", random_artifact_pct) : "no");
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &ironman_empty_levels)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: %s", option_info[opt[i]].o_desc, empty_lv_description[generate_empty]);
-            }
-            else if (option_info[opt[i]].o_var == &reduce_uniques)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf),
-                    reduce_uniques ? format("%d%%", reduce_uniques_pct) : "no");
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &obj_list_width)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf), format("%d", object_list_width));
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &mon_list_width)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf), format("%d", monster_list_width));
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &msg_pane_wrap_width)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf),
-                    (messages_wrap_width > 150) ? "off" : format("%d", messages_wrap_width));
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &autorun_max_steps_dummy)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf),
-                    !autorun_max_steps ? "off" : format("%d", autorun_max_steps));
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &map_edge_center_dummy)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf),
-                    format("%d", map_edge_center_distance_normalize(map_edge_center_distance)));
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &inscriptions_first_dummy)
-            {
-                static const char *inscriptions_first_names[] = { "None", "User", "All" };
-                strnfmt(buf, sizeof(buf), "%-48s: %-4s ", option_info[opt[i]].o_desc,
-                    inscriptions_first_names[MIN(inscriptions_first, INSCRIPTIONS_FIRST_ON)]);
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &monlist_zzz_dummy)
-            {
-                static const char *monlist_zzz_names[] = { "None", "Uniq", "All" };
-                strnfmt(buf, sizeof(buf), "%-48s: %-4s ", option_info[opt[i]].o_desc,
-                    monlist_zzz_names[MIN(monlist_zzz, MONSTER_ZZZ_ALL)]);
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &always_repeat)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf),
-                    !always_repeat_count ? "off" : format("%d", always_repeat_count));
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &failed_item_retry_count_dummy)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf),
-                    !failed_item_retry_count ? "off" : format("%d", failed_item_retry_count));
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else if (option_info[opt[i]].o_var == &single_pantheon)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: %d of %d", option_info[opt[i]].o_desc, pantheon_count, PANTHEON_MAX - 1);
-            }
-            else if (option_info[opt[i]].o_var == &guaranteed_pantheon)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                if (pantheon_count == PANTHEON_MAX - 1)
-                {
-                    my_strcat(buf, "All ", sizeof(buf));
-                }
-                else if ((game_pantheon) && (game_pantheon < PANTHEON_MAX))
-                {
-                    strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "%s ", pant_list[game_pantheon].name);
-                }
-                else
-                    my_strcat(buf, "None", sizeof(buf));
-            }
-            else if (option_info[opt[i]].o_var == &always_small_levels)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: %s ", option_info[opt[i]].o_desc, lv_size_options[small_level_type]);
-            }
-            else if (option_info[opt[i]].o_var == &temp_file_policy_dummy)
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf), _temp_file_policy_desc());
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            else
-            {
-                strnfmt(buf, sizeof(buf), "%-48s: ", option_info[opt[i]].o_desc);
-                _option_value_append(buf, sizeof(buf), (*option_info[opt[i]].o_var ? "yes" : "no"));
-                strnfmt(buf + strlen(buf), sizeof(buf) - strlen(buf), "(%.19s)", option_info[opt[i]].o_text);
-            }
-            if ((page == OPT_PAGE_AUTODESTROY) && i > 7) rivi = i + 6 - option_offset;
-            else rivi = i + 3 - option_offset;
-            if ((scroll_mode) && (rivi == Term->hgt - 1) && (i < n - 1)) c_prt(TERM_YELLOW, " (scroll down for more options)", rivi, 1);
-            else if ((scroll_mode) && (rivi == 3) && (i > 0)) c_prt(TERM_YELLOW, " (scroll up for more options)", rivi, 1);
-            else if (((rivi >= 3) && (rivi < Term->hgt - 1)) || ((rivi == Term->hgt - 1) && ((i == n - 1) || (!scroll_mode)))) c_prt(a, buf, rivi, 1);
+            k = 0;
+            option_offset = 0;
+        }
+        else
+        {
+            if (k >= n) k = n - 1;
+            if (k < 0) k = 0;
+            if (k < option_offset) option_offset = k;
+            if (k >= option_offset + list_rows) option_offset = k - list_rows + 1;
+            if (option_offset < 0) option_offset = 0;
         }
 
-        if ((page == OPT_PAGE_AUTODESTROY) && (k > 7)) l = 3;
-        else l = 0;
+        /* Row 0: Header + Live Run Scoring Banner */
+        Term_erase(0, 0, 255);
+        cb_format_run_scoring_banner(score_buf, sizeof(score_buf), &score_attr);
+        c_prt(TERM_L_WHITE, "CrawlBand Options", 0, 1);
+        c_prt(TERM_SLATE, " | ", 0, 18);
+        c_prt(TERM_WHITE, "Run Scoring: ", 0, 21);
+        c_prt(score_attr, score_buf, 0, 34);
 
-        /* Hilite current option */
-        move_cursor(k + 3 + l - option_offset, 51);
+        /* Row 1: Unified Clickable Top Tab Bar */
+        Term_erase(0, 1, 255);
+        x = 1;
+        for (j = 0; j < CB_OPT_TAB_COUNT; j++)
+        {
+            char lbl[24];
+            byte ta = (j == tab_idx && !search_buf[0]) ? TERM_YELLOW : TERM_SLATE;
+            if (j == tab_idx && !search_buf[0])
+                strnfmt(lbl, sizeof(lbl), "[%s]", _opt_tabs[j].short_name);
+            else
+                strnfmt(lbl, sizeof(lbl), " %s ", _opt_tabs[j].short_name);
+            tab_x0[j] = x;
+            tab_x1[j] = x + (int)strlen(lbl) - 1;
+            c_prt(ta, lbl, 1, x);
+            x += (int)strlen(lbl) + 1;
+        }
+
+        /* Row 2: Context / Search / Birth Presets Strip */
+        Term_erase(0, 2, 255);
+        for (j = 0; j < CB_PRESET_COUNT; j++) { preset_x0[j] = -1; preset_x1[j] = -1; }
+        reset_x0 = -1; reset_x1 = -1;
+
+        if (search_input || search_buf[0])
+        {
+            c_prt(TERM_L_BLUE,
+                format("Filter: %s%s  (%d match%s -- %s)",
+                    search_buf,
+                    search_input ? "_" : "",
+                    n, (n == 1) ? "" : "es",
+                    search_input ? "Enter:browse, Esc:clear" : "/:edit, Esc:clear"),
+                2, 1);
+        }
+        else if (status_msg[0])
+        {
+            c_prt(TERM_L_GREEN, status_msg, 2, 1);
+        }
+        else if (cur_page == OPT_PAGE_BIRTH && birth_editable)
+        {
+            int active_preset = cb_detect_birth_preset();
+            x = 1;
+            c_prt(TERM_WHITE, "Presets [p]:", 2, x);
+            x += 13;
+            for (j = 0; j < CB_PRESET_COUNT; j++)
+            {
+                char plbl[24];
+                byte pa = (j == active_preset) ? TERM_L_GREEN : TERM_SLATE;
+                strnfmt(plbl, sizeof(plbl), "[%s]", cb_preset_name(j));
+                preset_x0[j] = x;
+                preset_x1[j] = x + (int)strlen(plbl) - 1;
+                c_prt(pa, plbl, 2, x);
+                x += (int)strlen(plbl) + 1;
+            }
+            x += 1;
+            reset_x0 = x;
+            reset_x1 = x + 8;
+            c_prt(TERM_ORANGE, "[r] Reset", 2, x);
+        }
+        else if (cur_page == OPT_PAGE_BIRTH && !character_generated && game_mode == GAME_MODE_BEGINNER)
+        {
+            c_prt(TERM_YELLOW, "Beginner Mode: Worldgen/challenge rules locked; Live QoL & other tabs editable.", 2, 1);
+        }
+        else if (cur_page == OPT_PAGE_BIRTH && character_generated)
+        {
+            c_prt(TERM_YELLOW, "Mid-Game: Worldgen/scoring rules locked; [Live QoL] toggles remain editable.", 2, 1);
+        }
+        else if (cur_page == OPT_PAGE_AUTODESTROY)
+        {
+            c_prt(TERM_YELLOW, "Easy Auto-Destroyer & Mogaminator (leave_* protects items from destruction).", 2, 1);
+        }
+        else
+        {
+            c_prt(TERM_SLATE, format("%s  (Tab/[/]:switch tabs, /:search all options)", _opt_tabs[tab_idx].full_name), 2, 1);
+        }
+
+        /* Rows list_top .. div_row-1: Scrollable Option List */
+        for (j = 0; j < list_rows; j++)
+        {
+            int idx = option_offset + j;
+            int row = list_top + j;
+            Term_erase(0, row, 255);
+
+            if (n == 0 && j == 0)
+            {
+                c_prt(TERM_SLATE, "  (No matching options -- press Esc or Backspace to clear filter)", row, 1);
+                continue;
+            }
+            if (idx >= n) continue;
+
+            {
+                const option_type *o = &option_info[opt[idx]];
+                bool selected = (idx == k);
+                bool editable = cb_option_is_editable(o);
+                byte row_attr = selected ? TERM_L_BLUE : (editable ? TERM_WHITE : TERM_L_DARK);
+                char val_buf[32];
+                byte val_attr = TERM_L_BLUE;
+                char badge[32];
+                byte badge_attr = TERM_SLATE;
+                char label_buf[52];
+
+                _format_option_value(o, val_buf, sizeof(val_buf), &val_attr);
+                cb_option_score_badge(o, badge, sizeof(badge), &badge_attr);
+                if (!editable && !selected) val_attr = TERM_L_DARK;
+
+                strnfmt(label_buf, sizeof(label_buf), "%c %-44.44s:",
+                    selected ? '>' : ' ',
+                    o->o_desc ? o->o_desc : "");
+                c_prt(row_attr, label_buf, row, 1);
+                c_prt(selected ? TERM_YELLOW : val_attr, format("%-11.11s", val_buf), row, 49);
+
+                if (badge[0])
+                {
+                    c_prt(badge_attr, format("[%s]", badge), row, 61);
+                }
+                else if (o->o_text)
+                {
+                    c_prt(TERM_L_DARK, format("(%.16s)", o->o_text), row, 61);
+                }
+            }
+        }
+
+        /* Scroll indicators on right edge */
+        if (option_offset > 0)
+            c_prt(TERM_YELLOW, "^", list_top, wid - 2);
+        if (option_offset + list_rows < n)
+            c_prt(TERM_YELLOW, "v", div_row - 1, wid - 2);
+
+        /* Divider Row */
+        {
+            char rule[256];
+            int rlen = MIN(wid - 2, (int)sizeof(rule) - 1);
+            memset(rule, '-', (size_t)rlen);
+            rule[rlen] = '\0';
+            Term_erase(0, div_row, 255);
+            c_prt(TERM_L_DARK, rule, div_row, 1);
+        }
+
+        /* Fixed-Height 3-Line Live Explainer Box */
+        if (n > 0 && k < n)
+        {
+            const option_type *cur = &option_info[opt[k]];
+            char exp_buf[320];
+            char badge[32];
+            byte badge_attr = TERM_SLATE;
+            bool editable = cb_option_is_editable(cur);
+            cptr lock_tag = (cur->o_page == OPT_PAGE_BIRTH)
+                ? (editable ? (cb_birth_option_midgame_safe(cur->o_var) ? "Live" : "Birth") : "Locked")
+                : "Live";
+
+            cb_option_score_badge(cur, badge, sizeof(badge), &badge_attr);
+            cb_option_explainer(cur, exp_buf, sizeof(exp_buf));
+
+            Term_erase(0, div_row + 1, 255);
+            c_prt(TERM_YELLOW, format("%-.44s", cur->o_desc ? cur->o_desc : ""), div_row + 1, 1);
+            if (cur->o_text)
+                c_prt(TERM_SLATE, format(" (%s) [%s%s%s]",
+                    cur->o_text, lock_tag,
+                    badge[0] ? " | " : "",
+                    badge[0] ? badge : ""),
+                    div_row + 1, 1 + (int)MIN(44, (int)strlen(cur->o_desc ? cur->o_desc : "")));
+
+            _draw_wrapped_explainer(exp_buf, div_row + 2, 2, 1, MIN(wid - 2, 110), TERM_WHITE);
+        }
+        else
+        {
+            Term_erase(0, div_row + 1, 255);
+            Term_erase(0, div_row + 2, 255);
+            Term_erase(0, div_row + 3, 255);
+        }
+
+        /* Bottom Footer Bar */
+        Term_erase(0, hgt - 1, 255);
+        c_prt(TERM_SLATE,
+            "Up/Dn:Move  Enter/Space/Click:Toggle  Lt/Rt:Cycle  Tab:Tabs  /:Find  ?:Help  Esc:Done",
+            hgt - 1, 1);
+
+        if (n > 0 && k >= option_offset && k < option_offset + list_rows)
+            move_cursor(list_top + (k - option_offset), 49);
 
         autopick_inkey_hack = 1;
-
-        /* Get a key */
         ch = inkey_special(TRUE);
+        status_msg[0] = '\0';
 
-        /*
-         * HACK - Try to translate the key into a direction
-         * to allow using the roguelike keys for navigation.
-         */
-        if (ch < 256)
+        /* Mouse events from SDL2 / Web WASM */
+        if (ch == CB_OPT_MOUSE_KEY)
+        {
+            int mcol = 0, mrow = 0, mbtn = 0;
+            bool mmotion = FALSE;
+            while (cb_options_pop_mouse(&mcol, &mrow, &mbtn, &mmotion))
+            {
+                if (mmotion)
+                {
+                    if (mrow >= list_top && mrow < div_row)
+                    {
+                        int hit = option_offset + (mrow - list_top);
+                        if (hit >= 0 && hit < n) k = hit;
+                    }
+                    continue;
+                }
+
+                /* Click on Row 1: Top Tab Bar */
+                if (mrow == 1 && mbtn == 1)
+                {
+                    for (j = 0; j < CB_OPT_TAB_COUNT; j++)
+                    {
+                        if (mcol >= tab_x0[j] && mcol <= tab_x1[j])
+                        {
+                            tab_idx = j;
+                            cur_page = _opt_tabs[tab_idx].page;
+                            search_buf[0] = '\0';
+                            search_input = FALSE;
+                            n = _collect_tab_options(cur_page, search_buf, opt, 256);
+                            k = 0; option_offset = 0;
+                            break;
+                        }
+                    }
+                }
+                /* Click on Row 2: Birth Preset Chips or Reset */
+                else if (mrow == 2 && mbtn == 1 && cur_page == OPT_PAGE_BIRTH && birth_editable && !search_buf[0])
+                {
+                    for (j = 0; j < CB_PRESET_COUNT; j++)
+                    {
+                        if (preset_x0[j] >= 0 && mcol >= preset_x0[j] && mcol <= preset_x1[j])
+                        {
+                            cb_apply_birth_preset(j);
+                            strnfmt(status_msg, sizeof(status_msg), "Applied '%s' birth preset.", cb_preset_name(j));
+                            break;
+                        }
+                    }
+                    if (reset_x0 >= 0 && mcol >= reset_x0 && mcol <= reset_x1)
+                    {
+                        _reset_birth_option_defaults();
+                        strnfmt(status_msg, sizeof(status_msg), "Birth options reset to defaults.");
+                    }
+                }
+                /* Click on Option Row */
+                else if (mrow >= list_top && mrow < div_row)
+                {
+                    int hit = option_offset + (mrow - list_top);
+                    if (hit >= 0 && hit < n)
+                    {
+                        k = hit;
+                        if (mbtn == 1 || mbtn == 3)
+                        {
+                            const option_type *o = &option_info[opt[k]];
+                            if (_apply_option_change(o, (mbtn == 3) ? -1 : 0))
+                            {
+                                if (o->o_page != OPT_PAGE_BIRTH) dirty_user_opts = TRUE;
+                            }
+                        }
+                    }
+                }
+            }
+            continue;
+        }
+
+        /* Live Search Input Mode */
+        if (search_input)
+        {
+            if (ch == ESCAPE)
+            {
+                search_buf[0] = '\0';
+                search_input = FALSE;
+                n = _collect_tab_options(cur_page, search_buf, opt, 256);
+                k = 0; option_offset = 0;
+            }
+            else if (ch == '\r' || ch == '\n')
+            {
+                search_input = FALSE;
+            }
+            else if (ch == '\b' || ch == 0x7F)
+            {
+                size_t slen = strlen(search_buf);
+                if (slen > 0) search_buf[slen - 1] = '\0';
+                n = _collect_tab_options(cur_page, search_buf, opt, 256);
+                k = 0; option_offset = 0;
+            }
+            else if (ch >= 32 && ch < 127)
+            {
+                size_t slen = strlen(search_buf);
+                if (slen + 1 < sizeof(search_buf))
+                {
+                    search_buf[slen] = (char)ch;
+                    search_buf[slen + 1] = '\0';
+                    n = _collect_tab_options(cur_page, search_buf, opt, 256);
+                    k = 0; option_offset = 0;
+                }
+            }
+            continue;
+        }
+
+        /* Roguelike direction translation (preserve explicit letters y/n/t/p/r/h/l carefully) */
+        if (ch < 256 && ch != 'y' && ch != 'Y' && ch != 'n' && ch != 'N' &&
+            ch != 't' && ch != 'T' && ch != 'p' && ch != 'P' &&
+            ch != 'r' && ch != 'R' && ch != '/' && ch != '[' && ch != ']')
         {
             dir = get_keymap_dir(ch, FALSE);
-            if ((dir == 2) || (dir == 4) || (dir == 6) || (dir == 8) || (dir == 9) || (dir == 1))
+            if ((dir == 2) || (dir == 4) || (dir == 6) || (dir == 8))
                 ch = I2D(dir);
         }
 
-        /* Analyze */
         switch (ch)
         {
             case ESCAPE:
             {
+                if (search_buf[0])
+                {
+                    search_buf[0] = '\0';
+                    n = _collect_tab_options(cur_page, search_buf, opt, 256);
+                    k = 0; option_offset = 0;
+                    break;
+                }
+                cb_options_ui_active = FALSE;
+                if (dirty_user_opts) cb_save_user_options();
                 return;
+            }
+
+            case '/':
+            {
+                search_input = TRUE;
+                break;
+            }
+
+            case '\t':
+            case ']':
+            {
+                tab_idx = (tab_idx + 1) % CB_OPT_TAB_COUNT;
+                cur_page = _opt_tabs[tab_idx].page;
+                search_buf[0] = '\0';
+                n = _collect_tab_options(cur_page, search_buf, opt, 256);
+                k = 0; option_offset = 0;
+                break;
+            }
+
+            case '[':
+            {
+                tab_idx = (tab_idx + CB_OPT_TAB_COUNT - 1) % CB_OPT_TAB_COUNT;
+                cur_page = _opt_tabs[tab_idx].page;
+                search_buf[0] = '\0';
+                n = _collect_tab_options(cur_page, search_buf, opt, 256);
+                k = 0; option_offset = 0;
+                break;
+            }
+
+            case 'p':
+            case 'P':
+            {
+                if (cur_page == OPT_PAGE_BIRTH && birth_editable && !search_buf[0])
+                {
+                    int cur_p = cb_detect_birth_preset();
+                    int next_p = (cur_p < 0) ? 0 : ((cur_p + 1) % CB_PRESET_COUNT);
+                    cb_apply_birth_preset(next_p);
+                    strnfmt(status_msg, sizeof(status_msg), "Applied '%s' birth preset.", cb_preset_name(next_p));
+                }
+                else
+                {
+                    bell();
+                }
+                break;
             }
 
             case 'r':
             case 'R':
             {
-                if (page == OPT_PAGE_BIRTH && !browse_only)
+                if (cur_page == OPT_PAGE_BIRTH && birth_editable)
                 {
                     if (msg_prompt("Reset all birth options to defaults? <color:y>[y/n]</color>", "ny", PROMPT_DEFAULT | PROMPT_FORCE_CHOICE) != 'y')
                         break;
                     _reset_birth_option_defaults();
                     Term_clear();
-                    prt("Birth options and game speed were reset to defaults. Press any key.", 0, 0);
-                    inkey_special(TRUE);
-                    Term_clear();
+                    strnfmt(status_msg, sizeof(status_msg), "Birth options and game speed reset to defaults.");
                 }
                 break;
             }
@@ -2325,27 +2768,14 @@ void do_cmd_options_aux(int page, cptr info)
             case '8':
             case SKEY_UP:
             {
-                k = (n + k - 1) % n;
-                if (scroll_mode)
-                {
-                    if (k > bottom_opt - 1 + option_offset) option_offset = k - bottom_opt + 1; /* ((k == n - 1) ? 1 : 2); */
-                    else if ((k < option_offset) || ((k > 0) && (k == option_offset))) option_offset = MAX(0, k - 3);
-                }
+                if (n > 0) k = (n + k - 1) % n;
                 break;
             }
 
-            case ' ':
-            case '\n':
-            case '\r':
             case '2':
             case SKEY_DOWN:
             {
-                k = (k + 1) % n;
-                if (scroll_mode)
-                {
-                    if (k > bottom_opt - 2 + option_offset) option_offset = k - bottom_opt + ((k == n - 1) ? 1 : 2);
-                    else if ((k < option_offset) || ((k > 0) && (k == option_offset))) option_offset = MAX(0, k - 3);
-                }
+                if (n > 0) k = (k + 1) % n;
                 break;
             }
 
@@ -2354,12 +2784,7 @@ void do_cmd_options_aux(int page, cptr info)
             case SKEY_PGUP:
             case SKEY_TOP:
             {
-                k = MAX(0, k - 10);
-                if (scroll_mode)
-                {
-                    if (k > bottom_opt - 1 + option_offset) option_offset = k - bottom_opt + 1; /* ((k == n - 1) ? 1 : 2); */
-                    else if ((k < option_offset) || ((k > 0) && (k == option_offset))) option_offset = MAX(0, k - 3);
-                }
+                if (n > 0) k = MAX(0, k - list_rows);
                 break;
             }
 
@@ -2368,11 +2793,23 @@ void do_cmd_options_aux(int page, cptr info)
             case SKEY_PGDOWN:
             case SKEY_BOTTOM:
             {
-                k = MIN(n - 1, k + 10);
-                if (scroll_mode)
+                if (n > 0) k = MIN(n - 1, k + list_rows);
+                break;
+            }
+
+            case ' ':
+            case '\n':
+            case '\r':
+            case 't':
+            case 'T':
+            {
+                if (n > 0)
                 {
-                    if (k > bottom_opt - 2 + option_offset) option_offset = k - bottom_opt + ((k == n - 1) ? 1 : 2);
-                    else if ((k < option_offset) || ((k > 0) && (k == option_offset))) option_offset = MAX(0, k - 3);
+                    const option_type *o = &option_info[opt[k]];
+                    if (_apply_option_change(o, 0))
+                    {
+                        if (o->o_page != OPT_PAGE_BIRTH) dirty_user_opts = TRUE;
+                    }
                 }
                 break;
             }
@@ -2382,28 +2819,12 @@ void do_cmd_options_aux(int page, cptr info)
             case '6':
             case SKEY_RIGHT:
             {
-                if (browse_only) break;
-                if (_special_option_handle_direction(option_info[opt[k]].o_var, 1))
-                    break;
-                else
+                if (n > 0)
                 {
-                    if (option_info[opt[k]].o_var == &suppress_main_messages && !_has_message_window())
+                    const option_type *o = &option_info[opt[k]];
+                    if (_apply_option_change(o, 1))
                     {
-                        char confirm = msg_prompt(
-                            "No Messages subwindow detected. Suppress main-view messages anyway? <color:y>[y/N]</color>",
-                            "ny",
-                            PROMPT_DEFAULT
-                        );
-                        if (confirm == 'n') break;
-                    }
-                    (*option_info[opt[k]].o_var) = TRUE;
-                    if (option_info[opt[k]].o_var == &disable_mogaminator)
-                        object_list_reset_mog_filter();
-                    k = (k + 1) % n;
-                    if (scroll_mode)
-                    {
-                        if (k > bottom_opt - 2 + option_offset) option_offset = k - bottom_opt + ((k == n - 1) ? 1 : 2);
-                        else if ((k < option_offset) || ((k > 0) && (k == option_offset))) option_offset = MAX(0, k - 3);
+                        if (o->o_page != OPT_PAGE_BIRTH) dirty_user_opts = TRUE;
                     }
                 }
                 break;
@@ -2414,40 +2835,26 @@ void do_cmd_options_aux(int page, cptr info)
             case '4':
             case SKEY_LEFT:
             {
-                if (browse_only) break;
-                if (_special_option_handle_direction(option_info[opt[k]].o_var, -1))
-                    break;
-                else
+                if (n > 0)
                 {
-                    (*option_info[opt[k]].o_var) = FALSE;
-                    if (option_info[opt[k]].o_var == &disable_mogaminator)
-                        object_list_reset_mog_filter();
-                    k = (k + 1) % n;
-                    if (scroll_mode)
+                    const option_type *o = &option_info[opt[k]];
+                    if (_apply_option_change(o, -1))
                     {
-                        if (k > bottom_opt - 2 + option_offset) option_offset = k - bottom_opt + ((k == n - 1) ? 1 : 2);
-                        else if ((k < option_offset) || ((k > 0) && (k == option_offset))) option_offset = MAX(0, k - 3);
+                        if (o->o_page != OPT_PAGE_BIRTH) dirty_user_opts = TRUE;
                     }
                 }
                 break;
             }
 
-            case 't':
-            case 'T':
-            {
-                if (browse_only) break;
-                if (_special_option_handle_direction(option_info[opt[k]].o_var, 1))
-                    break;
-                (*option_info[opt[k]].o_var) = !(*option_info[opt[k]].o_var);
-                if (option_info[opt[k]].o_var == &disable_mogaminator)
-                    object_list_reset_mog_filter();
-                break;
-            }
-
             case '?':
             {
-                doc_display_help("option.txt", option_info[opt[k]].o_text);
+                cb_options_ui_active = FALSE;
+                if (n > 0 && option_info[opt[k]].o_text)
+                    doc_display_help("option.txt", option_info[opt[k]].o_text);
+                else
+                    doc_display_help("option.txt", NULL);
                 Term_clear();
+                cb_options_ui_active = TRUE;
                 break;
             }
 
@@ -2702,24 +3109,23 @@ static struct opts
 }
 option_fields[OPT_NUM] =
 {
-    { '1', "Input Options", 3 },
-    { '2', "Map Screen Options", 4 },
-    { '3', "Text Display Options", 5 },
-    { '4', "Game-Play Options", 6 },
-    { '5', "Disturbance Options", 7 },
-    { '6', "Auto-Destroyer Options", 8 },
-    { '7', "List Display Options", 9 },
+    { '0', "Featured & All Options (Tabbed + Search)", 3 },
+    { '1', "Input Options", 4 },
+    { '2', "Map Screen Options", 5 },
+    { '3', "Text Display Options", 6 },
+    { '4', "Game-Play Options", 7 },
+    { '5', "Disturbance & Alert Options", 8 },
+    { '6', "Auto-Destroyer Options", 9 },
+    { '7', "List Display Options", 10 },
 
-    { 'p', "Mogaminator Preferences", 11 },
-    { 'd', "Base Delay Factor", 12 },
-    { 'h', "Hitpoint Warning", 13 },
-    { 'm', "Mana Color Threshold", 14 },
-    { 'a', "Autosave Options", 15 },
-    { 'w', "Window Flags", 16 },
-
-    { 'b', "Birth Options (Browse Only)", 18 },
-    { 'n', "New Options Introduced in Frox", 20 },
-    { 'c', "Cheat Options", 19 },
+    { 'b', "Birth & World Rules", 12 },
+    { 'p', "Mogaminator Preferences", 14 },
+    { 'd', "Base Delay Factor", 15 },
+    { 'h', "Hitpoint Warning", 16 },
+    { 'm', "Mana Color Threshold", 17 },
+    { 'a', "Autosave Options", 18 },
+    { 'w', "Window Flags", 19 },
+    { 'c', "Cheat Options", 20 },
 };
 
 
@@ -2751,7 +3157,15 @@ void do_cmd_options(void)
         Term_clear();
 
         /* Why are we here */
-        prt("FroxComposband Options", 1, 1);
+        {
+            char score_buf[64];
+            byte score_attr = TERM_L_GREEN;
+            cb_format_run_scoring_banner(score_buf, sizeof(score_buf), &score_attr);
+            c_prt(TERM_L_WHITE, "CrawlBand Options", 1, 1);
+            c_prt(TERM_SLATE, " | ", 1, 18);
+            c_prt(TERM_WHITE, "Run Scoring: ", 1, 21);
+            c_prt(score_attr, score_buf, 1, 34);
+        }
 
         while(1)
         {
@@ -2767,7 +3181,7 @@ void do_cmd_options(void)
                     format("(%c) %s", toupper(option_fields[i].key), option_fields[i].name));
             }
 
-            prt("Move to <dir>, Select to Enter, Cancel to ESC, ? to help: ", 22, 0);
+            prt("Arrows to move, Enter to select, Esc to exit, ? for help: ", 22, 0);
 
             /* Get command */
             skey = inkey_special(TRUE);
@@ -2808,6 +3222,14 @@ void do_cmd_options(void)
         /* Analyze */
         switch (k)
         {
+            case '0':
+            case 'N':
+            case 'n':
+            {
+                do_cmd_options_aux(OPT_PAGE_FEATURED, "Featured & Quick Options");
+                break;
+            }
+
             case '1':
             {
                 /* Process the general options */
@@ -2861,15 +3283,7 @@ void do_cmd_options(void)
             case 'B':
             case 'b':
             {
-                do_cmd_options_aux(OPT_PAGE_BIRTH, (!p_ptr->wizard || !allow_debug_opts) ? "Birth Options(browse only)" : "Birth Options((*)s effect score)");
-                break;
-            }
-
-            /* New Options Introduced in Frox */
-            case 'N':
-            case 'n':
-            {
-                do_cmd_options_aux(OPT_PAGE_FROX, "New Options Introduced in Frox");
+                do_cmd_options_aux(OPT_PAGE_BIRTH, "Birth & World Rules");
                 break;
             }
 
@@ -2949,6 +3363,7 @@ void do_cmd_options(void)
                     else bell();
                 }
 
+                cb_save_user_options();
                 break;
             }
 
@@ -2979,6 +3394,7 @@ void do_cmd_options(void)
                     else bell();
                 }
 
+                cb_save_user_options();
                 break;
             }
 
@@ -3009,6 +3425,7 @@ void do_cmd_options(void)
                     else bell();
                 }
 
+                cb_save_user_options();
                 break;
             }
 
