@@ -7,7 +7,7 @@
 'use strict';
 
 const ASSET_VER = '1.4.0';
-const CACHE_NAME = 'crawlband-pwa-v' + ASSET_VER;
+const CACHE_NAME = 'crawlband-pwa-v' + ASSET_VER + '-r2';
 
 const PRECACHE_URLS = [
   '/play',

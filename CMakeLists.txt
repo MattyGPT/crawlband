@@ -290,6 +290,7 @@ set(CRAWLBAND_CORE_SOURCES
     src/bluemage.c
     src/cavalry.c
     src/cave.c
+    src/cb_options.c
     src/chaoswar.c
     src/classes.c
     src/cmd1.c

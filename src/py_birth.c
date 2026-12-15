@@ -481,8 +481,7 @@ static int _welcome_ui(void)
             doc_insert(_doc, "  <color:y>q</color>) Quick Start\n");
         if (frox_import_available())
             doc_insert(_doc, "  <color:y>i</color>) Import Frog saves/prefs\n");
-        if (game_mode != GAME_MODE_BEGINNER)
-            doc_insert(_doc, "  <color:y>=</color>) Options\n");
+        doc_insert(_doc, "  <color:y>=</color>) Options\n");
         doc_insert(_doc, "  <color:y>?</color>) Help\n");
         doc_insert(_doc, "  <color:y>s</color>) View Scores\n");
         doc_insert(_doc, "<color:y>Esc</color>) <color:v>Quit</color>\n");
@@ -826,8 +825,7 @@ static int _race_class_ui(void)
 
         doc_insert(cols[1], "<color:y>    *</color>) Random Name\n");
         doc_insert(cols[1], "<color:y>    ?</color>) Help\n");
-        if (game_mode != GAME_MODE_BEGINNER)
-            doc_insert(cols[1], "<color:y>    =</color>) Options\n");
+        doc_insert(cols[1], "<color:y>    =</color>) Options\n");
         doc_insert(cols[1], "<color:y>  Tab</color>) More Info\n");
         doc_insert(cols[1], "<color:y>Enter</color>) Next Screen\n");
         doc_insert(cols[1], "<color:y>  Esc</color>) Prev Screen\n");
@@ -2652,8 +2650,7 @@ static int _stats_ui(void)
         doc_newline(cols[1]);
         doc_insert(cols[1], "<color:y>    n</color>) Change Name\n");
         doc_insert(cols[1], "<color:y>    ?</color>) Help\n");
-        if (game_mode != GAME_MODE_BEGINNER)
-            doc_insert(cols[1], "<color:y>    =</color>) Options\n");
+        doc_insert(cols[1], "<color:y>    =</color>) Options\n");
         doc_insert(cols[1], "<color:y>  Tab</color>) More Info\n");
         doc_printf(cols[1], "<color:%c>Enter</color>) <color:%c>Begin Play</color>\n",
             score <= _MAX_SCORE ? 'y' : 'D',
@@ -3416,11 +3413,8 @@ static int _count(int ids[])
 
 static void _birth_options(void)
 {
-    if (game_mode != GAME_MODE_BEGINNER)
-    {
-        Term_load();
-        do_cmd_options_aux(OPT_PAGE_BIRTH, "Birth Option((*)s effect score)");
-    }
+    Term_load();
+    do_cmd_options_aux(OPT_PAGE_BIRTH, "Birth & World Rules");
 }
 
 static int _compare_rlvl(mon_race_ptr left, mon_race_ptr right)

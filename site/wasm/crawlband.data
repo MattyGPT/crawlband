@@ -125826,14 +125826,35 @@ Various concepts are mentioned in the descriptions below, including <color:keywo
 The birth options can only be accessed while creating a new character (press <color:keypress>=</color> during character creation). There is no way to turn them off (or on) after the game has started!
   <indent>
 
-<topic:easy_id><color:U>Easy Identify</color> <color:D>(easy_id)</color>
-With this option enabled, all objects are automatically fully identified on walkover, so Identify and *Identify* scrolls, staves and identify item activations no longer generate.
+<topic:easy_id><color:U>Item identification mode</color> <color:D>(easy_id)</color>
+Controls how items are identified during your run (no score penalty in CrawlBand):
+  * <color:G>Standard</color> (default): Weapons, armor, jewelry, ammo and devices auto-identify on pickup or wield; potions and scrolls are identified by using them or reading Identify.
+  * <color:y>Auto-ID All</color>: Every item (including potions, scrolls and hidden flags) automatically *identifies* on walkover or pickup, and Identify scrolls no longer spawn.
+  * <color:B>Classic</color>: Traditional manual identification -- rely on pseudo-ID, trying consumables, and Identify / *Identify* scrolls, staves and spells.
+
+<topic:auto_id_gear><color:U>Auto-identify equipment &amp; devices on pickup/wield</color> <color:D>(auto_id_gear)</color>
+Internal partner flag for CrawlBand's Item Identification Mode. When both <color:keyword>easy_id</color> and <color:keyword>auto_id_gear</color> are on, equipment, jewelry, ammo and devices auto-identify on pickup/wield while potions and scrolls remain unidentified until tried or identified (Standard mode). When <color:keyword>easy_id</color> is on and <color:keyword>auto_id_gear</color> is off, all items auto-identify immediately (Auto-ID All mode).
+
+<topic:coffee_break><color:U>Coffee-break mode (accelerated game)</color> <color:D>(coffee_break)</color>
+Accelerates dungeon progression, experience gain and loot generation for shorter runs. Instant-Coffee mode carries a +10% challenge score bonus.
+
+<topic:classic_hunger><color:U>Classic food/hunger clock (starvation &amp; rations)</color> <color:D>(classic_hunger)</color>
+Restores the traditional Angband food clock where you gradually grow hungry, faint, and can starve without carrying food rations. Off by default in CrawlBand (anti-tedium mode).
+
+<topic:classic_item_destruction><color:U>Classic random elemental pack destruction</color> <color:D>(classic_item_destruction)</color>
+Restores classic elemental damage destroying potions, scrolls, staves and spellbooks inside your backpack when hit by fire, cold, acid or electricity. Off by default in CrawlBand.
+
+<topic:classic_parody_content><color:U>Enable classic parody quests &amp; humor content</color> <color:D>(classic_parody_content)</color>
+Controls whether classic FrogComposband parody quests, jokes and pop-culture references appear in your game world.
+
+<topic:classic_sticky_curses><color:U>Classic sticky light curses (cannot unequip until uncursed)</color> <color:D>(classic_sticky_curses)</color>
+Restores classic sticky light curses that lock cursed gear into equipment slots until Remove Curse is cast. When off (CrawlBand default), light curses still penalize you while worn, while only heavy/permanent curses lock the slot.
 
 <topic:easy_lore><color:U>Easy Lore</color> <color:D>(easy_lore)</color>
 With this option enabled, the player will be born with complete knowledge of monster lore, including the various attacks and nasty surprises that many monsters usually offer to the uninitiated. This is a bit of a spoiler option, but is available for those who don't enjoy learning each of the many monsters present in the game. <color:U>Easy Lore</color> makes the <color:keyword>Research Monster</color> town service redundant, since every race is already fully known, but <color:keyword>Probe</color> remains useful: it reveals details about individual monsters, such as a pet's current experience and its progress toward the next evolution.
 
 <topic:easy_damage><color:U>Easy monster health and damage information</color> <color:D>(easy_damage)</color>
-Also known as "Fnord-mode", this option allows the player to see the exact damage delivered by each attack, along with various other pieces of exact combat information that would otherwise be hidden. If percentage status bars are enabled, <color:U>Easy monster health and damage information</color> also upgrades them to show exact monster and player percentages together with fuller monster status indicators. This is a powerful easy-mode, and using it gives a score penalty.
+Also known as "Fnord-mode", this option allows the player to see the exact damage delivered by each attack, along with various other pieces of exact combat information that would otherwise be hidden. If percentage status bars are enabled, <color:U>Easy monster health and damage information</color> also upgrades them to show exact monster and player percentages together with fuller monster status indicators.
 
 <topic:display_percentages><color:U>Display percentages rather than star bars</color> <color:D>(display_percentages)</color>
 Replaces the usual star-based player and monster status bars with percentage-style displays. Without <color:U>Easy monster health and damage information</color>, the displayed health percentages are deliberately coarse and the monster status indicators remain more limited than in the full easy-damage view.
@@ -126017,6 +126038,9 @@ This option instructs the <color:keyword>auto-get</color> command (<color:keypre
 <topic:auto_get_objects><color:U>Ctrl-G automatically gets nearby wanted objects</color> <color:D>(auto_get_objects)</color>
 This option instructs the Auto-Get Objects command (<color:keypress>^G</color>) to automatically travel to nearby visible objects which you have registered to either pickup or destroy. This option subsumes (and extends) the <color:keyword>auto_get_ammo</color> option since ammo inscribed with <color:keypress>=g</color> is certainly registered for auto-pickup.
 
+<topic:explore_auto_rest><color:U>Auto-explore rests first when injured or low on SP</color> <color:D>(explore_auto_rest)</color>
+When enabled (default), pressing <color:keypress>^O</color> to Auto-Explore first performs a Smart Rest if you are below full HP/SP or suffering recoverable debuffs before resuming exploration.
+
 <topic:limit_shop_prompts><color:U>Limit shop quantity prompts by money available</color> <color:D>(limit_shop_prompts)</color>
 If this option is on, quantity prompt caps for buying and reserving objects account for both the number of objects available in the shop and the number of objects you can actually afford, rather than just the number of objects available.
 
@@ -126084,6 +126108,9 @@ If this option is enabled, targeting mode will continuously show the projection 
 
 <topic:square_delays><color:U>Use square-based delay factors</color> <color:D>(square_delays)</color>
 If this option is on, animation delays will be calculated by squaring rather than cubing the base delay factor. This permits greater fine-tuning of very short delays, at the cost of not allowing a longer delay.
+
+<topic:no_screen_flash><color:U>Suppress intense screen flashes and visual shakes</color> <color:D>(no_screen_flash)</color>
+Disables high-contrast screen flash effects and camera shake pulses for players who prefer calmer visuals or have photosensitivity concerns.
 
 </indent>
 <topic:TextDisplay><style:heading>Text Display Options</style>
@@ -126174,6 +126201,12 @@ If this option is on, monster recall will display known non-melee damage informa
 <topic:show_damage_hp><color:U>Use live HP for single-monster damage estimates</color> <color:D>(show_damage_hp)</color>
 If this option is on, monster examination screens for a single real visible monster will base known non-melee damage estimates on that monster's current HP instead of the race's representative full-HP value. Grouped recall and disguised monsters still use representative race-level values.
 
+<topic:suppress_main_msgs><color:U>Suppress most ordinary messages in main view</color> <color:D>(suppress_main_msgs)</color>
+Hides routine combat/action messages from the top row of the main terminal so they appear only in your dedicated Messages subwindow. Important prompts and alerts still appear.
+
+<topic:display_upkeep_bar><color:U>Display remaining pet control status</color> <color:D>(display_upkeep_bar)</color>
+Shows an indicator on the sidebar summarizing your current pet upkeep burden and remaining pet control capacity.
+
 </indent>
 <topic:GamePlay><style:heading>Game Play Options</style>
   <indent>
@@ -126193,6 +126226,12 @@ If this option is set, boundaries of dungeon floors will explicitly look like pe
 
 <topic:last_words><color:U>Leave last words when your character dies</color> <color:D>(last_words)</color>
 Allows you to speak a few last words when your character dies. If this option is not on, a simple "You die" message is displayed instead.
+
+<topic:temp_file_policy><color:U>Temporary file handling for stale floors</color> <color:D>(temp_file_policy)</color>
+Controls how leftover temporary saved-floor files from a prior interrupted session are handled: <color:keypress>auto</color> cleans them up safely, <color:keypress>ask</color> prompts before removing them, and <color:keypress>wipe</color> clears stale floor files immediately without prompting.
+
+<topic:pet_no_friendly_fire><color:U>Player spells do not harm friendly pets</color> <color:D>(pet_no_friendly_fire)</color>
+Prevents your area-of-effect spells, balls and breaths from damaging your own friendly pets. On by default in CrawlBand.
 
 <topic:allow_debug_opts><color:U>Allow use of debug/cheat options</color> <color:D>(allow_debug_opts)</color>
 Enables use of the debug command (<color:keypress>^A</color>), wizard mode (<color:keypress>^W</color>) and cheat options (<color:keypress>C</color> in the main options menu). Using any of these irrevocably marks the character as a cheater; having the option off ensures they cannot be triggered accidentally.
@@ -126283,6 +126322,12 @@ This option forces a <color:B>-more-</color> prompt when a unique with a price o
 
 <topic:alert_poison><color:U>Alert: Dangerously high poison counter</color> <color:D>(alert_poison)</color>
 This option alerts you with a message before your move if your poison counter exceeds your current HP, 80% of your maximum HP, or 499 points, whichever is lowest. (Subsequent warnings for the same instance of poisoning will be displayed only if you are at immediate risk of dying from poison.)
+
+<topic:autorun_max_steps><color:U>Max autorun steps before pausing to confirm</color> <color:D>(autorun_max_steps)</color>
+Caps how many consecutive steps running will travel before pausing for input (<color:keypress>off</color> disables the step cap). Useful for avoiding long blind runs down open corridors.
+
+<topic:warn_lethal_monster><color:U>Warn and pause on spotting a lethal-burst monster</color> <color:D>(warn_lethal_monster)</color>
+Automatically disturbs movement and displays a clear warning when a newly visible monster has a known burst attack capable of killing you in a single turn. On by default in CrawlBand.
 
 </indent>
 <topic:AutoDestroyer><style:heading>Easy Auto-Destroyer Options</style>
@@ -126413,6 +126458,9 @@ This setting adjusts the maximum width of the object list as displayed in the ma
 
 <topic:monster_list_width><color:U>Maximum width of the monster list</color> <color:D>(monster_list_width)</color>
 This setting adjusts the maximum width of the monster list as displayed in the main terminal.
+
+<topic:messages_wrap><color:U>Word-wrap width for the Messages subwindow</color> <color:D>(messages_wrap)</color>
+Sets the column width at which lines wrap inside the Messages subwindow (<color:keypress>off</color> uses the full pane width without extra wrapping).
 </indent>
 
 <topic:BaseDelay><style:heading>Base Delay Factor</style>
@@ -151936,8 +151984,9 @@ Y:alert_wanted_kill
 
 ##### Birth Options #####
 
-X:easy_id
-X:easy_lore
+Y:easy_id
+Y:auto_id_gear
+Y:easy_lore
 X:allow_spoilers
 Y:smart_learn
 X:smart_cheat
@@ -161542,7 +161591,856 @@ xüş[)à?2U@‹-Zê@û^Ú§%ş ú)€ —ş‹J ¨Uÿ›Äõg}I éŸ1ceXz€Zì“ n ¼ğÙJ!×?aûT
 € >Úh‰@@¡şşy@sü ğomêù‰Îáı6ùÿV?ú<Lˆåå÷:
 ÀZşÏÉ>H ¶*@Êö şîĞ}Ã;ï~| ŒV pZoİ>=Àù`Ş¤Ñ÷ŸØ’z=òò;Í?F¿+@€ïI '¨z» ^(PHá³+Ï_×Ğ¢EKz‚òîÇC Ğ2^€»JPÇøäıOdL\¶’õğG‹p«ú,À#@z÷¡Ñ Šp‹˜"DÖEâX‹V_¿yÁ¼ûÍÿçıaÄWgĞ8ì£Á98×pü“F# bŒIJò÷.ÉÈß³83ï¥Eï^ØxĞÎÍrv”^2ğ™ù­TŞz©	üß
  o˜ZÔ›/ÀÛIhJà?À#@pÀÉ>‘ n4€tS³éz”ó#ˆà) şP±?Vğo²©Míjê¥‰Î¿{îq ëöı',À#@h€o.ô#´?¾×p=Ä¿:
-À‡4 I Ü4åäß>ò­Ã¿ÅÇ^Î?¿—Q ñxøİŠ° >üø°ç^Nğ ğŸèë«©şïìá¯î×i Z´hI'ğŸ@~¿µ ¢UùxP±©àøwHüÇExş½$,ğ°w@ñ¾óÄ›µúËá±ì)¿¿é?ŞÏãŞ}ì£ÍÕ °H ó\\#ÅB€bÚğ>Ró{vŒ9ÿÆ&$&øÏÈ{qaæàÊ³rŸ/;cäc¥W>Rú¸	øÊj€ (3µƒÇ¿Iµü{IÄş#H 7"L ~Ù/ZywXˆ?…ÿÛõ€c¾üŸQ“:Ğ×6õìxæOÅÿâï·Æ¹	°÷‚ˆúoKx°"@ Ïq€ÿğ±4Şãù¿;kZ©—ó‡g?Nï~"cİÿ®“ jø¾øç^»€(À?‘×ø'â«E‹-µÿX|sZzõ±ùÿØ¸íıäôäcË~ck3vM€yTù·©ş1–Æ¥èñ»&Àü‡GHeŸÆ¹I  Ì“Æ²ŸÀØ¨Ïıyâx[ùPuÛ*a0ï~Óÿı°G¾ÖØGCçà)FH0ßéòRcÍ?±‰“ /.Ì¼«<#÷¹²,ä/+øpéxÿ} ÿF ßÕĞ€yÒ˜\ücã¶¿aÃñş+[å6–ıÆÆC \NËğòèÛ=HSŸJ P@§pŒgş ôğêÇK Ä96îû0?£w¶ÔXöiœ› yşãï·Æ¥ àï~dñ¿È±4Î‡(€÷fNß÷ç£×ÿ[/çÿõ×_K@m¬ù'06nû ó/­î#5–}çF*€J`_õö;Ã½â”Õ`¾¸¸Zc}şhœ& ´hÑ’.$@?œŞT Ööµı ìçVİ>qà{Ÿxlã“Øw{|‚óŒOH¿P1èù”v2Áş#äõ÷)ìò•©ïÄîİ ÿõúóoô¦ˆó:,÷?Ö8óº=¨ ÿ‚µ_ßŸ?åİoÜÕÏ_Ù.«şşiÑ¢E‹)ÿŒÊ€Gúó    IEND®B`‚{
+À‡4 I Ü4åäß>ò­Ã¿ÅÇ^Î?¿—Q ñxøİŠ° >üø°ç^Nğ ğŸèë«©şïìá¯î×i Z´hI'ğŸ@~¿µ ¢UùxP±©àøwHüÇExş½$,ğ°w@ñ¾óÄ›µúËá±ì)¿¿é?ŞÏãŞ}ì£ÍÕ °H ó\\#ÅB€bÚğ>Ró{vŒ9ÿÆ&$&øÏÈ{qaæàÊ³rŸ/;cäc¥W>Rú¸	øÊj€ (3µƒÇ¿Iµü{IÄş#H 7"L ~Ù/ZywXˆ?…ÿÛõ€c¾üŸQ“:Ğ×6õìxæOÅÿâï·Æ¹	°÷‚ˆúoKx°"@ Ïq€ÿğ±4Şãù¿;kZ©—ó‡g?Nï~"cİÿ®“ jø¾øç^»€(À?‘×ø'â«E‹-µÿX|sZzõ±ùÿØ¸íıäôäcË~ck3vM€yTù·©ş1–Æ¥èñ»&Àü‡GHeŸÆ¹I  Ì“Æ²ŸÀØ¨Ïıyâx[ùPuÛ*a0ï~Óÿı°G¾ÖØGCçà)FH0ßéòRcÍ?±‰“ /.Ì¼«<#÷¹²,ä/+øpéxÿ} ÿF ßÕĞ€yÒ˜\ücã¶¿aÃñş+[å6–ıÆÆC \NËğòèÛ=HSŸJ P@§pŒgş ôğêÇK Ä96îû0?£w¶ÔXöiœ› yşãï·Æ¥ àï~dñ¿È±4Î‡(€÷fNß÷ç£×ÿ[/çÿõ×_K@m¬ù'06nû ó/­î#5–}çF*€J`_õö;Ã½â”Õ`¾¸¸Zc}şhœ& ´hÑ’.$@?œŞT Ööµı ìçVİ>qà{Ÿxlã“Øw{|‚óŒOH¿P1èù”v2Áş#äõ÷)ìò•©ïÄîİ ÿõúóoô¦ˆó:,÷?Ö8óº=¨ ÿ‚µ_ßŸ?åİoÜÕÏ_Ù.«şşiÑ¢E‹)ÿŒÊ€Gúó    IEND®B`‚‰PNG
+
+   IHDR           szzô  §IDATxÚÕ—?KAÅ¯’"ˆM@{›4¢m„ôb!hiieåƒ}º|ÁÆÖ€½¤±°´¶¼Vaå-¼0»s÷4Ã.{·ó~7;;·—eëtõ{WÔ/3·¶xş~åĞÆúæÜ/çA`òr¾çÅBmÌ9ÆÏŸóv nÎ¶¼˜6Œwğ²üpw³Gwzq½²ƒÃ‰·¤ Rı·‡û_­Ñ ßœÂ´¤ Ìrš¿^Z+ xx±?vÓ‘7,Ágşí[$LæŸÃ]#*„Ä)vtùäv'·ŞĞ‡¸Q $NŠsûG'+,C¢€% ó€y¡!j@XŠãØ€;!ÀJÉª…Ğo¯Å‹ ¸K5	!K¸ Å­R,Ë°,X€ó
+7·ƒ Ò±~û(# ±úP ê`ĞJï}	 ‹É¿Ğßä 2/(Ş	€,J¤N"€­¤0ögK:%_‚ä ´&ˆù©tŠ%`@C”ª~uNÂ€u:n|Õ"º$Øè^õÁ†që^«?¤+kÙº]?´ôéÕµH%    IEND®B`‚‰PNG
+
+   IHDR           szzô  0IDATxÚc`D .¾ÿ¤`ª[¼bÛ™ÿ·Ÿ}Óµ±b¿80VÑ2¦#°Y³9€bGÀ,G¶Ÿï‘ÕPÅ0À®ó¿À^³]yÿ¯(‘cÛWKõ$x(
+| Y2hps˜¦›@b¸ ²$?<C d!2†Å?Ì°´ ÃTw ÌdüıA£ËÑÄ0ßÂhÅ B
+æ ˜øğIÈEì€äl k90(C€®u²`Ã0.€,§‰`qì dL³4@Lˆ&­"d€‚µta:˜åTi–!û†TLµ†)rHàkŠS­AŠ«HÆg06‡RÍÄL³@6œ¡ yªZÎÆÁw†A†"óqa\ê¨ârñ ïø ék‹¨Î_"¤    IEND®B`‚‰PNG
+
+   IHDR           szzô  ±IDATxÚí—=JA…'’EpcC5ğÂbh&h°¹'046Áì!60[11¼€±7©'7ÕÕÓ½;à@3½ıSïëîªšŞ¦ù‹ÏödÚrE ê{ü|éÊõâ¡=½½isã‹Å¯îî]£øŞùY»s°ŸŸ²ŠÏ.{­n¢* …ˆleÅQ0â,¼˜õ  Ù$¾{xÒ›hâßGİÛ~Cœû  [l'„ĞI€­¼}ÿŠ2€½­ÏğlÀñô´è1ğnÂ^1 Ÿ¿	?-Ÿ»º	ZâÜÎ~0Àƒ €® Z÷"‚me#!€8|w oøB5€€:o»C°T%#=‡ £ Å™Ó­½p4(@*;Wa^VÍ¾ 9¡BN'Cm`m¨c¬—² ‘¸wŞ¶§ ¼}¬ÜÏ«D™Pç¡Ïl†Ğ £•¦lİ†jw úV”òï²VØ•†§š£¤ÄÕÑFƒˆÂ³:æ7µúÑ!r« ñ›JNŞxˆcŞZ[“é»ş³¶¨Dã«!6Qšÿ'x~ ê¹y-‡×¾9    IEND®B`‚‰PNG
+
+   IHDR           szzô  ”IDATxÚíW;nB1|U„(¸CNBšÜ §Hj.·ˆ„ÄIàI¥J÷¢E4Öûì5‘XÉ’y^ïÌÚû1Ãğ_d>[ŒµzĞåy7ø×ÏèS@èò<í1À·ßg†zŸ‡Óüå}7.ŸßÚH°Ç6<Chk¬gxÏıÃÓqL’  {¬†Tgóz8#€o>I@=²Í6÷xÇËŞÛ·4ø¸ZŸŒ@±^®:ú”›nxs
+bÄæì	¨ïÊyõX	xÁyp&Á|ô|]'ÀWbÀ &œóÜœç­ î¥"xkWçTŒÖ¯
+˜Ğ«©!1Y`Ø;r%€ÆS›ŠHs—DT÷KP÷ˆºêv^0)-@^	f^çSOÁ£Ú¯¥Ú#‘~”®Åº‰RGMƒs3b/=ZA»Á±æĞïSEJA4&JÄ˜€öŠî{o% µ©Fà™«i~H÷Ñû ı_ÀÄyÅ„UíZú€q7[ì1²kÍ$xsïn2!¿C@¦¿há\¶    IEND®B`‚‰PNG
+
+   IHDR           szzô  ÁIDATxÚí–=JA…'’Å`1Û`ÕÈ@0Ôd1×@ğ†^À˜zñ*b¾æA0Ğ´ÔÈƒgñªf:h¶ÿªŞWİÕİ;áÛ],Së<«£]k:M_OÉ;QmÌ³²½¼êMLş|>^.’¡ ‚¹V¿ÙõÇ“³:ÉİõD$†y&`}ærz¸J·ë£t¾·ÊCøˆMÈ›1/-!2¢
+ „€DŒ= ­í«~ëSâ€“ÆÙXİ=¹µá}°cq›W%® ¼°Pâ,ˆyŞ¶¸ÿŸïo)=ì¿ÖV \‡x	ºú‚Ü P÷[Àâ °¤µ¼á|)f|âG£Ä»”rïÅíô¨­h†P{ËÎ”x7 ŸÕ¼ì¹È#qEâ<-{‹¸zØ~ÃèÎÀ~¢‡M€H|*€zW&'% xïK ¹­mJJĞGâ
+ ›8/'„s‘Ïç}÷Æ€11[<ràÁ€ºÂ›oÃè^WT®=ë*Î]H<¦®ß¦g¸6ú û+˜[şèb—ÿvóuìÅ£qôwY_vËW”h<gÃ¥
+"2[†ÿ/ø¾cuç£’I    IEND®B`‚‰PNG
+
+   IHDR           szzô  EIDATxÚí–¿
+1Æäp¸ÕIppr\EGWÁ78psŸÇáŞ@\|_£!òÒr¶qk —–ş¾&éŸV+[¶lÙ¬S”ZSHóUõŞÍOë/˜ÏŸ\Ï*dyÜ¾Ã|ş¤ğÒ„(@B‹‘n¦ï~jş(8A8”8‚Òô?ıôÕüQpwŸ}	 	9*ôÏö“Ç%Ã	Ê`œTF‹ÇáØèÜSŞ9÷2!‘IpMˆLÃŸ—ÊÕ‡q0R&"P€„ÿU ®–J
+Ø­zDoE~Î{.°ğŸDhğÑÇ2ïmëŒàô	ĞR˜tÓ¡ ¢€‹Q4+H™)À®Õ„<–Ñ”é–DÖ…v˜Ã}+òí³Ş	Ü×gfí¢¼áŠè[¨›‰ˆØ–ŸíMìİ»@tzÔ    IEND®B`‚‰PNG
+
+   IHDR           szzô  tIDATxÚíW»jÃ@tL
+×!ø’Î}~Áîœ6Ü¦	†€k×Á¤H—&­»ÔnÜ¸Ê.ŒaÄ2Ş“O’ÏráƒEÒiwf´·÷P§sn5Ûe·Z%ÿı!› ÇÀÑÿ3¿+¬Ì¯–@_[S ’¯>g…½¯\¿Fùb³¯› +à}2vñÀIaÉ1¾¸* ® ä×C„`1,N’¦İ
+ ØõıMxş†‡·ÇĞ¶Ï|?ø+F² & Ar ¾úÉÃ  XÉ) æ‘3¶r!ÌúI®CÀ,Äâj¯÷(</èWßFë€M¥ÎO€7¥?6¶UÀ¾ØJ¸ybPŒo”š
+ qL€ÆÕ®­ä2eqvD®ÓO§¡wĞ-ZW?/Ù"Ü„pÏñh§£“àÁÑÒ¯G­,ÅvˆChQUÈ³˜[ıg¸èö–)ÖñÉ9ÿ¸ViÿkNçƒ©Äù    IEND®B`‚{
+  "project": "FrogCrawl",
+  "version": "v0.2",
+  "spec": "docs/design/frogcrawl_content_and_branches.md",
+  "generator": "scripts/generate_frogcrawl_sprites.py",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "tile_size": 32,
+  "house_style": "DCSS 0.35.0 32x32 RGBA (hard binary alpha, 1px #0a080e outline, 45deg top-left lighting)",
+  "tier2_bespoke_count": 25,
+  "tier2_v01_count": 11,
+  "tier2_v02_count": 14,
+  "tier1_shared_custom_sprites": [
+    {
+      "slug": "beholder",
+      "source": "lib/xtra/dcss32/custom/beholder.png",
+      "role": "Playable Beholder Species (v0.1)",
+      "license": "CC0-1.0"
+    },
+    {
+      "slug": "mirror_crystal",
+      "source": "lib/xtra/dcss32/custom/mirror_crystal.png",
+      "role": "Mirror-Master Background & Crystal Castle Floor Mirrors (v0.1)",
+      "license": "CC0-1.0"
+    }
+  ],
+  "sprites": [
+    {
+      "slug": "arthur_pendragon",
+      "file": "arthur_pendragon.png",
+      "title": "Arthur Pendragon",
+      "category": "Branch 1: Camelot",
+      "role": "Camelot Final Boss",
+      "release": "v0.1",
+      "grounding": "standing",
+      "dcss_context": "camelot",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "9e886a3b5a1831026834f1b738f377ac7c8d503e9e7e57a9aa4ba35675e08b89",
+      "bytes": 480,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 531,
+        "unique_opaque_colors": 18,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          1,
+          28,
+          29
+        ]
+      }
+    },
+    {
+      "slug": "shelob",
+      "file": "shelob.png",
+      "title": "Shelob, Spider of Darkness",
+      "category": "Branch 2: Witch Wood",
+      "role": "Witch Wood Boss",
+      "release": "v0.1",
+      "grounding": "standing",
+      "dcss_context": "witch_wood",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "2af49e221829fd2df5294c7a4942764839d8408706ff291a69b03ecd6522ed48",
+      "bytes": 491,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 541,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          30,
+          27
+        ]
+      }
+    },
+    {
+      "slug": "rune_bramble",
+      "file": "rune_bramble.png",
+      "title": "Bramble Rune",
+      "category": "Branch 2: Witch Wood",
+      "role": "Witch Wood Rune of Zot",
+      "release": "v0.1",
+      "grounding": "centered",
+      "dcss_context": "witch_wood",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "1bd958ca99b9575e314c0602067bd331a19cb0fdcff6c204e393037f98973f7e",
+      "bytes": 354,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 310,
+        "unique_opaque_colors": 11,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          4,
+          4,
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "diamond_dragon",
+      "file": "diamond_dragon.png",
+      "title": "Diamond Dragon",
+      "category": "Branch 3: Crystal Castle",
+      "role": "Crystal Castle Final Boss",
+      "release": "v0.1",
+      "grounding": "standing",
+      "dcss_context": "crystal_castle",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "aa8a58a7537f5d57166026dab7b8be8df932f77a1d0346becd14dd096a078990",
+      "bytes": 461,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 543,
+        "unique_opaque_colors": 10,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          29,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "rune_crystal",
+      "file": "rune_crystal.png",
+      "title": "Crystal Rune",
+      "category": "Branch 3: Crystal Castle",
+      "role": "Crystal Castle Rune of Zot",
+      "release": "v0.1",
+      "grounding": "centered",
+      "dcss_context": "crystal_castle",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "d512e00a00dc6a52f3c91bba5a4cd6bbf601466e06eabca2ba2e86fc33909a5f",
+      "bytes": 288,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 263,
+        "unique_opaque_colors": 11,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          5,
+          3,
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "fairy_player",
+      "file": "fairy_player.png",
+      "title": "Fairy (Species Base)",
+      "category": "v0.1 Species",
+      "role": "Playable Fairy Base Sprite",
+      "release": "v0.1",
+      "grounding": "floating",
+      "dcss_context": "witch_wood",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "4cd0fd66d38b9f8b98456bf0b2c51fc840e7880024f1221dc7cb84ca36b2f6ad",
+      "bytes": 429,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 345,
+        "unique_opaque_colors": 14,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          2,
+          26,
+          26
+        ]
+      }
+    },
+    {
+      "slug": "dragon_hatchling",
+      "file": "dragon_hatchling.png",
+      "title": "Dragon Hatchling (XL 1)",
+      "category": "v0.1 Species",
+      "role": "XL-Evolving Dragon (Hatchling Stage)",
+      "release": "v0.1",
+      "grounding": "standing",
+      "dcss_context": "dungeon",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "3964432430980b2f8207d22833850e974af2cf1d3fc1bba0c9256c502622ca96",
+      "bytes": 382,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 326,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          3,
+          8,
+          26,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "dragon_elder_wyrm",
+      "file": "dragon_elder_wyrm.png",
+      "title": "Elder Great Wyrm (XL 21+)",
+      "category": "v0.1 Species",
+      "role": "XL-Evolving Dragon (Elder Wyrm Stage)",
+      "release": "v0.1",
+      "grounding": "standing",
+      "dcss_context": "dungeon",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "fc571d43dd0f07fe1b09a53f412737f3cd1ed89e2031ec0b6df88a0f20bcbe70",
+      "bytes": 506,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 581,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          29,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "shattered_altar",
+      "file": "shattered_altar.png",
+      "title": "Shattered Altar",
+      "category": "Gods & Systems",
+      "role": "Kimchi Altar Smashing Terrain",
+      "release": "v0.1",
+      "grounding": "standing",
+      "dcss_context": "dungeon",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "e1adf9fca142312bd56d0cf016410b544734fcb30e3af98ade0162d0bfd8cdfd",
+      "bytes": 403,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 429,
+        "unique_opaque_colors": 11,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          2,
+          25,
+          27
+        ]
+      }
+    },
+    {
+      "slug": "reforge_anvil",
+      "file": "reforge_anvil.png",
+      "title": "Reforge Anvil",
+      "category": "Gods & Systems",
+      "role": "Artifact Reforging Dungeon Feature",
+      "release": "v0.1",
+      "grounding": "standing",
+      "dcss_context": "camelot",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "ab1c480361c3d8a87660974abdc15a7d3559e2c0f7a96e3ee1cac2d937a13f21",
+      "bytes": 366,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 411,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          4,
+          27,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "bunker_shield",
+      "file": "bunker_shield.png",
+      "title": "Bunker Shield",
+      "category": "Gods & Systems",
+      "role": "Tower Pavise Item & Deployable Barricade",
+      "release": "v0.1",
+      "grounding": "standing",
+      "dcss_context": "camelot",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "e970dd11001bf1ddae2f6f5e4328a2ae0c3c2b8693c140f54e4fb3b27ad6e05e",
+      "bytes": 361,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 465,
+        "unique_opaque_colors": 14,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          5,
+          2,
+          23,
+          29
+        ]
+      }
+    },
+    {
+      "slug": "rune_frost",
+      "file": "rune_frost.png",
+      "title": "Frost Rune",
+      "category": "v0.2 Branch: Snow Castle",
+      "role": "Snow Castle Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "snow_castle",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "d6d2ceb9d9674e853ca0985a90902d7d36a7c441d03e4dc2b96c498e925b4d41",
+      "bytes": 367,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 361,
+        "unique_opaque_colors": 10,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          3,
+          3,
+          26,
+          27
+        ]
+      }
+    },
+    {
+      "slug": "rune_hoard",
+      "file": "rune_hoard.png",
+      "title": "Hoard Rune",
+      "category": "v0.2 Branch: Lonely Mountain",
+      "role": "Lonely Mountain Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "lonely_mountain",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "ffbfc19d0ee0490021797c37b094d00278f070b121f6e73c0fadafe1ab901073",
+      "bytes": 366,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 381,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          4,
+          3,
+          25,
+          26
+        ]
+      }
+    },
+    {
+      "slug": "rune_wyrm",
+      "file": "rune_wyrm.png",
+      "title": "Wyrm Rune",
+      "category": "v0.2 Branch: Dragon's Lair",
+      "role": "Dragon's Lair Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "dragons_lair",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "5f47b1f48bde8857a72093bef80713dfb8eb5c2ae7283353286ca167b9b881b6",
+      "bytes": 391,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 332,
+        "unique_opaque_colors": 15,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          4,
+          4,
+          26,
+          26
+        ]
+      }
+    },
+    {
+      "slug": "rune_sunken",
+      "file": "rune_sunken.png",
+      "title": "Sunken Rune",
+      "category": "v0.2 Branch: Numenor / Atlantis",
+      "role": "Numenor / Atlantis Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "sunken_atlantis",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "45436f07fffa92db9c9f3479d31e6b75becf99e34b9ad7e929ddba565b79ea35",
+      "bytes": 389,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 357,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          3,
+          4,
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "rune_eldritch",
+      "file": "rune_eldritch.png",
+      "title": "Eldritch Rune",
+      "category": "v0.2 Branch: R'lyeh",
+      "role": "R'lyeh Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "rlyeh",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "eb4a1fda71eaee53ee029f1c759fdeb75c489d3bcdc16234cb40b697e31e9183",
+      "bytes": 378,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 345,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          3,
+          26,
+          24
+        ]
+      }
+    },
+    {
+      "slug": "rune_olympian",
+      "file": "rune_olympian.png",
+      "title": "Olympian Rune",
+      "category": "v0.2 Branch: Mount Olympus",
+      "role": "Mount Olympus Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "olympus",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "b54460494e63c16226e840c809cf1d14e35042870e6a770eca93aa8bff8a7240",
+      "bytes": 343,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 343,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          3,
+          5,
+          25,
+          24
+        ]
+      }
+    },
+    {
+      "slug": "rune_aesir",
+      "file": "rune_aesir.png",
+      "title": "Aesir Rune",
+      "category": "v0.2 Branch: Asgard",
+      "role": "Asgard Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "asgard",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "a82fa2a4654a3025dfb7ea9630448afa3bbae989be97766dda0d20634b17e177",
+      "bytes": 361,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 370,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          3,
+          29,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "rune_pharaonic",
+      "file": "rune_pharaonic.png",
+      "title": "Pharaonic Rune",
+      "category": "v0.2 Branch: Pyramidal Mound",
+      "role": "Pyramidal Mound Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "pyramidal_mound",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "c9d4707f9926bece695c91ae3dce26c12fb89821f744446ad6f14c5fb910f2c9",
+      "bytes": 392,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 336,
+        "unique_opaque_colors": 13,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          3,
+          27,
+          25
+        ]
+      }
+    },
+    {
+      "slug": "rune_devic",
+      "file": "rune_devic.png",
+      "title": "Devic Rune",
+      "category": "v0.2 Branch: Mount Meru",
+      "role": "Mount Meru Rune of Zot",
+      "release": "v0.2",
+      "grounding": "centered",
+      "dcss_context": "mount_meru",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "f6a9100f01afd73b1f9b18303b7873657e626fc185cac44bdfa29dd40f3a86e2",
+      "bytes": 390,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 317,
+        "unique_opaque_colors": 12,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          5,
+          3,
+          23,
+          26
+        ]
+      }
+    },
+    {
+      "slug": "smaug",
+      "file": "smaug.png",
+      "title": "Smaug the Golden",
+      "category": "v0.2 Boss: Lonely Mountain",
+      "role": "Lonely Mountain Final Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "lonely_mountain",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "5b470b56f1c1f84b39647a978020dd6a0b388f8c1a6784279659a20adcf4d6f1",
+      "bytes": 540,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 614,
+        "unique_opaque_colors": 15,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          30,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "cthulhu",
+      "file": "cthulhu.png",
+      "title": "Great Cthulhu",
+      "category": "v0.2 Boss: R'lyeh",
+      "role": "R'lyeh Final Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "rlyeh",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "7dddcbcdb2c740fe3171ebff12c2847a6d3e9c0f375a4409d5421e19198d1795",
+      "bytes": 490,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 518,
+        "unique_opaque_colors": 14,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          1,
+          1,
+          28,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "oberon",
+      "file": "oberon.png",
+      "title": "Oberon, King of Amber",
+      "category": "v0.2 Boss: Throne of Chaos",
+      "role": "Throne of Chaos Floor 1 Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "throne_of_chaos",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "befc1075a82ad06af72991d638a4d4e88838b0b87486f2716078df701bc04cf6",
+      "bytes": 465,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 498,
+        "unique_opaque_colors": 16,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          1,
+          29,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "serpent_of_chaos",
+      "file": "serpent_of_chaos.png",
+      "title": "The Serpent of Chaos",
+      "category": "v0.2 Boss: Throne of Chaos",
+      "role": "Throne of Chaos Final Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "throne_of_chaos",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "281c30d014f69cf8d8c3ea09cf3916a347f222a3376278ce7eb6b74bcb63f902",
+      "bytes": 464,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 553,
+        "unique_opaque_colors": 14,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          1,
+          29,
+          28
+        ]
+      }
+    },
+    {
+      "slug": "zeus",
+      "file": "zeus.png",
+      "title": "Zeus",
+      "category": "v0.2 Boss: Mount Olympus",
+      "role": "Mount Olympus Final Boss",
+      "release": "v0.2",
+      "grounding": "standing",
+      "dcss_context": "olympus",
+      "tier": 2,
+      "license": "CC0-1.0",
+      "sha256": "41831e60af580024104ae8007fbcaede368ecdcb43641dd64dd6b7e9f6e544bf",
+      "bytes": 443,
+      "dimensions": [
+        32,
+        32
+      ],
+      "qa_metrics": {
+        "opaque_pixels": 481,
+        "unique_opaque_colors": 17,
+        "semi_alpha_outside_shadow": 0,
+        "bbox": [
+          2,
+          1,
+          29,
+          28
+        ]
+      }
+    }
+  ]
+}
+‰PNG
+
+   IHDR           szzô  ˜IDATxÚí–;JA†'’eƒ	A¼€F"‚±à)Ä51TÌö†šš{#3±0nı¾¥,ºçÑ3³"ÚPtÏ£ëÿªª§§‹â7µé¤Mã.>:‹‡Å}PŸ·òñÕ² 4éãy7¼^­Gû&§z~ºı n§• 7İ¯sªg·/ùâ6J÷õù<ìT¶¹±SYÊqïÈ­¸„5~ºûÖ§ ‰GDŒ0–¤æŞ ¸œ- ÿn¯È5éèñ"lÍ+Sİe¬zcÖY²‘wğâ8GHöĞ5`Ê‘3_¾ZCÔ‰bJâD®ëÎ )qêN-âì†dEãA p®Èd øPk•Pîo/'Zq5 l”Œ`aZ ùì€8; /ÿğ Rõö=ütÄv6 ü ¶¯¯4u ¶4ş?0* ‹Ïz V‚_+°½ÑJ€õÉ@ŸÖ§ ºË€‡È:Œ¤ R§`›¦Óqv[›”o±ó¡îÇq"ÇŠÿÖ¢}pBƒİ	²ã*    IEND®B`‚‰PNG
+
+   IHDR           szzô  5IDATxÚí—±
+Â0†;Iqèà,Xptsn¾€âÒ±ƒ“Ï înâìc¸øBGßA}ÈN#I“^Ú.ü4ƒÉÿõøïŠQ4¬a	Ö8NTo†°WŸ£êŒ¾×©âVÆåbøÍc“„«\$•Èôùz‹å¦—Ûıö‡S¥ZjLJ•­·•fó…Íé“|LÑe­–Ÿ ™Ì!éĞ–ğ4½15öÎÊf‚a„¼Ü»€Q nÎœÊ- ¦·oÀVşVÌuÉ¦ôN»9uíÉ»G¡›ÜÀEbˆÎ?Bàœ/U‘¥Z­Ò‰QÁ2@èt »|ß ˜À¢©ÎÜ Áv@ ñ@ÂáS×÷.ó À(NÊ-‚»PŞ!5ü…³­[Xú‹ñ‹äü    IEND®B`‚‰PNG
+
+   IHDR           szzô  0IDATxÚc`CpqğıPË_úÿ@²tÓáÿ‹›ÿ·óˆ£¯#Ğ-aY%=ú8›Ïa ¹#p;Íl6Ë‘ >Gå d°YNlHÀÔ’ät°YşÂÙŒÑ º#HÎ)Ø|‡Íò_3ôÁøÿ³pŒ`‡9Y/Q9›åÈ†ä-v¿YÆØ‚Y²<NGà²&rdËaÀéÊW¼ÁN”#°.È–có9Èb^‘Á =0Ç [ˆÎÇ
+È@fƒ0ÈrBÀfQ–#;Ù \®G¶ÄG–Ç‡‰Î	ÈWÚ€ù[<£›ÃT+zi^$ãò9ÃÄ±ù–bG`ËèÙ¸ÔPì|À–Í¨f9®Äˆ/˜©’èHuİZAƒ²E<
+FÁ° G•®‡(Ôâ¤    IEND®B`‚‰PNG
+
+   IHDR           szzô  )IDATxÚí–1
+Â@ESŠ…X¢Ö‚Xz‰4^À;Ø[zoà%RÖŞÀ:Ø0Â?ÃD4»« ;0¸l„÷çÏ$»Y–"…Gô{÷5 ¬‹ëÍ}L%wç½Ûr7ß®ë½h`””5ïEqU3h´œºálì&«Å#eÍÏ‚¹¡«ğürlˆÀ$½İ@å€3øT¸¬e…x»êµåº»²Z{ŞnèêuÏh	Ò:;Ğ&@‹_~fµÁ«ÿ– ô]à<Áò™Bv"tõ^-°†^ÀÎp«ü&h€ûàımÁsÀöq@;Á=DŞyúÛDè¡Ò",xĞƒÉrB’OEm{”SQ§5lÑ/'€ 5Ñ*~÷†ô?—Ò)~2*?B1k¿Ä©È    IEND®B`‚‰PNG
+
+   IHDR           szzô   çIDATxÚc`CpqğıPËA`@²ôÅÿÿ7=úõß"g
+}l9Ì²¶‘ôqºåÙ+ÎÃ@sG`³$r Íl9ÈböyüÿÿÔ´× º#ğY~u+Ïr ©#°YËr ÑCÁG§‹zÀe9Ã,F	\ Ë èYİ0ŸÓÌ ‹±: h)Q@Q4 ?6Ài¨¨b9º#€ìBÁOµ¬ˆÏ4µÙè ‰ÑÅr| ›åøA7Ëq9‚®–csİ-GvÄ€Y>(ZÅ£`  —oNoÙ{0    IEND®B`‚‰PNG
+
+   IHDR           szzô  MIDATxÚí–1j1E]CR¥ó¾€›t.r“Î½ÏãÖàÚ¤÷Ò§Ş. ûóı£Å-8ì€ØYI«ÿ$Íh5vÏ6?¦^ÅT>Ìëª@aĞ·¯”ER³KÍçóUö	wAøûõ4½/.â¬…(¾ø8\ŞQğzUYP ˜T‹…p€jâåºô0ú.Âıoƒ €ŠkFt‚hK5ÖiÀöÏ ¥ sa=Šöï¾Ì%qğÉöÒ¶„E}[ ²-<5˜P~¶›ôıºúµ¨ÛÎ_®ú†ş€(ŒŸ | C<ÍâfïÂĞ(„@¸8¦ï ÚF€NøĞÅ1 Ç€¯ ú„®BiFm 9`Ï ¡q âùP:ùûœ3 LÜ3AY=x†§à­szêí‚ÊYúğ_É¬¦ÛvÔĞü_ı    IEND®B`‚‰PNG
+
+   IHDR           szzô  AIDATxÚí–=
+1F-ÅB+KÁÂXXXˆ­½XzO x;­--½€à)l,E°|³ÃL~vWaÂªÑy/É˜¤ÕjâŸ£ÓîºZá‡ÇÍÕ"Ağõyï‹ùo%8|²Ûd½Ñ°:	$ò%C‡ÇDËñÑi"¾ŸrM‚rP¾äéE£$>í¯2<¥„öıB³@H Á/Ë»*×ü·É5ÂíùZKøóèr’àÍZšd	şºÎ²§œ‰Òp.¡M;ÁÑoIT·Ö@÷v¹€¯
+K„bf ´@¨ CğJ0å_PJÀ‚HkÀŸ–°àH‚ä´Ãi;!õá=mFÉµà;h(¯~ğ~4)p	–pê·FÉ%¢B{7òûNÃè%Ğ’ÇŞ|w’ˆ®o\¯j½¼6ÑD¡ø ˜f¼¹R    IEND®B`‚‰PNG
+
+   IHDR           szzô  6IDATxÚí—1Â0E;"XØØXY¸×ápVNÀÌÊXXc+}éc9!©ª¢ZªÚ&jşówš´U5DŸc<š„NÅ%:Ñë#„ãå»};©A› ÁAÀzXÚĞ¿=œ“ Ò.!8CrİÑ€Ùró!‚g¾fCÈ@úƒ È:ç‚à§óU8½B}–0çg+uÖ"¸¾=ërÈ™´#.aËrda¾Ö E,Ì–CœE%,€bˆÔDƒ8ìa pŸĞBg®­Göì  ~R
+~‡½ğ:âv ·ş®9`‰çÎ~«öEö[%Èyÿ­ÌİkAª©™ï·Ê!÷:Û˜¨{5´ÄÑĞ»¡"µ•2DJ@Ú~²Äúr2lí{‘:û2v[Üûÿ‚!ş&ŞNõÍÀòR8    IEND®B`‚‰PNG
+
+   IHDR           szzô  5IDATxÚí–±
+Â0†E¡ƒ.ê è>€tòuÜœ|Áqò]\EpsŒüÂ/çµiª½„K.¥ÿ—Ë%m§Ó¶n½næ’	i1ŒİıP7£Ğí´z¿cÄÏûI!.c& |én3pÃÎ}ò™õ¼oŸ	şöâ^€g<š¸\5Ä`z@î™˜6ˆÓCHq)<fn9q3-®…Ñç)€—s&ºè|â×<B| NhñãtQ
+Ñ(uV9
+ÃóT˜d!@®âI ôş›×¯ÔĞ`å†7ßyÙèÄœÜ
+ö5Dã“ªÌókXU?ßeYĞ™Şì¨“ 2n"îƒ ˆ†aÌT¼
+"ú—Ğ÷Oà‘ÂQT)\Ø’\¸mm‹Ñ-cºşCrÊ    IEND®B`‚‰PNG
+
+   IHDR           szzô  IDATxÚc`£`¸ .¾ÿ Lspaˆ¼ñŸz@öˆşôş;Ÿ<z»Ûg‚1|œw Å¡Òüv§Ùÿ­M2ÿ±Y³İò D°z¾4W^òn9Ì0‹ÅBşkGOcdËA|<LÙÀæ{b,‡9€¢P Ö÷ø,‡9€,Gã{˜åp u ;‚& [†ì 4‡PÄÆ?ÌÇÈ¾Çd9 9ş‘³±	9€,‡™G´5!çy|	*¾Ç
+èÀg9U€-èb9.G §rPhÀ0Õ-Çæ˜ë tŸƒ0Õ,Gv,›ÁƒÍ qª[^-Ã Â°²FÓÌrB¡›åÄ´ŒF¥£`Y  â´…™×í    IEND®B`‚‰PNG
+
+   IHDR           szzô  OIDATxÚí–±
+Â0†EÄAAœœ7''_ÂIœG_ÃÙgèà$¾€/áÖÉ-rÅ¿üÁ¦1µ(ÑĞŞÿİårM­V_zËˆ•&nâƒ¹­zß‡€¸¹_ËxxB ÷[~Kä¶¯qŸÆ&ÚvœóšÌ¼.k›Yó3v§ûİ1±Å|Øp0I­Óî§Æ ^Ù@tµ8„8D9q€äÊÄGËKbœb€Ô€ 0ûp‚`ñé9JŒ! (e]  €-€¸ö‘	¡£×Y@\´\Y`¨Ş àYù¯³ÃæU,®kà j ÏxIÛÙÏ¤h>ÿY Aš àˆ ËkÇˆÈ ¸8Dt·Ó ¶V,z™ußç*çoA![€Ù¡ÅùBîèı,4b×“áÕåBßJ½W£3Œdw·¨:    IEND®B`‚‰PNG
+
+   IHDR           szzô  LIDATxÚí–1
+1E-EÄR,ÅÖBk+ï ·lÄ“ØÛX{	[[!Ø	‘/üåï0
+ÉFÙaw'1ÿÍd²k£Q[m¬Õì„Ÿ‰áùvÁ‹DüzZb¸®/Çgl²ß–â:/«øa3*	AñÁr]ŠcŞjÖËEÎáVdK1 { t§óĞî«A¨8Å°ğpµsÇ8  NO‚°âQ ¸0–ÀÇÂì\yO·1ˆ†`‡«8³c† ÷ó+Xq kEìçGØòÛìuQ59Æ²°
+pW <#qÌ³Û`Å= ,® ÌXA’*`{À«3³[ [¥ I ¯²Ö²z= Kˆäw—½-@‘¿K~Ûãs
+²|aÔ!nc•¾± »¸B¼QáşM£À×…_|]¸¶ÚşÒ¨û¯ùr÷     IEND®B`‚‰PNG
+
+   IHDR           szzô  NIDATxÚí–±A1†b`3ˆDìf›Ebñ«Õdô6‰Ä[0x±I<‚Í&ÄX9_~ÕŞpÛ²Ü“œä¶½íÿ“¶¹\f™yX!_T‘şéx¦’ÆƒˆßÎÇ7ˆ÷ºÕl´¬ã‡İZyA@Ü\â­ıH» ËÙ$‹3 G ¯–ë/ÿan*Àæ¶/j%uêW”ÚvŞ Äe^* 3z,`¿l4€´  |a‹^ÄÛó«vS\\ÚIÑ  à/ [cë±ı&ú\ ©Š0	à™‚G8\Œ^ <ÙU|Ú- ğ>ÂUı€` oñO!Ì"*îX¯Ú}Á‚k!Xœ‹/ØUmàT¸ª?è[ç; ‚Û|Dy˜0 \qóú:Gk^ÇQlbòı€$±ŸˆÿE,³ÌbÛb0¦¢Ï÷mg    IEND®B`‚‰PNG
+
+   IHDR           szzô  —IDATxÚíV±JA½J‚EÀÆ>ÆÆO°Hi™.üAò5)íü ¿À&UKË4#³ğ`xÎìíŞn
+ÁƒG6¹»}ofŞÌfşÊu9›‹"·>+ñËFt}¼Y'èZÛ„î"˜øùa/o¯‡]¯Wr»\ÉõÕ"áô´ì'B7ºÿ”[R ä
+›•fr&Miù%Â
+°%j&÷¢"4[]Èsi¼{(Y³ˆï¯”nıÔï–Ä+rwØ%4‹@$6R&GÄ,¢K[¢íæ\"Dë•C[²¹-™Í‰H#¯tiK›6(¢Œœµ-]®[ºµ¥šÎ’#²’¹0Y;DØ´d0Á¸Õ'fÔëìúR|’N"·ñ„xÏ…"¢­ÛÇ†‘‘›˜®ÏñÖíŞ}¯, ²3š¼dİîT<ˆ8ú*r:ìx¾ÇCˆë_M‰ ìïŞb“È½R°o•´aÓß±±!T2ˆšg?ÜãÁ(‡ÍL“ˆÈ¥è’Üd«Á¤Cèb6‡qZ¡{Õ"zbø¿F®èX²2(?    IEND®B`‚‰PNG
+
+   IHDR           szzô  ZIDATxÚíW1n1¼*B÷
+D›¤H“äˆŠ>JOIÉPª< ]àü ¿0òI#M–]gmß)°4Ü03ŞõúDÓÜWÅšNÚpSó÷F3˜Ç5Zˆh~6C,Ÿ>}%Í±ûˆãv6|%¸ï\Y^wªÆ@¢ÊüëûÜa·?tX­ß:<¿¼ª»ÇóÈÅo‹BÀ\3˜/¯ú/9à[d…00Gò²BD"Ì=¢@ŠWT”õ/QŒöœCY	Mcg…(í`iø>¨ê½À:Õr
+ğ-è Ø · Ö$HQÍ¼º0O¢½!ï<e.[ááºBäˆq€¾«
+¹b©‹¨ê&ø<X¯[®¼¦³nC6”=faæh#Èßsx÷=Ö]ªÚíè
+`	k;Õ%·èuñ0iO<×á®Åıÿä¿[šßÃ|    IEND®B`‚‰PNG
+
+   IHDR           szzô  ²IDATxÚíW»JAÜHƒÁà"ÑÌÄT.4¹H#?ÀĞĞÜÔ?ĞÈÀğŒŒM¿Æxµ[j‹îiw†™GWuwõÜ^×ı…gs6ï¹ı(øñáyqz]šŒv¦#áy$óz{ùXXlí'¡ b”!¸ôÏ;ËÑ$œCªkº^À·÷KÏÒ$4äŒŞ0¸¬!Gx6íu zª$<pj•çA™€ìa0‚»ºà[ ‰pÏÎ€€µQ7ñ:j€‰0	àF—]8;¥vªiğ„ÈÊ¯ë:Á^»BäòcÑõ«³bLzÃ9$†¾Eˆ8_@î€ƒñÇšE $Áà¨ó‰OPİƒs|rş›«€ïëzÅ†c,ÇÜ*ğî„×§uy—^Çü.}Tz¦"p5~óve–¨4YS"Mõß¢NÍòîÄ4‚kJ U	Şu‹së<Fõà^ÃŞm˜1À^×r¦¡5” £tXªK‹Ïc*|¬…oyÏ)ŠÎ·ÚKıº¶~ÜÒÙüeÊ–úÇ45¸´îÿù­Ï;ˆÉ>R*ÛÔ    IEND®B`‚‰PNG
+
+   IHDR           szzô  ãIDATxÚíU;NÃ@uE(
+T¡AÊP:j$zÁ¸7à´¥¦áT–¨MÆÒ‹^ÆoÖ“Ø–VûñÎ¾7oggªê/|GÓy“ÙÃûx±/ÜÔÏáá¼û0¯ßVíıŞûƒúÀ^oÏÛ¦Æë§E{ö0V`Øcã‡‹ÓmÏcëo›ëå$&áX>#`08@xÖ.³Î$	–•As3fv8Ôñë¶pë™@‡{Ş,¯:DØØÖà­³Jnÿ”÷¡Ş[oCŒ9ÛÀSìSÀÅøùşlê»“¶·¹"Àã,é"pG‰æ}%½ €o¯m³ßì8VŠßGÂ±Ãø@~–# • ƒ°
+,;”²şål&¯!-½zşùù ûú+E¤·¶0¸’Á™ äÀ=U[v¡ö{Jà}TmÙy‚Ö¢àQ
+0pæ)²Â2EAÃéÁ²üõ¦ƒÓ'òÏ5" ‚:Ÿ˜0'(å½'0
+¸ÌŒì W	--½2døy><’ÍS”:{gÄ(¯«"Ås¥ãRĞ¨«‰jÀÁÅ¨TÕQª`ä½—_©3ZF:À£ÿœÆ+àÛd:ÿ@‹ş—l¸¥HDÆC[õÿß/A`°vM6Wƒ    IEND®B`‚‰PNG
+
+   IHDR           szzô  ‚IDATxÚí—½JA…·’ ğ	©|
+[·l­$ï`m)†hÈ3XæÒDBJÁ7°U›‘³päæzçggÇÑ…ÃL&™=ß½sgvSU¿éÚïõ]¬›Ÿú[sòÛêÔñ&V?6ÿäÙ9÷>oA“åİÀÛ†n*ÍS`¿›¿~¸Éô¡iµ0~~vé½©6G?àe~ïãÑF°"ÏJ?£‡¡T(E"—’)—Ë‘}+€fòõÚëI#ô­µ‡®êƒ¯"Ô[Sš' 6— «åÓ Œ¹XÑÑ'ÄÌ¡ñÍ¬1E‹ôCº8­Ô' 3‡`J Ë8kİuô>s|&@öaC€Ã£ÚŒ>dÎ1]tE ˜ú˜9Ô)ú ·™ï€ïyÊp¤d6¸Ùæ¥ :¿løj@›ï€¸5 +òÈ-ø7 x„Äs`+Eè;‹HaŒXyØğ	x{qÜı 
+½†¥üØ¿ Y@Ö@qˆ½^ÿÒÙˆCÅ!Ú¨ú¿2®OAb'_mï+    IEND®B`‚{
   "source_repo": "https://github.com/crawl/crawl.git",
   "source_tag": "0.35.0",
   "audit_repo": "https://github.com/crawl/tiles.git",

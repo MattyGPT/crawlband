@@ -11,6 +11,7 @@
 /* Purpose: Angband game engine */
 
 #include "angband.h"
+#include "cb_options.h"
 #include "crawlband_ux.h"
 #include "death_log.h"
 #include "sprint.h"
@@ -5866,6 +5867,7 @@ static void load_all_pref_files(bool new_game)
     int alp_mode = ALP_CHECK_NUMERALS;
 
     /* Load user pref files */
+    if (new_game) cb_load_user_options();
     load_user_pref_files();
 
     /* Access the "race" pref file */

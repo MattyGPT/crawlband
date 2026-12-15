@@ -586,6 +586,15 @@
       els.setTilesToggle.addEventListener('click', toggleTilesMode);
     }
 
+    if (els.setOpenIngameOptions) {
+      els.setOpenIngameOptions.addEventListener('click', () => {
+        if (els.settingsModal) els.settingsModal.classList.add('hidden');
+        focusCanvas();
+        sendKeySequence([61]); // '=' opens CrawlBand Options / Birth Rules
+        if (window.CrawlBandAnalytics) window.CrawlBandAnalytics.track('open_ingame_options', 'settings_modal');
+      });
+    }
+
     window.addEventListener('crawlband:audiochange', syncSettingsUi);
     syncSettingsUi();
   }
@@ -1512,6 +1521,7 @@
     els.setTouchMode = document.getElementById('set-touch-mode');
     els.setTouchPreset = document.getElementById('set-touch-preset');
     els.setTilesToggle = document.getElementById('set-tiles-toggle');
+    els.setOpenIngameOptions = document.getElementById('set-open-ingame-options');
     els.btnFullscreen = document.getElementById('btn-play-fullscreen');
     els.btnControls = document.getElementById('btn-play-controls');
     els.btnSaves = document.getElementById('btn-play-saves');

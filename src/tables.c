@@ -2461,7 +2461,7 @@ option_type option_info[] =
 //	"coffee_break",			"Coffee-break mode (accelerated game) (*)" },
 
     { &easy_id,                     TRUE,  OPT_PAGE_BIRTH, 6, 31,
-    "easy_id",                      "Easy Identify" },
+    "easy_id",                      "Item identification mode" },
 
     { &auto_id_gear,                TRUE,  OPT_PAGE_BIRTH, 5, 17,
     "auto_id_gear",                 "Auto-identify equipment & devices on pickup/wield" },
@@ -2473,7 +2473,7 @@ option_type option_info[] =
     "easy_damage",                  "Easy monster health and damage information" },
 
     { &classic_hunger,              FALSE, OPT_PAGE_BIRTH, 5, 15,
-    "classic_hunger",               "Classic food/hunger clock (starvation & rations)" },
+    "classic_hunger",               "Classic food/hunger clock (starvation)" },
 
     { &classic_item_destruction,    FALSE, OPT_PAGE_BIRTH, 5, 16,
     "classic_item_destruction",     "Classic random elemental pack destruction" },
@@ -2482,13 +2482,13 @@ option_type option_info[] =
     "classic_parody_content",       "Enable classic parody quests & humor content" },
 
     { &classic_sticky_curses,       FALSE, OPT_PAGE_BIRTH, 5, 24,
-    "classic_sticky_curses",        "Classic sticky light curses (cannot unequip until uncursed)" },
+    "classic_sticky_curses",        "Classic sticky light curses" },
 
 	{ &allow_spoilers,		FALSE, OPT_PAGE_BIRTH, 6, 29,
 	"allow_spoilers",		"Allow spoilers" },
 	
 	{ &power_tele,			FALSE, OPT_PAGE_BIRTH, 6, 6,
-	"power_tele",			"Use enhanced telepathy (*)" },
+	"power_tele",			"Use enhanced telepathy" },
 
 	{ &easy_thalos,			TRUE, OPT_PAGE_BIRTH, 6, 28,
 	"easy_thalos",			"Allow easy teleportation to Thalos" },
@@ -2500,37 +2500,37 @@ option_type option_info[] =
 	"empty_lore",			"Always forget item lore between games" },
 
     { &smart_learn,                 TRUE,  OPT_PAGE_BIRTH, 1, 14,
-    "smart_learn",                  "Monsters learn from their mistakes (*)" },
+    "smart_learn",                  "Monsters learn from their mistakes" },
 
     { &smart_cheat,                 FALSE, OPT_PAGE_BIRTH, 1, 15,
-    "smart_cheat",                  "Monsters exploit player's weaknesses (*)" },
+    "smart_cheat",                  "Monsters exploit player's weaknesses" },
 
     { &no_wilderness,               FALSE, OPT_PAGE_BIRTH, 6, 1,
     "no_wilderness",                "Play without a wilderness" },
 
     { &ironman_shops,               FALSE, OPT_PAGE_BIRTH, 6, 2,
-    "ironman_shops",                "Stores are permanently closed (*)" },
+    "ironman_shops",                "Stores are permanently closed" },
 
     { &ironman_downward,            FALSE, OPT_PAGE_BIRTH, 6, 4,
-    "ironman_downward",             "Disable recall and use of up stairs (*)" },
+    "ironman_downward",             "Disable recall and use of up stairs" },
 
     { &ironman_empty_levels,        FALSE, OPT_PAGE_BIRTH, 6, 8,
-    "ironman_empty_levels",         "Generate empty 'arena' levels (*)" },
+    "ironman_empty_levels",         "Generate empty 'arena' levels" },
 
     { &ironman_nightmare,           FALSE, OPT_PAGE_BIRTH, 6, 18,
-    "ironman_nightmare",            "Nightmare mode(it isn't even remotely fair!)(*)" },
+    "ironman_nightmare",            "Nightmare mode (unfairly hard!)" },
 
     { &thrall_mode,                 FALSE, OPT_PAGE_BIRTH, 1, 19,
-    "thrall_mode",                  "Thrall mode (start in extreme danger) (*)" },
+    "thrall_mode",                  "Thrall mode (start in extreme danger)" },
 
     { &wacky_rooms,                 FALSE, OPT_PAGE_BIRTH, 1, 22,
     "wacky_rooms",                  "Always generate very unusual rooms" },
 
     { &melee_challenge,             FALSE, OPT_PAGE_BIRTH, 2, 21,
-    "melee_challenge",              "Monsters can only be damaged in melee (*)" },
+    "melee_challenge",              "Monsters can only be damaged in melee" },
 
     { &no_melee_challenge,          FALSE, OPT_PAGE_BIRTH, 2, 23,
-    "no_melee_challenge",           "Monsters cannot be damaged in melee (*)" },
+    "no_melee_challenge",           "Monsters cannot be damaged in melee" },
 
     { &enable_virtues,              FALSE, OPT_PAGE_BIRTH, 6, 13,
     "enable_virtues",               "Enable the virtue system" },
@@ -2539,7 +2539,7 @@ option_type option_info[] =
     "no_wanted_points",             "Deeper wanted uniques give better rewards" },
 
     { &preserve_mode,               TRUE,  OPT_PAGE_BIRTH, 6, 14,
-    "preserve_mode",                "Preserve artifacts (*)" },
+    "preserve_mode",                "Preserve artifacts" },
 
     { &allow_friendly_monster,      TRUE, OPT_PAGE_BIRTH, 6, 17,
     "allow_friendly_monster",       "Allow monsters friendly to player" },
@@ -2557,10 +2557,10 @@ option_type option_info[] =
     "random_artifacts",             "Randomize standard artifacts" },
 
     { &no_artifacts,                FALSE, OPT_PAGE_BIRTH, 6, 24,
-    "no_artifacts",                 "Never create artifacts (*)" },
+    "no_artifacts",                 "Never create artifacts" },
 
     { &no_egos,                     FALSE, OPT_PAGE_BIRTH, 6, 25,
-    "no_egos",                      "Never create non-jewelry ego items (*)" },
+    "no_egos",                      "Never create non-jewelry ego items" },
 
     { &no_selling,                  TRUE, OPT_PAGE_BIRTH, 6, 22,
     "no_selling",                   "Disable selling but increase gold drops" },

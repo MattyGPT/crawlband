@@ -103,8 +103,9 @@ Y:alert_wanted_kill
 
 ##### Birth Options #####
 
-X:easy_id
-X:easy_lore
+Y:easy_id
+Y:auto_id_gear
+Y:easy_lore
 X:allow_spoilers
 Y:smart_learn
 X:smart_cheat
