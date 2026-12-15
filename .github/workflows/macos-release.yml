@@ -15,12 +15,14 @@ on:
         type: boolean
         default: true
       macos_runner:
-        description: macOS hosted runner pool (macos-latest = macOS 26 Apple Silicon)
+        description: macOS runner pool (WarpBuild M-series 6x default; GitHub-hosted fallback available)
         type: choice
-        default: macos-latest
+        default: warp-macos-15-arm64-6x
         options:
+          - warp-macos-15-arm64-6x
+          - warp-macos-26-arm64-6x
+          - warp-macos-15-arm64-12x
           - macos-latest
-          - macos-26
           - macos-15
 
 concurrency:
@@ -33,7 +35,7 @@ env:
 jobs:
   package-macos:
     name: Package macOS arm64 Portable Bundle
-    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
+    runs-on: ${{ inputs.macos_runner || 'warp-macos-15-arm64-6x' }}
     permissions:
       contents: write
     steps:
