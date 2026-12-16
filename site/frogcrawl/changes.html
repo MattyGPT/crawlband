@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What's New &amp; Attribution — FrogCrawl v1.4.0 (DCSS 0.35.0 Base)</title>
-  <meta name="description" content="FrogCrawl v1.4.0 release highlights (Pre-Game &amp; Live Settings/Modifiers, full in-game FrogCrawl rebrand, What's New guide, v1.4 version alignment), v0.3.0 Crown Jewels, v0.2.0 6-tier expansion, v0.1.0 launch, and transparent GPLv2+/CC0 attribution.">
-  <meta property="og:title" content="FrogCrawl Changelog &amp; Lineage — v1.4.0">
+  <title>What's New &amp; Attribution — FrogCrawl v1.4.1 (DCSS 0.35.0 Base)</title>
+  <meta name="description" content="FrogCrawl v1.4.1 release highlights (Native Desktop SDL2 Combat Juice VFX &amp; Procedural Stereo SFX, Item Identification mode, Portal Timers, Pre-Game Settings button), v1.4.0 Settings/Modifiers &amp; rebrand, v0.3.0 Crown Jewels, and transparent GPLv2+/CC0 attribution.">
+  <meta property="og:title" content="FrogCrawl Changelog &amp; Lineage — v1.4.1">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://crawlband.org/frogcrawl/changes">
   <meta name="theme-color" content="#0b0a0d">
@@ -20,7 +20,7 @@
         <a class="brand" href="/frogcrawl/index.html">
           <span class="brand-sigil" aria-hidden="true">f</span>
           <span class="brand-title">FrogCrawl</span>
-          <span class="brand-ver">v1.4 &middot; 0.35</span>
+          <span class="brand-ver">v1.4.1 &middot; 0.35</span>
         </a>
         <div class="game-switcher" role="group" aria-label="Switch between CrawlBand and FrogCrawl">
           <a class="game-switch-pill is-crawlband" href="/index.html"><span class="game-switch-sigil" aria-hidden="true">@</span>CrawlBand</a>
@@ -51,7 +51,7 @@
       <div class="container">
         <h1>What&rsquo;s New in FrogCrawl &amp; Attribution</h1>
         <p>
-          How FrogCrawl evolved from our clean <strong>DCSS 0.35.0</strong> foundation to <strong>v1.4.0</strong>
+          How FrogCrawl evolved from our clean <strong>DCSS 0.35.0</strong> foundation to <strong>v1.4.1</strong>
           (co-aligned with CrawlBand&rsquo;s release track) &mdash; with every upstream lineage credited cleanly.
         </p>
       </div>
@@ -85,11 +85,26 @@
           </article>
         </div>
 
+        <!-- Release v1.4.1 -->
+        <article class="changelog-group">
+          <div class="changelog-group-head">
+            <h2>v1.4.1 &mdash; Native Desktop Combat Juice &amp; Stereo SFX, Item ID Mode &amp; Portal Timers</h2>
+            <span class="badge badge-emerald">Latest &middot; v1.4.1 (DCSS 0.35.0 Base)</span>
+          </div>
+          <ul class="changelog-list">
+            <li><strong>Native Desktop SDL2 Combat Juice &amp; OpenGL VFX:</strong> Offline macOS Universal, Linux, Arch/Omarchy, and Windows Tiles builds now feature non-blocking 60 FPS floating damage/event popups (HiDPI/Retina-sharp), elemental &amp; impact particle bursts, tile hit-flashes, pulsing enemy wind-up telegraph rings, damped micro-camera shake (clipped to the dungeon pane so HUD stays rock-solid), and a smooth procedural radial low-HP heartbeat vignette &mdash; with 0% idle CPU/battery usage between turns.</li>
+            <li><strong>Zero-Asset Procedural Stereo SFX Synthesizer:</strong> Built directly on SDL2 Audio (zero external sound files or <code>SDL2_mixer</code> dependency, <strong>off by default</strong>), with stereo spatial panning relative to <code>@</code>, subtle pitch variation, dungeon reverb shimmer, and persistent local preferences. Toggle anytime with <kbd>Alt+A</kbd> / <kbd>Alt+J</kbd> (<kbd>Option+A</kbd> / <kbd>Option+J</kbd> on macOS) or <strong>Tab 5: QoL &amp; Help</strong> in <code>FrogCrawl Settings</code> (all Scored).</li>
+            <li><strong>Player Damage Feedback (Desktop &amp; WebTiles):</strong> Added <code>player_hurt</code> FX cues (scaling on heavy hits &ge;25% max HP) across both offline Desktop Tiles and WebTiles.</li>
+            <li><strong>Icky Cave Tier 1 Rebalance (D:5&ndash;8):</strong> Removed merging Slime Creatures and Slime:5 Acid Blobs from Icky Cave&rsquo;s floor tables and vaults, replacing them with an authentic Tier 1 ooze/cave roster (Jellies, Endoplasms, Sleepcaps, Ribbon Worms, Bullfrogs, and Floor-2 Acid Dragons) and tuning The Icky Queen to fair XL 7&ndash;9 boss stats with breath-cooldown acid spit.</li>
+            <li><strong>Item Identification Mode, Portal Timers &amp; Character Creation Polish:</strong> Added <em>Standard / Auto-ID All / Classic Manual ID</em> modes, a <em>Portal Timers (Off / No Expiry)</em> toggle, live plain-English setting explainers, an <kbd>=</kbd> FrogCrawl Settings button directly on character creation screens, WebTiles WebSocket keepalive, and automated macOS Universal WarpBuild releases.</li>
+          </ul>
+        </article>
+
         <!-- Release v1.4.0 -->
         <article class="changelog-group">
           <div class="changelog-group-head">
             <h2>v1.4.0 &mdash; Settings &amp; Modifiers, In-Game Rebrand &amp; Portal Standardization</h2>
-            <span class="badge badge-emerald">Latest &middot; v1.4.0 (DCSS 0.35.0 Base)</span>
+            <span class="badge badge-frog">Shipped</span>
           </div>
           <ul class="changelog-list">
             <li><strong>Interactive Pre-Game &amp; Live Mid-Game <code>FrogCrawl Settings &amp; Modifiers</code>:</strong> 24 modifiers across 5 categories (<em>World &amp; Pacing</em>, <em>Difficulty &amp; Rules</em>, <em>Equipment &amp; Power</em>, <em>Sandbox &amp; Debug</em>, <em>QoL &amp; Juice</em>) accessible from both the Title Screen and <kbd>Esc</kbd> System Menu &mdash; including Extra Ring/Amulet Slots (with non-destructive shrink guardrails), XP/HP/Damage/Regen multipliers, Universal Dual-Wielding, Zot Rune Gate, Explore Mode everywhere, and Offline Desktop Wizard Mode (hard-locked off on public WebTiles).</li>
@@ -148,7 +163,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="footer-note">
-        FrogCrawl Changelog &amp; Lineage (v1.4.0 &middot; DCSS 0.35.0 Base) &middot; Part of the <a href="/index.html">crawlband.org</a> Twin-Pillars Portal.
+        FrogCrawl Changelog &amp; Lineage (v1.4.1 &middot; DCSS 0.35.0 Base) &middot; Part of the <a href="/index.html">crawlband.org</a> Twin-Pillars Portal.
       </p>
       <div class="footer-links">
         <a href="https://frogcrawl.crawlband.org/" target="_blank" rel="noopener noreferrer">Play</a>

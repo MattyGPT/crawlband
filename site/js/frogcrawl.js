@@ -133,16 +133,16 @@
 
     // Graceful Staging / Offline State
     if (dot) dot.className = 'live-dot is-staging';
-    if (text) text.textContent = 'WebTiles Staging — frogcrawl.crawlband.org (v1.4.0 Engine)';
+    if (text) text.textContent = 'WebTiles Staging — frogcrawl.crawlband.org (v1.4.1 Engine)';
     const note = el('div', 'live-empty-note');
     note.appendChild(
       el(
         'span',
         '',
-        'Live WebTiles server runs on frogcrawl.crawlband.org (1-click Guest Play, Pre-Game & Live Settings, Combat Juice/SFX, Visual RC Editor, and verified Morgues). Explore all 6 tiers of FrogCrawl branches, Desktop Downloads, and the full v1.4.0 Compendium below!'
+        'Live WebTiles server runs on frogcrawl.crawlband.org (1-click Guest Play, Pre-Game & Live Settings, Combat Juice/SFX, Visual RC Editor, and verified Morgues). Explore all 6 tiers of FrogCrawl branches, Desktop Downloads (now with native Combat Juice & Stereo SFX!), and the full v1.4.1 Compendium below!'
       )
     );
-    const link = el('a', 'btn btn-zot btn-sm', 'Browse v1.4 Compendium →');
+    const link = el('a', 'btn btn-zot btn-sm', 'Browse v1.4.1 Compendium →');
     link.href = '/catalog.html?game=frogcrawl';
     note.appendChild(link);
     container.appendChild(note);
