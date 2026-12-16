@@ -261,7 +261,7 @@
       if (els.thRunes) els.thRunes.textContent = isFrog ? 'Runes' : 'Mode';
       if (els.gameNote) {
         els.gameNote.textContent = isFrog
-          ? 'Showing FrogCrawl v1.4.0 WebTiles live runners & verified ascensions (Custom/Sandbox runs isolated cleanly).'
+          ? 'Showing FrogCrawl v1.4.1 WebTiles live runners & verified ascensions (Custom/Sandbox runs isolated cleanly).'
           : 'Showing CrawlBand Standard & Sprint runs (opt-in dump submissions).';
       }
 
